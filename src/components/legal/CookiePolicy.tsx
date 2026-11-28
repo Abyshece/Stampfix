@@ -55,6 +55,10 @@ export function CookiePolicy() {
           a shop feedback, a random device ID (<code>sf_device</code>) so that one phone can&rsquo;t send
           feedback over and over; it is not linked to you.
         </li>
+        <li>
+          <strong>Dashboard look</strong>: when a merchant picks the Glass or Dark look, that choice
+          (<code>sf_dash_theme</code>) is kept in localStorage on that device. It never leaves the device.
+        </li>
       </ul>
       <p className="text-sm text-gray-500">
         Legal basis: these are necessary to provide the service you request (ePrivacy strictly-necessary

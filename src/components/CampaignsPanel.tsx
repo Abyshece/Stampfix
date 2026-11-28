@@ -82,7 +82,7 @@ function PhonePreview({ businessName, message }: { businessName: string; message
   const has = message.trim().length > 0;
   const body = has ? message.trim() : t('dash.campaigns.previewPlaceholder', { defaultValue: 'Type in the message you want to push' });
   return (
-    <div className="w-[248px] shrink-0 rounded-[2.5rem] bg-gradient-to-b from-[#3a3a3f] to-[#2b2a27] p-2.5 shadow-2xl ring-1 ring-black/10 select-none mx-auto">
+    <div className="w-[248px] shrink-0 rounded-[2.5rem] bg-gradient-to-b from-[#3a3a3f] to-[#2b2a27] p-2.5 shadow-2xl ring-1 ring-black/10 select-none mx-auto" data-theme-keep>
       <div className="rounded-[2rem] h-[440px] relative px-4 pt-5 flex flex-col text-white overflow-hidden">
         <div className="flex justify-between items-center text-[10px] font-medium opacity-90">
           <span>{time}</span><span>•••</span>

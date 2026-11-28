@@ -106,7 +106,7 @@ export function MerchantValueCalculator({ country, businessName }: Props) {
         </div>
 
         {/* Results */}
-        <div className="p-6 border notion-border rounded-lg bg-[#37352F] text-white shadow-sm flex flex-col">
+        <div className="p-6 border notion-border rounded-lg bg-[#37352F] text-white shadow-sm flex flex-col" data-theme-keep>
           {/* Time-period filter */}
           <div className="inline-flex flex-wrap gap-0.5 rounded-lg bg-white/10 p-0.5 text-xs mb-4 self-start">
             {PERIODS.map((x) => (

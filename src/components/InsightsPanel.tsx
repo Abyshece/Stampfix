@@ -10,7 +10,7 @@ import { computeResults } from '../lib/results';
 import { menuMoney } from '../lib/ordering';
 import {
   TrendMetric, InsightsSection, SectionSkeleton, StampChannelsCard, RepeatVisitsCard, HourBars,
-  OrdersSection, PageSection, FeedbackSection, localeOf,
+  OrdersSection, PageSection, FeedbackSection, localeOf, INK,
 } from './InsightsMore';
 
 type DateRange = 'today' | 'yesterday' | '7d' | '30d' | 'this_month' | 'last_month' | 'custom';
@@ -433,7 +433,7 @@ export function InsightsPanel({ campaign, cards, activities, locations, country 
         </div>
       )}
 
-      <InsightsSection id="loyalty" icon={<Stamp className="w-5 h-5" />} tint="#37352F"
+      <InsightsSection id="loyalty" icon={<Stamp className="w-5 h-5" />} tint={INK}
         title={t('dash.insights.loyaltyTitle', { defaultValue: 'Loyalty card' })}
         sub={t('dash.insights.loyaltySub', { defaultValue: 'Members, stamps, rewards and how often people come back.' })}>
 
@@ -487,7 +487,7 @@ export function InsightsPanel({ campaign, cards, activities, locations, country 
               ))}
             </div>
           </div>
-          {busyBy === 'days' ? <DayOfWeekChart counts={dayOfWeek} /> : <HourBars counts={hourly} color="#37352F" unit={stampsWord} />}
+          {busyBy === 'days' ? <DayOfWeekChart counts={dayOfWeek} /> : <HourBars counts={hourly} color={INK} unit={stampsWord} />}
         </div>
       </div>
 

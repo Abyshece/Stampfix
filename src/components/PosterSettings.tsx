@@ -136,7 +136,7 @@ export function PosterSettings({ campaign, onUpdated, isPro, onUpgrade, pageUrl,
 
       {/* Live preview swatch — shows the user what they're saving */}
       <div
-        className="rounded-lg h-24 border notion-border flex items-center justify-center px-3 text-center leading-tight text-xl sm:text-3xl font-black tracking-tight shadow-inner"
+        className="rounded-lg h-24 border notion-border flex items-center justify-center px-3 text-center leading-tight text-xl sm:text-3xl font-black tracking-tight shadow-inner" data-theme-keep
         style={{ background: previewBg, color: previewInk, textShadow: previewShadow, fontFamily: "'Helvetica Neue', 'Segoe UI', Arial, sans-serif" }}
       >
         {t('dash.poster.scanSave', { defaultValue: 'SCAN & SAVE' })}

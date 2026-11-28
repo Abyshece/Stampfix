@@ -362,7 +362,7 @@ export function TicketPreview({ value, title, code, note, applied, compact, notc
 }) {
   const { t } = useTranslation();
   return (
-    <div aria-hidden className="flex items-stretch rounded-xl bg-white overflow-hidden text-left" style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.06), 0 4px 14px rgba(0,0,0,0.06)' }}>
+    <div aria-hidden className="flex items-stretch rounded-xl bg-white overflow-hidden text-left" style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.06), 0 4px 14px rgba(0,0,0,0.06)' }} data-theme-keep>
       <div className={`${compact ? 'w-[54px]' : 'w-[72px]'} shrink-0 flex flex-col items-center justify-center py-3 px-1 bg-[#2F2A26] text-white`}>
         <span className={`${compact ? 'text-base' : value.length > 5 ? 'text-sm' : 'text-xl'} font-extrabold leading-none`}>{value}</span>
         <span className="text-[9px] font-bold uppercase tracking-[0.16em] mt-1 opacity-80">{t('order.cOff', { defaultValue: 'off' })}</span>

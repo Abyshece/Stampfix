@@ -20,6 +20,11 @@ const STARS = '#F59E0B';
 
 export const localeOf = (lang: string | undefined) => (lang?.startsWith('de') ? 'de-DE' : 'en-CA');
 
+/** The dashboard's ink colour; the Dark look turns it light (dashboardThemes.css). */
+export const INK = 'var(--sf-ink, #37352F)';
+/** A tint's soft background: 10% of the colour (also works for INK). */
+const soft = (c: string) => (c.startsWith('var(') ? `color-mix(in srgb, ${c} 10%, transparent)` : `${c}1A`);
+
 /** A headline number with its change against the period before. */
 export function TrendMetric({
   label, value, previousValue, icon, color, display, hint,
@@ -75,7 +80,7 @@ export function InsightsSection({ id, icon, tint, title, sub, note, children }: 
   return (
     <section id={`insights-${id}`} data-insights-section={id} className="space-y-4 scroll-mt-6">
       <div className="flex items-start gap-3 pt-2">
-        <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${tint}1A`, color: tint }}>{icon}</span>
+        <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: soft(tint), color: tint }}>{icon}</span>
         <div className="min-w-0">
           <h2 className="text-xl font-serif-display font-semibold leading-tight">{title}</h2>
           <p className="text-xs text-gray-500 mt-0.5">{sub}</p>
@@ -166,7 +171,7 @@ function BarRows({ rows, color }: {
       {rows.map((r) => (
         <div key={r.key} className="space-y-1" data-insights-row={r.key}>
           <div className="flex items-center gap-2 text-sm">
-            {r.icon && <span className="w-6 h-6 rounded-md flex items-center justify-center shrink-0" style={{ background: `${r.tint ?? color}1A`, color: r.tint ?? color }}>{r.icon}</span>}
+            {r.icon && <span className="w-6 h-6 rounded-md flex items-center justify-center shrink-0" style={{ background: soft(r.tint ?? color), color: r.tint ?? color }}>{r.icon}</span>}
             <span className="flex-1 min-w-0 truncate font-medium">{r.label}</span>
             <span className="text-xs text-gray-500 whitespace-nowrap tabular-nums">{r.right}</span>
           </div>
@@ -349,7 +354,7 @@ export function OrdersSection({ data, from, to, money, branchNote }: {
 // ---------------------------------------------------------------------------
 
 const TAP_LOOK: Record<string, { icon: typeof Globe; tint: string; en: string }> = {
-  join: { icon: Wallet, tint: '#37352F', en: 'Get or open the loyalty card' },
+  join: { icon: Wallet, tint: INK, en: 'Get or open the loyalty card' },
   stamp: { icon: Stamp, tint: '#0EA5E9', en: 'Collect a stamp' },
   menu: { icon: UtensilsCrossed, tint: '#EA580C', en: 'Menu and ordering' },
   review: { icon: Star, tint: '#F59E0B', en: 'Google review' },

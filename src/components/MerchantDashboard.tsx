@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
 import {
@@ -26,6 +26,9 @@ import { MerchantValueCalculator } from './MerchantValueCalculator';
 import { ResultsPanel } from './ResultsPanel';
 import { AddonsPanel } from './AddonsPanel';
 import { BusinessPagePanel, type PageSection } from './BusinessPagePanel';
+import { ThemeSwitch } from './ThemeSwitch';
+import { applyDashTheme, readDashTheme, saveDashTheme, type DashTheme } from '../lib/dashboardTheme';
+import '../styles/dashboardThemes.css';
 import { getMyBusinessPage, businessPageUrl, countUnreadFeedback, pageIsOn, type MyBusinessPage } from '../lib/businessPage';
 import { OrdersPanel } from './OrdersPanel';
 import { getOrderingSettings, countNewOrders } from '../lib/ordering';
@@ -187,6 +190,12 @@ export function MerchantDashboard({
   }, [activeTab]);
   const toast = useToast();
   const [showMobileMoreMenu, setShowMobileMoreMenu] = useState(false);
+  // White / Glass / Dark, saved on this device. Applied before paint so a
+  // saved Glass or Dark doesn't flash white, and removed when the dashboard closes.
+  const [dashTheme, setDashTheme] = useState<DashTheme>(readDashTheme);
+  useLayoutEffect(() => { applyDashTheme(dashTheme); }, [dashTheme]);
+  useLayoutEffect(() => () => applyDashTheme(null), []);
+  const changeDashTheme = (next: DashTheme) => { setDashTheme(next); saveDashTheme(next); };
   // "Who's on shift?" — ask once per browser session, only if staff exist.
   const [showStaffGate, setShowStaffGate] = useState(false);
   const [staffRoster, setStaffRoster] = useState<StaffMember[]>([]);
@@ -868,7 +877,7 @@ export function MerchantDashboard({
 
 
   return (
-    <div className="flex min-h-screen bg-white text-[#37352F] font-sans">
+    <div className="flex min-h-screen bg-white text-[#37352F] font-sans" data-dash-shell>
       {/* Confirmation Modal */}
       {confirmAction && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -939,7 +948,7 @@ export function MerchantDashboard({
       )}
 
       {/* Sidebar */}
-      <aside className="w-64 bg-[#F7F7F5] border-r notion-border hidden md:flex flex-col fixed inset-y-0 left-0 z-40">
+      <aside className="w-64 bg-[#F7F7F5] border-r notion-border hidden md:flex flex-col fixed inset-y-0 left-0 z-40" data-dash-sidebar>
         <div className="p-4 flex items-center gap-2 font-semibold text-sm border-b notion-border h-[60px]">
           <svg viewBox="0 0 282 90" className="h-4 w-auto min-w-[20px] text-[#37352F]" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
           <button type="button" onClick={() => handleTabChange('DASHBOARD')} className="truncate text-left hover:underline focus:outline-none focus-visible:underline" title="Go to scanner">{campaign.businessName}</button>
@@ -987,6 +996,7 @@ export function MerchantDashboard({
         )}
 
         <div className="p-3 border-t notion-border space-y-0.5" data-nav-bottom>
+          <ThemeSwitch value={dashTheme} onChange={changeDashTheme} />
           {bottomItems.map((it) => navButton(it))}
           <button onClick={onLogout} className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-red-50 text-gray-600 hover:text-red-600">
             <LogOut className="w-4 h-4" /> {t('dash.nav.logout', { defaultValue: 'Log out' })}
@@ -996,7 +1006,7 @@ export function MerchantDashboard({
 
       <main className={`flex-1 p-6 md:p-12 md:pl-72 ${activeTab === 'DASHBOARD' ? 'pb-20' : 'pb-24'} md:pb-12 max-w-7xl mx-auto w-full min-w-0`}>
         {/* Mobile header */}
-        <div className="md:hidden sticky top-0 z-10 bg-white/80 backdrop-blur-md flex justify-between items-center mb-6 py-4 border-b notion-border -mx-6 px-6">
+        <div className="md:hidden sticky top-0 z-10 bg-white/80 backdrop-blur-md flex justify-between items-center mb-6 py-4 border-b notion-border -mx-6 px-6" data-dash-topbar>
           <div className="flex items-center gap-2">
             <svg viewBox="0 0 282 90" className="h-5 w-auto text-[#37352F]" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
             <button type="button" onClick={() => handleTabChange('DASHBOARD')} className="font-semibold text-sm truncate max-w-[150px] text-left hover:underline focus:outline-none" title="Go to scanner">{campaign.businessName}</button>
@@ -1752,7 +1762,7 @@ export function MerchantDashboard({
                   >
                     <span className="inline-flex items-center gap-2">
                       <span className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
-                        style={settingsSection === id ? { background: 'rgba(255,255,255,0.18)', color: '#fff' } : { background: `${look[1]}1A`, color: look[1] }}>
+                        style={settingsSection === id ? { background: 'rgba(255,255,255,0.18)', color: 'inherit' } : { background: `${look[1]}1A`, color: look[1] }}>
                         <SIcon className="w-3 h-3" />
                       </span>
                       {label}{id === 'staff' && !isPro && <Lock className="inline w-3 h-3 -mt-0.5 opacity-50" />}
@@ -2131,7 +2141,7 @@ export function MerchantDashboard({
       </main>
 
       {/* Mobile Bottom Nav */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t notion-border z-50 pb-safe">
+      <div className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t notion-border z-50 pb-safe" data-dash-bottombar>
         <div className="flex justify-around items-center h-16">
           {((orderingEnabled
             // With table ordering on, Orders takes Insights' place (Insights moves to More).
@@ -2208,6 +2218,7 @@ export function MerchantDashboard({
                 </div>
               </div>
             ))}
+            <div className="mb-4 -mx-1" data-more-theme><ThemeSwitch value={dashTheme} onChange={changeDashTheme} /></div>
             <div className="grid grid-cols-4 gap-2">
               {isStampfixAdmin && (
                 <button
