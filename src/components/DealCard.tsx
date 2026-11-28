@@ -41,7 +41,7 @@ export function DealCard({ deal, preview = false, sample = false, onOpen, notch 
 
   return (
     <article className="group relative flex flex-col rounded-3xl border border-black/[0.06] bg-white overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.28)]"
-      data-deal-card={deal.id}>
+      data-deal-card={deal.id} data-theme-keep>
       {/* The offer, on a soft wash of the shop's colour. */}
       <div className="relative px-5 pt-5 pb-5" style={{ background: `linear-gradient(140deg, ${accent}1F 0%, ${accent}0A 55%, transparent 100%)` }}>
         <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 w-40 h-40 rounded-full blur-2xl opacity-60" style={{ background: `${accent}26` }} />

@@ -361,6 +361,7 @@ const de = {
       printHint: 'PNG in Druckqualität. Schicken Sie den Sticker an eine Druckerei, oder drucken Sie den A4-Bogen auf Stickerpapier mit 100 % und schneiden Sie entlang der Linien.',
       offNote: 'Schalten Sie Ihre Seite ein, um den Tisch-Sticker mit Speisekarte, WLAN und mehr zu drucken. Bis dahin führt das Poster Gäste zur Anmeldung.',
     },
+    theme: { label: 'Ansicht', white: 'Weiß', glass: 'Glas', dark: 'Dunkel' },
     nav: {
       workspace: 'Arbeitsbereich',
       groupDaily: 'Jeden Tag', groupGrow: 'Wachsen', groupManage: 'Verwalten', groupMore: 'Einstellungen und Hilfe',

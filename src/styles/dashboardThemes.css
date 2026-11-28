@@ -1,0 +1,653 @@
+/* Dashboard looks: Glass and Dark. The switch is in the sidebar footer and the
+   phone's More sheet (src/components/ThemeSwitch.tsx, src/lib/dashboardTheme.ts).
+   Every rule starts with html.sf-glass or html.sf-dark, so the White look (no
+   class) is the dashboard exactly as before. Customer previews
+   (data-theme-keep, the Business page preview) keep their real colours.
+   Only the fixed bars blur: blurring a box would also turn it into the
+   frame for any pop-up opened inside it. */
+
+/* ---------------- Glass ---------------- */
+html.sf-glass body {
+  background:
+    radial-gradient(80vmax 60vmax at 0% 0%, rgba(255, 255, 255, 0.95), transparent 55%),
+    radial-gradient(70vmax 70vmax at 100% 100%, rgba(196, 200, 208, 0.6), transparent 60%),
+    radial-gradient(50vmax 40vmax at 85% 15%, rgba(255, 255, 255, 0.7), transparent 60%),
+    linear-gradient(180deg, #EDEEF1 0%, #E2E4E8 100%) !important;
+  background-attachment: fixed !important;
+}
+html.sf-glass .bg-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(255, 255, 255, 0.42) !important;
+}
+html.sf-glass .bg-\[\#F7F7F5\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .bg-\[\#F1F1EF\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .bg-\[\#FBFBFA\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .bg-\[\#FAF7F2\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .bg-\[\#F1EFEC\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .bg-\[\#F4F3F1\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .bg-gray-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(255, 255, 255, 0.32) !important;
+}
+html.sf-glass .hover\:bg-\[\#F7F7F5\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-glass .hover\:bg-\[\#F1F1EF\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-glass .hover\:bg-\[\#FBFBFA\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-glass .hover\:bg-\[\#F4F3F1\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-glass .hover\:bg-\[\#F4F1EC\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-glass .hover\:bg-\[\#F0F0EE\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-glass .hover\:bg-gray-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(255, 255, 255, 0.6) !important;
+}
+html.sf-glass .notion-border:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+html.sf-glass .text-gray-400:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .disabled\:text-gray-400:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):disabled {
+  color: #7A808A !important;
+}
+html.sf-glass .bg-white.border:not(input, select, textarea, button):not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 0.5px rgba(15, 23, 42, 0.05), 0 14px 34px -20px rgba(15, 23, 42, 0.22) !important;
+}
+html.sf-glass .fixed .bg-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .fixed.bg-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-glass .absolute.bg-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(252, 252, 253, 0.95) !important;
+}
+html.sf-glass [data-dash-shell] { background: transparent !important; }
+html.sf-glass [data-dash-sidebar] {
+  background-color: rgba(255, 255, 255, 0.42) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.7);
+}
+html.sf-glass [data-dash-topbar],
+html.sf-glass [data-dash-bottombar] {
+  background-color: rgba(250, 250, 251, 0.72) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+}
+
+/* ---------------- Dark ---------------- */
+html.sf-dark { color-scheme: dark; --sf-ink: #EDECEA; }
+html.sf-dark body { background: #121212 !important; color: #E7E5E4; }
+html.sf-dark [data-dash-shell] { background-color: #121212 !important; color: #E7E5E4 !important; }
+html.sf-dark [data-dash-sidebar] { background-color: #171717 !important; }
+html.sf-dark [data-dash-topbar] { background-color: rgba(18, 18, 18, 0.85) !important; }
+html.sf-dark option { background: #1B1B1B; color: #EDECEA; }
+html.sf-dark .bg-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .disabled\:bg-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):disabled {
+  background-color: #1B1B1B !important;
+}
+html.sf-dark .bg-\[\#F7F7F5\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#F1F1EF\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#FBFBFA\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#FAF7F2\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#F1EFEC\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#F4F3F1\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-gray-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-gray-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .disabled\:bg-\[\#F7F7F5\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):disabled,
+html.sf-dark .disabled\:bg-\[\#FBFBFA\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):disabled {
+  background-color: #242424 !important;
+}
+html.sf-dark .bg-\[\#EFEFEE\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#ECECEA\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#E9E9E7\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-gray-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: #2E2E2E !important;
+}
+html.sf-dark .bg-gray-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#D9D8D5\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: #454545 !important;
+}
+html.sf-dark .bg-gray-400:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: #5C5C5C !important;
+}
+html.sf-dark .bg-white\/95:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-white\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(27, 27, 27, 0.92) !important;
+}
+html.sf-dark .bg-white\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(27, 27, 27, 0.82) !important;
+}
+html.sf-dark .bg-white\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(27, 27, 27, 0.6) !important;
+}
+html.sf-dark .hover\:bg-\[\#F7F7F5\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-\[\#F1F1EF\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-\[\#FBFBFA\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-\[\#EFEFEE\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-\[\#F4F3F1\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-\[\#F4F1EC\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-\[\#F0F0EE\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-gray-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-gray-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: #2A2A2A !important;
+}
+html.sf-dark .bg-\[\#37352F\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: #EDECEA !important;
+}
+html.sf-dark .hover\:bg-\[\#2a2a28\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:bg-\[\#2F2D28\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: #FFFFFF !important;
+}
+html.sf-dark .bg-\[\#37352F\].text-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#37352F\] .text-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-\[\#37352F\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #151515 !important;
+}
+html.sf-dark .border-\[\#37352F\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:border-\[\#37352F\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  border-color: #EDECEA !important;
+}
+html.sf-dark .border-\[\#37352F\]\/30:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:border-\[\#37352F\]\/30:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  border-color: rgba(237, 236, 234, 0.3) !important;
+}
+html.sf-dark .ring-\[\#37352F\]\/10:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .ring-\[\#37352F\]\/15:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .ring-\[\#37352F\]\/20:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .focus\:ring-\[\#37352F\]\/10:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):focus,
+html.sf-dark .focus\:ring-\[\#37352F\]\/15:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):focus,
+html.sf-dark .focus\:ring-\[\#37352F\]\/20:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):focus {
+  --tw-ring-color: rgba(237, 236, 234, 0.18) !important;
+}
+html.sf-dark .focus\:ring-gray-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):focus,
+html.sf-dark .focus\:ring-gray-400:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):focus {
+  --tw-ring-color: #4A4A4A !important;
+}
+html.sf-dark .ring-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  --tw-ring-color: #1B1B1B !important;
+}
+html.sf-dark .text-\[\#37352F\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-\[\#2B2A27\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-\[\#2F2A26\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-gray-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-black:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-\[\#37352F\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .group:hover .group-hover\:text-\[\#37352F\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-black:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-gray-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #EDECEA !important;
+}
+html.sf-dark .text-gray-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-gray-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-gray-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #C9C5C0 !important;
+}
+html.sf-dark .text-gray-500:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-gray-500:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .disabled\:text-gray-500:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):disabled {
+  color: #A6A19B !important;
+}
+html.sf-dark .text-gray-400:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .disabled\:text-gray-400:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):disabled {
+  color: #8C8781 !important;
+}
+html.sf-dark .text-gray-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #6B6762 !important;
+}
+html.sf-dark .text-\[\#5B544D\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #B5AEA6 !important;
+}
+html.sf-dark .text-\[\#8A8178\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #9A928A !important;
+}
+html.sf-dark .text-\[\#B5ADA4\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #7E7871 !important;
+}
+html.sf-dark .text-\[\#5647C9\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #A99CF5 !important;
+}
+html.sf-dark .text-black\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: rgba(237, 236, 234, 0.6) !important;
+}
+html.sf-dark .text-green-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-green-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-green-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-green-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #4ADE80 !important;
+}
+html.sf-dark .text-green-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-green-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-green-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-green-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #86EFAC !important;
+}
+html.sf-dark .text-green-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-green-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-green-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-green-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #BBF7D0 !important;
+}
+html.sf-dark .text-amber-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-amber-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-amber-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-amber-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #FBBF24 !important;
+}
+html.sf-dark .text-amber-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-amber-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-amber-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-amber-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FCD34D !important;
+}
+html.sf-dark .text-amber-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-amber-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-amber-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-amber-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FDE68A !important;
+}
+html.sf-dark .text-red-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-red-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-red-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-red-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #F87171 !important;
+}
+html.sf-dark .text-red-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-red-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-red-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-red-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FCA5A5 !important;
+}
+html.sf-dark .text-red-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-red-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-red-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-red-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FECACA !important;
+}
+html.sf-dark .text-blue-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-blue-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-blue-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-blue-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #60A5FA !important;
+}
+html.sf-dark .text-blue-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-blue-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-blue-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-blue-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #93C5FD !important;
+}
+html.sf-dark .text-blue-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-blue-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-blue-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-blue-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #BFDBFE !important;
+}
+html.sf-dark .text-orange-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-orange-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-orange-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-orange-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #FB923C !important;
+}
+html.sf-dark .text-orange-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-orange-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-orange-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-orange-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FDBA74 !important;
+}
+html.sf-dark .text-orange-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-orange-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-orange-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-orange-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FED7AA !important;
+}
+html.sf-dark .text-sky-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-sky-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-sky-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-sky-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #38BDF8 !important;
+}
+html.sf-dark .text-sky-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-sky-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-sky-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-sky-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #7DD3FC !important;
+}
+html.sf-dark .text-sky-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-sky-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-sky-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-sky-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #BAE6FD !important;
+}
+html.sf-dark .text-pink-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-pink-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-pink-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-pink-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #F472B6 !important;
+}
+html.sf-dark .text-pink-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-pink-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-pink-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-pink-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #F9A8D4 !important;
+}
+html.sf-dark .text-pink-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-pink-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-pink-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-pink-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FBCFE8 !important;
+}
+html.sf-dark .text-purple-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-purple-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-purple-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-purple-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #C084FC !important;
+}
+html.sf-dark .text-purple-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-purple-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-purple-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-purple-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #D8B4FE !important;
+}
+html.sf-dark .text-purple-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-purple-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-purple-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-purple-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #E9D5FF !important;
+}
+html.sf-dark .text-emerald-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-emerald-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-emerald-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-emerald-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #34D399 !important;
+}
+html.sf-dark .text-emerald-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-emerald-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-emerald-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-emerald-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #6EE7B7 !important;
+}
+html.sf-dark .text-emerald-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-emerald-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-emerald-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-emerald-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #A7F3D0 !important;
+}
+html.sf-dark .text-indigo-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-indigo-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-indigo-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-indigo-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #818CF8 !important;
+}
+html.sf-dark .text-indigo-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-indigo-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-indigo-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-indigo-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #A5B4FC !important;
+}
+html.sf-dark .text-indigo-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-indigo-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-indigo-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-indigo-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #C7D2FE !important;
+}
+html.sf-dark .text-violet-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-violet-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-violet-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-violet-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #A78BFA !important;
+}
+html.sf-dark .text-violet-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-violet-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-violet-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-violet-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #C4B5FD !important;
+}
+html.sf-dark .text-violet-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-violet-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-violet-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-violet-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #DDD6FE !important;
+}
+html.sf-dark .text-yellow-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-yellow-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-yellow-600:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:text-yellow-700:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  color: #FACC15 !important;
+}
+html.sf-dark .text-yellow-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-yellow-800:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-yellow-800\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-yellow-800\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FDE047 !important;
+}
+html.sf-dark .text-yellow-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:text-yellow-900:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .text-yellow-900\/80:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .text-yellow-900\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  color: #FEF08A !important;
+}
+html.sf-dark .bg-green-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-green-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(34, 197, 94, 0.12) !important;
+}
+html.sf-dark .bg-green-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-green-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(34, 197, 94, 0.18) !important;
+}
+html.sf-dark .hover\:bg-green-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(34, 197, 94, 0.24) !important;
+}
+html.sf-dark .border-green-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-green-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-green-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(34, 197, 94, 0.32) !important;
+}
+html.sf-dark .bg-amber-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-amber-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+}
+html.sf-dark .bg-amber-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-amber-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+html.sf-dark .hover\:bg-amber-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(245, 158, 11, 0.24) !important;
+}
+html.sf-dark .border-amber-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-amber-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-amber-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+html.sf-dark .bg-red-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-red-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+}
+html.sf-dark .bg-red-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-red-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(239, 68, 68, 0.18) !important;
+}
+html.sf-dark .hover\:bg-red-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(239, 68, 68, 0.24) !important;
+}
+html.sf-dark .border-red-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-red-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-red-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(239, 68, 68, 0.32) !important;
+}
+html.sf-dark .bg-blue-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-blue-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+}
+html.sf-dark .bg-blue-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-blue-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+}
+html.sf-dark .hover\:bg-blue-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(59, 130, 246, 0.24) !important;
+}
+html.sf-dark .border-blue-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-blue-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-blue-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(59, 130, 246, 0.32) !important;
+}
+html.sf-dark .bg-orange-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-orange-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(249, 115, 22, 0.12) !important;
+}
+html.sf-dark .bg-orange-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-orange-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(249, 115, 22, 0.18) !important;
+}
+html.sf-dark .hover\:bg-orange-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(249, 115, 22, 0.24) !important;
+}
+html.sf-dark .border-orange-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-orange-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-orange-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(249, 115, 22, 0.32) !important;
+}
+html.sf-dark .bg-sky-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-sky-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(14, 165, 233, 0.12) !important;
+}
+html.sf-dark .bg-sky-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-sky-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(14, 165, 233, 0.18) !important;
+}
+html.sf-dark .hover\:bg-sky-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(14, 165, 233, 0.24) !important;
+}
+html.sf-dark .border-sky-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-sky-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-sky-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(14, 165, 233, 0.32) !important;
+}
+html.sf-dark .bg-pink-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-pink-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(236, 72, 153, 0.12) !important;
+}
+html.sf-dark .bg-pink-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-pink-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(236, 72, 153, 0.18) !important;
+}
+html.sf-dark .hover\:bg-pink-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(236, 72, 153, 0.24) !important;
+}
+html.sf-dark .border-pink-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-pink-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-pink-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(236, 72, 153, 0.32) !important;
+}
+html.sf-dark .bg-purple-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-purple-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(168, 85, 247, 0.12) !important;
+}
+html.sf-dark .bg-purple-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-purple-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(168, 85, 247, 0.18) !important;
+}
+html.sf-dark .hover\:bg-purple-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(168, 85, 247, 0.24) !important;
+}
+html.sf-dark .border-purple-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-purple-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-purple-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(168, 85, 247, 0.32) !important;
+}
+html.sf-dark .bg-emerald-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-emerald-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+}
+html.sf-dark .bg-emerald-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-emerald-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+html.sf-dark .hover\:bg-emerald-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(16, 185, 129, 0.24) !important;
+}
+html.sf-dark .border-emerald-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-emerald-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-emerald-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(16, 185, 129, 0.32) !important;
+}
+html.sf-dark .bg-indigo-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-indigo-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(99, 102, 241, 0.12) !important;
+}
+html.sf-dark .bg-indigo-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-indigo-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+html.sf-dark .hover\:bg-indigo-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(99, 102, 241, 0.24) !important;
+}
+html.sf-dark .border-indigo-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-indigo-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-indigo-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(99, 102, 241, 0.32) !important;
+}
+html.sf-dark .bg-violet-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-violet-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(139, 92, 246, 0.12) !important;
+}
+html.sf-dark .bg-violet-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-violet-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+}
+html.sf-dark .hover\:bg-violet-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(139, 92, 246, 0.24) !important;
+}
+html.sf-dark .border-violet-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-violet-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-violet-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(139, 92, 246, 0.32) !important;
+}
+html.sf-dark .bg-yellow-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .bg-yellow-50\/60:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(234, 179, 8, 0.12) !important;
+}
+html.sf-dark .bg-yellow-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .hover\:bg-yellow-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(234, 179, 8, 0.18) !important;
+}
+html.sf-dark .hover\:bg-yellow-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  background-color: rgba(234, 179, 8, 0.24) !important;
+}
+html.sf-dark .border-yellow-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-yellow-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-yellow-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: rgba(234, 179, 8, 0.32) !important;
+}
+html.sf-dark .bg-\[\#F3F1FE\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  background-color: rgba(139, 92, 246, 0.14) !important;
+}
+html.sf-dark .notion-border:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-gray-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-gray-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-gray-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-\[\#E9E9E7\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-\[\#E0E0DD\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-\[\#E2E1DE\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .border-black\/10:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: #2F2F2F !important;
+}
+html.sf-dark .hover\:border-gray-200:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover,
+html.sf-dark .hover\:border-gray-300:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *):hover {
+  border-color: #3D3D3D !important;
+}
+html.sf-dark .border-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  border-color: #1B1B1B !important;
+}
+html.sf-dark .divide-gray-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) > :not([hidden]) ~ :not([hidden]),
+html.sf-dark .divide-\[\#F1F1EF\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) > :not([hidden]) ~ :not([hidden]),
+html.sf-dark .divide-black\/5:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2A2A2A !important;
+}
+html.sf-dark .from-\[\#F7F7F5\]:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  --tw-gradient-from: #242424 !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.sf-dark .to-white:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  --tw-gradient-to: #1B1B1B !important;
+}
+html.sf-dark .from-amber-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .from-amber-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  --tw-gradient-from: rgba(245, 158, 11, 0.14) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.sf-dark .to-orange-50:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
+html.sf-dark .to-orange-100:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
+  --tw-gradient-to: rgba(249, 115, 22, 0.1) !important;
+}

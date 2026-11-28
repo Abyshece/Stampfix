@@ -124,7 +124,7 @@ export function LookFields({ campaign, draft, setDraft, disabled }: {
             return (
               <button key={bg} type="button" disabled={disabled} onClick={() => set({ background: bg })} aria-pressed={active} data-bg={bg}
                 className={`rounded-xl border-2 p-1.5 text-xs font-medium transition ${active ? 'border-[#37352F]' : 'border-[#E9E9E7] hover:border-gray-300'}`}>
-                <span className="block h-12 rounded-lg relative overflow-hidden" style={{ background: th.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }}>
+                <span className="block h-12 rounded-lg relative overflow-hidden" style={{ background: th.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }} data-theme-keep>
                   <span className="absolute left-2 right-2 top-2 h-2 rounded-full" style={{ background: th.dark ? '#F4F1EC' : '#2F2A26', opacity: 0.7 }} />
                   <span className="absolute left-2 right-2 bottom-2 h-4 rounded" style={{ background: th.card, border: `1px solid ${th.border}` }} />
                 </span>

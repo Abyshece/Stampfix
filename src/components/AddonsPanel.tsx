@@ -173,7 +173,7 @@ function AddonCard({ icon: Icon, pill, title, desc, bullets, summary, cta, onOpe
 function CouponPhonePreview({ money, value }: { money: (n: number) => string; value: string }) {
   const { t } = useTranslation();
   return (
-    <div aria-hidden className="w-[200px] rounded-[26px] border-[6px] border-[#37352F] bg-[#FAF7F2] shadow-xl overflow-hidden">
+    <div aria-hidden className="w-[200px] rounded-[26px] border-[6px] border-[#37352F] bg-[#FAF7F2] shadow-xl overflow-hidden" data-theme-keep>
       <div className="px-3 pt-4 pb-3.5">
         <TicketPreview compact value={value} code="WELCOME10" applied title={t('dash.coupons.tWelcome', { defaultValue: 'Welcome offer' })} />
         <div className="mt-3 rounded-lg bg-white px-2.5 py-2 space-y-1 text-[10px]">
@@ -194,7 +194,7 @@ function PhonePreview({ money }: { money: (n: number) => string }) {
   const { t } = useTranslation();
   const rows: Array<[string, number]> = [['Cappuccino', 3.9], ['Croissant', 2.8], ['Espresso', 2.5]];
   return (
-    <div aria-hidden className="w-[180px] rounded-[26px] border-[6px] border-[#37352F] bg-white shadow-xl overflow-hidden">
+    <div aria-hidden className="w-[180px] rounded-[26px] border-[6px] border-[#37352F] bg-white shadow-xl overflow-hidden" data-theme-keep>
       <div className="px-3.5 pt-4 pb-3.5">
         <div className="text-[11px] text-gray-400">{t('dash.addons.printTable', { table: '4', defaultValue: 'Table {{table}}' })}</div>
         <div className="mt-2.5 space-y-2.5">

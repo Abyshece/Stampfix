@@ -187,7 +187,7 @@ function PhoneScreen({ bg, children }: { bg: string; children: ReactNode }) {
   }, []);
   const scale = box.w / PHONE_W;
   return (
-    <div ref={ref} className="relative w-full h-full rounded-[30px] overflow-hidden" style={{ background: bg }}>
+    <div ref={ref} className="relative w-full h-full rounded-[30px] overflow-hidden" style={{ background: bg }} data-theme-keep>
       <div className="absolute left-0 top-0" style={{ width: PHONE_W, height: box.h / scale, transform: `scale(${scale})`, transformOrigin: 'top left' }} data-page-preview-screen>
         <div className="w-full h-full overflow-y-auto overflow-x-hidden" style={{ background: bg }}>{children}</div>
       </div>
