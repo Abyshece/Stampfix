@@ -1,10 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Users, TrendingUp, Award, Calendar, MapPin, Activity as ActivityIcon,
-  ArrowUp, ArrowDown, Minus, Clock, Sparkles,
+  Clock, Sparkles, ShoppingBag, Wallet, Globe, Star, Stamp, RefreshCw,
 } from 'lucide-react';
 import type { ActivityItem, Campaign, Location, UserCard } from '../types';
 import { useTranslation } from 'react-i18next';
+import { getMyInsights, stampChannels, stampsByHour, type InsightsError, type ShopInsights } from '../lib/insights';
+import { computeResults } from '../lib/results';
+import { menuMoney } from '../lib/ordering';
+import {
+  TrendMetric, InsightsSection, SectionSkeleton, StampChannelsCard, RepeatVisitsCard, HourBars,
+  OrdersSection, PageSection, FeedbackSection, localeOf,
+} from './InsightsMore';
 
 type DateRange = 'today' | 'yesterday' | '7d' | '30d' | 'this_month' | 'last_month' | 'custom';
 type LocationFilter = 'all' | string; // location id or 'all'
@@ -14,6 +21,12 @@ interface InsightsPanelProps {
   cards: UserCard[];
   activities: ActivityItem[];
   locations: Location[];
+  /** For the currency of sales. */
+  country?: string | null;
+  /** The Business page is on (guests see it). */
+  pageOn?: boolean;
+  onOpenPage?: () => void;
+  onOpenFeedback?: () => void;
 }
 
 /**
@@ -71,8 +84,8 @@ function resolveRange(
   return { from, to, prevFrom, prevTo, label };
 }
 
-export function InsightsPanel({ campaign, cards, activities, locations }: InsightsPanelProps) {
-  const { t } = useTranslation();
+export function InsightsPanel({ campaign, cards, activities, locations, country = null, pageOn = false, onOpenPage, onOpenFeedback }: InsightsPanelProps) {
+  const { t, i18n } = useTranslation();
   const [range, setRange] = useState<DateRange>('30d');
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo] = useState('');
@@ -103,6 +116,39 @@ export function InsightsPanel({ campaign, cards, activities, locations }: Insigh
     () => resolveRange(range, customFrom, customTo),
     [range, customFrom, customTo],
   );
+
+  // Orders, coupons, feedback and Business page numbers come from the
+  // database (one summary per period). A shop with one branch always asks
+  // for the whole shop: its orders and feedback carry no branch.
+  const activeLocs = locations.filter((l) => !l.archived);
+  const serverLoc = activeLocs.length > 1 && locFilter !== 'all' ? locFilter : null;
+  const [more, setMore] = useState<ShopInsights | null>(null);
+  const [moreErr, setMoreErr] = useState<InsightsError | null>(null);
+  const [moreTick, setMoreTick] = useState(0);
+  const req = useRef(0);
+  // A custom range typed back to front: nothing to ask for.
+  const badRange = Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to < from;
+  useEffect(() => {
+    const id = ++req.current;
+    setMoreErr(null);
+    if (badRange) return;
+    getMyInsights(campaign.id, { from, to, prevFrom, prevTo }, serverLoc)
+      .then((r) => {
+        if (id !== req.current) return;
+        if (r.ok) { setMore(r.data); setMoreErr(null); } else { setMoreErr(r.error); }
+      })
+      .catch(() => { if (id === req.current) setMoreErr('failed'); });
+  }, [campaign.id, from, to, prevFrom, prevTo, serverLoc, moreTick, badRange]);
+  const money = menuMoney(country, i18n.language ?? 'en');
+  const locale = localeOf(i18n.language);
+  const shown = badRange ? null : more;
+  const hasOrders = !!shown?.orders.ever;
+  const hasFeedback = !!shown?.feedback.ever;
+  // The page section shows for every shop (a short note when the page is
+  // off); its tile and jump link only once the page is on or has counts.
+  const pageLive = !!shown && (pageOn || !!shown.page.since);
+  const [busyBy, setBusyBy] = useState<'days' | 'hours'>('days');
+  const jump = (id: string) => document.getElementById(`insights-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   // Set of card IDs matching the chosen offer snapshot. Empty set
   // means "no filter" — checked by `offerFilter === 'all'` below.
@@ -215,13 +261,23 @@ export function InsightsPanel({ campaign, cards, activities, locations }: Insigh
   const totalRewardsClaimed = filteredCards.reduce((acc, c) => acc + c.rewardsRedeemed, 0);
   const completionRate = totalCount > 0 ? (totalRewardsClaimed / totalCount) * 100 : 0;
 
+  // How stamps were given, stamps per hour, and repeat visits (the offer
+  // filter applies; repeat visits look at each member's whole history).
+  const channels = useMemo(() => stampChannels(filtered), [filtered]);
+  const hourly = useMemo(() => stampsByHour(filtered), [filtered]);
+  const repeat = useMemo(() => {
+    const pool = matchingCardIds ? activities.filter((a) => !!a.cardId && matchingCardIds.has(a.cardId)) : activities;
+    return computeResults(pool, from, to, locFilter === 'all' ? null : locFilter);
+  }, [activities, matchingCardIds, from, to, locFilter]);
+  const stampsWord = (n: number) => t('dash.insights.nStamps', { count: n, defaultValue: n === 1 ? '{{count}} stamp' : '{{count}} stamps' });
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl md:text-4xl font-serif-display font-semibold mb-2">{t('dash.insights.title', { defaultValue: 'Insights' })}</h1>
           <p className="text-gray-500 text-sm md:text-base">
-            {t('dash.insights.subMain', { defaultValue: 'How your loyalty program is performing' })}
+            {t('dash.insights.subMain', { defaultValue: 'How your shop is doing' })}
             {locFilter === 'all' ? t('dash.insights.allLocations', { defaultValue: ' across all locations' }) : ` ${t('dash.insights.atLoc', { defaultValue: 'at' })} ${locations.find((l) => l.id === locFilter)?.name ?? t('dash.insights.thisLocation', { defaultValue: 'this location' })}`}
             {offerFilter !== 'all' && ` · ${t('dash.insights.offerLabel', { defaultValue: 'offer' })} "${offerFilter.length > 30 ? offerFilter.slice(0, 28) + '…' : offerFilter}"`}.
           </p>
@@ -291,6 +347,20 @@ export function InsightsPanel({ campaign, cards, activities, locations }: Insigh
         <div className="text-[11px] text-gray-400">
           {t('dash.insights.showingFrom', { defaultValue: 'Showing data from' })} <strong className="text-[#37352F]">{from.toLocaleDateString()}</strong> {t('dash.insights.showingTo', { defaultValue: 'to' })} <strong className="text-[#37352F]">{to.toLocaleDateString()}</strong>
         </div>
+        {(hasOrders || pageLive || hasFeedback) && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t notion-border" data-insights-jump>
+            <span className="text-[11px] text-gray-400 mr-1">{t('dash.insights.jumpTo', { defaultValue: 'Jump to' })}</span>
+            {([
+              ['loyalty', t('dash.insights.loyaltyTitle', { defaultValue: 'Loyalty card' }), true],
+              ['orders', t('dash.insights.ordersTitle', { defaultValue: 'Orders and sales' }), hasOrders],
+              ['page', t('dash.insights.pageTitle', { defaultValue: 'Business page' }), pageLive],
+              ['feedback', t('dash.insights.feedbackTitle', { defaultValue: 'Guest feedback' }), hasFeedback],
+            ] as const).filter(([, , on]) => on).map(([id, lbl]) => (
+              <button key={id} type="button" onClick={() => jump(id)} data-insights-jump-to={id}
+                className="text-xs px-2.5 py-1 rounded-full border notion-border bg-white hover:bg-[#F7F7F5] transition">{lbl}</button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Campaign banner — reminds them of the offer they're running */}
@@ -334,7 +404,38 @@ export function InsightsPanel({ campaign, cards, activities, locations }: Insigh
           icon={<Users className="w-4 h-4" />}
           color="text-purple-600 bg-purple-50"
         />
+        {shown && hasOrders && (
+          <>
+            <TrendMetric label={t('dash.insights.orders', { defaultValue: 'Orders' })} value={shown.orders.count} previousValue={shown.orders.prevCount}
+              icon={<ShoppingBag className="w-4 h-4" />} color="text-orange-600 bg-orange-50" />
+            <TrendMetric label={t('dash.insights.sales', { defaultValue: 'Order sales' })} value={shown.orders.sales} previousValue={shown.orders.prevSales}
+              display={money(shown.orders.sales)} icon={<Wallet className="w-4 h-4" />} color="text-emerald-700 bg-emerald-50" />
+          </>
+        )}
+        {shown && pageLive && (
+          <TrendMetric label={t('dash.insights.pageVisits', { defaultValue: 'Page visits' })} value={shown.page.views} previousValue={shown.page.since && new Date(shown.page.since) <= prevFrom ? shown.page.prevViews : null}
+            icon={<Globe className="w-4 h-4" />} color="text-indigo-600 bg-indigo-50" />
+        )}
+        {shown && hasFeedback && (
+          <TrendMetric label={t('dash.insights.avgRating', { defaultValue: 'Average rating' })} value={shown.feedback.avg ?? 0} previousValue={shown.feedback.avg !== null ? shown.feedback.prevAvg : null}
+            display={shown.feedback.avg !== null ? shown.feedback.avg.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ★' : '-'}
+            hint={t('dash.insights.nRatings', { count: shown.feedback.count, defaultValue: shown.feedback.count === 1 ? '{{count}} rating' : '{{count}} ratings' })}
+            icon={<Star className="w-4 h-4" />} color="text-amber-600 bg-amber-50" />
+        )}
       </div>
+      {!shown && !moreErr && !badRange && <SectionSkeleton />}
+      {moreErr === 'failed' && (
+        <div className="bg-white border notion-border rounded-lg p-4 flex items-center gap-3 text-sm" role="alert" data-insights-error>
+          <span className="flex-1 text-gray-600">{t('dash.insights.moreError', { defaultValue: "Couldn't load your orders, page visits and feedback numbers." })}</span>
+          <button type="button" onClick={() => setMoreTick((n) => n + 1)} className="inline-flex items-center gap-1.5 font-semibold text-[#37352F]">
+            <RefreshCw className="w-4 h-4" />{t('dash.insights.tryAgain', { defaultValue: 'Try again' })}
+          </button>
+        </div>
+      )}
+
+      <InsightsSection id="loyalty" icon={<Stamp className="w-5 h-5" />} tint="#37352F"
+        title={t('dash.insights.loyaltyTitle', { defaultValue: 'Loyalty card' })}
+        sub={t('dash.insights.loyaltySub', { defaultValue: 'Members, stamps, rewards and how often people come back.' })}>
 
       {/* Activity trend chart */}
       <div className="bg-white border notion-border rounded-lg p-6">
@@ -372,14 +473,28 @@ export function InsightsPanel({ campaign, cards, activities, locations }: Insigh
         </div>
 
         <div className="bg-white border notion-border rounded-lg p-6">
-          <div className="mb-4">
-            <h3 className="font-semibold text-lg flex items-center gap-2">
-              <Clock className="w-4 h-4 text-gray-500" /> {t('dash.insights.busyDays', { defaultValue: 'Busy days' })}
-            </h3>
-            <p className="text-xs text-gray-500">{t('dash.insights.busyDaysSub', { defaultValue: 'When customers earn stamps. Useful for staffing.' })}</p>
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-lg flex items-center gap-2">
+                <Clock className="w-4 h-4 text-gray-500" /> {busyBy === 'days' ? t('dash.insights.busyDays', { defaultValue: 'Busy days' }) : t('dash.insights.busyHours', { defaultValue: 'Busy hours' })}
+              </h3>
+              <p className="text-xs text-gray-500">{t('dash.insights.busyDaysSub', { defaultValue: 'When customers earn stamps. Useful for staffing.' })}</p>
+            </div>
+            <div className="inline-flex bg-[#F1F1EF] rounded-lg p-0.5 shrink-0" role="group" aria-label={t('dash.insights.busyBy', { defaultValue: 'Show by' })}>
+              {([['days', t('dash.insights.byDays', { defaultValue: 'Days' })], ['hours', t('dash.insights.byHours', { defaultValue: 'Hours' })]] as const).map(([k, l]) => (
+                <button key={k} type="button" onClick={() => setBusyBy(k)} aria-pressed={busyBy === k} data-insights-busy={k}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${busyBy === k ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`}>{l}</button>
+              ))}
+            </div>
           </div>
-          <DayOfWeekChart counts={dayOfWeek} />
+          {busyBy === 'days' ? <DayOfWeekChart counts={dayOfWeek} /> : <HourBars counts={hourly} color="#37352F" unit={stampsWord} />}
         </div>
+      </div>
+
+      {/* How stamps were given, and repeat visits */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <StampChannelsCard channels={channels} selfServeShop={campaign.stampingMode === 'self_serve'} />
+        <RepeatVisitsCard r={repeat} />
       </div>
 
       {/* Per-location breakdown */}
@@ -412,6 +527,11 @@ export function InsightsPanel({ campaign, cards, activities, locations }: Insigh
           </div>
         )}
       </div>
+      </InsightsSection>
+
+      {shown && hasOrders && <OrdersSection data={shown.orders} from={from} to={to} money={money} branchNote={!!serverLoc} />}
+      {shown && <PageSection data={shown.page} from={from} to={to} pageOn={pageOn} branchNote={locFilter !== 'all'} onOpenPage={onOpenPage} />}
+      {shown && hasFeedback && <FeedbackSection data={shown.feedback} onOpenInbox={onOpenFeedback} />}
     </div>
   );
 }
@@ -443,51 +563,6 @@ function FilterDropdown<T extends string>({
         ))}
       </select>
     </label>
-  );
-}
-
-function TrendMetric({
-  label, value, previousValue, icon, color,
-}: {
-  label: string;
-  value: number;
-  previousValue?: number;
-  icon: React.ReactNode;
-  color: string;
-}) {
-  // Calculate delta if previousValue is provided
-  let trend: 'up' | 'down' | 'flat' | null = null;
-  let pct = 0;
-  if (previousValue !== undefined) {
-    if (previousValue === 0) {
-      trend = value > 0 ? 'up' : 'flat';
-      pct = value > 0 ? 100 : 0;
-    } else {
-      pct = ((value - previousValue) / previousValue) * 100;
-      trend = pct > 2 ? 'up' : pct < -2 ? 'down' : 'flat';
-    }
-  }
-
-  return (
-    <div className="bg-white border notion-border rounded-lg p-4">
-      <div className="flex items-center justify-between mb-2">
-        <div className={`w-8 h-8 rounded-md ${color} flex items-center justify-center`}>
-          {icon}
-        </div>
-        {trend && (
-          <div className={`flex items-center gap-0.5 text-xs font-medium ${
-            trend === 'up' ? 'text-green-600' : trend === 'down' ? 'text-red-600' : 'text-gray-400'
-          }`}>
-            {trend === 'up' ? <ArrowUp className="w-3 h-3" />
-              : trend === 'down' ? <ArrowDown className="w-3 h-3" />
-              : <Minus className="w-3 h-3" />}
-            {Math.abs(pct).toFixed(0)}%
-          </div>
-        )}
-      </div>
-      <div className="text-2xl font-bold mb-0.5">{value.toLocaleString()}</div>
-      <div className="text-xs text-gray-500">{label}</div>
-    </div>
   );
 }
 

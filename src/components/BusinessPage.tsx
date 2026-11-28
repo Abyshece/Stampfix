@@ -11,6 +11,7 @@ import { orderUrl, isTableNumber } from '../lib/ordering';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { StoryRail, StoryViewer, readSeen, writeSeen } from './PageStories';
 import { FeedbackSheet, WifiSheet } from './PageExtras';
+import { pageTapKind, trackPageEvent, type PageTapKind } from '../lib/pageStats';
 
 // The game loads only when a guest opens it.
 const PageGame = lazy(() => import('./PageGame'));
@@ -460,6 +461,25 @@ export function BusinessPage() {
     return () => { live = false; };
   }, [page, user]);
 
+  // The shop's Insights: one visit per page load, and each button once per
+  // visit. Only real guests on a page that is on (not the owner).
+  const counts = !!page && state === 'ready' && !authLoading && page.enabled && page.approved && page.available
+    && !(user && user.id === page.merchantId);
+  const viewSent = useRef(false);
+  const tapsSent = useRef(new Set<PageTapKind>());
+  useEffect(() => {
+    if (!counts || !page || viewSent.current) return;
+    viewSent.current = true;
+    trackPageEvent(page.campaignId, 'view');
+  }, [counts, page]);
+  const onTap = (e: React.MouseEvent) => {
+    if (!counts || !page) return;
+    const kind = pageTapKind(e.target);
+    if (!kind || tapsSent.current.has(kind)) return;
+    tapsSent.current.add(kind);
+    trackPageEvent(page.campaignId, kind);
+  };
+
   if (state === 'loading' || (state === 'ready' && authLoading)) {
     return <Centered><Loader2 className="w-6 h-6 animate-spin text-[#8A8178]" /></Centered>;
   }
@@ -505,7 +525,7 @@ export function BusinessPage() {
     );
   }
   return (
-    <div className="min-h-screen" style={{ background: pageTheme(page.look?.background).bg }}>
+    <div className="min-h-screen" style={{ background: pageTheme(page.look?.background).bg }} onClickCapture={onTap}>
       {isOwner && (!page.approved || !page.available) ? (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center px-4 py-2">
           {t('cust.page.ownerOnly', { defaultValue: 'Only you can see this page until your shop is approved.' })}
