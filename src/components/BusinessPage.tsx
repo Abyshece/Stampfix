@@ -228,7 +228,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
       data-page-theme={page.look?.background ?? 'cream'}>
       <div className="mx-auto w-full max-w-md pb-10">
         {/* The shop's header photo, or a banner in its colour */}
-        <div className={`relative ${page.coverImage ? 'h-40 sm:h-44' : 'h-32 sm:h-36'} sm:rounded-b-[28px] overflow-hidden`} style={{ background: banner }} data-page-banner aria-hidden="true">
+        <div className={`relative ${page.coverImage ? 'h-40 sm:h-44' : 'h-32 sm:h-36'} rounded-b-[28px] overflow-hidden`} style={{ background: banner }} data-page-banner aria-hidden="true">
           {page.coverImage ? (
             <>
               <img src={page.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" data-page-cover />
