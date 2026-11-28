@@ -1631,6 +1631,10 @@ export function MerchantDashboard({
               cards={cards}
               activities={activities}
               locations={locations}
+              country={country ?? null}
+              pageOn={bizPage ? pageIsOn(bizPage) : false}
+              onOpenPage={staffHidden.includes('PAGE') ? undefined : () => openPageSection('profile')}
+              onOpenFeedback={staffHidden.includes('PAGE') ? undefined : () => openPageSection('feedback')}
             />
           ) : (
             <ProFeatureLock
