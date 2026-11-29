@@ -267,7 +267,7 @@ ${SIGN}`,
 
 Something new for {business}: Stampfix now includes a digital menu with table ordering, and coupons, free on every plan.
 
-Guests scan a QR code on their table, order from their phone and pay at the counter as usual. You can also create coupons that show on your menu. You'll find it all under Add-ons in your dashboard.
+Guests scan a QR code on their table, order from their phone and pay at the counter as usual. You can also create coupons that show on your menu. You'll find it all on your Business page in your dashboard, under Menu.
 
 Upload photos of your menu there and we'll add the items for you.
 
@@ -279,7 +279,7 @@ ${SIGN}`,
 
 etwas Neues für {business}: Stampfix enthält jetzt eine digitale Speisekarte mit Bestellung am Tisch und Gutscheine, in jedem Tarif kostenlos.
 
-Gäste scannen einen QR-Code auf ihrem Tisch, bestellen mit dem Handy und bezahlen wie gewohnt an der Theke. Außerdem können Sie Gutscheine erstellen, die auf Ihrer Speisekarte erscheinen. Sie finden alles unter Add-ons in Ihrem Dashboard.
+Gäste scannen einen QR-Code auf ihrem Tisch, bestellen mit dem Handy und bezahlen wie gewohnt an der Theke. Außerdem können Sie Gutscheine erstellen, die auf Ihrer Speisekarte erscheinen. Sie finden alles in Ihrem Dashboard auf Ihrer Geschäftsseite unter „Speisekarte“.
 
 Laden Sie dort Fotos Ihrer Speisekarte hoch, dann tragen wir die Artikel für Sie ein.
 

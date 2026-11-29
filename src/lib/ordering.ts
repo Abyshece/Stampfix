@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
+import { parseLook, pagePhotoUrl, type PageLook } from './businessPage';
 
-// Add-on: digital menu + table ordering (Pro). Guests scan a table QR, order
+// Digital menu + table ordering (part of the Business page). Guests scan a QR code, order
 // from their phone and pay at the counter; the shop works orders in the
 // dashboard (new -> accepted -> ready -> completed, or rejected).
 //
@@ -18,7 +19,7 @@ export interface OrderingSettings {
 
 export interface MenuCategory { id: string; name: string; position: number }
 
-export interface MenuItem {
+export interface MenuItem extends ItemDetails {
   id: string;
   categoryId: string | null;
   name: string;
@@ -26,6 +27,38 @@ export interface MenuItem {
   price: number;
   available: boolean;
   position: number;
+}
+
+// ---- Item details (what guests see next to an item) --------------------------------
+// Stable codes, checked by the database; the labels are translated in the app.
+export type ItemDiet = 'veg' | 'vegan' | 'nonveg';
+export type ItemLabel = 'popular' | 'new' | 'gluten_free' | 'halal';
+export type Allergen = 'gluten' | 'crustaceans' | 'eggs' | 'fish' | 'peanuts' | 'soy' | 'milk' | 'nuts'
+  | 'celery' | 'mustard' | 'sesame' | 'sulphites' | 'lupin' | 'molluscs';
+export const ITEM_DIETS: ItemDiet[] = ['veg', 'vegan', 'nonveg'];
+export const ITEM_LABELS: ItemLabel[] = ['popular', 'new', 'gluten_free', 'halal'];
+/** The 14 allergens EU law asks food businesses to declare. */
+export const ALLERGENS: Allergen[] = ['gluten', 'crustaceans', 'eggs', 'fish', 'peanuts', 'soy', 'milk', 'nuts',
+  'celery', 'mustard', 'sesame', 'sulphites', 'lupin', 'molluscs'];
+export const MAX_SPICE = 3;
+export interface ItemDetails {
+  diet: ItemDiet | null;
+  /** 0 (not spicy) to 3 (hot). */
+  spice: number;
+  labels: ItemLabel[];
+  allergens: Allergen[];
+}
+export const NO_DETAILS: ItemDetails = { diet: null, spice: 0, labels: [], allergens: [] };
+/** Item details from the database or the menu, keeping only codes we know. */
+export function parseDetails(r: { diet?: unknown; spice?: unknown; labels?: unknown; allergens?: unknown }): ItemDetails {
+  const pick = <T extends string>(v: unknown, known: T[]): T[] => (Array.isArray(v) ? known.filter((k) => v.includes(k)) : []);
+  const spice = Math.round(Number(r.spice));
+  return {
+    diet: ITEM_DIETS.includes(r.diet as ItemDiet) ? r.diet as ItemDiet : null,
+    spice: Number.isFinite(spice) ? Math.min(MAX_SPICE, Math.max(0, spice)) : 0,
+    labels: pick(r.labels, ITEM_LABELS),
+    allergens: pick(r.allergens, ALLERGENS),
+  };
 }
 
 export type OrderStatus = 'new' | 'accepted' | 'ready' | 'completed' | 'rejected';
@@ -81,24 +114,35 @@ type CategoryRow = { id: string; name: string; position: number };
 type ItemRow = {
   id: string; category_id: string | null; name: string; description: string | null;
   price: number | string; available: boolean; position: number;
+  diet?: string | null; spice?: number | null; labels?: string[] | null; allergens?: string[] | null;
 };
 const toItem = (r: ItemRow): MenuItem => ({
   id: r.id, categoryId: r.category_id, name: r.name, description: r.description,
-  price: Number(r.price), available: r.available, position: r.position,
+  price: Number(r.price), available: r.available, position: r.position, ...parseDetails(r),
 });
+const ITEM_COLS = 'id, category_id, name, description, price, available, position';
 
-export async function listMenu(campaignId: string): Promise<{ categories: MenuCategory[]; items: MenuItem[] }> {
-  const [cats, items] = await Promise.all([
+/**
+ * The shop's menu. `details` is false while the database doesn't have the
+ * item-details columns yet (then the editor hides those fields).
+ */
+export async function listMenu(campaignId: string): Promise<{ categories: MenuCategory[]; items: MenuItem[]; details: boolean }> {
+  const itemsQuery = (cols: string) => supabase.from('menu_items').select(cols)
+    .eq('campaign_id', campaignId).order('position').order('created_at');
+  const [cats, withDetails] = await Promise.all([
     supabase.from('menu_categories').select('id, name, position').eq('campaign_id', campaignId)
       .order('position').order('created_at'),
-    supabase.from('menu_items').select('id, category_id, name, description, price, available, position')
-      .eq('campaign_id', campaignId).order('position').order('created_at'),
+    itemsQuery(`${ITEM_COLS}, diet, spice, labels, allergens`),
   ]);
   if (cats.error) throw cats.error;
+  let items = withDetails;
+  let details = true;
+  if (items.error && (items.error as { code?: string }).code === '42703') { items = await itemsQuery(ITEM_COLS); details = false; }
   if (items.error) throw items.error;
   return {
     categories: ((cats.data as CategoryRow[] | null) ?? []).map((c) => ({ id: c.id, name: c.name, position: c.position })),
-    items: ((items.data as ItemRow[] | null) ?? []).map(toItem),
+    items: ((items.data as unknown as ItemRow[] | null) ?? []).map(toItem),
+    details,
   };
 }
 
@@ -123,12 +167,16 @@ export async function deleteCategory(id: string): Promise<void> {
 
 export interface ItemInput {
   name: string; description: string | null; price: number; categoryId: string | null; available: boolean;
+  /** Left out while the database doesn't have the details columns yet. */
+  details?: ItemDetails;
 }
+const detailCols = (d: ItemDetails) => ({ diet: d.diet, spice: d.spice, labels: d.labels, allergens: d.allergens });
 
 export async function createItem(campaignId: string, input: ItemInput, position: number): Promise<void> {
   const { error } = await supabase.from('menu_items').insert({
     campaign_id: campaignId, category_id: input.categoryId, name: input.name.trim(),
     description: input.description?.trim() || null, price: input.price, available: input.available, position,
+    ...(input.details ? detailCols(input.details) : {}),
   });
   if (error) throw error;
 }
@@ -141,6 +189,7 @@ export async function updateItem(id: string, patch: Partial<ItemInput> & { posit
   if (patch.categoryId !== undefined) row.category_id = patch.categoryId;
   if (patch.available !== undefined) row.available = patch.available;
   if (patch.position !== undefined) row.position = patch.position;
+  if (patch.details !== undefined) Object.assign(row, detailCols(patch.details));
   const { error } = await supabase.from('menu_items').update(row).eq('id', id);
   if (error) throw error;
 }
@@ -206,11 +255,23 @@ export interface PublicMenu {
   open: boolean;
   note: string | null;
   categories: Array<{ id: string; name: string }>;
-  items: Array<{ id: string; categoryId: string | null; name: string; description: string | null; price: number }>;
+  items: Array<{ id: string; categoryId: string | null; name: string; description: string | null; price: number } & ItemDetails>;
   /** The shop has active coupons, so checkout shows a code field. */
   couponsOn: boolean;
   /** Coupons the shop shows on the menu (working today). */
   coupons: PublicCoupon[];
+  customIcon: string | null;
+  cardColor: string | null;
+  /** The shop's Business page, so the menu looks like it (null: no page yet). */
+  page: PublicMenuPage | null;
+}
+export interface PublicMenuPage {
+  /** Only while the page is on (for the link back to it). */
+  slug: string | null;
+  /** Pro shops' own look; null means the standard look. */
+  look: PageLook | null;
+  coverImage: string | null;
+  avatarImage: string | null;
 }
 
 /** The shop's menu for guests; null when the shop doesn't exist. */
@@ -221,18 +282,31 @@ export async function fetchPublicMenu(campaignId: string): Promise<PublicMenu | 
   const d = data as {
     business_name: string; logo_image: string | null; primary_color: string | null; country: string | null;
     open: boolean; note: string | null; categories: Array<{ id: string; name: string }> | null;
-    items: Array<{ id: string; category_id: string | null; name: string; description: string | null; price: number | string }> | null;
+    items: Array<{ id: string; category_id: string | null; name: string; description: string | null; price: number | string;
+      diet?: unknown; spice?: unknown; labels?: unknown; allergens?: unknown }> | null;
     coupons_on?: boolean; coupons?: Array<{ code: string; title: string | null; kind: CouponKind; value: number | string; min_order: number | string | null; ends_on: string | null }> | null;
+    // Since the menu became part of the Business page (missing before that update).
+    custom_icon?: string | null; card_color?: string | null;
+    page?: { slug?: string | null; look?: unknown; cover_path?: string | null; avatar_path?: string | null } | null;
   };
+  const p = d.page;
   return {
     businessName: d.business_name, logoImage: d.logo_image, primaryColor: d.primary_color, country: d.country,
     open: d.open === true, note: d.note, categories: d.categories ?? [],
-    items: (d.items ?? []).map((i) => ({ id: i.id, categoryId: i.category_id, name: i.name, description: i.description, price: Number(i.price) })),
+    items: (d.items ?? []).map((i) => ({ id: i.id, categoryId: i.category_id, name: i.name, description: i.description, price: Number(i.price), ...parseDetails(i) })),
     couponsOn: d.coupons_on === true,
     coupons: (d.coupons ?? []).map((c) => ({
       code: c.code, title: c.title, kind: c.kind, value: Number(c.value),
       minOrder: c.min_order == null ? null : Number(c.min_order), endsOn: c.ends_on,
     })),
+    customIcon: typeof d.custom_icon === 'string' && d.custom_icon ? d.custom_icon : null,
+    cardColor: typeof d.card_color === 'string' && d.card_color ? d.card_color : null,
+    page: p && typeof p === 'object' ? {
+      slug: typeof p.slug === 'string' && p.slug ? p.slug : null,
+      look: parseLook(p.look),
+      coverImage: typeof p.cover_path === 'string' && p.cover_path ? pagePhotoUrl(p.cover_path) : null,
+      avatarImage: typeof p.avatar_path === 'string' && p.avatar_path ? pagePhotoUrl(p.avatar_path) : null,
+    } : null,
   };
 }
 

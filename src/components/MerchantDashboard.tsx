@@ -4,7 +4,7 @@ import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
 import {
   ScanLine, Settings, Users, ChevronRight, Plus, Palette, Camera, X, Eye, Menu,
   BarChart3, TrendingUp, Award, Upload, History, LogOut, Trash2, Ban, Search, CheckCircle2,
-  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Puzzle, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound } from 'lucide-react';
+  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound } from 'lucide-react';
 import { CampaignsPanel } from './CampaignsPanel';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
@@ -24,7 +24,6 @@ import { ScanRejection } from './ScanRejection';
 import { LocationsPanel } from './LocationsPanel';
 import { MerchantValueCalculator } from './MerchantValueCalculator';
 import { ResultsPanel } from './ResultsPanel';
-import { AddonsPanel } from './AddonsPanel';
 import { BusinessPagePanel, type PageSection } from './BusinessPagePanel';
 import { ThemeSwitch } from './ThemeSwitch';
 import { applyDashTheme, readDashTheme, saveDashTheme, type DashTheme } from '../lib/dashboardTheme';
@@ -91,7 +90,7 @@ interface MerchantDashboardProps {
 // Links & socials and Posters & print moved to the Business page.
 type SettingsSection = 'stamping' | 'general' | 'wallet' | 'locations' | 'staff' | 'billing' | 'account' | 'privacy' | 'danger';
 // 'SHARE' (the former Share & Promote) is only an old name: it opens the Business page's QR codes.
-type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP' | 'ADDONS';
+type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP';
 
 /** Each dashboard tab has a real URL so refresh, back/forward and deep links work. */
 const TAB_PATH: Record<Tab, string> = {
@@ -109,7 +108,6 @@ const TAB_PATH: Record<Tab, string> = {
   SETTINGS: '/settings',
   SHARE: '/business-page/qr',
   HELP: '/help',
-  ADDONS: '/addons',
 };
 const SETTINGS_SECTIONS: SettingsSection[] = ['general', 'wallet', 'stamping', 'locations', 'staff', 'billing', 'account', 'privacy', 'danger'];
 /** Former tabs that now live in Settings: Staff, and Preview Card (the card preview is in Wallet & card). */
@@ -119,12 +117,12 @@ const INSIGHT_TABS: Tab[] = ['ANALYTICS', 'VALUE', 'ACTIVITY'];
 // Pages added recently get a blue "New" pill until the shop opens them once
 // (saved on the account, like Campaigns). These pills stop on 1 Feb 2027.
 const NEW_PILLS_UNTIL = Date.UTC(2027, 1, 1);
-const NEW_PAGE_FLAGS: Partial<Record<Tab, 'page_opened' | 'deals_opened' | 'addons_opened' | 'results_opened'>> = {
-  PAGE: 'page_opened', DEALS: 'deals_opened', ADDONS: 'addons_opened', VALUE: 'results_opened',
+const NEW_PAGE_FLAGS: Partial<Record<Tab, 'page_opened' | 'deals_opened' | 'results_opened'>> = {
+  PAGE: 'page_opened', DEALS: 'deals_opened', VALUE: 'results_opened',
 };
-const PAGE_SECTIONS: PageSection[] = ['profile', 'look', 'stories', 'buttons', 'links', 'qr', 'feedback'];
-/** Old addresses of what is now on the Business page. */
-const PAGE_ALIASES: Record<string, PageSection> = { '/promote': 'qr', '/settings/links': 'links', '/settings/posters': 'qr' };
+const PAGE_SECTIONS: PageSection[] = ['profile', 'look', 'stories', 'buttons', 'menu', 'links', 'qr', 'feedback'];
+/** Old addresses of what is now on the Business page (the menu was under Add-ons). */
+const PAGE_ALIASES: Record<string, PageSection> = { '/promote': 'qr', '/settings/links': 'links', '/settings/posters': 'qr', '/addons': 'menu' };
 function pathToTab(path: string): Tab | null {
   if (PAGE_ALIASES[path] || path === '/business-page' || path.startsWith('/business-page/')) return 'PAGE';
   if (path === '/settings' || path.startsWith('/settings/') || SETTINGS_ALIASES[path]) return 'SETTINGS';
@@ -270,7 +268,6 @@ export function MerchantDashboard({
     const flag = NEW_PAGE_FLAGS[id];
     if (!flag || onboarding[flag] || Date.now() >= NEW_PILLS_UNTIL) return false;
     if (id === 'PAGE' && (onboarding.page_previewed || onboarding.page_qr_downloaded)) return false;
-    if (id === 'ADDONS' && (!orderingKnown || orderingEnabled)) return false;
     return true;
   };
   const activeIsNew = activeTab !== 'OFFERS' && isNewTab(activeTab);
@@ -844,7 +841,6 @@ export function MerchantDashboard({
           // Results is the new part of Insights.
           isNew: insightTabs.includes('VALUE') && isNewTab('VALUE') },
       ] : []),
-      ...([{ id: 'ADDONS', icon: Puzzle, label: t('dash.nav.addons', { defaultValue: 'Add-ons' }) }] as NavItem[]).filter((x) => canSee(x.id)),
     ] as NavItem[] },
   ].filter((g) => g.items.length > 0);
   const bottomItems: NavItem[] = ([
@@ -1017,7 +1013,7 @@ export function MerchantDashboard({
         <div className="hidden md:flex items-center text-sm text-gray-400 mb-6 gap-2">
           <span>{campaign.businessName}</span>
           <ChevronRight className="w-4 h-4" />
-          <span className="text-[#37352F] font-medium capitalize">{t(`dash.tab.${activeTab}`, { defaultValue: activeTab === 'OFFERS' ? 'campaigns' : activeTab === 'VALUE' ? 'results' : activeTab === 'ADDONS' ? 'add-ons' : activeTab === 'PAGE' ? 'business page' : activeTab.toLowerCase() })}</span>
+          <span className="text-[#37352F] font-medium capitalize">{t(`dash.tab.${activeTab}`, { defaultValue: activeTab === 'OFFERS' ? 'campaigns' : activeTab === 'VALUE' ? 'results' : activeTab === 'PAGE' ? 'business page' : activeTab.toLowerCase() })}</span>
         </div>
 
         {/* Insights, Results and Activity: one place, three views. */}
@@ -1679,7 +1675,9 @@ export function MerchantDashboard({
             joinUrlForLocation={joinUrlForLocation}
             stampUrlForLocation={stampUrlForLocation}
             onOpenSettings={openSettingsSection}
-            onOpenAddons={() => handleTabChange('ADDONS')}
+            country={country ?? null}
+            // Menu & table ordering (staff can be kept out of it, saved as 'ADDONS').
+            menu={staffHidden.includes('ADDONS') ? null : { onOrderingChanged: setOrderingEnabled, onOpenOrders: () => handleTabChange('ORDERS') }}
             unreadFeedback={unreadFeedback}
             onFeedbackRead={() => setUnreadFeedback(0)}
           />
@@ -1698,14 +1696,7 @@ export function MerchantDashboard({
         )}
         {activeTab === 'ORDERS' && (
           <OrdersPanel campaignId={campaign.id} country={country ?? null} locations={locations}
-            orderingEnabled={orderingEnabled || !orderingKnown} onOpenAddons={() => handleTabChange('ADDONS')} onNewCount={setNewOrders} />
-        )}
-
-        {activeTab === 'ADDONS' && (
-          <AddonsPanel campaignId={campaign.id} businessName={campaign.businessName} country={country ?? null}
-            locations={locations} pageSlug={bizPage?.slug ?? null}
-            pageOn={bizPage ? pageIsOn(bizPage) : true} onOpenPageQr={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
-            onOrderingChanged={setOrderingEnabled} onOpenOrders={() => handleTabChange('ORDERS')} />
+            orderingEnabled={orderingEnabled || !orderingKnown} onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')} onNewCount={setNewOrders} />
         )}
 
         {activeTab === 'VALUE' && (

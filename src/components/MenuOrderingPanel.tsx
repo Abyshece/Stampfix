@@ -1,227 +1,45 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import {
-  Puzzle, UtensilsCrossed, Check, Loader2, Plus, Pencil, Trash2, ArrowUp, ArrowDown, X, Printer,
-  ExternalLink, ClipboardList, ChevronLeft, ChevronRight, QrCode, BookOpen, FolderPlus,
-  Upload, Clock, FileText, AlertCircle, Ticket, type LucideIcon,
+  Check, Loader2, Plus, Pencil, Trash2, ArrowUp, ArrowDown, X, Printer,
+  ExternalLink, ClipboardList, QrCode, BookOpen, FolderPlus,
+  Upload, Clock, FileText, AlertCircle, Ticket, Flame,
 } from 'lucide-react';
 import type { Location } from '../types';
 import { useToast } from './ToastProvider';
 import { businessPageUrl } from '../lib/businessPage';
 import { inputCls, btnDark, btnLight, iconBtn, parsePrice, ConfirmDialog, Dialog, Switch, ActionMenu } from './addonsUi';
-import { CouponsAddon, TicketPreview, couponState, shopToday } from './CouponsAddon';
+import { CouponsAddon } from './CouponsAddon';
+import { DietMark, dietName, labelName, spiceName, allergenName, allergensLine } from './MenuDetails';
 import {
   getOrderingSettings, saveOrderingSettings, listMenu, createCategory, updateCategory, deleteCategory,
   createItem, updateItem, deleteItem, orderUrl, menuMoney, menuCurrency, isTableNumber, MAX_TABLES,
   listMenuUploads, uploadMenu, menuFileUrls, menuFileType, isPreviewableImage, MENU_UPLOAD_MAX_FILES, MENU_UPLOAD_MAX_BYTES,
-  listCoupons, couponValueLabel,
-  type OrderingSettings, type MenuCategory, type MenuItem, type ItemInput, type MenuUpload, type MenuUploadError,
+  ITEM_DIETS, ITEM_LABELS, ALLERGENS, MAX_SPICE, NO_DETAILS,
+  type OrderingSettings, type MenuCategory, type MenuItem, type ItemInput, type ItemDetails, type MenuUpload, type MenuUploadError,
 } from '../lib/ordering';
 
-type Menu = { categories: MenuCategory[]; items: MenuItem[] };
+type Menu = { categories: MenuCategory[]; items: MenuItem[]; details: boolean };
 
 /**
- * Add-ons (dashboard). The home view lists the add-ons, all free on every
- * plan: a digital menu guests order from by scanning a QR code on their
- * table (setup checklist, Menu and Tables & QR codes tabs), and coupons
- * guests use on that menu.
+ * Menu & table ordering, a step of the Business page (dashboard). Free on
+ * every plan: guests order from the shop's menu (the Business page's QR code
+ * or a table's own code) and pay at the counter. Tabs: the menu, table codes
+ * and coupons for the menu.
  */
-export function AddonsPanel({ campaignId, businessName, country, locations, onOrderingChanged, onOpenOrders, pageSlug, pageOn = true, onOpenPageQr }: {
+export type MenuOrderingTab = 'menu' | 'tables' | 'coupons';
+
+export function MenuOrderingPanel({ campaignId, businessName, country, locations, onOrderingChanged, onOpenOrders, pageSlug, pageOn, onOpenPageQr, startTab = 'menu' }: {
   campaignId: string; businessName: string; country: string | null; locations: Location[];
   onOrderingChanged: (enabled: boolean) => void; onOpenOrders: () => void;
   /** The shop's Business page address; table codes open it (else the order page directly). */
   pageSlug?: string | null;
   /** Whether the Business page is on (its one QR code then leads guests to the menu). */
-  pageOn?: boolean;
+  pageOn: boolean;
   /** Opens the Business page's QR code step. */
   onOpenPageQr?: () => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const money = useMemo(() => menuMoney(country, i18n.language), [country, i18n.language]);
-  const [view, setView] = useState<'home' | 'ordering' | 'coupons'>('home');
-  const [status, setStatus] = useState<{ enabled: boolean; items: number; tables: number; uploads: number } | null>(null);
-  // Coupons: how many there are and how many guests can use today (null until loaded or when it fails).
-  const [couponStatus, setCouponStatus] = useState<{ total: number; live: number } | null>(null);
-
-  useEffect(() => {
-    if (view !== 'home') return;
-    let live = true;
-    Promise.all([getOrderingSettings(campaignId), listMenu(campaignId), listMenuUploads(campaignId).catch(() => [])])
-      .then(([s, m, u]) => { if (live) setStatus({ enabled: s.enabled, items: m.items.length, tables: s.tables.length, uploads: u.length }); })
-      .catch(() => { /* the card still opens; the add-on shows its own error */ });
-    listCoupons(campaignId)
-      .then((list) => {
-        const today = shopToday(country);
-        // Usage limits aren't counted here; the Coupons page shows "Used up".
-        if (live) setCouponStatus({ total: list.length, live: list.filter((c) => couponState(c, 0, today) === 'live').length });
-      })
-      .catch(() => { /* the card shows no status */ });
-    return () => { live = false; };
-  }, [campaignId, country, view]);
-
-  if (view === 'ordering') {
-    return (
-      <OrderingAddon campaignId={campaignId} businessName={businessName} country={country} locations={locations}
-        onBack={() => setView('home')} onOrderingChanged={onOrderingChanged} onOpenOrders={onOpenOrders} pageSlug={pageSlug}
-        pageOn={pageOn} onOpenPageQr={onOpenPageQr} />
-    );
-  }
-  if (view === 'coupons') {
-    return <CouponsAddon campaignId={campaignId} country={country} onBack={() => setView('home')} onOpenMenu={() => setView('ordering')} />;
-  }
-
-  const started = !!status && (status.enabled || status.items > 0 || status.tables > 0 || status.uploads > 0);
-  const couponValue = couponValueLabel({ kind: 'percent', value: 10 }, country, i18n.language);
-  return (
-    <div className="max-w-5xl space-y-6">
-      <header>
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400 mb-2">
-          <Puzzle className="w-4 h-4" /> {t('dash.addons.kicker', { defaultValue: 'Add-ons' })}
-        </div>
-        <h1 className="text-2xl font-semibold text-[#37352F]">{t('dash.addons.title', { defaultValue: 'Add-ons' })}</h1>
-        <p className="text-gray-500 mt-1">{t('dash.addons.sub', { defaultValue: 'Extra tools for your shop, free on every plan.' })}</p>
-      </header>
-
-      <AddonCard
-        icon={UtensilsCrossed}
-        pill={status && (status.enabled ? (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-green-50 text-green-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-600" />{t('dash.addons.statusOn', { defaultValue: 'Taking orders' })}
-          </span>
-        ) : (
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
-            {started ? t('dash.addons.statusOff', { defaultValue: 'Off' }) : t('dash.addons.statusNew', { defaultValue: 'Not set up yet' })}
-          </span>
-        ))}
-        title={t('dash.addons.menuTitle', { defaultValue: 'Digital menu & table ordering' })}
-        desc={t('dash.addons.menuDesc', { defaultValue: 'Put your menu online. Guests scan the QR code on their table, order from their phone and pay at the counter.' })}
-        bullets={[
-          t('dash.addons.menuB1', { defaultValue: 'No app and no sign-up for your guests' }),
-          t('dash.addons.menuB2', { defaultValue: 'Accept orders and mark them ready under Orders' }),
-          t('dash.addons.menuB3', { defaultValue: 'Guests pay at the counter, as usual' }),
-        ]}
-        summary={started && status ? t('dash.addons.summary', { items: status.items, tables: status.tables, defaultValue: 'Menu items: {{items}} · Tables: {{tables}}' }) : null}
-        cta={started ? t('dash.addons.manage', { defaultValue: 'Manage' }) : t('dash.addons.setUp', { defaultValue: 'Set up' })}
-        onOpen={() => setView('ordering')}
-        art={<PhonePreview money={money} />}
-        testId="addon-ordering" />
-
-      <AddonCard
-        icon={Ticket}
-        pill={couponStatus && (couponStatus.live > 0 ? (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-green-50 text-green-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-600" />{t('dash.addons.couponsLive', { count: couponStatus.live, defaultValue: 'Live: {{count}}' })}
-          </span>
-        ) : (
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
-            {couponStatus.total > 0 ? t('dash.addons.couponsNoneLive', { defaultValue: 'None live' }) : t('dash.addons.statusNew', { defaultValue: 'Not set up yet' })}
-          </span>
-        ))}
-        title={t('dash.addons.couponsTitle', { defaultValue: 'Coupons' })}
-        desc={t('dash.addons.couponsDesc', { defaultValue: 'Create discount codes for your digital menu. Guests use them when they order, and you charge the lower total at the counter.' })}
-        bullets={[
-          t('dash.addons.couponsB1', { defaultValue: 'Percent or amount off, with an optional minimum order' }),
-          t('dash.addons.couponsB2', { defaultValue: 'Show a coupon on your menu, or share the code yourself' }),
-          t('dash.addons.couponsB3', { defaultValue: 'Set dates and a usage limit, and see how often it was used' }),
-        ]}
-        summary={couponStatus && couponStatus.total > 0 ? t('dash.addons.couponsSummary', { count: couponStatus.total, defaultValue: 'Coupons: {{count}}' }) : null}
-        cta={couponStatus && couponStatus.total > 0 ? t('dash.addons.manage', { defaultValue: 'Manage' }) : t('dash.addons.setUp', { defaultValue: 'Set up' })}
-        onOpen={() => setView('coupons')}
-        art={<CouponPhonePreview money={money} value={couponValue} />}
-        testId="addon-coupons" />
-    </div>
-  );
-}
-
-/** One add-on in the list: what it does, its status, and a button to open it. */
-function AddonCard({ icon: Icon, pill, title, desc, bullets, summary, cta, onOpen, art, testId }: {
-  icon: LucideIcon; pill: ReactNode; title: string; desc: string; bullets: string[]; summary: string | null;
-  cta: string; onOpen: () => void; art: ReactNode; testId: string;
-}) {
-  return (
-    <section className="rounded-2xl border notion-border bg-white overflow-hidden" data-testid={testId}>
-      <div className="grid md:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="p-5 sm:p-7">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-11 h-11 rounded-xl bg-[#F7F7F5] flex items-center justify-center shrink-0">
-              <Icon className="w-5 h-5 text-[#37352F]" />
-            </div>
-            {pill}
-          </div>
-          <h2 className="text-xl font-semibold text-[#37352F]">{title}</h2>
-          <p className="text-sm text-gray-600 mt-1.5 max-w-prose">{desc}</p>
-          <ul className="mt-4 space-y-2">
-            {bullets.map((b) => (
-              <li key={b} className="flex items-start gap-2 text-sm text-[#37352F]"><Check className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />{b}</li>
-            ))}
-          </ul>
-          {summary && <p className="text-sm text-gray-500 mt-4">{summary}</p>}
-          <button onClick={onOpen} className={`${btnDark} mt-5 px-5 py-2.5`}>
-            {cta}<ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="hidden md:flex items-center justify-center bg-[#F7F7F5] p-6">
-          {art}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** The guest's phone with a coupon applied: what the coupons add-on does. */
-function CouponPhonePreview({ money, value }: { money: (n: number) => string; value: string }) {
-  const { t } = useTranslation();
-  return (
-    <div aria-hidden className="w-[200px] rounded-[26px] border-[6px] border-[#37352F] bg-[#FAF7F2] shadow-xl overflow-hidden" data-theme-keep>
-      <div className="px-3 pt-4 pb-3.5">
-        <TicketPreview compact value={value} code="WELCOME10" applied title={t('dash.coupons.tWelcome', { defaultValue: 'Welcome offer' })} />
-        <div className="mt-3 rounded-lg bg-white px-2.5 py-2 space-y-1 text-[10px]">
-          <div className="flex justify-between text-gray-500"><span>{t('order.subtotal', { defaultValue: 'Subtotal' })}</span><span>{money(9.2)}</span></div>
-          <div className="flex justify-between text-green-700 font-medium"><span>WELCOME10</span><span>−{money(0.92)}</span></div>
-          <div className="flex justify-between font-semibold text-[#37352F] text-[11px] pt-0.5"><span>{t('order.total', { defaultValue: 'Total' })}</span><span>{money(8.28)}</span></div>
-        </div>
-        <div className="mt-2.5 rounded-lg bg-[#37352F] text-white text-[10px] font-semibold text-center py-1.5">
-          {t('order.send', { defaultValue: 'Send order' })} · {money(8.28)}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** A small drawing of the guest's phone, to show what the add-on does. */
-function PhonePreview({ money }: { money: (n: number) => string }) {
-  const { t } = useTranslation();
-  const rows: Array<[string, number]> = [['Cappuccino', 3.9], ['Croissant', 2.8], ['Espresso', 2.5]];
-  return (
-    <div aria-hidden className="w-[180px] rounded-[26px] border-[6px] border-[#37352F] bg-white shadow-xl overflow-hidden" data-theme-keep>
-      <div className="px-3.5 pt-4 pb-3.5">
-        <div className="text-[11px] text-gray-400">{t('dash.addons.printTable', { table: '4', defaultValue: 'Table {{table}}' })}</div>
-        <div className="mt-2.5 space-y-2.5">
-          {rows.map(([name, price]) => (
-            <div key={name} className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-[11px] font-medium text-[#37352F] truncate">{name}</div>
-                <div className="text-[10px] text-gray-500">{money(price)}</div>
-              </div>
-              <span className="w-5 h-5 rounded-full bg-[#37352F] text-white flex items-center justify-center shrink-0"><Plus className="w-3 h-3" /></span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3.5 rounded-lg bg-[#37352F] text-white text-[10px] font-semibold text-center py-1.5">
-          {t('order.send', { defaultValue: 'Send order' })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ---- The add-on itself ---------------------------------------------------------------
-
-function OrderingAddon({ campaignId, businessName, country, locations, onBack, onOrderingChanged, onOpenOrders, pageSlug, pageOn, onOpenPageQr }: {
-  campaignId: string; businessName: string; country: string | null; locations: Location[];
-  onBack: () => void; onOrderingChanged: (enabled: boolean) => void; onOpenOrders: () => void;
-  pageSlug?: string | null; pageOn: boolean; onOpenPageQr?: () => void;
+  startTab?: MenuOrderingTab;
 }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -230,7 +48,7 @@ function OrderingAddon({ campaignId, businessName, country, locations, onBack, o
   const [menu, setMenu] = useState<Menu | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<'menu' | 'tables'>('menu');
+  const [tab, setTab] = useState<MenuOrderingTab>(startTab);
   const [itemDialog, setItemDialog] = useState<{ item?: MenuItem; categoryId: string | null } | null>(null);
   const [uploads, setUploads] = useState<MenuUpload[]>([]);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -266,16 +84,11 @@ function OrderingAddon({ campaignId, businessName, country, locations, onBack, o
     }
   };
 
-  const back = (
-    <button onClick={onBack} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#37352F] mb-4 -ml-1">
-      <ChevronLeft className="w-4 h-4" />{t('dash.addons.back', { defaultValue: 'Add-ons' })}
-    </button>
-  );
   if (loadError) {
-    return <div className="max-w-5xl">{back}<p className="text-sm text-red-600">{t('dash.addons.loadErr', { defaultValue: "Couldn't load your menu. Please refresh the page." })}</p></div>;
+    return <div><p className="text-sm text-red-600">{t('dash.addons.loadErr', { defaultValue: "Couldn't load your menu. Please refresh the page." })}</p></div>;
   }
   if (!settings || !menu) {
-    return <div className="max-w-5xl">{back}<div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>;
   }
 
   const active = locations.filter((l) => !l.archived);
@@ -321,31 +134,18 @@ function OrderingAddon({ campaignId, businessName, country, locations, onBack, o
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
-    <div className="max-w-5xl">
-      {back}
-
-      {/* Title, preview and the main switch */}
-      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-6">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-[#F7F7F5] flex items-center justify-center shrink-0">
-            <UtensilsCrossed className="w-5 h-5 text-[#37352F]" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-semibold text-[#37352F]">{t('dash.addons.menuTitle', { defaultValue: 'Digital menu & table ordering' })}</h1>
-            <p className="text-sm text-gray-500 mt-0.5">{t('dash.addons.detailSub2', { defaultValue: 'Guests scan your QR code, order from their phone and pay at the counter.' })}</p>
-          </div>
+    <div data-menu-ordering>
+      {/* The main switch and the guest's view of the menu */}
+      <div className="flex flex-wrap items-center gap-2 mb-6">
+        <div className={`flex items-center gap-3 rounded-lg border px-3 py-1.5 ${settings.enabled ? 'border-green-200 bg-green-50' : 'notion-border bg-white'}`}
+          title={!settings.enabled && availableCount === 0 ? t('dash.addons.needItems', { defaultValue: 'Add a menu item first' }) : undefined}>
+          <span className="text-sm font-medium text-[#37352F]">{t('dash.addons.takeOrders', { defaultValue: 'Take orders' })}</span>
+          <Switch on={settings.enabled} label={t('dash.addons.takeOrders', { defaultValue: 'Take orders' })}
+            disabled={busy || (!settings.enabled && availableCount === 0)} onChange={() => void toggle()} />
         </div>
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
-          <a href={previewUrl} target="_blank" rel="noreferrer" className={btnLight}>
-            <ExternalLink className="w-4 h-4" />{t('dash.addons.preview', { defaultValue: 'Preview menu' })}
-          </a>
-          <div className={`flex items-center gap-3 rounded-lg border px-3 py-1.5 ${settings.enabled ? 'border-green-200 bg-green-50' : 'notion-border bg-white'}`}
-            title={!settings.enabled && availableCount === 0 ? t('dash.addons.needItems', { defaultValue: 'Add a menu item first' }) : undefined}>
-            <span className="text-sm font-medium text-[#37352F]">{t('dash.addons.takeOrders', { defaultValue: 'Take orders' })}</span>
-            <Switch on={settings.enabled} label={t('dash.addons.takeOrders', { defaultValue: 'Take orders' })}
-              disabled={busy || (!settings.enabled && availableCount === 0)} onChange={() => void toggle()} />
-          </div>
-        </div>
+        <a href={previewUrl} target="_blank" rel="noreferrer" className={btnLight}>
+          <ExternalLink className="w-4 h-4" />{t('dash.addons.preview', { defaultValue: 'Preview menu' })}
+        </a>
       </div>
 
       {/* Guided setup until everything is done, then a short "live" line */}
@@ -405,7 +205,7 @@ function OrderingAddon({ campaignId, businessName, country, locations, onBack, o
           </p>
           {onOpenPageQr && (
             <button type="button" onClick={onOpenPageQr} className={`${btnLight} mt-2.5`} data-open-page-qr>
-              {pageOn ? t('dash.addons.getQr', { defaultValue: 'Get the QR code' }) : t('dash.addons.openPage', { defaultValue: 'Open Business page' })}
+              {t('dash.addons.getQr', { defaultValue: 'Get the QR code' })}
             </button>
           )}
         </div>
@@ -416,13 +216,14 @@ function OrderingAddon({ campaignId, businessName, country, locations, onBack, o
         {([
           ['menu', BookOpen, t('dash.addons.tabMenu', { defaultValue: 'Menu' }), menu.items.length],
           ['tables', QrCode, t('dash.addons.tabTablesOpt', { defaultValue: 'Table codes (optional)' }), settings.tables.length],
+          ['coupons', Ticket, t('dash.coupons.title', { defaultValue: 'Coupons' }), null],
         ] as const).map(([id, Icon, label, n]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`inline-flex items-center gap-2 px-3 py-2.5 -mb-px border-b-2 text-sm font-medium whitespace-nowrap transition ${
               tab === id ? 'border-[#37352F] text-[#37352F]' : 'border-transparent text-gray-500 hover:text-[#37352F]'
             }`}>
             <Icon className="w-4 h-4 hidden sm:block" />{label}
-            <span className={`text-xs tabular-nums px-1.5 rounded-full ${tab === id ? 'bg-[#37352F] text-white' : 'bg-[#F1F1EF] text-gray-500'}`}>{n}</span>
+            {n !== null && <span className={`text-xs tabular-nums px-1.5 rounded-full ${tab === id ? 'bg-[#37352F] text-white' : 'bg-[#F1F1EF] text-gray-500'}`}>{n}</span>}
           </button>
         ))}
       </div>
@@ -432,9 +233,11 @@ function OrderingAddon({ campaignId, businessName, country, locations, onBack, o
           saveSettings={saveSettings} latestUpload={latest} onUpload={() => setUploadOpen(true)}
           onAddItem={(categoryId) => setItemDialog({ categoryId })}
           onEditItem={(item) => setItemDialog({ item, categoryId: item.categoryId })} />
-      ) : (
+      ) : tab === 'tables' ? (
         <TablesTab campaignId={campaignId} businessName={businessName} locations={active} settings={settings}
           busy={busy} onSave={saveSettings} pageSlug={pageSlug} />
+      ) : (
+        <CouponsAddon campaignId={campaignId} country={country} onOpenMenu={() => setTab('menu')} />
       )}
 
       {uploadOpen && (
@@ -448,7 +251,7 @@ function OrderingAddon({ campaignId, businessName, country, locations, onBack, o
 
       {itemDialog && (
         <ItemDialog item={itemDialog.item} categoryId={itemDialog.categoryId} categories={menu.categories}
-          currency={menuCurrency(country)} busy={busy}
+          currency={menuCurrency(country)} busy={busy} withDetails={menu.details}
           onClose={() => setItemDialog(null)}
           onSave={(input) => {
             const editing = itemDialog.item;
@@ -562,12 +365,19 @@ function MenuTab({ menu, settings, money, busy, campaignId, run, saveSettings, l
                     <li key={item.id} className="flex items-center gap-2 sm:gap-3 pl-4 pr-2 py-2.5">
                       <button onClick={() => onEditItem(item)} className="min-w-0 flex-1 text-left group py-0.5">
                         <div className="flex items-center gap-2 min-w-0">
+                          {item.diet && <DietMark diet={item.diet} size={14} />}
                           <span className={`font-medium truncate group-hover:underline ${item.available ? 'text-[#37352F]' : 'text-gray-400'}`}>{item.name}</span>
+                          {item.spice > 0 && <span className="inline-flex text-red-600 shrink-0" title={spiceName(t, item.spice)}>{Array.from({ length: item.spice }, (_, k) => <Flame key={k} className="w-3 h-3" />)}</span>}
                           {!item.available && (
                             <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 shrink-0">{t('dash.addons.soldOut', { defaultValue: 'Sold out' })}</span>
                           )}
                         </div>
                         {item.description && <div className="text-xs text-gray-500 truncate mt-0.5">{item.description}</div>}
+                        {(item.labels.length > 0 || item.allergens.length > 0) && (
+                          <div className="text-[11px] text-gray-400 truncate mt-0.5" data-item-details>
+                            {[...item.labels.map((l) => labelName(t, l)), allergensLine(t, item.allergens)].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
                       </button>
                       <span className={`text-sm font-medium tabular-nums shrink-0 ${item.available ? 'text-[#37352F]' : 'text-gray-400'}`}>{money(item.price)}</span>
                       <Switch size="sm" on={item.available} disabled={busy}
@@ -922,8 +732,10 @@ function TablesTab({ campaignId, businessName, locations, settings, busy, onSave
 
 // ---- Dialogs -----------------------------------------------------------------------------
 
-function ItemDialog({ item, categoryId, categories, currency, busy, onSave, onDelete, onClose }: {
+function ItemDialog({ item, categoryId, categories, currency, busy, withDetails, onSave, onDelete, onClose }: {
   item?: MenuItem; categoryId: string | null; categories: MenuCategory[]; currency: string; busy: boolean;
+  /** False while the database doesn't have the item-details columns yet. */
+  withDetails: boolean;
   onSave: (input: ItemInput) => Promise<boolean>; onDelete?: () => void; onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -932,6 +744,7 @@ function ItemDialog({ item, categoryId, categories, currency, busy, onSave, onDe
   const [description, setDescription] = useState(item?.description ?? '');
   const [cat, setCat] = useState<string | null>(categoryId);
   const [available, setAvailable] = useState(item?.available ?? true);
+  const [details, setDetails] = useState<ItemDetails>(() => (item ? { diet: item.diet, spice: item.spice, labels: item.labels, allergens: item.allergens } : NO_DETAILS));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const p = parsePrice(price);
   const valid = name.trim().length > 0 && !Number.isNaN(p);
@@ -942,7 +755,8 @@ function ItemDialog({ item, categoryId, categories, currency, busy, onSave, onDe
       <form onSubmit={async (e) => {
         e.preventDefault();
         if (!valid || busy) return;
-        const ok = await onSave({ name: name.trim().slice(0, 80), price: p, description: description.trim().slice(0, 300) || null, categoryId: cat, available });
+        const ok = await onSave({ name: name.trim().slice(0, 80), price: p, description: description.trim().slice(0, 300) || null, categoryId: cat, available,
+          ...(withDetails ? { details } : {}) });
         if (ok) onClose();
       }}>
         <div className="px-5 space-y-4">
@@ -983,6 +797,7 @@ function ItemDialog({ item, categoryId, categories, currency, busy, onSave, onDe
             </div>
             <Switch on={available} onChange={() => setAvailable((a) => !a)} label={t('dash.addons.itemAvailable', { defaultValue: 'Available to order' })} />
           </div>
+          {withDetails && <ItemDetailsFields value={details} onChange={setDetails} />}
         </div>
         <div className="flex items-center gap-2 px-5 py-4 mt-5 border-t notion-border">
           {onDelete && (confirmDelete ? (
@@ -1004,6 +819,61 @@ function ItemDialog({ item, categoryId, categories, currency, busy, onSave, onDe
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** Diet, spice, labels and allergens: small details guests see next to the item. All optional. */
+function ItemDetailsFields({ value, onChange }: { value: ItemDetails; onChange: (d: ItemDetails) => void }) {
+  const { t } = useTranslation();
+  const chip = (on: boolean) => `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+    on ? 'bg-[#37352F] border-[#37352F] text-white' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`;
+  const toggle = <T extends string>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  return (
+    <div className="rounded-xl border notion-border p-3.5 space-y-3.5" data-item-details-fields>
+      <div>
+        <div className="text-xs font-medium text-gray-500 mb-1.5">{t('dash.addons.dDiet', { defaultValue: 'Diet' })}</div>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('dash.addons.dDiet', { defaultValue: 'Diet' })}>
+          <button type="button" role="radio" aria-checked={value.diet === null} className={chip(value.diet === null)} onClick={() => onChange({ ...value, diet: null })}>
+            {t('dash.addons.dNone', { defaultValue: 'Not set' })}
+          </button>
+          {ITEM_DIETS.map((d) => (
+            <button key={d} type="button" role="radio" aria-checked={value.diet === d} data-diet-option={d} className={chip(value.diet === d)} onClick={() => onChange({ ...value, diet: d })}>
+              <DietMark diet={d} size={13} />{dietName(t, d)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="text-xs font-medium text-gray-500 mb-1.5">{t('dash.addons.dSpice', { defaultValue: 'Spice level' })}</div>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('dash.addons.dSpice', { defaultValue: 'Spice level' })}>
+          {Array.from({ length: MAX_SPICE + 1 }, (_, n) => (
+            <button key={n} type="button" role="radio" aria-checked={value.spice === n} data-spice-option={n} className={chip(value.spice === n)} onClick={() => onChange({ ...value, spice: n })}>
+              {n > 0 && <span className="inline-flex -space-x-0.5" aria-hidden="true">{Array.from({ length: n }, (_, k) => <Flame key={k} className="w-3 h-3" />)}</span>}
+              {spiceName(t, n)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="text-xs font-medium text-gray-500 mb-1.5">{t('dash.addons.dLabels', { defaultValue: 'Labels' })}</div>
+        <div className="flex flex-wrap gap-1.5">
+          {ITEM_LABELS.map((l) => (
+            <button key={l} type="button" aria-pressed={value.labels.includes(l)} data-label-option={l} className={chip(value.labels.includes(l))}
+              onClick={() => onChange({ ...value, labels: toggle(value.labels, l) })}>{labelName(t, l)}</button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="text-xs font-medium text-gray-500">{t('dash.addons.dAllergens', { defaultValue: 'Contains (allergens)' })}</div>
+        <div className="text-[11px] text-gray-400 mb-1.5">{t('dash.addons.dAllergensHint', { defaultValue: 'Guests see these under the item.' })}</div>
+        <div className="flex flex-wrap gap-1.5">
+          {ALLERGENS.map((a) => (
+            <button key={a} type="button" aria-pressed={value.allergens.includes(a)} data-allergen-option={a} className={chip(value.allergens.includes(a))}
+              onClick={() => onChange({ ...value, allergens: toggle(value.allergens, a) })}>{allergenName(t, a)}</button>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

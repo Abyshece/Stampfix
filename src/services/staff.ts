@@ -20,7 +20,8 @@ export const STAFF_HIDEABLE_SECTIONS: { key: string; label: string }[] = [
   { key: 'STAFF', label: 'Staff' },
   // Kept as 'SHARE' so saved choices still apply: it now hides the Business page.
   { key: 'SHARE', label: 'Business page' },
-  { key: 'ADDONS', label: 'Add-ons' },
+  // Kept as 'ADDONS' so saved choices still apply: the menu moved from Add-ons to the Business page.
+  { key: 'ADDONS', label: 'Menu & table ordering' },
   { key: 'SETTINGS', label: 'Settings' },
   { key: 'HELP', label: 'Get help' },
 ];
