@@ -22,3 +22,6 @@ supabase/.temp/
 *service-account*.json
 *-credentials*.json
 .gcp/
+
+# graphify code map (built at session start)
+graphify-out/
