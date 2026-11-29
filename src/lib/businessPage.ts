@@ -149,7 +149,7 @@ function parseExtras(d: Record<string, unknown>): PageExtras {
   };
 }
 
-function parseLook(d: unknown): PageLook | null {
+export function parseLook(d: unknown): PageLook | null {
   if (!d || typeof d !== 'object') return null;
   const o = d as Record<string, unknown>;
   const accent = typeof o.accent_color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(o.accent_color) ? o.accent_color : null;

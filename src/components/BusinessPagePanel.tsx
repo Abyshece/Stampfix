@@ -25,15 +25,17 @@ import { TableStickerDesigner } from './TableStickerDesigner';
 import { StampStickerCard } from './StampStickerCard';
 import { useStickerDesign } from './stickerShared';
 import { ProLockOverlay } from './ProLockOverlay';
+import { MenuOrderingPanel, type MenuOrderingTab } from './MenuOrderingPanel';
 
 // Business page in the dashboard. One card at the top says whether the page
 // is on (guests who scan see it) or off (guests go straight to sign-up, as
 // before), with the switch. Below, the page is set up in clear steps, one at
 // a time, with a live preview beside it (a Preview button on phones):
-//   1 Basics  2 Look  3 Stories  4 Buttons  5 Links  6 QR code
-// Feedback from guests has its own view.
+//   1 Basics  2 Look  3 Stories  4 Buttons  5 Menu  6 Links  7 QR code
+// The menu (with table ordering, table codes and coupons) is optional and
+// has the full width. Feedback from guests has its own view.
 
-export type PageSection = 'profile' | 'look' | 'stories' | 'buttons' | 'links' | 'qr' | 'feedback';
+export type PageSection = 'profile' | 'look' | 'stories' | 'buttons' | 'menu' | 'links' | 'qr' | 'feedback';
 
 interface Props {
   campaign: Campaign;
@@ -57,7 +59,9 @@ interface Props {
   joinUrlForLocation: (locationId: string | null) => string;
   stampUrlForLocation: (locationId: string | null) => string;
   onOpenSettings: (section: 'general' | 'wallet' | 'stamping') => void;
-  onOpenAddons: () => void;
+  country: string | null;
+  /** Menu & table ordering (null: hidden from this staff member). */
+  menu: { onOrderingChanged: (enabled: boolean) => void; onOpenOrders: () => void } | null;
   /** Feedback guests sent that the owner hasn't seen (for the badge). */
   unreadFeedback: number;
   onFeedbackRead: () => void;
@@ -254,7 +258,7 @@ export function BusinessPagePanel(props: Props) {
   const linksSave = useRef<(() => Promise<boolean>) | null>(null);
 
   const otherLinks = Object.entries(campaign.socialLinks ?? {}).some(([k, v]) => k !== 'googleReview' && typeof v === 'string' && v.trim() !== '');
-  const steps: { id: PageSection; label: string; title: string; desc: string; pro?: boolean; done: boolean }[] = [
+  const steps: { id: PageSection; label: string; title: string; desc: string; pro?: boolean; optional?: boolean; done: boolean }[] = [
     { id: 'profile', label: t('dash.page.sBasics', { defaultValue: 'Basics' }), done: !!page?.about,
       title: t('dash.page.tBasics', { defaultValue: 'Your page address and a hello' }),
       desc: t('dash.page.dBasics', { defaultValue: 'Choose the address in your QR code and say a few words about your shop.' }) },
@@ -271,6 +275,12 @@ export function BusinessPagePanel(props: Props) {
         title: t('dash.page.tButtons', { defaultValue: 'Choose your buttons' }),
         desc: t('dash.page.dButtons', { defaultValue: 'Big buttons under your stamp card. Switch on the ones you want.' }) },
     ] : []),
+    // Optional (shops without a menu skip it), so it doesn't count towards "done".
+    ...(props.menu ? [
+      { id: 'menu' as const, label: t('dash.page.sMenu', { defaultValue: 'Menu' }), optional: true, done: orderingEnabled,
+        title: t('dash.page.tMenu', { defaultValue: 'Menu & table ordering' }),
+        desc: t('dash.page.dMenu', { defaultValue: 'Put your menu online. Guests order from their table and pay at the counter. Ordering works even while your page is off.' }) },
+    ] : []),
     { id: 'links', label: t('dash.page.sLinks', { defaultValue: 'Links' }), pro: true, done: otherLinks,
       title: t('dash.page.tLinks', { defaultValue: 'Add your links' }),
       desc: t('dash.page.dLinks', { defaultValue: 'Your website, Instagram, delivery and more. They also show on the back of your wallet card.' }) },
@@ -281,7 +291,13 @@ export function BusinessPagePanel(props: Props) {
   const mode: 'setup' | 'feedback' = section === 'feedback' ? 'feedback' : 'setup';
   const idx = Math.max(0, steps.findIndex((s) => s.id === section));
   const step = steps[idx];
-  const doneCount = steps.filter((s) => s.done).length;
+  const doneCount = steps.filter((s) => s.done && !s.optional).length;
+  const totalCount = steps.filter((s) => !s.optional).length;
+  // The menu step has the full width (no preview beside it).
+  const wide = step?.id === 'menu';
+  // Which tab the menu step opens on (the QR code step links to its table codes).
+  const [menuTab, setMenuTab] = useState<MenuOrderingTab>('menu');
+  useEffect(() => { if (section !== 'menu') setMenuTab('menu'); }, [section]);
   // Keep the current step's pill in view when the row scrolls (phones).
   useEffect(() => {
     const nav = pillsRef.current;
@@ -434,8 +450,17 @@ export function BusinessPagePanel(props: Props) {
         footer = <StepFooter onBack={back} primary={isPro && canEdit && linksDirty ? saveCont : cont}
           onPrimary={isPro && canEdit && linksDirty ? () => void saveLinks() : next} busy={busy} note={isPro && canEdit && linksDirty ? unsaved : null} />;
         break;
+      case 'menu':
+        body = props.menu && (
+          <MenuOrderingPanel campaignId={campaign.id} businessName={campaign.businessName} country={props.country} locations={locations}
+            onOrderingChanged={props.menu.onOrderingChanged} onOpenOrders={props.menu.onOpenOrders}
+            pageSlug={page.slug} pageOn={on} onOpenPageQr={() => onSection('qr')} startTab={menuTab} />
+        );
+        footer = <StepFooter onBack={back} primary={cont} onPrimary={next} />;
+        break;
       case 'qr':
         body = <ShareStep {...props} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
+          onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined}
           onTurnOn={() => void toggle(true)} />;
         footer = <StepFooter onBack={back} primary={hasSwitch && !on && canEdit ? t('dash.page.turnOn', { defaultValue: 'Switch my page on' }) : undefined}
           onPrimary={() => void toggle(true)} busy={switching} />;
@@ -513,7 +538,7 @@ export function BusinessPagePanel(props: Props) {
                 </button>
               )}
             </div>
-            {mode === 'setup' && <span className="text-xs font-medium text-gray-500" data-page-progress>{t('dash.page.progress', { done: doneCount, total: steps.length, defaultValue: '{{done}} of {{total}} done' })}</span>}
+            {mode === 'setup' && <span className="text-xs font-medium text-gray-500" data-page-progress>{t('dash.page.progress', { done: doneCount, total: totalCount, defaultValue: '{{done}} of {{total}} done' })}</span>}
           </div>
 
           {mode === 'feedback' ? (
@@ -543,26 +568,26 @@ export function BusinessPagePanel(props: Props) {
                 </ol>
               </nav>
 
-              <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
+              <div className={wide ? '' : 'grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start'}>
                 {step && (
                   <StepShell n={idx + 1} total={steps.length} title={step.title} desc={step.desc} pro={step.pro} footer={footer} testId={step.id}>
                     {body}
                   </StepShell>
                 )}
-                <aside className="hidden lg:block lg:sticky lg:top-6 space-y-2">
+                {!wide && <aside className="hidden lg:block lg:sticky lg:top-6 space-y-2">
                   <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gray-400 px-1">
                     <span>{t('dash.page.preview', { defaultValue: 'Preview' })}</span>
                     {hasSwitch && !on && <span className="normal-case tracking-normal font-medium text-gray-400">{t('dash.page.previewOffShort', { defaultValue: 'Guests see it once it is on' })}</span>}
                   </div>
                   {previewPhone}
-                </aside>
+                </aside>}
               </div>
 
               {/* Phones: the preview opens on top. */}
-              <button type="button" onClick={() => setShowPreview(true)} data-preview-open
+              {!wide && <button type="button" onClick={() => setShowPreview(true)} data-preview-open
                 className="lg:hidden fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-[#37352F] text-white px-4 py-3 text-sm font-semibold shadow-lg">
                 <Eye className="w-4 h-4" />{t('dash.page.previewBtn', { defaultValue: 'Preview' })}
-              </button>
+              </button>}
               {showPreview && (
                 <div className="lg:hidden fixed inset-0 z-[90] bg-black/70 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" data-preview-modal
                   onClick={(e) => { if (e.target === e.currentTarget) setShowPreview(false); }}>
@@ -751,8 +776,10 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
 
 /** Last step: the QR code(s), posters, the counter code and the rest. */
 function ShareStep({ campaign, page, pageError, onPageSaved, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation,
-  stampUrlForLocation, onOpenSettings, onOpenAddons, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection }: Props & {
+  stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes }: Props & {
     active: Location[]; pageUrl: string | null; on: boolean; hasSwitch: boolean; switching: boolean; onTurnOn: () => void;
+    /** Opens the table codes in the menu step (not for staff who can't see it). */
+    onOpenTableCodes?: () => void;
   }) {
   const { t } = useTranslation();
   const [codeBusy, setCodeBusy] = useState(false);
@@ -893,7 +920,7 @@ function ShareStep({ campaign, page, pageError, onPageSaved, canEdit, isPro, ord
             <h3 className="font-semibold">{t('dash.page.tablesTitle2', { defaultValue: 'Ordering at tables' })}</h3>
             <p className="text-sm text-gray-500">{t('dash.page.tablesHint2', { defaultValue: 'This same QR code opens your menu. Guests add their table number at checkout. A code for each table is optional.' })}</p>
           </div>
-          <button type="button" className={btnLight} onClick={onOpenAddons}>{t('dash.page.tablesBtn2', { defaultValue: 'Table codes (optional)' })}<ChevronRight className="w-4 h-4" /></button>
+          {onOpenTableCodes && <button type="button" className={btnLight} onClick={onOpenTableCodes}>{t('dash.page.tablesBtn2', { defaultValue: 'Table codes (optional)' })}<ChevronRight className="w-4 h-4" /></button>}
         </div>
       )}
 

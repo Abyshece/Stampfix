@@ -1,26 +1,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Minus, Plus, ShoppingBag, X, Check, ChefHat, BellRing, UtensilsCrossed, Info, ArrowRight, Wallet, Ticket } from 'lucide-react';
+import { Loader2, Minus, Plus, ShoppingBag, X, Check, ChefHat, BellRing, UtensilsCrossed, Info, ArrowRight, Wallet, Ticket, ChevronLeft } from 'lucide-react';
 import {
   fetchPublicMenu, placeOrder, fetchOrderStatus, menuMoney, isTableNumber, checkCoupon, couponDiscount, couponValueLabel, cleanCouponCode,
   type PublicMenu, type GuestOrderStatus, type PlaceOrderError, type PublicCoupon, type CouponProblem,
 } from '../lib/ordering';
 import { getCampaignById } from '../lib/db';
+import { businessPageUrl } from '../lib/businessPage';
+import { PageHeader, pageTheme, pageAccent, pageBanner, type PageTheme } from './BusinessPage';
+import { DietMark, DetailPills, allergensLine } from './MenuDetails';
 import type { Campaign } from '../types';
 
 // Guest page behind a table QR code: /order/<campaignId>?table=4&loc=<locationId>.
 // Pick items, send the order, then follow it (received, preparing, ready).
 // Payment happens at the counter. A banner invites guests to the shop's
 // stamp card (opens the normal sign-up in a new tab, so the order stays).
-// Coupons (add-on): guests tap one shown on the menu or enter a code at
-// checkout; the discount is on the order and staff charge the lower total.
+// Coupons: guests tap one shown on the menu or enter a code at checkout; the
+// discount is on the order and staff charge the lower total.
+// The menu is part of the shop's Business page: same header, colours and
+// headings (the page's look), and a link back to the page while it's on.
 
 const STATUS_POLL_MS = 5000;
 const storeKey = (campaignId: string) => `sf_order_${campaignId}`;
 const hideKey = (campaignId: string) => `sf_loyalty_hide_${campaignId}`;
 
+// Before the menu has loaded (the page's own look follows with it).
 const PAGE_BG = '#FAF7F2';
-const INK = '#2F2A26';
 
 function savedToken(campaignId: string): string | null {
   try { return localStorage.getItem(storeKey(campaignId)); } catch { return null; }
@@ -44,11 +49,42 @@ function lum(color: string | null | undefined): number | null {
 const hexOf = (c: string) => (c.trim().startsWith('#') ? c.trim() : `#${c.trim()}`);
 
 type Accent = { bg: string; ink: string };
-/** The shop's colour for buttons; our warm ink when it's missing or too pale for a button. */
-function accentOf(color: string | null | undefined): Accent {
-  const l = lum(color);
-  if (l === null || l > 200) return { bg: INK, ink: '#FFFFFF' };
-  return { bg: hexOf(color!), ink: l > 150 ? '#1A1A1A' : '#FFFFFF' };
+
+// The page's colours on the menu: the classes below follow the shop's look
+// (cream, white, stone or dark) instead of being fixed light colours.
+const OP_CSS = `
+.op .bg-white{background-color:var(--pg-card)}
+.op .text-gray-300{color:var(--pg-line)}
+.op .text-gray-400{color:var(--pg-faint)}
+.op .text-gray-500,.op .text-gray-600{color:var(--pg-muted)}
+.op .text-gray-700,.op .hover\\:text-gray-800:hover{color:var(--pg-ink)}
+.op .ring-black\\/5{--tw-ring-color:var(--pg-border)}
+.op .ring-black\\/10{--tw-ring-color:var(--pg-border2)}
+.op .focus\\:ring-black\\/20:focus{--tw-ring-color:var(--pg-border3)}
+.op .border-black\\/5{border-color:var(--pg-border)}
+.op .border-black\\/10{border-color:var(--pg-border2)}
+.op .divide-black\\/5>:not([hidden])~:not([hidden]){border-color:var(--pg-border)}
+.op .bg-black\\/10{background-color:var(--pg-border2)}
+.op .bg-black\\/15{background-color:var(--pg-border3)}
+.op .bg-gray-100{background-color:var(--pg-soft)}
+.op-dark .bg-amber-50{background-color:rgba(245,158,11,.14)}
+.op-dark .text-amber-900{color:#FCD34D}
+.op-dark .ring-amber-200\\/60{--tw-ring-color:rgba(245,158,11,.3)}
+.op-dark .bg-green-50{background-color:rgba(34,197,94,.14)}
+.op-dark .ring-green-100{--tw-ring-color:rgba(34,197,94,.3)}
+.op-dark .bg-red-50{background-color:rgba(239,68,68,.14)}
+.op-dark .ring-red-100{--tw-ring-color:rgba(239,68,68,.3)}
+.op-dark .text-green-700{color:#4ADE80}
+.op-dark .text-red-600{color:#F87171}
+.op-sans .font-serif-display{font-family:inherit;font-weight:700;letter-spacing:-0.025em}
+`;
+function themeVars(th: PageTheme): CSSProperties {
+  return {
+    '--pg-bg': th.bg, '--pg-card': th.card, '--pg-ink': th.ink, '--pg-muted': th.muted, '--pg-faint': th.faint, '--pg-line': th.line,
+    '--pg-soft': th.soft, '--pg-border': th.border,
+    '--pg-border2': th.dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.1)',
+    '--pg-border3': th.dark ? 'rgba(255,255,255,0.24)' : 'rgba(0,0,0,0.2)',
+  } as CSSProperties;
 }
 
 /** Banner colours: the shop's poster colour (solid or gradient) or its brand colour, with readable text. */
@@ -117,9 +153,16 @@ export function OrderPage() {
   }, [campaignId]);
 
   const money = useMemo(() => menuMoney(menu?.country ?? null, i18n.language), [menu?.country, i18n.language]);
-  const accent = useMemo(() => accentOf(menu?.primaryColor ?? campaign?.primaryColor), [menu?.primaryColor, campaign?.primaryColor]);
+  // The Business page's look (Pro) and colours, so the menu looks like the page.
+  const look = menu?.page?.look ?? null;
+  const theme = pageTheme(look?.background);
+  const accentColor = look?.accentColor ?? menu?.primaryColor ?? campaign?.primaryColor;
+  const accent = useMemo(() => pageAccent(accentColor, theme.dark), [accentColor, theme.dark]);
+  // Back to the page while it's on (when it's off, the page itself sends guests here).
+  const backHref = menu?.page?.slug ? businessPageUrl(menu.page.slug, { locationId, table: urlTable }, '') : null;
   const lang = i18n.language?.startsWith('de') ? 'de' : 'en';
   const onLang = (l: 'en' | 'de') => void i18n.changeLanguage(l);
+  const shell = { lang, onLang, theme, accent, menu: menu ?? null, table: urlTable, backHref } as const;
   const joinUrl = `/?campaign=${encodeURIComponent(campaignId)}${locationId ? `&location=${encodeURIComponent(locationId)}` : ''}`;
   const hideLoyalty = () => { setLoyaltyHidden(true); try { localStorage.setItem(hideKey(campaignId), '1'); } catch { /* this visit only */ } };
   const couponLabel = (c: { kind: PublicCoupon['kind']; value: number }) => couponValueLabel(c, menu?.country ?? null, i18n.language);
@@ -129,7 +172,7 @@ export function OrderPage() {
 
   if (token) {
     return (
-      <Shell lang={lang} onLang={onLang} title={menu?.businessName} logo={menu?.logoImage}>
+      <Shell {...shell}>
         <OrderStatusView token={token} money={money} accent={accent} banner={banner('after')}
           onOrderMore={() => { saveToken(campaignId, null); setToken(null); setCart({}); loadMenu(); }} />
       </Shell>
@@ -141,7 +184,7 @@ export function OrderPage() {
   }
   if (loadError || menu === null || !menu) {
     return (
-      <Shell lang={lang} onLang={onLang}>
+      <Shell {...shell} menu={null}>
         <div className="text-center py-20 px-6">
           <UtensilsCrossed className="w-10 h-10 text-gray-300 mx-auto mb-3" />
           <p className="font-medium">
@@ -160,8 +203,8 @@ export function OrderPage() {
   const deal: Deal = { coupon, discount: coupon ? couponDiscount(coupon, total) : 0, short: coupon?.minOrder != null && total < coupon.minOrder ? coupon.minOrder - total : 0 };
 
   return (
-    <Shell lang={lang} onLang={onLang} title={menu.businessName} logo={menu.logoImage} table={urlTable}>
-      <MenuView menu={menu} cart={cart} money={money} accent={accent} banner={banner('menu')} deal={deal} couponLabel={couponLabel}
+    <Shell {...shell}>
+      <MenuView menu={menu} cart={cart} money={money} accent={accent} dark={theme.dark} banner={banner('menu')} deal={deal} couponLabel={couponLabel}
         onCoupon={(c) => setCoupon((cur) => (cur?.code === c.code ? null : c))}
         onQty={setQty} onOpenCart={() => setSheet(true)} sheetOpen={sheet} total={total} />
       {sheet && (
@@ -175,30 +218,45 @@ export function OrderPage() {
   );
 }
 
-function Shell({ children, title, logo, table, lang, onLang }: {
-  children: React.ReactNode; title?: string; logo?: string | null; table?: string | null; lang: 'en' | 'de'; onLang: (l: 'en' | 'de') => void;
+function Shell({ children, menu, table, lang, onLang, theme, accent, backHref }: {
+  children: React.ReactNode; menu: PublicMenu | null; table: string | null; lang: 'en' | 'de'; onLang: (l: 'en' | 'de') => void;
+  theme: PageTheme; accent: Accent; backHref: string | null;
 }) {
   const { t } = useTranslation();
+  const look = menu?.page?.look ?? null;
+  const sans = look?.headingStyle === 'sans';
+  const langBtn = (
+    <button onClick={() => onLang(lang === 'de' ? 'en' : 'de')} data-order-lang
+      className="text-xs font-semibold px-3 py-1.5 rounded-full bg-black/35 text-white backdrop-blur-sm shrink-0">
+      {lang === 'de' ? 'EN' : 'DE'}
+    </button>
+  );
   return (
-    <div className="min-h-screen" style={{ background: PAGE_BG, color: INK }}>
+    <div className={`op min-h-screen${theme.dark ? ' op-dark' : ''}${sans ? ' op-sans' : ''}`}
+      style={{ background: theme.bg, color: theme.ink, ...themeVars(theme) }} data-order-theme={look?.background ?? 'cream'}>
+      <style>{OP_CSS}</style>
       <div className="max-w-lg mx-auto">
-        <header className="flex items-start gap-3 px-4 pt-6 pb-1">
-          {logo && /^(https?:|data:image\/)/.test(logo) && (
-            <img src={logo} alt="" className="w-12 h-12 rounded-2xl object-cover bg-white ring-1 ring-black/5 shrink-0" />
-          )}
-          <div className="min-w-0 flex-1">
-            {title && <h1 className="font-serif-display text-[26px] leading-tight font-semibold truncate">{title}</h1>}
-            {table && (
-              <span className="inline-flex items-center gap-1.5 mt-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-white ring-1 ring-black/5 text-gray-600">
-                <UtensilsCrossed className="w-3.5 h-3.5" />{isTableNumber(table) ? t('order.tableN', { table, defaultValue: 'Table {{table}}' }) : table}
-              </span>
-            )}
+        {menu ? (
+          // The same header as the shop's Business page: photo or banner, logo, name and table.
+          <div className="relative">
+            <PageHeader theme={theme} accent={accent} banner={pageBanner(look?.accentColor ?? menu.primaryColor ?? menu.cardColor)}
+              coverImage={menu.page?.coverImage} avatarImage={menu.page?.avatarImage} logoImage={menu.logoImage && /^(https?:|data:image\/)/.test(menu.logoImage) ? menu.logoImage : null}
+              customIcon={menu.customIcon} businessName={menu.businessName}
+              tableLabel={table ? (isTableNumber(table) ? t('order.tableN', { table, defaultValue: 'Table {{table}}' }) : table) : null}
+              headingClass={sans ? 'font-bold tracking-tight' : 'font-serif-display font-semibold'} />
+            <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+              {backHref ? (
+                <a href={backHref} data-order-back
+                  className="inline-flex items-center gap-1 rounded-full pl-2 pr-3 py-1.5 text-xs font-semibold bg-black/35 text-white backdrop-blur-sm min-w-0">
+                  <ChevronLeft className="w-4 h-4 shrink-0" /><span className="truncate">{t('order.toPage', { defaultValue: 'Back to page' })}</span>
+                </a>
+              ) : <span />}
+              {langBtn}
+            </div>
           </div>
-          <button onClick={() => onLang(lang === 'de' ? 'en' : 'de')}
-            className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white ring-1 ring-black/5 text-gray-600 shrink-0 mt-1">
-            {lang === 'de' ? 'EN' : 'DE'}
-          </button>
-        </header>
+        ) : (
+          <header className="flex justify-end px-4 pt-6 pb-1">{langBtn}</header>
+        )}
         {children}
       </div>
     </div>
@@ -297,7 +355,7 @@ function CouponStrip({ coupons, applied, accent, money, label, onToggle }: {
   const { t, i18n } = useTranslation();
   const many = coupons.length > 1;
   return (
-    <div className={`mt-4 ${many ? 'flex gap-3 overflow-x-auto no-scrollbar px-4 scroll-px-4 pb-1 snap-x snap-mandatory' : 'px-4'}`}>
+    <div className={`mt-4 ${many ? 'flex gap-3 overflow-x-auto no-scrollbar px-5 scroll-px-5 pb-1 snap-x snap-mandatory' : 'px-5'}`}>
       {coupons.map((c) => {
         const on = applied?.code === c.code;
         const value = label(c);
@@ -315,8 +373,8 @@ function CouponStrip({ coupons, applied, accent, money, label, onToggle }: {
             </span>
             {/* The tear line, with a notch top and bottom. */}
             <span aria-hidden className="relative w-0 border-l-2 border-dashed border-black/10">
-              <i className="absolute -left-[9px] -top-2 w-4 h-4 rounded-full" style={{ background: PAGE_BG }} />
-              <i className="absolute -left-[9px] -bottom-2 w-4 h-4 rounded-full" style={{ background: PAGE_BG }} />
+              <i className="absolute -left-[9px] -top-2 w-4 h-4 rounded-full" style={{ background: 'var(--pg-bg)' }} />
+              <i className="absolute -left-[9px] -bottom-2 w-4 h-4 rounded-full" style={{ background: 'var(--pg-bg)' }} />
             </span>
             <span className="min-w-0 flex-1 px-4 py-3 flex flex-col justify-center">
               <span className="font-semibold leading-snug line-clamp-2 break-words">{c.title || t('order.cDefaultTitle', { value, defaultValue: '{{value}} off your order' })}</span>
@@ -324,7 +382,7 @@ function CouponStrip({ coupons, applied, accent, money, label, onToggle }: {
               <span className="flex items-center justify-between gap-2 mt-2.5">
                 <span className="font-mono text-[13px] font-bold tracking-wider truncate">{c.code}</span>
                 <span className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold rounded-full px-3 py-1.5"
-                  style={on ? { background: accent.bg, color: accent.ink } : { background: PAGE_BG }}>
+                  style={on ? { background: accent.bg, color: accent.ink } : { background: 'var(--pg-bg)' }}>
                   {on ? <><Check className="w-3.5 h-3.5" />{t('order.cApplied', { defaultValue: 'Applied' })}</> : t('order.cUse', { defaultValue: 'Use coupon' })}
                 </span>
               </span>
@@ -338,8 +396,8 @@ function CouponStrip({ coupons, applied, accent, money, label, onToggle }: {
 
 // ---- Menu -----------------------------------------------------------------------------------
 
-function MenuView({ menu, cart, money, accent, banner, deal, couponLabel, onCoupon, onQty, onOpenCart, sheetOpen, total }: {
-  menu: PublicMenu; cart: Record<string, number>; money: (n: number) => string; accent: Accent; banner: React.ReactNode;
+function MenuView({ menu, cart, money, accent, dark, banner, deal, couponLabel, onCoupon, onQty, onOpenCart, sheetOpen, total }: {
+  menu: PublicMenu; cart: Record<string, number>; money: (n: number) => string; accent: Accent; dark: boolean; banner: React.ReactNode;
   deal: Deal; couponLabel: CouponLabel; onCoupon: (c: PublicCoupon) => void;
   onQty: (id: string, q: number) => void; onOpenCart: () => void; sheetOpen: boolean; total: number;
 }) {
@@ -367,29 +425,29 @@ function MenuView({ menu, cart, money, accent, banner, deal, couponLabel, onCoup
   useEffect(() => {
     const bar = chipBar.current;
     const chip = active ? bar?.querySelector<HTMLElement>(`[data-chip="${active}"]`) : null;
-    if (bar && chip) bar.scrollTo({ left: chip.offsetLeft - 16, behavior: 'smooth' });
+    if (bar && chip) bar.scrollTo({ left: chip.offsetLeft - 20, behavior: 'smooth' });
   }, [active]);
 
   return (
     <>
-      {banner && <div className="px-4 mt-4">{banner}</div>}
+      {banner && <div className="px-5 mt-4">{banner}</div>}
       {menu.open && menu.coupons.length > 0 && (
         <CouponStrip coupons={menu.coupons} applied={deal.coupon} accent={accent} money={money} label={couponLabel} onToggle={onCoupon} />
       )}
       {!menu.open && (
-        <div className="mx-4 mt-4 rounded-2xl bg-amber-50 text-amber-900 ring-1 ring-amber-200/60 px-4 py-3 text-sm">
+        <div className="mx-5 mt-4 rounded-2xl bg-amber-50 text-amber-900 ring-1 ring-amber-200/60 px-4 py-3 text-sm">
           {t('order.closed', { defaultValue: 'The shop isn’t taking orders here right now. Please order at the counter.' })}
         </div>
       )}
       {menu.note && (
-        <div className="mx-4 mt-4 flex gap-2.5 rounded-2xl bg-white ring-1 ring-black/5 px-4 py-3 text-sm">
+        <div className="mx-5 mt-4 flex gap-2.5 rounded-2xl bg-white ring-1 ring-black/5 px-4 py-3 text-sm">
           <Info className="w-4 h-4 mt-0.5 shrink-0 text-gray-400" /><span className="break-words">{menu.note}</span>
         </div>
       )}
 
       {groups.length > 1 && (
-        <nav className="sticky top-0 z-10 mt-4 border-b border-black/5" style={{ background: PAGE_BG }}>
-          <div ref={chipBar} className="flex gap-2 overflow-x-auto no-scrollbar px-4 py-3">
+        <nav className="sticky top-0 z-10 mt-4 border-b border-black/5" style={{ background: 'var(--pg-bg)' }}>
+          <div ref={chipBar} className="flex gap-2 overflow-x-auto no-scrollbar px-5 py-3">
             {groups.map((g) => {
               const on = active === g.id;
               return (
@@ -408,7 +466,7 @@ function MenuView({ menu, cart, money, accent, banner, deal, couponLabel, onCoup
       {groups.length === 0 ? (
         <p className="text-center text-gray-400 py-16 px-6">{t('order.empty', { defaultValue: 'The menu is empty right now.' })}</p>
       ) : (
-        <div className="px-4 pb-36">
+        <div className="px-5 pb-36">
           {groups.map((g) => (
             <section key={g.id} id={`cat-${g.id}`} className="pt-6 scroll-mt-16">
               <h2 className="font-serif-display text-xl font-semibold mb-3">{g.name}</h2>
@@ -418,9 +476,14 @@ function MenuView({ menu, cart, money, accent, banner, deal, couponLabel, onCoup
                   return (
                     <div key={item.id} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/5 transition-shadow"
                       style={q > 0 ? { boxShadow: `0 0 0 2px ${accent.bg}` } : undefined}>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-semibold break-words leading-snug">{item.name}</div>
-                        {item.description && <div className="text-sm text-gray-500 mt-0.5 break-words line-clamp-2">{item.description}</div>}
+                      <div className="min-w-0 flex-1" data-menu-item={item.id}>
+                        <div className="flex items-start gap-2">
+                          {item.diet && <span className="mt-[3px]"><DietMark diet={item.diet} /></span>}
+                          <div className="font-semibold break-words leading-snug min-w-0">{item.name}</div>
+                        </div>
+                        {(item.labels.length > 0 || item.spice > 0 || item.diet) && <div className="mt-1.5"><DetailPills d={item} dark={dark} /></div>}
+                        {item.description && <div className="text-sm text-gray-500 mt-1 break-words line-clamp-2">{item.description}</div>}
+                        {item.allergens.length > 0 && <div className="text-xs text-gray-400 mt-1 break-words" data-item-allergens>{allergensLine(t, item.allergens)}</div>}
                         <div className="text-[15px] font-semibold mt-1.5 tabular-nums">{money(item.price)}</div>
                       </div>
                       {menu.open && (q === 0 ? (
@@ -440,7 +503,7 @@ function MenuView({ menu, cart, money, accent, banner, deal, couponLabel, onCoup
       )}
 
       {menu.open && count > 0 && !sheetOpen && (
-        <div className="fixed bottom-0 inset-x-0 px-4 pb-4 pt-8 pointer-events-none" style={{ background: `linear-gradient(to top, ${PAGE_BG} 55%, ${PAGE_BG}00)` }}>
+        <div className="fixed bottom-0 inset-x-0 px-4 pb-4 pt-8 pointer-events-none" style={{ background: 'linear-gradient(to top, var(--pg-bg) 55%, transparent)' }}>
           <button onClick={onOpenCart}
             className="pointer-events-auto w-full max-w-lg mx-auto flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 shadow-lg shadow-black/15 active:scale-[0.99] transition"
             style={{ background: accent.bg, color: accent.ink }}>
@@ -473,7 +536,7 @@ function MenuView({ menu, cart, money, accent, banner, deal, couponLabel, onCoup
 function Stepper({ value, accent, onChange }: { value: number; accent: Accent; onChange: (n: number) => void }) {
   const { t } = useTranslation();
   return (
-    <div className="shrink-0 flex items-center gap-1.5 rounded-full p-1" style={{ background: PAGE_BG }}>
+    <div className="shrink-0 flex items-center gap-1.5 rounded-full p-1" style={{ background: 'var(--pg-bg)' }}>
       <button onClick={() => onChange(value - 1)} aria-label={t('order.less', { defaultValue: 'One less' })}
         className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm ring-1 ring-black/5"><Minus className="w-4 h-4" /></button>
       <span className="w-6 text-center font-semibold tabular-nums">{value}</span>
@@ -573,8 +636,8 @@ function CheckoutSheet({ menu, lines, total, money, accent, urlTable, campaignId
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={() => !sending && onClose()} />
-      <div className="relative rounded-t-[28px] max-h-[92vh] overflow-y-auto w-full max-w-lg mx-auto pb-safe" style={{ background: PAGE_BG, color: INK }}>
-        <div className="sticky top-0 z-10 px-5 pt-3 pb-3" style={{ background: PAGE_BG }}>
+      <div className="relative rounded-t-[28px] max-h-[92vh] overflow-y-auto w-full max-w-lg mx-auto pb-safe" style={{ background: 'var(--pg-bg)', color: 'var(--pg-ink)' }}>
+        <div className="sticky top-0 z-10 px-5 pt-3 pb-3" style={{ background: 'var(--pg-bg)' }}>
           <div className="w-10 h-1 rounded-full bg-black/15 mx-auto mb-3" />
           <div className="flex items-center justify-between">
             <h2 className="font-serif-display text-xl font-semibold">{t('order.yourOrder', { defaultValue: 'Your order' })}</h2>
@@ -736,7 +799,7 @@ function OrderStatusView({ token, money, accent, banner, onOrderMore }: {
   const tone = st.status === 'rejected' ? 'bg-red-50 ring-red-100' : st.status === 'ready' ? 'bg-green-50 ring-green-100' : 'bg-white ring-black/5';
 
   return (
-    <div className="px-4 py-5 pb-12 space-y-4">
+    <div className="px-5 py-5 pb-12 space-y-4">
       <div className={`rounded-[28px] p-6 text-center ring-1 ${tone}`}>
         <div className="text-xs font-bold uppercase tracking-[0.14em] text-gray-500">{t('order.yourNumber', { defaultValue: 'Your order number' })}</div>
         <div className="text-7xl font-extrabold tracking-tight mt-1 tabular-nums">#{st.number}</div>

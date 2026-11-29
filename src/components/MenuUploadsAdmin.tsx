@@ -6,7 +6,7 @@ import {
 } from '../lib/ordering';
 
 /**
- * Admin > Menus. Shops upload photos or a PDF of their menu (Add-ons > Upload
+ * Admin > Menus. Shops upload photos or a PDF of their menu (Business page > Menu > Upload
  * menu); we add the items for them, then mark the upload done. "Ask for new
  * photos" sends a short note the shop sees in its dashboard.
  */

@@ -112,7 +112,7 @@ export function pageTargets(page: PublicBusinessPage, opts: { locationId?: strin
   const stamp = (locationId: string) =>
     `/stamp?campaign=${encodeURIComponent(page.campaignId)}&location=${encodeURIComponent(locationId)}&via=page`
     + (opts.here ? `&back=${encodeURIComponent(opts.here)}` : '');
-  // Same as the table codes in Add-ons: the branch only for shops with several.
+  // Same as the table codes in the menu step: the branch only for shops with several.
   const order = page.orderingOpen ? orderUrl(page.campaignId, opts.table || null, page.locations.length > 1 ? loc?.id ?? null : null, '') : null;
   return { loc, join, stamp, order };
 }
@@ -127,6 +127,62 @@ interface ViewProps {
   preview?: boolean;
   /** This address with its query, so the stamp page can come back here. */
   here?: string;
+}
+
+/**
+ * The top of the page: the header photo (or a banner in the shop's colour),
+ * the logo tile, the shop's name and the table. The menu uses it too, so the
+ * two look like one place. `children` go under the name (branch, about).
+ */
+export function PageHeader({ theme, accent, banner, coverImage, avatarImage, logoImage, customIcon, businessName, tableLabel, headingClass, children }: {
+  theme: PageTheme; accent: { bg: string; ink: string }; banner: string; coverImage: string | null | undefined;
+  avatarImage: string | null | undefined; logoImage: string | null; customIcon: string | null; businessName: string;
+  tableLabel: string | null; headingClass: string; children?: ReactNode;
+}) {
+  const chip: CSSProperties = { background: `${TINT.order}${theme.dark ? '2E' : '1A'}`, color: TINT.order };
+  return (
+    <>
+      {/* The shop's header photo, or a banner in its colour */}
+      <div className={`relative ${coverImage ? 'h-40 sm:h-44' : 'h-32 sm:h-36'} rounded-b-[28px] overflow-hidden`} style={{ background: banner }} data-page-banner aria-hidden="true">
+        {coverImage ? (
+          <>
+            <img src={coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" data-page-cover />
+            <span className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/20 to-transparent" />
+          </>
+        ) : (
+          <>
+            <span className="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-white/10" />
+            <span className="absolute right-8 -top-10 w-28 h-28 rounded-full bg-white/10" />
+          </>
+        )}
+      </div>
+
+      <div className="px-5">
+        <header className="relative -mt-11" data-page-header>
+          <div className="flex items-end justify-between gap-3">
+            <div className="w-[84px] h-[84px] rounded-[24px] overflow-hidden flex items-center justify-center text-4xl shadow-lg"
+              style={{ background: avatarImage || logoImage || customIcon ? (theme.dark ? theme.card : '#FFFFFF') : accent.bg, color: accent.ink, boxShadow: `0 0 0 4px ${theme.bg}, 0 10px 24px -8px rgba(0,0,0,0.25)` }}
+              data-page-logo>
+              {avatarImage
+                ? <img src={avatarImage} alt="" className="w-full h-full object-cover" data-page-avatar />
+                : logoImage
+                ? <img src={logoImage} alt="" className="w-full h-full object-contain p-2.5" />
+                : customIcon
+                  ? <span aria-hidden="true">{customIcon}</span>
+                  : <span className="text-2xl font-bold tracking-tight" aria-hidden="true">{initialsOf(businessName)}</span>}
+            </div>
+            {tableLabel && (
+              <span className="mb-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold" style={chip} data-page-table>
+                <UtensilsCrossed className="w-3.5 h-3.5" />{tableLabel}
+              </span>
+            )}
+          </div>
+          <h1 className={`mt-3 text-[26px] leading-tight break-words ${headingClass}`} data-page-name>{businessName}</h1>
+          {children}
+        </header>
+      </div>
+    </>
+  );
 }
 
 /** The page itself; used by the live page and the dashboard preview. */
@@ -227,48 +283,15 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
     <div className="min-h-full w-full" style={{ background: theme.bg, color: theme.ink, ...vars }} data-business-page={page.slug}
       data-page-theme={page.look?.background ?? 'cream'}>
       <div className="mx-auto w-full max-w-md pb-10">
-        {/* The shop's header photo, or a banner in its colour */}
-        <div className={`relative ${page.coverImage ? 'h-40 sm:h-44' : 'h-32 sm:h-36'} rounded-b-[28px] overflow-hidden`} style={{ background: banner }} data-page-banner aria-hidden="true">
-          {page.coverImage ? (
-            <>
-              <img src={page.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover" data-page-cover />
-              <span className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/20 to-transparent" />
-            </>
-          ) : (
-            <>
-              <span className="absolute -left-10 -bottom-16 w-48 h-48 rounded-full bg-white/10" />
-              <span className="absolute right-8 -top-10 w-28 h-28 rounded-full bg-white/10" />
-            </>
+        <PageHeader theme={theme} accent={accent} banner={banner} coverImage={page.coverImage} avatarImage={page.avatarImage}
+          logoImage={page.logoImage} customIcon={page.customIcon} businessName={page.businessName} tableLabel={tableLabel} headingClass={headingClass}>
+          {loc && page.locations.length > 1 && (
+            <p className="mt-1 inline-flex items-center gap-1 text-sm" style={{ color: theme.muted }}><MapPin className="w-3.5 h-3.5" />{loc.name}</p>
           )}
-        </div>
+          {page.about && <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line break-words" style={{ color: theme.muted }} data-page-about>{page.about}</p>}
+        </PageHeader>
 
         <div className="px-5">
-          <header className="relative -mt-11" data-page-header>
-            <div className="flex items-end justify-between gap-3">
-              <div className="w-[84px] h-[84px] rounded-[24px] overflow-hidden flex items-center justify-center text-4xl shadow-lg"
-                style={{ background: page.avatarImage || page.logoImage || page.customIcon ? (theme.dark ? theme.card : '#FFFFFF') : accent.bg, color: accent.ink, boxShadow: `0 0 0 4px ${theme.bg}, 0 10px 24px -8px rgba(0,0,0,0.25)` }}
-                data-page-logo>
-                {page.avatarImage
-                  ? <img src={page.avatarImage} alt="" className="w-full h-full object-cover" data-page-avatar />
-                  : page.logoImage
-                  ? <img src={page.logoImage} alt="" className="w-full h-full object-contain p-2.5" />
-                  : page.customIcon
-                    ? <span aria-hidden="true">{page.customIcon}</span>
-                    : <span className="text-2xl font-bold tracking-tight" aria-hidden="true">{initialsOf(page.businessName)}</span>}
-              </div>
-              {tableLabel && (
-                <span className="mb-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold" style={chip(TINT.order)} data-page-table>
-                  <UtensilsCrossed className="w-3.5 h-3.5" />{tableLabel}
-                </span>
-              )}
-            </div>
-            <h1 className={`mt-3 text-[26px] leading-tight break-words ${headingClass}`} data-page-name>{page.businessName}</h1>
-            {loc && page.locations.length > 1 && (
-              <p className="mt-1 inline-flex items-center gap-1 text-sm" style={{ color: theme.muted }}><MapPin className="w-3.5 h-3.5" />{loc.name}</p>
-            )}
-            {page.about && <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line break-words" style={{ color: theme.muted }} data-page-about>{page.about}</p>}
-          </header>
-
           <div className="mt-5 space-y-4">
             {page.stories.length > 0 && (
               <StoryRail stories={page.stories} seen={seen} ring={STORY_RING} seenRing={theme.seen} bg={theme.bg} text={theme.muted}

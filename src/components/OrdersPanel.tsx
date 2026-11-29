@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, Loader2, Check, X, ChefHat, BellRing, ChevronDown, Puzzle, Ticket } from 'lucide-react';
+import { ClipboardList, Loader2, Check, X, ChefHat, BellRing, ChevronDown, UtensilsCrossed, Ticket } from 'lucide-react';
 import type { Location } from '../types';
 import { useToast } from './ToastProvider';
 import { listOrders, setOrderStatus, menuMoney, isTableNumber, type Order, type OrderStatus } from '../lib/ordering';
@@ -30,9 +30,10 @@ function beep() {
  * Orders (dashboard): table orders from the digital menu, live. New orders are
  * accepted or rejected, then marked ready, then collected.
  */
-export function OrdersPanel({ campaignId, country, locations, orderingEnabled, onOpenAddons, onNewCount }: {
+export function OrdersPanel({ campaignId, country, locations, orderingEnabled, onOpenMenu, onNewCount }: {
   campaignId: string; country: string | null; locations: Location[]; orderingEnabled: boolean;
-  onOpenAddons: () => void; onNewCount: (n: number) => void;
+  /** Opens the Business page's menu step (not for staff who can't see it). */
+  onOpenMenu?: () => void; onNewCount: (n: number) => void;
 }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -184,7 +185,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
       {!orderingEnabled && (
         <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap rounded-xl bg-amber-50 text-amber-900 px-4 py-3 mb-6 text-sm">
           <span>{t('dash.orders.offNotice', { defaultValue: 'Table ordering is switched off, so guests can’t send new orders.' })}</span>
-          <button onClick={onOpenAddons} className="inline-flex items-center gap-1.5 font-medium hover:underline"><Puzzle className="w-4 h-4" />{t('dash.orders.openAddons', { defaultValue: 'Open Add-ons' })}</button>
+          {onOpenMenu && <button onClick={onOpenMenu} className="inline-flex items-center gap-1.5 font-medium hover:underline"><UtensilsCrossed className="w-4 h-4" />{t('dash.orders.openMenu', { defaultValue: 'Open your menu' })}</button>}
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Ticket, Plus, Pencil, Trash2, Copy, ChevronLeft, Loader2, RefreshCw, UtensilsCrossed, Wallet, Smartphone, Info,
+  Ticket, Plus, Pencil, Trash2, Copy, Loader2, RefreshCw, UtensilsCrossed, Wallet, Smartphone, Info,
 } from 'lucide-react';
 import { useToast } from './ToastProvider';
 import { inputCls, btnDark, btnLight, parsePrice, ConfirmDialog, Dialog, Switch, ActionMenu } from './addonsUi';
@@ -44,8 +44,9 @@ export function couponState(c: Pick<Coupon, 'active' | 'startsOn' | 'endsOn' | '
   return 'live';
 }
 
-export function CouponsAddon({ campaignId, country, onBack, onOpenMenu }: {
-  campaignId: string; country: string | null; onBack: () => void; onOpenMenu: () => void;
+/** Coupons, a tab of the Business page's "Menu & table ordering" step. */
+export function CouponsAddon({ campaignId, country, onOpenMenu }: {
+  campaignId: string; country: string | null; onOpenMenu: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -121,16 +122,11 @@ export function CouponsAddon({ campaignId, country, onBack, onOpenMenu }: {
       .catch(() => toast.error(t('dash.coupons.copyErr', { defaultValue: "Couldn't copy. Please copy the code by hand." })));
   };
 
-  const back = (
-    <button onClick={onBack} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#37352F] mb-4 -ml-1">
-      <ChevronLeft className="w-4 h-4" />{t('dash.addons.back', { defaultValue: 'Add-ons' })}
-    </button>
-  );
   if (loadError) {
-    return <div className="max-w-5xl">{back}<p className="text-sm text-red-600">{t('dash.coupons.loadErr', { defaultValue: "Couldn't load your coupons. Please refresh the page." })}</p></div>;
+    return <div><p className="text-sm text-red-600">{t('dash.coupons.loadErr', { defaultValue: "Couldn't load your coupons. Please refresh the page." })}</p></div>;
   }
   if (!coupons) {
-    return <div className="max-w-5xl">{back}<div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>;
   }
 
   const templates: Array<{ key: string; name: string; hint: string; draft: Partial<CouponInput> }> = [
@@ -155,19 +151,9 @@ export function CouponsAddon({ campaignId, country, onBack, onOpenMenu }: {
   ];
 
   return (
-    <div className="max-w-5xl">
-      {back}
-
+    <div data-coupons-tab>
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-[#F7F7F5] flex items-center justify-center shrink-0">
-            <Ticket className="w-5 h-5 text-[#37352F]" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-semibold text-[#37352F]">{t('dash.coupons.title', { defaultValue: 'Coupons' })}</h1>
-            <p className="text-sm text-gray-500 mt-0.5">{t('dash.coupons.sub', { defaultValue: 'Discount codes your guests use when they order from your digital menu.' })}</p>
-          </div>
-        </div>
+        <p className="text-sm text-gray-500 min-w-0">{t('dash.coupons.sub', { defaultValue: 'Discount codes your guests use when they order from your digital menu.' })}</p>
         {coupons.length > 0 && (
           <button onClick={() => setDialog({})} className={`${btnDark} self-start shrink-0`}>
             <Plus className="w-4 h-4" />{t('dash.coupons.new', { defaultValue: 'New coupon' })}
