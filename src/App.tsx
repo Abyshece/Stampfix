@@ -50,7 +50,7 @@ captureReferralFromUrl();
 type View = 'landing' | 'merchant';
 
 /** Merchant dashboard pages that open the merchant flow on a deep link / refresh. */
-const MERCHANT_PATHS = ['/scan', '/orders', '/business-page', '/addons', '/customers', '/activity', '/insights', '/campaigns', '/offers', '/my-deals', '/payback', '/staff', '/preview-card', '/settings', '/promote', '/help'];
+const MERCHANT_PATHS = ['/scan', '/orders', '/business-page', '/addons', '/customers', '/activity', '/insights', '/campaigns', '/offers', '/my-deals', '/payback', '/staff', '/preview-card', '/settings', '/promote', '/help', '/guide'];
 
 const DEFAULT_TITLE = 'Stampfix | All-in-one Marketing and Retention for Local Businesses';
 const PAGE_TITLES: Record<string, string> = {

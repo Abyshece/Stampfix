@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
 import {
   ScanLine, Settings, Users, ChevronRight, Plus, Palette, Camera, X, Eye, Menu,
   BarChart3, TrendingUp, Award, Upload, History, LogOut, Trash2, Ban, Search, CheckCircle2,
-  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound } from 'lucide-react';
+  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound, BookOpen, Loader2 } from 'lucide-react';
 import { CampaignsPanel } from './CampaignsPanel';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
@@ -50,6 +50,9 @@ import { DownloadMyDataButton } from './DownloadMyDataButton';
 import { InsightsPanel } from './InsightsPanel';
 import { RevealableEmail } from './RevealableEmail';
 import { GetHelpPanel } from './GetHelpPanel';
+import { SetupTour, SetupTourPill, type TourTarget } from './SetupTour';
+// The Guide is long text: loaded when it is opened.
+const GuidePanel = lazy(() => import('./GuidePanel').then((m) => ({ default: m.GuidePanel })));
 import { useToast } from './ToastProvider';
 import { supabase } from '../lib/supabase';
 import { buildPosterHtml, type PosterSize } from '../services/posterGenerator';
@@ -90,7 +93,7 @@ interface MerchantDashboardProps {
 // Links & socials and Posters & print moved to the Business page.
 type SettingsSection = 'stamping' | 'general' | 'wallet' | 'locations' | 'staff' | 'billing' | 'account' | 'privacy' | 'danger';
 // 'SHARE' (the former Share & Promote) is only an old name: it opens the Business page's QR codes.
-type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP';
+type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP' | 'GUIDE';
 
 /** Each dashboard tab has a real URL so refresh, back/forward and deep links work. */
 const TAB_PATH: Record<Tab, string> = {
@@ -108,6 +111,7 @@ const TAB_PATH: Record<Tab, string> = {
   SETTINGS: '/settings',
   SHARE: '/business-page/qr',
   HELP: '/help',
+  GUIDE: '/guide',
 };
 const SETTINGS_SECTIONS: SettingsSection[] = ['general', 'wallet', 'stamping', 'locations', 'staff', 'billing', 'account', 'privacy', 'danger'];
 /** Former tabs that now live in Settings: Staff, and Preview Card (the card preview is in Wallet & card). */
@@ -420,6 +424,35 @@ export function MerchantDashboard({
     window.history.pushState({}, '', `/settings/${sec}`);
     setShowMobileMoreMenu(false);
   };
+  /** A page named by the Guide or the setup steps. */
+  const openTarget = (to: TourTarget) => {
+    if ('page' in to) openPageSection(to.page);
+    else if ('settings' in to) openSettingsSection(to.settings);
+    else handleTabChange(to.tab);
+  };
+
+  // Setup steps: shown once to the owner, on a new shop's first sign-in (and
+  // to shops from before, once). "Do it now" opens the page and leaves a
+  // "Continue setup" button; the Guide opens them again.
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(() => onboarding.setup_tour_step ?? 0);
+  const [tourParked, setTourParked] = useState(false);
+  useEffect(() => {
+    if (!activeStaff && !onboarding.setup_tour_done && onboarding.setup_tour_step === undefined) setTourOpen(true);
+  }, [activeStaff, onboarding.setup_tour_done, onboarding.setup_tour_step]);
+  const tourGo = (to: TourTarget, step: number) => {
+    setTourOpen(false);
+    setTourStep(step);
+    setTourParked(true);
+    if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_step: step });
+    openTarget(to);
+  };
+  const tourClose = () => {
+    setTourOpen(false);
+    setTourParked(false);
+    if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_done: true });
+  };
+  const showTour = () => { setTourStep(0); setTourOpen(true); };
 
   /** Shows the outcome of a stamp / redeem in the scan banner (and, for a
    *  success, the celebration). Nothing is shown before the server answers. */
@@ -845,6 +878,7 @@ export function MerchantDashboard({
   ].filter((g) => g.items.length > 0);
   const bottomItems: NavItem[] = ([
     { id: 'SETTINGS', icon: Settings, label: t('dash.nav.settings', { defaultValue: 'Settings' }) },
+    { id: 'GUIDE', icon: BookOpen, label: t('dash.nav.guide', { defaultValue: 'Guide' }) },
     { id: 'HELP', icon: LifeBuoy, label: t('dash.nav.getHelp', { defaultValue: 'Get help' }) },
   ] as NavItem[]).filter((x) => canSee(x.id));
   const itemIsNew = (it: NavItem) => it.isNew ?? isNewTab(it.id);
@@ -2129,6 +2163,18 @@ export function MerchantDashboard({
             />
           )
         )}
+
+        {activeTab === 'GUIDE' && (
+          <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>}>
+            <GuidePanel
+              onOpen={openTarget}
+              canOpen={(to) => ('page' in to ? canSee('PAGE')
+                : 'settings' in to ? canSee('SETTINGS') && !(to.settings === 'staff' && staffHidden.includes('STAFF'))
+                  : canSee(to.tab))}
+              onShowTour={activeStaff ? undefined : showTour}
+            />
+          </Suspense>
+        )}
       </main>
 
       {/* Mobile Bottom Nav */}
@@ -2242,6 +2288,25 @@ export function MerchantDashboard({
         />
       )}
 
+      {tourOpen && !activeStaff && !showStaffGate && (
+        <SetupTour
+          campaign={campaign}
+          facts={{
+            pageOn: pageIsOn(bizPage),
+            qrDownloaded: !!(onboarding.page_qr_downloaded || onboarding.poster_downloaded),
+            firstStamp: !!onboarding.first_stamp_given,
+            tryUrl: bizPage && pageIsOn(bizPage) ? businessPageUrl(bizPage.slug) : joinUrlForLocation(activeLocations[0]?.id ?? null),
+          }}
+          step={tourStep}
+          onStep={setTourStep}
+          onUpdateCampaign={onUpdateCampaign}
+          onGo={tourGo}
+          onClose={tourClose}
+        />
+      )}
+      {!tourOpen && !activeStaff && !isScannerOpen && (tourParked || (!onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined)) && (
+        <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={tourClose} />
+      )}
       {showUpgradeModal && (
         <UpgradeModal country={country ?? null} onClose={() => setShowUpgradeModal(false)} />
       )}
