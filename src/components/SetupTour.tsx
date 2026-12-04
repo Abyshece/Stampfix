@@ -302,17 +302,19 @@ export function SetupTour({ campaign, facts, step, onStep, onUpdateCampaign, onG
   );
 }
 
-/** The small button that brings the setup steps back after "Do it now". */
+/** The slim bar at the top of the page that brings the setup steps back after "Do it now"
+ *  (in the page, not floating, so it never covers a button). */
 export function SetupTourPill({ step, onOpen, onDismiss }: { step: number; onOpen: () => void; onDismiss: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="fixed z-40 right-4 bottom-[84px] md:bottom-6 md:right-6 flex items-center rounded-full bg-[#37352F] text-white shadow-lg" data-setup-pill>
-      <button type="button" onClick={onOpen} className="flex items-center gap-2 pl-4 pr-2 py-2.5 text-sm font-medium" data-setup-pill-open>
-        <Rocket className="w-4 h-4" />
-        {t('dash.tour.pill', { n: step + 1, total: TOUR_STEPS.length, defaultValue: 'Continue setup · {{n}} of {{total}}' })}
+    <div className="mb-6 flex items-center rounded-xl bg-[#37352F] text-white" data-setup-pill>
+      <button type="button" onClick={onOpen} className="flex-1 min-w-0 flex items-center gap-2 pl-4 pr-2 py-2.5 text-left text-sm font-medium" data-setup-pill-open>
+        <Rocket className="w-4 h-4 shrink-0" />
+        <span className="truncate">{t('dash.tour.pill', { n: step + 1, total: TOUR_STEPS.length, defaultValue: 'Continue setup · {{n}} of {{total}}' })}</span>
+        <ArrowRight className="w-4 h-4 shrink-0" />
       </button>
       <button type="button" onClick={onDismiss} aria-label={t('dash.tour.pillClose', { defaultValue: 'Hide the setup steps' })} data-setup-pill-close
-        className="p-2 mr-1 rounded-full text-white/70 hover:text-white hover:bg-white/10">
+        className="p-2 mr-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10">
         <X className="w-4 h-4" />
       </button>
     </div>

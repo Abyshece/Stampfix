@@ -1044,6 +1044,10 @@ export function MerchantDashboard({
           <button onClick={onLogout} className="text-gray-400 p-1"><LogOut className="w-5 h-5" /></button>
         </div>
 
+        {/* Not while the camera is on: the Scanner page fits one screen. */}
+        {!tourOpen && !activeStaff && !isScannerOpen && (tourParked || (!onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined)) && (
+          <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={tourClose} />
+        )}
         <div className="hidden md:flex items-center text-sm text-gray-400 mb-6 gap-2">
           <span>{campaign.businessName}</span>
           <ChevronRight className="w-4 h-4" />
@@ -2303,9 +2307,6 @@ export function MerchantDashboard({
           onGo={tourGo}
           onClose={tourClose}
         />
-      )}
-      {!tourOpen && !activeStaff && !isScannerOpen && (tourParked || (!onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined)) && (
-        <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={tourClose} />
       )}
       {showUpgradeModal && (
         <UpgradeModal country={country ?? null} onClose={() => setShowUpgradeModal(false)} />
