@@ -4,7 +4,7 @@ import {
   Users, Zap, QrCode, Wallet, RefreshCw, BadgePercent} from 'lucide-react';
 import { HeroCardLoop } from './HeroCardLoop';
 import { christmasOn, Snowfall, StringLights, SantaHat, Holly, SnowGround } from './ChristmasDecor';
-import { LaunchSteps } from './LaunchSteps';
+import { VisitTimeline, AutopilotCampaigns, LoyaltyCardSection, FeedbackSection, WorksWithSection, DemoQrSection, OneTapBand } from './RetentionSections';
 import { StepCard, StatCard } from './FeatureVisuals';
 import { signInMerchant, resetPassword } from '../lib/auth';
 import { ContactFormSection } from './ContactFormSection';
@@ -474,7 +474,13 @@ export function LandingPage({
       </section>
 
       {/* How it works */}
-      <LaunchSteps />
+      <VisitTimeline />
+      <AutopilotCampaigns />
+      <LoyaltyCardSection />
+      <FeedbackSection />
+      <WorksWithSection />
+      <DemoQrSection />
+      <OneTapBand onStart={onEnterMerchantFlow} />
       <InstaCarousel />
 
       {/* Budget pitch band */}
