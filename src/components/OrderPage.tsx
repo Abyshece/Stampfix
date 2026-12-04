@@ -397,10 +397,12 @@ function CouponStrip({ coupons, applied, accent, money, label, onToggle }: {
 
 // ---- Menu -----------------------------------------------------------------------------------
 
-export function MenuView({ menu, cart, money, accent, dark, banner, deal, couponLabel, onCoupon, onQty, onOpenCart, sheetOpen, total }: {
+export function MenuView({ menu, cart, money, accent, dark, banner, deal, couponLabel, onCoupon, onQty, onOpenCart, sheetOpen, total, priceList }: {
   menu: PublicMenu; cart: Record<string, number>; money: (n: number) => string; accent: Accent; dark: boolean; banner: React.ReactNode;
   deal: Deal; couponLabel: CouponLabel; onCoupon: (c: PublicCoupon) => void;
   onQty: (id: string, q: number) => void; onOpenCart: () => void; sheetOpen: boolean; total: number;
+  /** Only prices, no ordering (a demo for a salon): no "not taking orders" note. */
+  priceList?: boolean;
 }) {
   const { t } = useTranslation();
   const count = Object.entries(cart).reduce((n, [id, q]) => n + (menu.items.some((i) => i.id === id) ? q : 0), 0);
@@ -435,7 +437,7 @@ export function MenuView({ menu, cart, money, accent, dark, banner, deal, coupon
       {menu.open && menu.coupons.length > 0 && (
         <CouponStrip coupons={menu.coupons} applied={deal.coupon} accent={accent} money={money} label={couponLabel} onToggle={onCoupon} />
       )}
-      {!menu.open && (
+      {!menu.open && !priceList && (
         <div className="mx-5 mt-4 rounded-2xl bg-amber-50 text-amber-900 ring-1 ring-amber-200/60 px-4 py-3 text-sm">
           {t('order.closed', { defaultValue: 'The shop isn’t taking orders here right now. Please order at the counter.' })}
         </div>

@@ -50,6 +50,8 @@ export interface DemoData {
   gameOn: boolean;
   /** The "Collect a stamp" button. */
   stampOn: boolean;
+  /** A price list, not ordering (salons and other service shops): guests see the prices but can't order. */
+  services: boolean;
   menu: DemoMenuCategory[];
 }
 
@@ -134,6 +136,7 @@ export function normalizeDemo(d: Partial<DemoData> | null | undefined): DemoData
     feedbackOn: x.feedbackOn !== false,
     gameOn: x.gameOn === true,
     stampOn: x.stampOn === true,
+    services: x.services === true,
     menu: Array.isArray(x.menu) ? x.menu.filter((c) => c && Array.isArray(c.items)) : [],
   };
 }
@@ -152,7 +155,7 @@ export function demoToPage(code: string, name: string, d: DemoData): PublicBusin
     logoImage: d.logo, logoMode: d.logo ? 'custom' : 'none', customIcon: d.icon,
     primaryColor: d.cardColor, cardColor: d.cardColor, cardTextColor: d.cardTextColor,
     about: d.about || null, links: d.links,
-    approved: true, available: true, selfServe: d.stampOn, orderingOpen: items > 0,
+    approved: true, available: true, selfServe: d.stampOn, orderingOpen: items > 0, priceList: d.services,
     locations: [{ id: 'demo', name }],
     look: d.look, stories: d.stories, wifi: d.wifi, feedbackOn: d.feedbackOn, gameOn: d.gameOn,
     enabled: true, coverImage: d.cover, avatarImage: d.avatar,
@@ -169,7 +172,7 @@ export function demoToMenu(code: string, name: string, d: DemoData): PublicMenu 
   })));
   if (items.length === 0) return null;
   return {
-    businessName: name, logoImage: d.logo, primaryColor: d.cardColor, country: d.country, open: true, note: null,
+    businessName: name, logoImage: d.logo, primaryColor: d.cardColor, country: d.country, open: !d.services, note: null,
     categories: categories.filter((c) => c.name), items, couponsOn: false, coupons: [], customIcon: d.icon, cardColor: d.cardColor,
     page: { slug: code, look: d.look, coverImage: d.cover, avatarImage: d.avatar },
   };

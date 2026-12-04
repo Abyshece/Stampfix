@@ -9,6 +9,7 @@ import { BusinessPageView, pageTheme } from './BusinessPage';
 import { PhoneScreen } from './BusinessPagePanel';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
 import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
+import { DEMO_CATEGORIES, EMPTY_FILL, categoryFill, type DemoFill } from '../lib/demoCategories';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
 import { prepareStoryMedia, StoryMediaError, STORY_MAX_SECONDS, type StoryMediaErrorCode } from '../lib/storyMedia';
@@ -276,7 +277,11 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
   const original = useMemo(() => normalizeDemo(row?.data), [row]);
   const [name, setName] = useState(row?.business_name ?? '');
   const [lang, setLang] = useState<'de' | 'en'>(row?.lang ?? 'de');
-  const [lead, setLead] = useState<{ id: string; label: string } | null>(row?.lead_id && row.lead ? { id: row.lead_id, label: [row.lead.business_name, row.lead.city].filter(Boolean).join(' · ') } : null);
+  const [lead, setLead] = useState<{ id: string; label: string; city: string | null } | null>(row?.lead_id && row.lead ? { id: row.lead_id, label: [row.lead.business_name, row.lead.city].filter(Boolean).join(' · '), city: row.lead.city } : null);
+  /** The kind of shop: fills the general parts of the page. Not saved with the demo. */
+  const [category, setCategory] = useState('');
+  /** What the category last put in the fields people can also type: those are only replaced while unchanged. */
+  const filled = useRef<DemoFill>(EMPTY_FILL);
   const [d, setD] = useState<DemoData>(() => ({ ...original, folder: original.folder || crypto.randomUUID() }));
   const [menuText, setMenuText] = useState(() => menuToText(original.menu));
   const [uploading, setUploading] = useState<string | null>(null);
@@ -293,19 +298,64 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
   const page = useMemo(() => demoToPage(row?.code ?? '0000', name.trim() || 'Your business', full), [row?.code, name, full]);
   const itemCount = parsed.menu.reduce((n, c) => n + c.items.length, 0);
 
-  const pickLead = (l: Lead) => {
-    setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · ') });
-    if (!name.trim()) setName(l.business_name);
+  /**
+   * Puts the category's text, menu, Wi-Fi and links in again for this name,
+   * city, country and language. A field is only replaced while it still holds
+   * what the category last put there: typed or cleared fields stay as they are.
+   */
+  const refill = (next: { category?: string; lang?: 'de' | 'en'; name?: string; city?: string | null; country?: string }) => {
+    const c = DEMO_CATEGORIES.find((x) => x.id === (next.category ?? category));
+    const was = filled.current;
+    const now = c
+      ? categoryFill(c, next.lang ?? lang, next.name ?? name, next.city !== undefined ? next.city : lead?.city ?? null, next.country ?? d.country)
+      : EMPTY_FILL;
+    filled.current = now;
+    const keep = (cur: string, old: string, fresh: string) => (cur === old ? fresh : cur);
+    const wifiText = (w: DemoData['wifi']) => (w ? `${w.ssid}\n${w.password ?? ''}` : '');
+    setMenuText((m) => keep(m, was.menu, now.menu));
     setD((x) => ({
       ...x,
-      country: l.country === 'CA' ? 'CA' : 'DE',
+      about: keep(x.about, was.about, now.about),
+      offerTitle: keep(x.offerTitle, was.offer, now.offer),
+      wifi: wifiText(x.wifi) === wifiText(was.wifi) ? now.wifi : x.wifi,
+      links: {
+        ...x.links,
+        googleReview: keep(x.links.googleReview ?? '', was.googleReview, now.googleReview),
+        delivery: keep(x.links.delivery ?? '', was.delivery, now.delivery),
+      },
+    }));
+  };
+
+  const pickCategory = (id: string) => {
+    setCategory(id);
+    const c = DEMO_CATEGORIES.find((x) => x.id === id);
+    if (c) {
+      setD((x) => ({
+        ...x, icon: c.icon, cardColor: c.cardColor, cardTextColor: null, maxStamps: c.maxStamps,
+        look: { ...x.look, background: c.look.background, headingStyle: c.look.headingStyle },
+        feedbackOn: true, gameOn: c.gameOn, stampOn: true, services: c.services,
+      }));
+    }
+    refill({ category: id });
+  };
+
+  const pickLead = (l: Lead) => {
+    setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · '), city: l.city ?? null });
+    const nextName = name.trim() ? name : l.business_name;
+    if (!name.trim()) setName(l.business_name);
+    const country = l.country === 'CA' ? 'CA' : 'DE';
+    setD((x) => ({
+      ...x,
+      country,
       links: {
         ...x.links,
         ...(l.website && !x.links.website ? { website: l.website } : {}),
         ...(l.instagram && !x.links.instagram ? { instagram: igProfileUrl(l.instagram) } : {}),
       },
     }));
-    if (l.country && l.country !== 'DE' && l.country !== 'AT' && l.country !== 'CH' && !row) setLang('en');
+    const nextLang = l.country && l.country !== 'DE' && l.country !== 'AT' && l.country !== 'CH' && !row ? 'en' : lang;
+    if (nextLang !== lang) setLang(nextLang);
+    refill({ name: nextName, city: l.city ?? null, country, lang: nextLang });
   };
 
   const upload = async (key: 'logo' | 'cover' | 'avatar' | 'story', file: File | undefined) => {
@@ -393,15 +443,26 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
         <div className="space-y-5 min-w-0">
           <section className={card}>
             <h3 className="font-semibold text-[#37352F]">The shop</h3>
-            <LeadPicker lead={lead} onPick={pickLead} onClear={() => setLead(null)} />
+            <div>
+              <label className={label} htmlFor="demo-category">Category</label>
+              <select id="demo-category" value={category} onChange={(e) => pickCategory(e.target.value)} className={inputCls} data-demo-category>
+                <option value="">Choose a category</option>
+                {DEMO_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
+              </select>
+              <p className="text-[11px] text-gray-500 mt-1">
+                Fills the about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google and delivery links for this kind of shop.
+                Photos and videos stay as they are, and anything you typed yourself is kept.
+              </p>
+            </div>
+            <LeadPicker lead={lead} onPick={pickLead} onClear={() => { setLead(null); refill({ city: null }); }} />
             <div className="grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4">
               <div>
                 <label className={label} htmlFor="demo-name">Business name</label>
-                <input id="demo-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="Café Luna" data-demo-name />
+                <input id="demo-name" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); refill({ name: e.target.value }); }} className={inputCls} placeholder="Café Luna" data-demo-name />
               </div>
               <div>
                 <label className={label} htmlFor="demo-lang">Page language</label>
-                <select id="demo-lang" value={lang} onChange={(e) => setLang(e.target.value as 'de' | 'en')} className={inputCls}>
+                <select id="demo-lang" value={lang} onChange={(e) => { const v = e.target.value as 'de' | 'en'; setLang(v); refill({ lang: v }); }} className={inputCls}>
                   <option value="de">German</option><option value="en">English</option>
                 </select>
               </div>
@@ -542,6 +603,12 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
               The description can be left out. Details: veg, vegan, nonveg, mild, medium, hot, popular, new, glutenfree, halal.
               Empty: no menu button.
             </p>
+            <div className="flex items-start gap-2.5">
+              <Switch on={d.services} onChange={() => set('services', !d.services)} label="Price list only" size="sm" />
+              <span className="text-sm text-[#37352F]">
+                Price list only <span className="text-gray-500">(salons and other service shops): the button reads “See services and prices” and guests can't order.</span>
+              </span>
+            </div>
             <textarea value={menuText} onChange={(e) => setMenuText(e.target.value)} rows={10} spellCheck={false} className={`${inputCls} font-mono text-xs`} data-demo-menu
               placeholder={'# Coffee\nCappuccino; 3,20; Double shot, oat milk on request; veg, popular\nFlat white; 3,60\n\n# Food\nChicken wrap; 7,90; With salad; nonveg, hot'} />
             {parsed.problems.length > 0 && (

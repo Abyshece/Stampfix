@@ -1,0 +1,342 @@
+import type { PageLook } from './businessPage';
+import type { DemoData } from './demoPages';
+
+// Admin > Demo pages: picking a kind of shop fills the general parts of a
+// demo (text, reward, colours, buttons, Wi-Fi, menu and the links that work
+// for any shop). Photos and videos are never touched. The categories match
+// the ones on Outreach leads.
+
+type Lang = 'de' | 'en';
+
+export interface DemoCategory {
+  id: string;
+  label: string;
+  icon: string;
+  cardColor: string;
+  look: Pick<PageLook, 'background' | 'headingStyle'>;
+  maxStamps: number;
+  gameOn: boolean;
+  /** A guest Wi-Fi on the page (places where guests sit and wait). */
+  wifi: boolean;
+  /** A delivery link (food places that deliver). */
+  delivery: boolean;
+  /** The menu is a price list guests can't order from (service shops). */
+  services: boolean;
+  /** Menu or price list in the editor's text format. */
+  text: Record<Lang, { about: string; offer: string; menu: string }>;
+}
+
+/** What a category fills that the person can also type: kept when they changed it. */
+export interface DemoFill {
+  about: string;
+  offer: string;
+  menu: string;
+  wifi: DemoData['wifi'];
+  googleReview: string;
+  delivery: string;
+}
+
+export const EMPTY_FILL: DemoFill = { about: '', offer: '', menu: '', wifi: null, googleReview: '', delivery: '' };
+
+export const DEMO_CATEGORIES: DemoCategory[] = [
+  {
+    id: 'bakeries', label: 'Bakery', icon: '🥐', cardColor: '#B5651D', look: { background: 'cream', headingStyle: 'serif' },
+    maxStamps: 8, gameOn: false, wifi: false, delivery: false, services: false,
+    text: {
+      en: {
+        about: 'Fresh bread, rolls and pastries baked every morning. Drop in for breakfast or grab a coffee to go.',
+        offer: 'a free pastry',
+        menu: `# Bread and rolls
+Sourdough loaf; 4.50; Baked overnight with a crispy crust; veg, popular
+Butter pretzel; 1.80; veg
+Seeded roll; 0.90; vegan
+
+# Pastries and coffee
+Croissant; 1.60; Flaky and buttery; veg
+Apple strudel; 3.20; With vanilla sauce; veg, new
+Cappuccino; 2.90; veg`,
+      },
+      de: {
+        about: 'Frisches Brot, Brötchen und Gebäck, jeden Morgen frisch gebacken. Komm zum Frühstück vorbei oder nimm dir einen Kaffee mit.',
+        offer: 'ein Gebäck gratis',
+        menu: `# Brot und Brötchen
+Sauerteigbrot; 4,50; Über Nacht gereift, mit knuspriger Kruste; veg, popular
+Butterbrezel; 1,80; veg
+Körnerbrötchen; 0,90; vegan
+
+# Gebäck und Kaffee
+Croissant; 1,60; Blättrig und buttrig; veg
+Apfelstrudel; 3,20; Mit Vanillesoße; veg, new
+Cappuccino; 2,90; veg`,
+      },
+    },
+  },
+  {
+    id: 'cafes', label: 'Café', icon: '☕', cardColor: '#6F4E37', look: { background: 'cream', headingStyle: 'serif' },
+    maxStamps: 8, gameOn: true, wifi: true, delivery: false, services: false,
+    text: {
+      en: {
+        about: 'Specialty coffee, homemade cakes and a cosy spot to sit. Breakfast is served all morning.',
+        offer: 'a free coffee',
+        menu: `# Coffee
+Cappuccino; 3.20; Double shot, oat milk on request; veg, popular
+Flat white; 3.60; veg
+Chai latte; 3.80; Spiced and lightly sweet; veg
+
+# Breakfast and cake
+Avocado toast; 8.90; Sourdough, chilli, lime; vegan, mild, new
+Banana bread; 3.50; Homemade, served warm; veg
+Cheesecake; 4.20; veg`,
+      },
+      de: {
+        about: 'Spezialitätenkaffee, hausgemachter Kuchen und ein gemütlicher Platz zum Verweilen. Frühstück gibt es den ganzen Vormittag.',
+        offer: 'einen Kaffee gratis',
+        menu: `# Kaffee
+Cappuccino; 3,20; Doppelter Espresso, Hafermilch auf Wunsch; veg, popular
+Flat White; 3,60; veg
+Chai Latte; 3,80; Würzig und leicht süß; veg
+
+# Frühstück und Kuchen
+Avocado-Brot; 8,90; Sauerteig, Chili, Limette; vegan, mild, new
+Bananenbrot; 3,50; Hausgemacht, warm serviert; veg
+Käsekuchen; 4,20; veg`,
+      },
+    },
+  },
+  {
+    id: 'dog-groomers', label: 'Dog groomer', icon: '🐶', cardColor: '#1565C0', look: { background: 'white', headingStyle: 'sans' },
+    maxStamps: 6, gameOn: false, wifi: false, delivery: false, services: true,
+    text: {
+      en: { about: 'Baths, haircuts and nail trims for dogs of every size. Gentle hands, calm rooms and treats included.', offer: 'a free bath', menu: `# Grooming
+Bath and brush; 35.00; Shampoo, blow-dry and a full brush out; popular
+Full groom; 60.00; Bath, haircut and nail trim
+Puppy intro; 25.00; A gentle first visit; new
+
+# Extras
+Nail trim; 12.00
+Teeth cleaning; 15.00; With dog-safe toothpaste
+De-shedding treatment; 20.00; Less hair on your sofa` },
+      de: { about: 'Baden, Scheren und Krallenpflege für Hunde jeder Größe. Mit viel Ruhe, sanften Händen und Leckerlis inklusive.', offer: 'ein Hundebad gratis', menu: `# Pflege
+Baden und Bürsten; 35,00; Shampoo, Föhnen und gründliches Ausbürsten; popular
+Komplettpflege; 60,00; Baden, Scheren und Krallen schneiden
+Welpen-Termin; 25,00; Ein sanfter erster Besuch; new
+
+# Extras
+Krallen schneiden; 12,00
+Zahnpflege; 15,00; Mit hundefreundlicher Zahnpasta
+Fellwechsel-Behandlung; 20,00; Weniger Haare auf dem Sofa` },
+    },
+  },
+  {
+    id: 'florists', label: 'Florist', icon: '💐', cardColor: '#2E7D32', look: { background: 'cream', headingStyle: 'serif' },
+    maxStamps: 6, gameOn: false, wifi: false, delivery: false, services: true,
+    text: {
+      en: { about: 'Fresh seasonal flowers, bouquets tied by hand and arrangements for every occasion.', offer: 'a free bouquet', menu: `# Bouquets
+Seasonal bouquet; 29.00; Hand-tied from this week's flowers; popular
+Twelve red roses; 45.00; Classic and timeless
+Small posy; 15.00; A little thank you
+
+# Plants and occasions
+Orchid in a pot; 32.00; White or pink
+Table arrangement; 39.00; For dinners and parties; new
+Gift wrapping; 3.00; Paper and ribbon` },
+      de: { about: 'Frische Blumen der Saison, handgebundene Sträuße und Gestecke für jeden Anlass.', offer: 'einen Blumenstrauß gratis', menu: `# Sträuße
+Saisonstrauß; 29,00; Handgebunden aus den Blumen der Woche; popular
+Zwölf rote Rosen; 45,00; Klassisch und zeitlos
+Kleiner Strauß; 15,00; Ein kleines Dankeschön
+
+# Pflanzen und Anlässe
+Orchidee im Topf; 32,00; Weiß oder rosa
+Tischgesteck; 39,00; Für Feiern und Abendessen; new
+Geschenkverpackung; 3,00; Papier und Schleife` },
+    },
+  },
+  {
+    id: 'hair-salons', label: 'Hair salon', icon: '💇', cardColor: '#111827', look: { background: 'white', headingStyle: 'sans' },
+    maxStamps: 6, gameOn: true, wifi: true, delivery: false, services: true,
+    text: {
+      en: { about: 'Cuts, colour and styling by a friendly team. Walk in or book your next appointment with us.', offer: 'a free hair treatment', menu: `# Women
+Cut and blow-dry; 48.00; Wash, cut and styling; popular
+Colour; 65.00; Roots or full colour
+Balayage; 120.00; Hand-painted highlights; new
+
+# Men and kids
+Men's cut; 28.00; Wash, cut and styling; popular
+Beard trim; 15.00
+Kids' cut; 18.00; Up to 12 years` },
+      de: { about: 'Schnitt, Farbe und Styling von einem herzlichen Team. Komm spontan vorbei oder buch deinen nächsten Termin bei uns.', offer: 'eine Haarkur gratis', menu: `# Damen
+Waschen, Schneiden, Föhnen; 48,00; Mit Styling; popular
+Färben; 65,00; Ansatz oder komplett
+Balayage; 120,00; Handgemalte Strähnen; new
+
+# Herren und Kinder
+Herrenhaarschnitt; 28,00; Waschen, Schneiden, Styling; popular
+Bart trimmen; 15,00
+Kinderhaarschnitt; 18,00; Bis 12 Jahre` },
+    },
+  },
+  {
+    id: 'ice-cream-shops', label: 'Ice cream shop', icon: '🍦', cardColor: '#E85D8C', look: { background: 'white', headingStyle: 'sans' },
+    maxStamps: 8, gameOn: true, wifi: false, delivery: false, services: false,
+    text: {
+      en: {
+        about: 'Homemade ice cream in classic and seasonal flavours, made fresh every day. Cones, cups and sundaes.',
+        offer: 'a free scoop',
+        menu: `# Ice cream
+One scoop; 1.80; In a cone or a cup; veg
+Two scoops; 3.40; veg, popular
+Pistachio; 2.20; Per scoop, made with Sicilian pistachios; veg, new
+
+# Sundaes
+Strawberry sundae; 6.90; Vanilla, fresh strawberries, cream; veg
+Brownie sundae; 7.20; Chocolate ice cream, warm brownie, cream; veg`,
+      },
+      de: {
+        about: 'Hausgemachtes Eis in klassischen und saisonalen Sorten, jeden Tag frisch. In der Waffel, im Becher oder als Eisbecher.',
+        offer: 'eine Kugel Eis gratis',
+        menu: `# Eis
+Eine Kugel; 1,80; In der Waffel oder im Becher; veg
+Zwei Kugeln; 3,40; veg, popular
+Pistazie; 2,20; Pro Kugel, mit sizilianischen Pistazien; veg, new
+
+# Eisbecher
+Erdbeerbecher; 6,90; Vanilleeis, frische Erdbeeren, Sahne; veg
+Spaghetti-Eis; 6,50; Der Klassiker; veg`,
+      },
+    },
+  },
+  {
+    id: 'nail-studios', label: 'Nail studio', icon: '💅', cardColor: '#C2185B', look: { background: 'white', headingStyle: 'serif' },
+    maxStamps: 6, gameOn: true, wifi: true, delivery: false, services: true,
+    text: {
+      en: { about: 'Manicures, pedicures, gel and nail art in a calm, spotless studio. Walk-ins welcome when a seat is free.', offer: 'free nail art', menu: `# Hands
+Classic manicure; 25.00; Shaping, cuticle care and polish; popular
+Gel manicure; 38.00; Lasts up to three weeks
+Nail art; 5.00; Per nail, simple or detailed; new
+
+# Feet
+Classic pedicure; 35.00; Foot bath, shaping and polish
+Gel pedicure; 45.00; popular` },
+      de: { about: 'Maniküre, Pediküre, Gel und Nageldesign in einem ruhigen, gepflegten Studio. Ohne Termin willkommen, wenn ein Platz frei ist.', offer: 'ein Nageldesign gratis', menu: `# Hände
+Klassische Maniküre; 25,00; Formen, Nagelhautpflege und Lack; popular
+Gel-Maniküre; 38,00; Hält bis zu drei Wochen
+Nageldesign; 5,00; Pro Nagel, schlicht oder aufwendig; new
+
+# Füße
+Klassische Pediküre; 35,00; Fußbad, Formen und Lack
+Gel-Pediküre; 45,00; popular` },
+    },
+  },
+  {
+    id: 'pizzerias', label: 'Pizzeria', icon: '🍕', cardColor: '#C62828', look: { background: 'white', headingStyle: 'sans' },
+    maxStamps: 8, gameOn: true, wifi: true, delivery: true, services: false,
+    text: {
+      en: {
+        about: 'Stone-baked pizza with slow-proofed dough and Italian ingredients. Eat in, take away or order for delivery.',
+        offer: 'a free pizza',
+        menu: `# Pizza
+Margherita; 9.50; Tomato, mozzarella, basil; veg, popular
+Diavola; 11.90; Spicy salami, chilli; nonveg, hot
+Funghi; 10.90; Mushrooms, garlic, parsley; veg
+
+# Sides and drinks
+Garlic bread; 4.50; veg
+Tiramisu; 5.50; Homemade; veg, new
+Lemonade; 3.20; vegan`,
+      },
+      de: {
+        about: 'Pizza aus dem Steinofen mit lang gereiftem Teig und italienischen Zutaten. Zum Hieressen, zum Mitnehmen oder geliefert.',
+        offer: 'eine Pizza gratis',
+        menu: `# Pizza
+Margherita; 9,50; Tomate, Mozzarella, Basilikum; veg, popular
+Diavola; 11,90; Scharfe Salami, Chili; nonveg, hot
+Funghi; 10,90; Champignons, Knoblauch, Petersilie; veg
+
+# Beilagen und Getränke
+Knoblauchbrot; 4,50; veg
+Tiramisu; 5,50; Hausgemacht; veg, new
+Limonade; 3,20; vegan`,
+      },
+    },
+  },
+  {
+    id: 'restaurants', label: 'Restaurant', icon: '🍽️', cardColor: '#1F3A2E', look: { background: 'stone', headingStyle: 'serif' },
+    maxStamps: 6, gameOn: true, wifi: true, delivery: true, services: false,
+    text: {
+      en: {
+        about: 'Seasonal dishes cooked fresh from regional ingredients. Book a table or drop in for lunch.',
+        offer: 'a free dessert',
+        menu: `# Starters
+Tomato soup; 6.50; With basil and croutons; vegan, popular
+Burrata; 9.90; Cherry tomatoes, olive oil; veg
+
+# Mains
+Chicken schnitzel; 16.90; With potato salad; nonveg
+Vegetable curry; 14.50; Coconut, rice, coriander; vegan, medium, new
+Steak frites; 24.90; Rump steak, fries, herb butter; nonveg`,
+      },
+      de: {
+        about: 'Saisonale Gerichte, frisch gekocht aus regionalen Zutaten. Reserviere einen Tisch oder komm zum Mittagessen vorbei.',
+        offer: 'ein Dessert gratis',
+        menu: `# Vorspeisen
+Tomatensuppe; 6,50; Mit Basilikum und Croutons; vegan, popular
+Burrata; 9,90; Kirschtomaten, Olivenöl; veg
+
+# Hauptgerichte
+Hähnchenschnitzel; 16,90; Mit Kartoffelsalat; nonveg
+Gemüsecurry; 14,50; Kokos, Reis, Koriander; vegan, medium, new
+Steak Frites; 24,90; Rumpsteak, Pommes, Kräuterbutter; nonveg`,
+      },
+    },
+  },
+  {
+    id: 'snack-bars', label: 'Snack bar', icon: '🌯', cardColor: '#E65100', look: { background: 'white', headingStyle: 'sans' },
+    maxStamps: 8, gameOn: true, wifi: false, delivery: true, services: false,
+    text: {
+      en: {
+        about: 'Fresh wraps, kebabs and fries, made to order and ready in minutes. Eat in or take away.',
+        offer: 'a free meal',
+        menu: `# Mains
+Chicken wrap; 7.50; With salad and garlic sauce; nonveg, mild, popular
+Falafel wrap; 6.90; Hummus, pickles, tahini; vegan
+Kebab plate; 11.50; With rice, salad and bread; nonveg, halal
+
+# Sides
+Fries; 3.50; vegan
+Halloumi fries; 5.90; With sweet chilli dip; veg, new
+Ayran; 2.00; veg`,
+      },
+      de: {
+        about: 'Frische Wraps, Döner und Pommes, frisch zubereitet und in wenigen Minuten fertig. Zum Hieressen oder zum Mitnehmen.',
+        offer: 'ein Gericht gratis',
+        menu: `# Hauptgerichte
+Hähnchen-Wrap; 7,50; Mit Salat und Knoblauchsoße; nonveg, mild, popular
+Falafel-Wrap; 6,90; Hummus, Gurke, Tahini; vegan
+Dönerteller; 11,50; Mit Reis, Salat und Brot; nonveg, halal
+
+# Beilagen
+Pommes; 3,50; vegan
+Halloumi-Pommes; 5,90; Mit Sweet-Chili-Dip; veg, new
+Ayran; 2,00; veg`,
+      },
+    },
+  },
+];
+
+/**
+ * The typed parts a category fills for this shop: the Google review link is a
+ * Google Maps search for the shop (needs its name), the delivery link the
+ * country's delivery site.
+ */
+export function categoryFill(c: DemoCategory, lang: Lang, name: string, city: string | null, country: string): DemoFill {
+  const t = c.text[lang];
+  const where = [name.trim(), (city ?? '').trim()].filter(Boolean).join(' ');
+  return {
+    about: t.about,
+    offer: t.offer,
+    menu: t.menu,
+    wifi: c.wifi ? (lang === 'de' ? { ssid: 'Gäste-WLAN', password: 'willkommen' } : { ssid: 'Guest-WiFi', password: 'welcome' }) : null,
+    googleReview: name.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}` : '',
+    delivery: c.delivery ? (country === 'CA' ? 'https://www.ubereats.com/ca' : 'https://www.lieferando.de') : '',
+  };
+}

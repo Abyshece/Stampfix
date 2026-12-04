@@ -264,7 +264,7 @@ function DemoMenu({ menu, code, onBack }: { menu: PublicMenu; code: string; onBa
     <div onClickCapture={(e) => { if ((e.target as HTMLElement).closest('[data-order-back]')) { e.preventDefault(); onBack(); } }} data-demo-menu={code}>
       <Shell menu={menu} table={null} lang={lang} onLang={(l) => void i18n.changeLanguage(l)} theme={theme} accent={accent} backHref={`/${code}`}>
         <MenuView menu={menu} cart={cart} money={money} accent={accent} dark={theme.dark} banner={null} deal={NO_DEAL} couponLabel={() => ''}
-          onCoupon={() => { /* no coupons on demos */ }} onQty={setQty} onOpenCart={() => setCheckout(true)} sheetOpen={checkout} total={total} />
+          onCoupon={() => { /* no coupons on demos */ }} onQty={setQty} onOpenCart={() => setCheckout(true)} sheetOpen={checkout} total={total} priceList={!menu.open} />
       </Shell>
       {checkout && (
         <Sheet label={t('order.yourOrder', { defaultValue: 'Your order' })} onClose={close} testId="demo-order">
