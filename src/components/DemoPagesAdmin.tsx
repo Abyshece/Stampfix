@@ -321,6 +321,9 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
       links: {
         ...x.links,
         googleReview: keep(x.links.googleReview ?? '', was.googleReview, now.googleReview),
+        facebook: keep(x.links.facebook ?? '', was.facebook, now.facebook),
+        tiktok: keep(x.links.tiktok ?? '', was.tiktok, now.tiktok),
+        order: keep(x.links.order ?? '', was.order, now.order),
         delivery: keep(x.links.delivery ?? '', was.delivery, now.delivery),
       },
     }));
@@ -333,7 +336,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
       setD((x) => ({
         ...x, icon: c.icon, cardColor: c.cardColor, cardTextColor: null, maxStamps: c.maxStamps,
         look: { ...x.look, background: c.look.background, headingStyle: c.look.headingStyle },
-        feedbackOn: true, gameOn: c.gameOn, stampOn: true, services: c.services,
+        feedbackOn: true, gameOn: true, stampOn: true, services: c.services,
       }));
     }
     refill({ category: id });
@@ -450,7 +453,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
                 {DEMO_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
               </select>
               <p className="text-[11px] text-gray-500 mt-1">
-                Fills the about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google and delivery links for this kind of shop.
+                Fills the about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google review, Facebook, TikTok, order and delivery links for this kind of shop.
                 Photos and videos stay as they are, and anything you typed yourself is kept.
               </p>
             </div>
