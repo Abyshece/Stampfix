@@ -333,7 +333,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
       setD((x) => ({
         ...x, icon: c.icon, cardColor: c.cardColor, cardTextColor: null, maxStamps: c.maxStamps,
         look: { ...x.look, background: c.look.background, headingStyle: c.look.headingStyle },
-        feedbackOn: true, gameOn: c.gameOn, stampOn: true,
+        feedbackOn: true, gameOn: c.gameOn, stampOn: true, services: c.services,
       }));
     }
     refill({ category: id });
@@ -603,6 +603,12 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
               The description can be left out. Details: veg, vegan, nonveg, mild, medium, hot, popular, new, glutenfree, halal.
               Empty: no menu button.
             </p>
+            <div className="flex items-start gap-2.5">
+              <Switch on={d.services} onChange={() => set('services', !d.services)} label="Price list only" size="sm" />
+              <span className="text-sm text-[#37352F]">
+                Price list only <span className="text-gray-500">(salons and other service shops): the button reads “See services and prices” and guests can't order.</span>
+              </span>
+            </div>
             <textarea value={menuText} onChange={(e) => setMenuText(e.target.value)} rows={10} spellCheck={false} className={`${inputCls} font-mono text-xs`} data-demo-menu
               placeholder={'# Coffee\nCappuccino; 3,20; Double shot, oat milk on request; veg, popular\nFlat white; 3,60\n\n# Food\nChicken wrap; 7,90; With salad; nonveg, hot'} />
             {parsed.problems.length > 0 && (

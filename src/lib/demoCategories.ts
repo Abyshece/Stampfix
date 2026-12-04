@@ -20,6 +20,8 @@ export interface DemoCategory {
   wifi: boolean;
   /** A delivery link (food places that deliver). */
   delivery: boolean;
+  /** The menu is a price list guests can't order from (service shops). */
+  services: boolean;
   /** Menu or price list in the editor's text format. */
   text: Record<Lang, { about: string; offer: string; menu: string }>;
 }
@@ -39,7 +41,7 @@ export const EMPTY_FILL: DemoFill = { about: '', offer: '', menu: '', wifi: null
 export const DEMO_CATEGORIES: DemoCategory[] = [
   {
     id: 'bakeries', label: 'Bakery', icon: '🥐', cardColor: '#B5651D', look: { background: 'cream', headingStyle: 'serif' },
-    maxStamps: 8, gameOn: false, wifi: false, delivery: false,
+    maxStamps: 8, gameOn: false, wifi: false, delivery: false, services: false,
     text: {
       en: {
         about: 'Fresh bread, rolls and pastries baked every morning. Drop in for breakfast or grab a coffee to go.',
@@ -71,7 +73,7 @@ Cappuccino; 2,90; veg`,
   },
   {
     id: 'cafes', label: 'Café', icon: '☕', cardColor: '#6F4E37', look: { background: 'cream', headingStyle: 'serif' },
-    maxStamps: 8, gameOn: true, wifi: true, delivery: false,
+    maxStamps: 8, gameOn: true, wifi: true, delivery: false, services: false,
     text: {
       en: {
         about: 'Specialty coffee, homemade cakes and a cosy spot to sit. Breakfast is served all morning.',
@@ -103,7 +105,7 @@ Käsekuchen; 4,20; veg`,
   },
   {
     id: 'dog-groomers', label: 'Dog groomer', icon: '🐶', cardColor: '#1565C0', look: { background: 'white', headingStyle: 'sans' },
-    maxStamps: 6, gameOn: false, wifi: false, delivery: false,
+    maxStamps: 6, gameOn: false, wifi: false, delivery: false, services: true,
     text: {
       en: { about: 'Baths, haircuts and nail trims for dogs of every size. Gentle hands, calm rooms and treats included.', offer: 'a free bath', menu: `# Grooming
 Bath and brush; 35.00; Shampoo, blow-dry and a full brush out; popular
@@ -127,7 +129,7 @@ Fellwechsel-Behandlung; 20,00; Weniger Haare auf dem Sofa` },
   },
   {
     id: 'florists', label: 'Florist', icon: '💐', cardColor: '#2E7D32', look: { background: 'cream', headingStyle: 'serif' },
-    maxStamps: 6, gameOn: false, wifi: false, delivery: false,
+    maxStamps: 6, gameOn: false, wifi: false, delivery: false, services: true,
     text: {
       en: { about: 'Fresh seasonal flowers, bouquets tied by hand and arrangements for every occasion.', offer: 'a free bouquet', menu: `# Bouquets
 Seasonal bouquet; 29.00; Hand-tied from this week's flowers; popular
@@ -151,7 +153,7 @@ Geschenkverpackung; 3,00; Papier und Schleife` },
   },
   {
     id: 'hair-salons', label: 'Hair salon', icon: '💇', cardColor: '#111827', look: { background: 'white', headingStyle: 'sans' },
-    maxStamps: 6, gameOn: true, wifi: true, delivery: false,
+    maxStamps: 6, gameOn: true, wifi: true, delivery: false, services: true,
     text: {
       en: { about: 'Cuts, colour and styling by a friendly team. Walk in or book your next appointment with us.', offer: 'a free hair treatment', menu: `# Women
 Cut and blow-dry; 48.00; Wash, cut and styling; popular
@@ -175,7 +177,7 @@ Kinderhaarschnitt; 18,00; Bis 12 Jahre` },
   },
   {
     id: 'ice-cream-shops', label: 'Ice cream shop', icon: '🍦', cardColor: '#E85D8C', look: { background: 'white', headingStyle: 'sans' },
-    maxStamps: 8, gameOn: true, wifi: false, delivery: false,
+    maxStamps: 8, gameOn: true, wifi: false, delivery: false, services: false,
     text: {
       en: {
         about: 'Homemade ice cream in classic and seasonal flavours, made fresh every day. Cones, cups and sundaes.',
@@ -205,7 +207,7 @@ Spaghetti-Eis; 6,50; Der Klassiker; veg`,
   },
   {
     id: 'nail-studios', label: 'Nail studio', icon: '💅', cardColor: '#C2185B', look: { background: 'white', headingStyle: 'serif' },
-    maxStamps: 6, gameOn: true, wifi: true, delivery: false,
+    maxStamps: 6, gameOn: true, wifi: true, delivery: false, services: true,
     text: {
       en: { about: 'Manicures, pedicures, gel and nail art in a calm, spotless studio. Walk-ins welcome when a seat is free.', offer: 'free nail art', menu: `# Hands
 Classic manicure; 25.00; Shaping, cuticle care and polish; popular
@@ -227,7 +229,7 @@ Gel-Pediküre; 45,00; popular` },
   },
   {
     id: 'pizzerias', label: 'Pizzeria', icon: '🍕', cardColor: '#C62828', look: { background: 'white', headingStyle: 'sans' },
-    maxStamps: 8, gameOn: true, wifi: true, delivery: true,
+    maxStamps: 8, gameOn: true, wifi: true, delivery: true, services: false,
     text: {
       en: {
         about: 'Stone-baked pizza with slow-proofed dough and Italian ingredients. Eat in, take away or order for delivery.',
@@ -259,7 +261,7 @@ Limonade; 3,20; vegan`,
   },
   {
     id: 'restaurants', label: 'Restaurant', icon: '🍽️', cardColor: '#1F3A2E', look: { background: 'stone', headingStyle: 'serif' },
-    maxStamps: 6, gameOn: true, wifi: true, delivery: true,
+    maxStamps: 6, gameOn: true, wifi: true, delivery: true, services: false,
     text: {
       en: {
         about: 'Seasonal dishes cooked fresh from regional ingredients. Book a table or drop in for lunch.',
@@ -289,7 +291,7 @@ Steak Frites; 24,90; Rumpsteak, Pommes, Kräuterbutter; nonveg`,
   },
   {
     id: 'snack-bars', label: 'Snack bar', icon: '🌯', cardColor: '#E65100', look: { background: 'white', headingStyle: 'sans' },
-    maxStamps: 8, gameOn: true, wifi: false, delivery: true,
+    maxStamps: 8, gameOn: true, wifi: false, delivery: true, services: false,
     text: {
       en: {
         about: 'Fresh wraps, kebabs and fries, made to order and ready in minutes. Eat in or take away.',

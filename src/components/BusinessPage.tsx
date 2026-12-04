@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSPropertie
 import { useTranslation } from 'react-i18next';
 import {
   Loader2, Wallet, Stamp, UtensilsCrossed, Globe, Star, ShoppingBag, Bike, Instagram, Facebook, Music2, Linkedin,
-  ChevronRight, MapPin, Store, Wifi, MessageSquareHeart, Gamepad2, ArrowRight,
+  ChevronRight, MapPin, Store, Wifi, MessageSquareHeart, Gamepad2, ArrowRight, Tag,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -255,8 +255,10 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
     </a>
   ) : (
     <a href={order} onClick={via(demo?.order)} data-page-order className={rowCls} style={cardStyle}>
-      <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={chip(TINT.order)}><UtensilsCrossed className="w-5 h-5" /></span>
-      <span className="flex-1 text-left leading-snug">{t('cust.page.menuOrder', { defaultValue: 'See the menu and order' })}</span>
+      <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={chip(TINT.order)}>{page.priceList ? <Tag className="w-5 h-5" /> : <UtensilsCrossed className="w-5 h-5" />}</span>
+      <span className="flex-1 text-left leading-snug">{page.priceList
+        ? t('cust.page.priceList', { defaultValue: 'See services and prices' })
+        : t('cust.page.menuOrder', { defaultValue: 'See the menu and order' })}</span>
       <ChevronRight className="w-5 h-5 shrink-0" style={{ color: theme.line }} />
     </a>
   ));

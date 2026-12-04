@@ -72,6 +72,8 @@ export interface PublicBusinessPage {
   available: boolean;
   selfServe: boolean;
   orderingOpen: boolean;
+  /** A demo for a salon or other service shop: the menu is a price list, not ordering. */
+  priceList?: boolean;
   locations: { id: string; name: string }[];
   /** Pro shops' own look; null means the standard look. */
   look: PageLook | null;

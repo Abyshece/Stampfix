@@ -1560,7 +1560,7 @@ const de = {
       fbErrNetwork: 'Konnte nicht gesendet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
       linkReview: 'Bewerten Sie uns', linkWebsite: 'Website', linkOrder: 'Online bestellen', linkDelivery: 'Lieferung',
       linkInstagram: 'Instagram', linkFacebook: 'Facebook', linkTiktok: 'TikTok', linkLinkedin: 'LinkedIn',
-      tableN: 'Tisch {{n}}', orderAt: 'An {{table}} bestellen', menuOrder: 'Speisekarte ansehen und bestellen',
+      tableN: 'Tisch {{n}}', orderAt: 'An {{table}} bestellen', menuOrder: 'Speisekarte ansehen und bestellen', priceList: 'Leistungen und Preise ansehen',
       stampCard: 'Stempelkarte', reward: '{{count}} Stempel sammeln, {{reward}} erhalten', rewardPlain: 'Stempel sammeln und belohnt werden',
       openCard: 'Meine Karte öffnen', getCard: 'Stempelkarte holen', noApp: 'Keine App nötig. Die Karte kommt in Apple oder Google Wallet.',
       collectStamp: 'Stempel sammeln',
