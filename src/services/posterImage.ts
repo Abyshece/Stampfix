@@ -193,25 +193,3 @@ export async function downloadPosterPng(html: string, size: string, filename: st
     setTimeout(() => { try { document.body.removeChild(iframe); } catch { /* ignore */ } }, 200);
   }
 }
-
-/** The card at the till with the code guests type to collect a stamp from the
- *  Business page. No QR code: the code alone, large. */
-export function downloadCounterCodePng(c: PC, code: string, lang: 'en' | 'de' = 'en') {
-  const W = 1200, H = 800, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d')!;
-  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = '#E6E3DF'; x.lineWidth = 6; rr(x, 24, 24, W - 48, H - 48, 36); x.stroke();
-  x.textAlign = 'center'; x.fillStyle = '#2F2A26';
-  x.font = '800 40px "Helvetica Neue", Arial, sans-serif'; (x as unknown as { letterSpacing: string }).letterSpacing = '3px';
-  x.fillText((c.businessName || 'Your Business').toUpperCase().slice(0, 34), W / 2, 130);
-  (x as unknown as { letterSpacing: string }).letterSpacing = '0px';
-  x.fillStyle = '#6B635B'; x.font = '600 44px "Helvetica Neue", Arial, sans-serif';
-  x.fillText(lang === 'de' ? 'Stempel-Code' : 'Stamp code', W / 2, 250);
-  x.fillStyle = '#2F2A26'; x.font = '900 230px "Helvetica Neue", Arial, sans-serif';
-  (x as unknown as { letterSpacing: string }).letterSpacing = '40px';
-  x.fillText(code, W / 2 + 20, 500);
-  (x as unknown as { letterSpacing: string }).letterSpacing = '0px';
-  x.fillStyle = '#6B635B'; x.font = '500 36px "Helvetica Neue", Arial, sans-serif';
-  x.fillText(lang === 'de' ? 'Auf unserer Seite „Stempel sammeln“ tippen' : 'Tap "Collect a stamp" on our page', W / 2, 620);
-  x.fillText(lang === 'de' ? 'und diesen Code eingeben.' : 'and type this code.', W / 2, 670);
-  dl(cv, `${slug(c.businessName || 'stampfix')}-stamp-code.png`);
-}

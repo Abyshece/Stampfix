@@ -9,12 +9,11 @@ import type { Campaign, Location } from '../types';
 import type { OnboardingState } from '../lib/db';
 import type { PosterSize } from '../services/posterGenerator';
 import {
-  businessPageUrl, saveBusinessPage, setCounterCode, setBusinessPageEnabled, savePageLook, savePageExtras, getMyPageStories, validSlug, pageIsOn,
+  businessPageUrl, saveBusinessPage, setBusinessPageEnabled, savePageLook, savePageExtras, getMyPageStories, validSlug, pageIsOn,
   setPagePhoto, pagePhotoUrl, ABOUT_MAX, DEFAULT_LOOK,
   type MyBusinessPage, type PublicBusinessPage, type SavePageError, type MyPageStory, type PageLook, type PageExtras, type PagePhotoKind,
 } from '../lib/businessPage';
 import { preparePagePhoto, PagePhotoPrepFailed } from '../lib/pagePhoto';
-import { downloadCounterCodePng } from '../services/posterImage';
 import { BusinessPageView, pageTheme, pageBanner } from './BusinessPage';
 import { ButtonsFields, LookFields, sameExtras, sameLook, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
 import { StoriesTab } from './BusinessPageStories';
@@ -329,7 +328,7 @@ export function BusinessPagePanel(props: Props) {
     cardColor: null, cardTextColor: campaign.cardTextColor ?? null, about: aboutDraft.trim() || null,
     links: Object.fromEntries(Object.entries({ ...(campaign.socialLinks ?? {}), googleReview: isPro ? reviewDraft.trim() : reviewSaved })
       .filter(([, v]) => typeof v === 'string' && v.trim() !== '')) as Record<string, string>,
-    approved: true, available: true, selfServe: campaign.stampingMode === 'self_serve' && !!page.counterCode,
+    approved: true, available: true, selfServe: campaign.stampingMode === 'self_serve',
     orderingOpen: orderingEnabled, locations: active.map((l) => ({ id: l.id, name: l.name })),
     look: isPro && page.look ? lookDraft : null,
     stories: isPro ? (stories ?? []).filter((s) => !s.hidden) : [],
@@ -774,16 +773,14 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
   );
 }
 
-/** Last step: the QR code(s), posters, the counter code and the rest. */
-function ShareStep({ campaign, page, pageError, onPageSaved, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation,
+/** Last step: the QR code(s), posters, the stamp QR and the rest. */
+function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation,
   stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes }: Props & {
     active: Location[]; pageUrl: string | null; on: boolean; hasSwitch: boolean; switching: boolean; onTurnOn: () => void;
     /** Opens the table codes in the menu step (not for staff who can't see it). */
     onOpenTableCodes?: () => void;
   }) {
   const { t } = useTranslation();
-  const [codeBusy, setCodeBusy] = useState(false);
-  const [codeError, setCodeError] = useState<string | null>(null);
   const multi = active.length > 1;
   const markPrinted = () => { if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true }); };
   const download = (loc: Location | null, lang: 'en' | 'de') => { onDownloadPoster(loc, 'loyalty', lang); markPrinted(); };
@@ -793,13 +790,6 @@ function ShareStep({ campaign, page, pageError, onPageSaved, canEdit, isPro, ord
   const stickerOn = !!page && !!pageUrl && on;
   // One sticker design for the table and stamp stickers (loaded when either shows).
   const sticker = useStickerDesign(campaign.id, stickerOn || selfServe);
-  const newCode = async () => {
-    setCodeBusy(true); setCodeError(null);
-    const r = await setCounterCode(campaign.id, null);
-    setCodeBusy(false);
-    if (!r.ok) { setCodeError(t('dash.page.codeError', { defaultValue: "Couldn't change the code. Try again." })); return; }
-    if (page) onPageSaved({ ...page, counterCode: r.code });
-  };
   const box = 'rounded-xl border notion-border p-4 sm:p-5';
 
   return (
@@ -879,27 +869,10 @@ function ShareStep({ campaign, page, pageError, onPageSaved, canEdit, isPro, ord
       <div className={`${box} space-y-3`} data-counter-card>
         <div className="flex items-center gap-2"><Stamp className="w-5 h-5" /><h3 className="font-semibold">{t('dash.page.counterTitle', { defaultValue: 'Stamps from your page' })}</h3></div>
         {selfServe ? (
-          page?.counterCode ? (
-            <>
-              <p className="text-sm text-gray-500 max-w-2xl">{t('dash.page.counterHint', { defaultValue: 'Guests tap "Collect a stamp" on your page and type this code. Keep it at the till where paying customers see it. We still check they are at your shop, and the usual daily limit applies.' })}</p>
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="text-4xl font-bold tracking-[0.3em] text-[#37352F] tabular-nums" data-counter-code-value>{page.counterCode}</div>
-                <button type="button" className={`${btnDark} text-xs`} onClick={() => downloadCounterCodePng(campaign, page.counterCode!, 'en')} data-counter-download="en"><Download className="w-4 h-4" />{t('dash.page.counterCardEn', { defaultValue: 'Counter card · EN' })}</button>
-                <button type="button" className={`${btnDark} text-xs`} onClick={() => downloadCounterCodePng(campaign, page.counterCode!, 'de')} data-counter-download="de"><Download className="w-4 h-4" />{t('dash.page.counterCardDe', { defaultValue: 'Counter card · DE' })}</button>
-                {canEdit && (
-                  <button type="button" className={btnLight} disabled={codeBusy} onClick={() => void newCode()} data-counter-new>
-                    {codeBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}{t('dash.page.newCode', { defaultValue: 'New code' })}
-                  </button>
-                )}
-              </div>
-              {codeError && <p className="text-sm text-red-600">{codeError}</p>}
-              <p className="text-xs text-gray-400">{hasSwitch && !on
-                ? t('dash.page.counterOffNote', { defaultValue: 'Works once your page is on.' })
-                : t('dash.page.counterNotCashier', { defaultValue: 'This is not your private cashier code for extra stamps. That one stays private.' })}</p>
-            </>
-          ) : (
-            <p className="text-sm text-gray-500">{t('dash.page.qrWaiting', { defaultValue: 'Your QR code shows here once your page has loaded.' })}</p>
-          )
+          <>
+            <p className="text-sm text-gray-500 max-w-2xl" data-stamp-scan-hint>{t('dash.page.scanHint', { defaultValue: 'Guests tap "Collect a stamp" on your page and scan your stamp QR with their camera. Keep the stamp sticker below at the till and show it to paying guests. We still check they are at your shop, and the usual daily limit applies.' })}</p>
+            {hasSwitch && !on && <p className="text-xs text-gray-400">{t('dash.page.counterOffNote', { defaultValue: 'Works once your page is on.' })}</p>}
+          </>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-gray-500 flex-1 min-w-[220px]">{t('dash.page.counterOff', { defaultValue: 'Your staff give stamps by scanning the guest’s card. To let guests collect a stamp from your page themselves, switch on self-serve stamping.' })}</p>

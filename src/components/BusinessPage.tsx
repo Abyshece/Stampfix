@@ -11,6 +11,7 @@ import { orderUrl, isTableNumber } from '../lib/ordering';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { StoryRail, StoryViewer, readSeen, writeSeen } from './PageStories';
 import { FeedbackSheet, WifiSheet } from './PageExtras';
+import { PageStampScan } from './PageStampScan';
 import { pageTapKind, trackPageEvent, type PageTapKind } from '../lib/pageStats';
 
 // The game loads only when a guest opens it.
@@ -18,8 +19,8 @@ const PageGame = lazy(() => import('./PageGame'));
 
 // The shop's Business page: stampfix.app/v/<address>[?l=<branch>][&t=<table>].
 // One QR code on tables, the door and the counter opens it. From here the
-// guest joins the stamp card (or opens theirs), collects a stamp with the
-// counter code (self-serve shops), orders (when ordering is on) and finds the
+// guest joins the stamp card (or opens theirs), collects a stamp by scanning
+// the shop's stamp QR (self-serve shops), orders (when ordering is on) and finds the
 // shop's links. Every button leads into the existing join, stamp and order
 // pages, which work exactly as they do from their own QR codes.
 
@@ -195,8 +196,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
   const serif = page.look?.headingStyle !== 'sans';
   const headingClass = serif ? 'font-serif-display font-semibold' : 'font-bold tracking-tight';
   const { loc, join, stamp, order } = pageTargets(page, { locationId, table, here });
-  const [pickBranch, setPickBranch] = useState(false);
-  const [sheet, setSheet] = useState<null | 'wifi' | 'feedback' | 'game'>(null);
+  const [sheet, setSheet] = useState<null | 'wifi' | 'feedback' | 'game' | 'stamp'>(null);
   const block = (e: React.MouseEvent) => { if (preview) e.preventDefault(); };
   const via = (open: (() => void) | undefined) => (e: React.MouseEvent) => { if (open && !preview) { e.preventDefault(); open(); } else block(e); };
   const reviewHref = page.links.googleReview ? safeHref(page.links.googleReview) : null;
@@ -327,23 +327,9 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
               )}
             </div>
 
+            {/* Self-serve: the guest scans the shop's stamp QR (the branch comes from the code). */}
             {page.selfServe && page.locations.length > 0 && (
-              loc ? (
-                <a href={stamp(loc.id)} onClick={via(demo?.stamp)} data-page-stamp className={rowCls} style={cardStyle}>{stampRow}</a>
-              ) : !pickBranch ? (
-                <button type="button" onClick={() => setPickBranch(true)} data-page-stamp className={rowCls} style={cardStyle}>{stampRow}</button>
-              ) : (
-                <div className="rounded-2xl border shadow-sm p-3 space-y-2" style={cardStyle} data-page-branches>
-                  <p className="text-sm font-semibold px-1 pt-1">{t('cust.page.whichBranch', { defaultValue: 'Which branch are you at?' })}</p>
-                  {page.locations.map((l) => (
-                    <a key={l.id} href={stamp(l.id)} onClick={block}
-                      className="flex items-center gap-2 w-full rounded-xl px-4 py-3 border text-sm font-medium"
-                      style={{ background: theme.soft, borderColor: theme.border }}>
-                      <MapPin className="w-4 h-4" style={{ color: theme.faint }} /><span className="flex-1 text-left">{l.name}</span><ChevronRight className="w-4 h-4" style={{ color: theme.faint }} />
-                    </a>
-                  ))}
-                </div>
-              )
+              <button type="button" onClick={demo ? demo.stamp : () => setSheet('stamp')} data-page-stamp className={rowCls} style={cardStyle}>{stampRow}</button>
             )}
 
             {!tableLabel && orderButton}
@@ -416,6 +402,10 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
           onClose={closeStory} onSeen={markSeen} />
       )}
       {sheet === 'wifi' && page.wifi && <WifiSheet wifi={page.wifi} accent={accent} onClose={() => setSheet(null)} />}
+      {sheet === 'stamp' && (
+        <PageStampScan campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview}
+          stampUrl={stamp} onClose={() => setSheet(null)} />
+      )}
       {sheet === 'feedback' && (
         <FeedbackSheet campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview} demo={!!demo}
           locationId={loc?.id ?? null} table={table ?? null} onClose={() => setSheet(null)} />
