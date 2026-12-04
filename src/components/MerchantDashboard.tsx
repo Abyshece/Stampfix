@@ -1173,62 +1173,6 @@ export function MerchantDashboard({
               </div>
             </div>
 
-            {/* Get Started checklist — disappears once all three milestones are hit.
-                Hidden on mobile to keep the Scan view non-scrollable; merchants
-                see it on desktop where there's room. */}
-            {!onboarding.checklist_dismissed && !(onboarding.poster_downloaded && onboarding.test_signup_done && onboarding.first_stamp_given) && (
-              <div className="hidden md:block bg-gradient-to-br from-[#F7F7F5] to-white border notion-border rounded-lg p-5 max-w-2xl flex-shrink-0">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h3 className="font-semibold flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-500" /> {t('dash.scan.getStarted', { defaultValue: 'Get Started' })}
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {t('dash.scan.getStartedSub', { defaultValue: 'Three small steps to your first stamp.' })}
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                    <span className="text-xs font-medium text-gray-500">
-                      {Number(!!onboarding.poster_downloaded) + Number(!!onboarding.test_signup_done) + Number(!!onboarding.first_stamp_given)} / 3
-                    </span>
-                    <button
-                      onClick={() => onMarkOnboardingStep({ checklist_dismissed: true })}
-                      className="text-[11px] text-gray-400 hover:text-[#37352F] transition"
-                    >
-                      {t('dash.scan.skipForNow', { defaultValue: 'Skip for now' })}
-                    </button>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <ChecklistItem
-                    done={!!onboarding.poster_downloaded}
-                    label={t('dash.scan.cl1', { defaultValue: 'Download your QR poster' })}
-                    actionLabel={t('dash.scan.cl1b', { defaultValue: 'Go to Business page' })}
-                    onClick={() => openPageSection('qr')}
-                  />
-                  <ChecklistItem
-                    done={!!onboarding.test_signup_done}
-                    label={t('dash.scan.cl2', { defaultValue: 'Try the customer flow yourself' })}
-                    actionLabel={t('dash.scan.cl2a', { defaultValue: 'Open in new tab' })}
-                    onClick={async () => {
-                      const primary = activeLocations[0];
-                      const url = primary
-                        ? `${window.location.origin}/?campaign=${campaign.id}&location=${primary.id}`
-                        : `${window.location.origin}/?campaign=${campaign.id}`;
-                      window.open(url, '_blank');
-                      await onMarkOnboardingStep({ test_signup_done: true });
-                    }}
-                  />
-                  <ChecklistItem
-                    done={!!onboarding.first_stamp_given}
-                    label={t('dash.scan.cl3', { defaultValue: 'Give your first stamp' })}
-                    actionLabel={t('dash.scan.cl3a', { defaultValue: 'Open scanner' })}
-                    onClick={() => setIsScannerOpen(true)}
-                  />
-                </div>
-              </div>
-            )}
-
             <div className="flex-1 min-h-0 flex flex-col max-w-2xl w-full mx-auto md:mx-0">
               {/* Upgrade banner — sits above the scanner so it's seen the
                *  moment the merchant lands on Dashboard. Free plan only;
@@ -2405,31 +2349,3 @@ function ProFeatureLock({
   );
 }
 
-/**
- * Single line in the "Get Started" checklist. Done state shows a green
- * check and strikes through. Undone state shows a tappable action button.
- */
-function ChecklistItem({
-  done, label, actionLabel, onClick,
-}: { done: boolean; label: string; actionLabel: string; onClick: () => void | Promise<void> }) {
-  return (
-    <div className="flex items-center justify-between bg-white border notion-border rounded-md px-3 py-2.5 text-sm">
-      <div className="flex items-center gap-2.5">
-        <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
-          done ? 'bg-green-500 text-white' : 'border-2 border-gray-300'
-        }`}>
-          {done && <Check className="w-3 h-3" strokeWidth={3} />}
-        </div>
-        <span className={done ? 'text-gray-400 line-through' : 'text-[#37352F]'}>{label}</span>
-      </div>
-      {!done && (
-        <button
-          onClick={onClick}
-          className="text-xs text-[#37352F] font-medium hover:underline flex items-center gap-1"
-        >
-          {actionLabel} <ArrowRight className="w-3 h-3" />
-        </button>
-      )}
-    </div>
-  );
-}
