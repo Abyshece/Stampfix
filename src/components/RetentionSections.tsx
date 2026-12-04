@@ -14,7 +14,7 @@ import { WalletPass } from './HeroCardLoop';
 
 const ACCENT = '#1132F5';
 /** The sample page the "scan to see a demo" code opens. */
-export const HOMEPAGE_DEMO_URL = 'https://stampfix.app/v/admin-germany';
+export const HOMEPAGE_DEMO_URL = 'https://stampfix.app/5384';
 const BOOK_DEMO_URL = 'https://calendar.app.google/WCPgkaPjeoUbkQJq7';
 
 function Soon() {
