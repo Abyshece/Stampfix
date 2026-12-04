@@ -29,6 +29,7 @@ const PaybackCalculatorPage = lazy(() => import('./components/marketing/PaybackC
 const CardRecovery = lazy(() => import('./components/CardRecovery').then((m) => ({ default: m.CardRecovery })));
 const OrderPage = lazy(() => import('./components/OrderPage').then((m) => ({ default: m.OrderPage })));
 const BusinessPage = lazy(() => import('./components/BusinessPage').then((m) => ({ default: m.BusinessPage })));
+const DemoPage = lazy(() => import('./components/DemoPage').then((m) => ({ default: m.DemoPage })));
 import { MyCardPage } from './components/MyCardPage';
 const AdminPanel = lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 import { BrandLoading } from './components/BrandLoading';
@@ -242,6 +243,8 @@ export default function App() {
   if (path.startsWith('/order/')) return <Suspense fallback={<BrandLoading />}><OrderPage /></Suspense>;
   // A shop's Business page (its one QR code): stampfix.app/v/<address>.
   if (path.startsWith('/v/') && path.length > 3) return <Suspense fallback={<BrandLoading />}><BusinessPage /></Suspense>;
+  // A demo page from Admin > Demo pages: stampfix.app/4821 (same pattern as DEMO_PATH in lib/demoPages).
+  if (/^\/[1-9][0-9]{3,5}\/?$/.test(path)) return <Suspense fallback={<BrandLoading />}><DemoPage /></Suspense>;
   if (path === '/admin') return <Suspense fallback={<BrandLoading />}><AdminPanel onExit={() => { window.history.pushState({}, '', '/'); setView('merchant'); setNavTick((n) => n + 1); }} /></Suspense>;
   if (path === '/my-card') {
     return (

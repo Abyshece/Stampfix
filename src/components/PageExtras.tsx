@@ -8,7 +8,7 @@ import { submitPageFeedback, FEEDBACK_MAX, type FeedbackError } from '../lib/bus
 
 type Accent = { bg: string; ink: string };
 
-function Sheet({ label, onClose, children, testId }: { label: string; onClose: () => void; children: ReactNode; testId: string }) {
+export function Sheet({ label, onClose, children, testId }: { label: string; onClose: () => void; children: ReactNode; testId: string }) {
   const { t } = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -121,8 +121,10 @@ const FEEDBACK_ERRORS: Record<FeedbackError, [string, string]> = {
 };
 
 /** Anonymous feedback: stars and a message, only the shop reads it. */
-export function FeedbackSheet({ campaignId, businessName, accent, preview, locationId, table, onClose }: {
+export function FeedbackSheet({ campaignId, businessName, accent, preview, demo, locationId, table, onClose }: {
   campaignId: string; businessName: string; accent: Accent; preview?: boolean; locationId: string | null; table: string | null; onClose: () => void;
+  /** A demo page: shows the thank-you without sending anything. */
+  demo?: boolean;
 }) {
   const { t } = useTranslation();
   const [rating, setRating] = useState(0);
@@ -134,6 +136,7 @@ export function FeedbackSheet({ campaignId, businessName, accent, preview, locat
   const send = async () => {
     if (preview || busy) return;
     if (rating < 1) { setError(t(FEEDBACK_ERRORS.bad_rating[0], { defaultValue: FEEDBACK_ERRORS.bad_rating[1] })); return; }
+    if (demo) { setSent(true); return; }
     setBusy(true); setError(null);
     const r = await submitPageFeedback(campaignId, rating, message, { locationId, table });
     setBusy(false);

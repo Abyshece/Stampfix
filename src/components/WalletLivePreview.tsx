@@ -14,7 +14,7 @@
 import QRCode from 'react-qr-code';
 import { useTranslation } from 'react-i18next';
 
-interface PreviewSettings {
+export interface PreviewSettings {
   businessName: string;
   offerTitle: string;
   maxStamps: number;
@@ -24,6 +24,8 @@ interface PreviewSettings {
   logoText?: string | null;
   logoImage?: string | null;
   logoMode?: 'stampfix' | 'custom' | 'none';
+  /** Stamps shown as collected (2 when not given). */
+  stamps?: number;
 }
 
 const isDark = (hex?: string | null) => {
@@ -62,11 +64,11 @@ function Stamp({ index, filled, color }: { index: number; filled: boolean; color
 }
 
 /** Apple Wallet store card — matches the landing hero / real pass. */
-function AppleCard({ s }: { s: PreviewSettings }) {
+export function AppleCard({ s }: { s: PreviewSettings }) {
   const bg = s.backgroundColor || '#f0ece1';
   const ink = s.cardTextColor || (isDark(bg) ? '#FFFFFF' : '#1d3458');
   const MAX = s.maxStamps || 6;
-  const filled = Math.min(2, MAX);
+  const filled = Math.min(s.stamps ?? 2, MAX);
   const left = Math.max(0, MAX - filled);
   const mode = s.logoMode ?? 'stampfix';
   return (
@@ -118,11 +120,11 @@ function AppleCard({ s }: { s: PreviewSettings }) {
 }
 
 /** Google Wallet loyalty card — matches the real Android render. */
-function GoogleCard({ s }: { s: PreviewSettings }) {
+export function GoogleCard({ s }: { s: PreviewSettings }) {
   const bg = s.backgroundColor || '#f0ece1';
   const ink = isDark(bg) ? '#FFFFFF' : '#202124';   // Google auto-picks for contrast
   const MAX = s.maxStamps || 6;
-  const filled = Math.min(2, MAX);
+  const filled = Math.min(s.stamps ?? 2, MAX);
   const mode = s.logoMode ?? 'stampfix';
   const div = isDark(bg) ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.14)';
   const label = { opacity: 0.75 };

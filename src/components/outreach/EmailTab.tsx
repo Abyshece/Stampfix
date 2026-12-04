@@ -13,6 +13,7 @@ const SKIP_REASON: Record<string, string> = {
   no_email: 'no email', not_new: 'already emailed', not_sent: 'not emailed yet', too_soon: 'too soon for a follow-up',
   already_queued: 'already queued', opted_out: 'opted out', has_account: 'has a Stampfix account',
   customer_domain: 'same company as a shop on Stampfix', consent_country: 'email off in this country', french_required: 'Quebec needs French',
+  no_demo: 'no demo page yet (the email uses {demo_link})',
 };
 
 /**
