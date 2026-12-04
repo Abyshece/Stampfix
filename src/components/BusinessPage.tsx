@@ -127,6 +127,8 @@ interface ViewProps {
   preview?: boolean;
   /** This address with its query, so the stamp page can come back here. */
   here?: string;
+  /** A demo page (Admin > Demo pages): the card, stamp and menu buttons open sheets there instead of leaving. */
+  demo?: { join: () => void; stamp: () => void; order: () => void };
 }
 
 /**
@@ -186,7 +188,7 @@ export function PageHeader({ theme, accent, banner, coverImage, avatarImage, log
 }
 
 /** The page itself; used by the live page and the dashboard preview. */
-export function BusinessPageView({ page, locationId, table, hasCard, preview, here }: ViewProps) {
+export function BusinessPageView({ page, locationId, table, hasCard, preview, here, demo }: ViewProps) {
   const { t } = useTranslation();
   const theme = pageTheme(page.look?.background);
   const accent = pageAccent(page.look?.accentColor ?? page.primaryColor, theme.dark);
@@ -196,6 +198,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
   const [pickBranch, setPickBranch] = useState(false);
   const [sheet, setSheet] = useState<null | 'wifi' | 'feedback' | 'game'>(null);
   const block = (e: React.MouseEvent) => { if (preview) e.preventDefault(); };
+  const via = (open: (() => void) | undefined) => (e: React.MouseEvent) => { if (open && !preview) { e.preventDefault(); open(); } else block(e); };
   const reviewHref = page.links.googleReview ? safeHref(page.links.googleReview) : null;
   const withHref = <T extends { key: string }>(list: T[]) => list
     .map((l) => ({ ...l, href: page.links[l.key] ? safeHref(page.links[l.key]) : null }))
@@ -243,7 +246,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
 
   // At a table: a big button first. Otherwise: a row under the card.
   const orderButton = order && (tableLabel ? (
-    <a href={order} onClick={block} data-page-order
+    <a href={order} onClick={via(demo?.order)} data-page-order
       className={`flex items-center gap-3 w-full rounded-2xl px-5 py-4 font-semibold shadow-sm ${press}`}
       style={{ background: accent.bg, color: accent.ink }}>
       <UtensilsCrossed className="w-5 h-5 shrink-0" />
@@ -251,7 +254,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
       <ChevronRight className="w-5 h-5 shrink-0 opacity-80" />
     </a>
   ) : (
-    <a href={order} onClick={block} data-page-order className={rowCls} style={cardStyle}>
+    <a href={order} onClick={via(demo?.order)} data-page-order className={rowCls} style={cardStyle}>
       <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={chip(TINT.order)}><UtensilsCrossed className="w-5 h-5" /></span>
       <span className="flex-1 text-left leading-snug">{t('cust.page.menuOrder', { defaultValue: 'See the menu and order' })}</span>
       <ChevronRight className="w-5 h-5 shrink-0" style={{ color: theme.line }} />
@@ -303,7 +306,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
 
             {/* The stamp card: one row like the others, in the shop's colour. */}
             <div className="space-y-2" data-page-card>
-              <a href={join} onClick={block} data-page-join
+              <a href={join} onClick={via(demo?.join)} data-page-join
                 className={`flex items-center gap-3 w-full rounded-2xl px-4 py-3.5 shadow-sm ${press}`}
                 style={{ background: accent.bg, color: accent.ink }}>
                 <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: accent.ink === '#FFFFFF' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.08)' }}>
@@ -326,7 +329,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
 
             {page.selfServe && page.locations.length > 0 && (
               loc ? (
-                <a href={stamp(loc.id)} onClick={block} data-page-stamp className={rowCls} style={cardStyle}>{stampRow}</a>
+                <a href={stamp(loc.id)} onClick={via(demo?.stamp)} data-page-stamp className={rowCls} style={cardStyle}>{stampRow}</a>
               ) : !pickBranch ? (
                 <button type="button" onClick={() => setPickBranch(true)} data-page-stamp className={rowCls} style={cardStyle}>{stampRow}</button>
               ) : (
@@ -414,7 +417,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
       )}
       {sheet === 'wifi' && page.wifi && <WifiSheet wifi={page.wifi} accent={accent} onClose={() => setSheet(null)} />}
       {sheet === 'feedback' && (
-        <FeedbackSheet campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview}
+        <FeedbackSheet campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview} demo={!!demo}
           locationId={loc?.id ?? null} table={table ?? null} onClose={() => setSheet(null)} />
       )}
       {sheet === 'game' && (

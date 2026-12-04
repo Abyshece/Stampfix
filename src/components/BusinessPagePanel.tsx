@@ -176,7 +176,7 @@ const PHONE_W = 390;
  * frame, so it looks exactly like it does on a guest's phone. Pop-ups from the
  * page (Wi-Fi, feedback, stories) stay inside the screen.
  */
-function PhoneScreen({ bg, children }: { bg: string; children: ReactNode }) {
+export function PhoneScreen({ bg, children }: { bg: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 280, h: 608 });
   useEffect(() => {

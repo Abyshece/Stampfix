@@ -218,7 +218,8 @@ export function OrderPage() {
   );
 }
 
-function Shell({ children, menu, table, lang, onLang, theme, accent, backHref }: {
+/** The menu page's frame: the Business page header, back link and language. Also used by demo pages. */
+export function Shell({ children, menu, table, lang, onLang, theme, accent, backHref }: {
   children: React.ReactNode; menu: PublicMenu | null; table: string | null; lang: 'en' | 'de'; onLang: (l: 'en' | 'de') => void;
   theme: PageTheme; accent: Accent; backHref: string | null;
 }) {
@@ -396,7 +397,7 @@ function CouponStrip({ coupons, applied, accent, money, label, onToggle }: {
 
 // ---- Menu -----------------------------------------------------------------------------------
 
-function MenuView({ menu, cart, money, accent, dark, banner, deal, couponLabel, onCoupon, onQty, onOpenCart, sheetOpen, total }: {
+export function MenuView({ menu, cart, money, accent, dark, banner, deal, couponLabel, onCoupon, onQty, onOpenCart, sheetOpen, total }: {
   menu: PublicMenu; cart: Record<string, number>; money: (n: number) => string; accent: Accent; dark: boolean; banner: React.ReactNode;
   deal: Deal; couponLabel: CouponLabel; onCoupon: (c: PublicCoupon) => void;
   onQty: (id: string, q: number) => void; onOpenCart: () => void; sheetOpen: boolean; total: number;

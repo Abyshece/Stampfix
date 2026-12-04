@@ -21,7 +21,8 @@ const shortUrl = (url: string) => {
   try { const u = new URL(url); return (u.hostname.replace(/^www\./, '') + (u.pathname === '/' ? '' : u.pathname)).slice(0, 60); } catch { return url.slice(0, 60); }
 };
 const reasonText = (r: string | null) => (r && r in BLOCK_LABEL ? BLOCK_LABEL[r as BlockReason]
-  : r === 'already_queued' ? 'already queued' : r === 'not_new' ? 'already contacted' : r ?? '');
+  : r === 'already_queued' ? 'already queued' : r === 'not_new' ? 'already contacted'
+  : r === 'no_demo' ? 'no demo page yet (the email uses {demo_link})' : r ?? '');
 
 /**
  * Admin > Outreach > AI email finder. Shops without an email address go to

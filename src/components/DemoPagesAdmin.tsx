@@ -1,0 +1,660 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import QRCode from 'react-qr-code';
+import {
+  ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Pencil, Play, Plus, QrCode, RefreshCw, Search, Trash2, X,
+} from 'lucide-react';
+import { useToast } from './ToastProvider';
+import { ActionMenu, ConfirmDialog, Dialog, Switch, btnDark, btnLight, iconBtn, inputCls } from './addonsUi';
+import { BusinessPageView, pageTheme } from './BusinessPage';
+import { PhoneScreen } from './BusinessPagePanel';
+import { AppleCard, GoogleCard } from './WalletLivePreview';
+import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
+import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
+import { preparePagePhoto } from '../lib/pagePhoto';
+import { prepareStoryMedia, StoryMediaError, STORY_MAX_SECONDS, type StoryMediaErrorCode } from '../lib/storyMedia';
+import {
+  listDemoPages, saveDemoPage, extendDemoPage, deleteDemoPage, normalizeDemo, demoToPage, parseMenuText, menuToText,
+  uploadDemoFile, cleanDemoFolder, demoFiles, prepareDemoLogo, demoUrl, demoShortUrl,
+  DEMO_MAX_STORIES, DEMO_DATA_MAX, type DemoData, type DemoPageRow,
+} from '../lib/demoPages';
+
+// Admin > Demo pages: a Business page for a shop the team is reaching out to,
+// with its photos, stamp card, links and menu. Each gets a short number
+// (stampfix.app/4821) that is easy to say on the phone, a QR code, and a
+// count of how often it was opened. {demo_link} in outreach emails becomes
+// the lead's demo address.
+
+const label = 'block text-xs font-medium text-gray-500 mb-1';
+const card = 'rounded-xl border notion-border bg-white p-4 sm:p-5 space-y-4';
+const DAY = 86400000;
+
+/** Why a story photo or video couldn't be prepared (same reasons as the shops' Stories). */
+const MEDIA_ERRORS: Record<StoryMediaErrorCode, string> = {
+  unsupported_browser: "This browser can't prepare videos. Use Chrome, Safari or Edge, or add a photo instead.",
+  unreadable: "We couldn't open this file. Use a photo (JPG or PNG) or a video (MP4 or MOV).",
+  cannot_decode: "This browser can't read this video. iPhone videos work in Safari.",
+  too_big: 'This file is too big, even after shrinking. Try a shorter video.',
+  failed: "We couldn't prepare this file. Please try another one.",
+};
+
+const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / DAY));
+function ago(iso: string): string {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 60) return `${Math.max(1, m)} min ago`;
+  if (m < 60 * 24) return `${Math.round(m / 60)} h ago`;
+  const d = Math.round(m / 60 / 24);
+  return d === 1 ? 'yesterday' : `${d} days ago`;
+}
+const errText = (e: unknown) => {
+  const m = e instanceof Error ? e.message : String(e ?? '');
+  if (/Not authorised/i.test(m)) return 'Only full admins can do this.';
+  if (/invalid_name/.test(m)) return 'Please enter the business name.';
+  if (/check constraint|too large/i.test(m)) return 'This demo has too much text. Please shorten the menu.';
+  return m || 'Something went wrong. Please try again.';
+};
+
+async function copyLink(code: string, toast: { success: (m: string) => void; error: (m: string) => void }) {
+  try { await navigator.clipboard.writeText(demoUrl(code)); toast.success('Link copied'); } catch { toast.error('Could not copy. Copy the link by hand.'); }
+}
+
+export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
+  const toast = useRef(useToast()).current;
+  const [rows, setRows] = useState<DemoPageRow[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<DemoPageRow | 'new' | null>(null);
+  const [qrFor, setQrFor] = useState<DemoPageRow | null>(null);
+  const [deleting, setDeleting] = useState<DemoPageRow | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState('');
+
+  const load = () => {
+    setLoadError(null);
+    listDemoPages().then(setRows).catch((e) => setLoadError(errText(e)));
+  };
+  useEffect(load, []);
+
+  if (editing) {
+    return (
+      <DemoEditor row={editing === 'new' ? null : editing} onDone={(saved) => {
+        setEditing(null);
+        load();
+        if (saved) setQrFor(saved);
+      }} />
+    );
+  }
+
+  const shown = (rows ?? []).filter((r) => !q.trim() || `${r.business_name} ${r.code} ${r.lead?.city ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const opened = (rows ?? []).filter((r) => r.views > 0).length;
+  const extend = async (r: DemoPageRow) => {
+    try { await extendDemoPage(r.id); toast.success('Switched on for 60 more days'); load(); } catch (e) { toast.error(errText(e)); }
+  };
+  const remove = async () => {
+    if (!deleting) return;
+    setBusy(true);
+    try {
+      await deleteDemoPage(deleting.id);
+      const folder = normalizeDemo(deleting.data).folder;
+      if (folder) await cleanDemoFolder(folder).catch(() => { /* files stay, unlinked */ });
+      toast.success('Demo deleted');
+      setDeleting(null);
+      load();
+    } catch (e) { toast.error(errText(e)); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="space-y-5" data-demo-admin>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-semibold text-[#37352F]">Demo pages</h2>
+          <p className="text-sm text-gray-500 mt-1 max-w-2xl">
+            A Business page for a shop you're reaching out to, with its own photos, stamp card and menu. Send the link or QR code,
+            or say it on the phone: every demo has a short number. Demos switch off after 60 days. Put <code>{'{demo_link}'}</code> in
+            an outreach email to send each shop its own demo.
+          </p>
+        </div>
+        {!readOnly && <button type="button" className={btnDark} onClick={() => setEditing('new')} data-demo-new><Plus className="w-4 h-4" />New demo</button>}
+      </div>
+
+      {loadError ? (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          {loadError} {/does not exist|admin_demo_pages/.test(loadError) && 'Run the demo pages SQL in Supabase first.'}
+          <button type="button" className="ml-2 underline" onClick={load}>Try again</button>
+        </div>
+      ) : rows === null ? (
+        <div className="py-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="text-sm text-gray-600" data-demo-count>
+              <span className="font-semibold text-[#37352F]">{rows.length}</span> {rows.length === 1 ? 'demo' : 'demos'} ·{' '}
+              <span className="font-semibold text-[#37352F]">{opened}</span> opened by the shop
+            </div>
+            {rows.length > 5 && (
+              <div className="relative ml-auto w-full sm:w-64">
+                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className={`${inputCls} pl-9`} />
+              </div>
+            )}
+          </div>
+
+          {rows.length === 0 ? (
+            <div className="rounded-xl border notion-border bg-white p-10 text-center text-sm text-gray-500">
+              No demo pages yet.{!readOnly && ' Make one for a shop you are about to call or email.'}
+            </div>
+          ) : (
+            <div className="rounded-xl border notion-border bg-white divide-y notion-divide overflow-hidden">
+              {shown.map((r) => {
+                const left = daysLeft(r.expires_at);
+                return (
+                  <div key={r.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 px-4 py-3" data-demo-row={r.code}>
+                    <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+                      <div className="font-medium text-[#37352F] break-words">{r.business_name}</div>
+                      <div className="text-xs text-gray-500 mt-0.5 break-words">
+                        {r.lead ? <>Outreach lead{r.lead.city ? ` · ${r.lead.city}` : ''}{r.lead.email ? ` · ${r.lead.email}` : ''}</> : 'Not linked to a lead'}
+                        {' · '}{r.lang === 'de' ? 'German' : 'English'}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <a href={demoUrl(r.code)} target="_blank" rel="noopener noreferrer" className="font-mono text-sm font-semibold text-[#37352F] hover:underline" data-demo-link>{demoShortUrl(r.code)}</a>
+                      <button type="button" className={iconBtn} title="Copy link" aria-label="Copy link"
+                        onClick={() => void copyLink(r.code, toast)}>
+                        <Copy className="w-4 h-4" />
+                      </button>
+                      <button type="button" className={iconBtn} title="QR code" aria-label="QR code" onClick={() => setQrFor(r)} data-demo-qr><QrCode className="w-4 h-4" /></button>
+                    </div>
+                    <div className="text-xs w-36 shrink-0" data-demo-views={r.views}>
+                      {r.views > 0
+                        ? <><span className="font-semibold text-green-700">Opened {r.views}×</span><br /><span className="text-gray-500">last {ago(r.last_viewed_at ?? r.updated_at)}</span></>
+                        : <span className="text-gray-400">Not opened yet</span>}
+                    </div>
+                    <div className="text-xs w-24 shrink-0">
+                      {r.expired ? <span className="font-semibold text-red-600">Switched off</span> : <span className={left <= 7 ? 'text-amber-700' : 'text-gray-500'}>{left} days left</span>}
+                    </div>
+                    {!readOnly && (
+                      <ActionMenu label={`Actions for ${r.business_name}`} actions={[
+                        { label: 'Edit', icon: Pencil, onClick: () => setEditing(r) },
+                        { label: r.expired ? 'Switch on for 60 days' : 'Extend by 60 days', icon: RefreshCw, onClick: () => void extend(r) },
+                        { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleting(r) },
+                      ]} />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {qrFor && <QrDialog row={qrFor} onClose={() => setQrFor(null)} />}
+      {deleting && (
+        <ConfirmDialog title={`Delete the demo for ${deleting.business_name}?`} confirmLabel="Delete" busy={busy}
+          body={`${demoShortUrl(deleting.code)} stops working and its photos are removed. The number is never given to another shop.`}
+          onConfirm={() => void remove()} onClose={() => setDeleting(null)} />
+      )}
+    </div>
+  );
+}
+
+/** The link, the QR code (to download) and how to say it on the phone. */
+function QrDialog({ row, onClose }: { row: DemoPageRow; onClose: () => void }) {
+  const toast = useRef(useToast()).current;
+  const box = useRef<HTMLDivElement>(null);
+  const download = async () => {
+    const svg = box.current?.querySelector('svg');
+    if (!svg) return;
+    try {
+      const img = new Image();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+      await img.decode();
+      const size = 1024, pad = 80;
+      const c = document.createElement('canvas');
+      c.width = c.height = size + pad * 2;
+      const x = c.getContext('2d')!;
+      x.fillStyle = '#FFFFFF';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, pad, pad, size, size);
+      const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('png');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `stampfix-demo-${row.code}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch {
+      toast.error('Could not make the image. Please try again.');
+    }
+  };
+  const digits = row.code.split('').join(' ');
+  return (
+    <Dialog title={row.business_name} onClose={onClose}>
+      <div className="px-5 pb-5 space-y-4" data-demo-qr-dialog={row.code}>
+        <div ref={box} className="mx-auto w-fit rounded-2xl border notion-border bg-white p-4">
+          <QRCode value={demoUrl(row.code)} size={200} level="M" />
+        </div>
+        <div className="text-center">
+          <div className="font-mono text-2xl font-semibold text-[#37352F]">{demoShortUrl(row.code)}</div>
+          <div className="text-xs text-gray-500 mt-2 space-y-0.5">
+            <div>On the phone: “stampfix dot app, slash, {digits}”</div>
+            <div>Am Telefon: „stampfix Punkt app, Schrägstrich, {digits}“</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <button type="button" className={btnLight} onClick={() => void copyLink(row.code, toast)}><Copy className="w-4 h-4" />Copy</button>
+          <button type="button" className={btnLight} onClick={() => void download()} data-demo-qr-download><Download className="w-4 h-4" />QR</button>
+          <a className={btnLight} href={demoUrl(row.code)} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" />Open</a>
+        </div>
+        {row.expired && <p className="text-xs text-red-600 text-center">This demo is switched off. Extend it from the list to use the link again.</p>}
+      </div>
+    </Dialog>
+  );
+}
+
+// ---- The editor ------------------------------------------------------------------------------
+
+const LINK_FIELDS: Array<[string, string, string]> = [
+  ['website', 'Website', 'https://cafe-luna.de'],
+  ['instagram', 'Instagram', '@cafeluna or a link'],
+  ['googleReview', 'Google review link', 'https://g.page/r/...'],
+  ['facebook', 'Facebook', 'https://facebook.com/...'],
+  ['tiktok', 'TikTok', 'https://tiktok.com/@...'],
+  ['order', 'Order online', 'https://...'],
+  ['delivery', 'Delivery', 'https://lieferando.de/...'],
+];
+const BG_NAMES: Record<PageBackground, string> = { cream: 'Cream', white: 'White', stone: 'Stone', dark: 'Dark' };
+
+/** "@name" or "name" becomes the account's link; other links get https:// when missing. */
+function cleanLink(key: string, v: string): string {
+  const s = v.trim();
+  if (!s) return '';
+  if (key === 'instagram' && !/^https?:\/\//i.test(s) && !s.includes('.')) return igProfileUrl(s.replace(/^@/, ''));
+  return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+}
+
+function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: DemoPageRow | null) => void }) {
+  const toast = useRef(useToast()).current;
+  const original = useMemo(() => normalizeDemo(row?.data), [row]);
+  const [name, setName] = useState(row?.business_name ?? '');
+  const [lang, setLang] = useState<'de' | 'en'>(row?.lang ?? 'de');
+  const [lead, setLead] = useState<{ id: string; label: string } | null>(row?.lead_id && row.lead ? { id: row.lead_id, label: [row.lead.business_name, row.lead.city].filter(Boolean).join(' · ') } : null);
+  const [d, setD] = useState<DemoData>(() => ({ ...original, folder: original.folder || crypto.randomUUID() }));
+  const [menuText, setMenuText] = useState(() => menuToText(original.menu));
+  const [uploading, setUploading] = useState<string | null>(null);
+  /** Preparing a video: 0 to 1. */
+  const [progress, setProgress] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<'page' | 'card'>('page');
+  const set = <K extends keyof DemoData>(k: K, v: DemoData[K]) => setD((x) => ({ ...x, [k]: v }));
+  const parsed = useMemo(() => parseMenuText(menuText), [menuText]);
+  const full: DemoData = useMemo(() => ({
+    ...d, menu: parsed.menu,
+    links: Object.fromEntries(Object.entries(d.links).map(([k, v]) => [k, cleanLink(k, v)]).filter(([, v]) => v)),
+  }), [d, parsed.menu]);
+  const page = useMemo(() => demoToPage(row?.code ?? '0000', name.trim() || 'Your business', full), [row?.code, name, full]);
+  const itemCount = parsed.menu.reduce((n, c) => n + c.items.length, 0);
+
+  const pickLead = (l: Lead) => {
+    setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · ') });
+    if (!name.trim()) setName(l.business_name);
+    setD((x) => ({
+      ...x,
+      country: l.country === 'CA' ? 'CA' : 'DE',
+      links: {
+        ...x.links,
+        ...(l.website && !x.links.website ? { website: l.website } : {}),
+        ...(l.instagram && !x.links.instagram ? { instagram: igProfileUrl(l.instagram) } : {}),
+      },
+    }));
+    if (l.country && l.country !== 'DE' && l.country !== 'AT' && l.country !== 'CH' && !row) setLang('en');
+  };
+
+  const upload = async (key: 'logo' | 'cover' | 'avatar' | 'story', file: File | undefined) => {
+    if (!file) return;
+    const video = file.type.startsWith('video/');
+    if (!file.type.startsWith('image/') && !(key === 'story' && video)) {
+      toast.error(key === 'story' ? 'Please pick a photo or a video.' : 'Please pick a photo (JPG, PNG or WebP).');
+      return;
+    }
+    setUploading(key);
+    setProgress(null);
+    try {
+      if (key === 'logo') {
+        set('logo', await uploadDemoFile(d.folder, await prepareDemoLogo(file), 'png'));
+      } else if (key === 'cover' || key === 'avatar') {
+        set(key, await uploadDemoFile(d.folder, await preparePagePhoto(file, key), 'jpg'));
+      } else {
+        // Videos are cut to the first 10 seconds and shrunk in the browser, like the shops' own stories.
+        const p = await prepareStoryMedia(file, video ? (n) => setProgress(n) : undefined);
+        setProgress(null);
+        const [mediaUrl, posterUrl] = await Promise.all([
+          uploadDemoFile(d.folder, p.media, p.mediaType === 'video/mp4' ? 'mp4' : 'jpg'),
+          uploadDemoFile(d.folder, p.poster, 'jpg'),
+        ]);
+        setD((x) => ({ ...x, stories: [...x.stories, {
+          id: crypto.randomUUID(), kind: p.kind, mediaUrl, posterUrl, label: null, durationMs: p.durationMs, hasSound: p.hasSound,
+        }] }));
+      }
+    } catch (e) {
+      toast.error(e instanceof StoryMediaError ? MEDIA_ERRORS[e.code] : `Upload failed: ${errText(e)}`);
+    }
+    setUploading(null);
+    setProgress(null);
+  };
+
+  const cancel = () => {
+    // Photos added in this visit and not saved go again.
+    void cleanDemoFolder(d.folder, row ? demoFiles(original) : []).catch(() => { /* stay unlinked */ });
+    onDone(null);
+  };
+  const save = async () => {
+    if (!name.trim()) { toast.error('Please enter the business name.'); return; }
+    if (JSON.stringify(full).length > DEMO_DATA_MAX) { toast.error('This demo has too much text. Please shorten the menu.'); return; }
+    setSaving(true);
+    try {
+      const saved = await saveDemoPage(row?.id ?? null, name.trim(), lang, lead?.id ?? null, full);
+      void cleanDemoFolder(full.folder, demoFiles(full)).catch(() => { /* old photos stay, unlinked */ });
+      toast.success(row ? 'Demo saved' : `Demo ready: ${demoShortUrl(saved.code)}`);
+      onDone(saved);
+    } catch (e) {
+      toast.error(errText(e));
+      setSaving(false);
+    }
+  };
+
+  const photo = (key: 'logo' | 'cover' | 'avatar', title: string, hint: string) => (
+    <div>
+      <span className={label}>{title}</span>
+      <div className="flex items-center gap-3">
+        <div className={`shrink-0 ${key === 'cover' ? 'w-28 h-14' : 'w-14 h-14'} rounded-lg border notion-border bg-[#F7F7F5] overflow-hidden flex items-center justify-center`}>
+          {d[key] ? <img src={d[key]!} alt="" className={`w-full h-full ${key === 'logo' ? 'object-contain p-1' : 'object-cover'}`} /> : <ImagePlus className="w-5 h-5 text-gray-300" />}
+        </div>
+        <label className={`${btnLight} cursor-pointer ${uploading ? 'pointer-events-none opacity-40' : ''}`}>
+          {uploading === key ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}{d[key] ? 'Change' : 'Add'}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" data-demo-upload={key}
+            onChange={(e) => { void upload(key, e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
+        {d[key] && <button type="button" className={iconBtn} aria-label={`Remove ${title}`} onClick={() => set(key, null)}><X className="w-4 h-4" /></button>}
+      </div>
+      <p className="text-[11px] text-gray-500 mt-1">{hint}</p>
+    </div>
+  );
+
+  return (
+    <div className="pb-24" data-demo-editor>
+      <div className="flex items-center gap-3 mb-5">
+        <button type="button" className={iconBtn} onClick={cancel} aria-label="Back to demo pages"><ArrowLeft className="w-5 h-5" /></button>
+        <div className="min-w-0">
+          <h2 className="text-xl font-semibold text-[#37352F] break-words">{row ? `Edit demo · ${row.business_name}` : 'New demo page'}</h2>
+          {row && <a href={demoUrl(row.code)} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-gray-500 hover:underline">{demoShortUrl(row.code)}</a>}
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <div className="space-y-5 min-w-0">
+          <section className={card}>
+            <h3 className="font-semibold text-[#37352F]">The shop</h3>
+            <LeadPicker lead={lead} onPick={pickLead} onClear={() => setLead(null)} />
+            <div className="grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4">
+              <div>
+                <label className={label} htmlFor="demo-name">Business name</label>
+                <input id="demo-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="Café Luna" data-demo-name />
+              </div>
+              <div>
+                <label className={label} htmlFor="demo-lang">Page language</label>
+                <select id="demo-lang" value={lang} onChange={(e) => setLang(e.target.value as 'de' | 'en')} className={inputCls}>
+                  <option value="de">German</option><option value="en">English</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className={label} htmlFor="demo-about">About (shown under the name)</label>
+              <textarea id="demo-about" value={d.about} maxLength={300} rows={3} onChange={(e) => set('about', e.target.value)} className={inputCls}
+                placeholder="Specialty coffee and homemade cakes by the park." data-demo-about />
+            </div>
+          </section>
+
+          <section className={card}>
+            <h3 className="font-semibold text-[#37352F]">Stamp card</h3>
+            <div className="grid sm:grid-cols-[minmax(0,1fr)_140px] gap-4">
+              <div>
+                <label className={label} htmlFor="demo-reward">Reward</label>
+                <input id="demo-reward" value={d.offerTitle} maxLength={60} onChange={(e) => set('offerTitle', e.target.value)} className={inputCls}
+                  placeholder={lang === 'de' ? 'einen Kaffee gratis' : 'a free coffee'} data-demo-reward />
+                <p className="text-[11px] text-gray-500 mt-1">Reads as “Collect {d.maxStamps} stamps, get …”.</p>
+              </div>
+              <div>
+                <label className={label} htmlFor="demo-stamps">Stamps</label>
+                <select id="demo-stamps" value={d.maxStamps} onChange={(e) => set('maxStamps', Number(e.target.value))} className={inputCls}>
+                  {[4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <ColorField label="Card colour" value={d.cardColor} onChange={(v) => v && set('cardColor', v)} />
+              <ColorField label="Card text (Apple Wallet)" value={d.cardTextColor} auto="Picked for contrast" onChange={(v) => set('cardTextColor', v)} />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {photo('logo', 'Logo', 'On the card and the page. PNG with a clear background looks best.')}
+              <div>
+                <label className={label} htmlFor="demo-icon">Or an emoji for the page</label>
+                <input id="demo-icon" value={d.icon ?? ''} maxLength={8} onChange={(e) => set('icon', e.target.value || null)} className={`${inputCls} w-24`} placeholder="☕" />
+                <p className="text-[11px] text-gray-500 mt-1">Used when there is no logo or profile photo.</p>
+              </div>
+            </div>
+          </section>
+
+          <section className={card}>
+            <h3 className="font-semibold text-[#37352F]">Page look and photos</h3>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {photo('cover', 'Header photo', 'Across the top of the page.')}
+              {photo('avatar', 'Profile photo', 'In the round-cornered tile (instead of the logo).')}
+            </div>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div>
+                <span className={label}>Background</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {PAGE_BACKGROUNDS.map((b) => (
+                    <button key={b} type="button" onClick={() => set('look', { ...d.look, background: b })}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs border ${d.look.background === b ? 'border-[#37352F] bg-[#37352F] text-white' : 'notion-border bg-white text-gray-600'}`}>{BG_NAMES[b]}</button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span className={label}>Headings</span>
+                <div className="flex gap-1.5">
+                  {(['serif', 'sans'] as const).map((h) => (
+                    <button key={h} type="button" onClick={() => set('look', { ...d.look, headingStyle: h })}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs border ${d.look.headingStyle === h ? 'border-[#37352F] bg-[#37352F] text-white' : 'notion-border bg-white text-gray-600'}`}>{h === 'serif' ? 'Classic' : 'Modern'}</button>
+                  ))}
+                </div>
+              </div>
+              <ColorField label="Button colour" value={d.look.accentColor} auto="Same as the card" onChange={(v) => set('look', { ...d.look, accentColor: v })} />
+            </div>
+            <div>
+              <span className={label}>Stories (photos and videos, up to {DEMO_MAX_STORIES})</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {d.stories.map((s) => (
+                  <div key={s.id} className="relative w-14 h-20 rounded-lg overflow-hidden border notion-border">
+                    <img src={s.posterUrl} alt="" className="w-full h-full object-cover" />
+                    {s.kind === 'video' && <span className="absolute bottom-1 left-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center" data-demo-story-video><Play className="w-3 h-3" /></span>}
+                    <button type="button" aria-label="Remove story" onClick={() => set('stories', d.stories.filter((x) => x.id !== s.id))}
+                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center"><X className="w-3 h-3" /></button>
+                  </div>
+                ))}
+                {d.stories.length < DEMO_MAX_STORIES && (
+                  <label className={`w-14 h-20 rounded-lg border-2 border-dashed notion-border flex items-center justify-center cursor-pointer text-gray-400 hover:text-[#37352F] ${uploading ? 'pointer-events-none opacity-40' : ''}`}>
+                    {uploading === 'story'
+                      ? (progress !== null ? <span className="text-[11px] font-semibold text-[#37352F]">{Math.round(progress * 100)}%</span> : <Loader2 className="w-5 h-5 animate-spin" />)
+                      : <Plus className="w-5 h-5" />}
+                    <input type="file" accept="image/*,video/*" className="sr-only" aria-label="Add a story photo or video" data-demo-upload="story"
+                      onChange={(e) => { void upload('story', e.target.files?.[0]); e.target.value = ''; }} />
+                  </label>
+                )}
+              </div>
+              <p className="text-[11px] text-gray-500 mt-1">Videos play for up to {STORY_MAX_SECONDS} seconds (the start of longer ones), with sound.</p>
+            </div>
+          </section>
+
+          <section className={card}>
+            <h3 className="font-semibold text-[#37352F]">Links</h3>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {LINK_FIELDS.map(([k, l, ph]) => (
+                <div key={k}>
+                  <label className={label} htmlFor={`demo-link-${k}`}>{l}</label>
+                  <input id={`demo-link-${k}`} value={d.links[k] ?? ''} maxLength={300} placeholder={ph} className={inputCls}
+                    onChange={(e) => set('links', { ...d.links, [k]: e.target.value })} />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className={card}>
+            <h3 className="font-semibold text-[#37352F]">Buttons on the page</h3>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className={label} htmlFor="demo-ssid">Wi-Fi name (empty: no Wi-Fi button)</label>
+                <input id="demo-ssid" value={d.wifi?.ssid ?? ''} maxLength={32} className={inputCls} placeholder="CafeLuna-Guests"
+                  onChange={(e) => set('wifi', e.target.value ? { ssid: e.target.value, password: d.wifi?.password ?? null } : null)} />
+              </div>
+              <div>
+                <label className={label} htmlFor="demo-pass">Wi-Fi password</label>
+                <input id="demo-pass" value={d.wifi?.password ?? ''} maxLength={63} disabled={!d.wifi} className={inputCls}
+                  onChange={(e) => d.wifi && set('wifi', { ...d.wifi, password: e.target.value || null })} />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              {([['feedbackOn', 'Give feedback'], ['gameOn', 'Play a game'], ['stampOn', 'Collect a stamp']] as const).map(([k, l]) => (
+                <div key={k} className="flex items-center gap-2.5">
+                  <Switch on={d[k]} onChange={() => set(k, !d[k])} label={l} size="sm" />
+                  <span className="text-sm text-[#37352F]">{l}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className={card}>
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="font-semibold text-[#37352F]">Menu</h3>
+              <span className="text-xs text-gray-500" data-demo-menu-count>{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
+            </div>
+            <p className="text-xs text-gray-500">
+              One item per line: <code>name; price; description; details</code>. A line starting with <code>#</code> starts a category.
+              The description can be left out. Details: veg, vegan, nonveg, mild, medium, hot, popular, new, glutenfree, halal.
+              Empty: no menu button.
+            </p>
+            <textarea value={menuText} onChange={(e) => setMenuText(e.target.value)} rows={10} spellCheck={false} className={`${inputCls} font-mono text-xs`} data-demo-menu
+              placeholder={'# Coffee\nCappuccino; 3,20; Double shot, oat milk on request; veg, popular\nFlat white; 3,60\n\n# Food\nChicken wrap; 7,90; With salad; nonveg, hot'} />
+            {parsed.problems.length > 0 && (
+              <ul className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 space-y-0.5" data-demo-menu-problems>
+                {parsed.problems.slice(0, 6).map((p) => <li key={p}>{p}</li>)}
+                {parsed.problems.length > 6 && <li>and {parsed.problems.length - 6} more</li>}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="lg:sticky lg:top-6 space-y-3">
+          <div className="flex gap-1 rounded-lg bg-[#F1F1EF] p-1">
+            {(['page', 'card'] as const).map((k) => (
+              <button key={k} type="button" onClick={() => setTab(k)} className={`flex-1 rounded-md py-1.5 text-sm font-medium ${tab === k ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>
+                {k === 'page' ? 'Page' : 'Stamp card'}
+              </button>
+            ))}
+          </div>
+          {tab === 'page' ? (
+            <div className="mx-auto w-[300px] max-w-full h-[628px] max-h-[calc(100vh-9rem)] rounded-[40px] border-[10px] border-[#1F1F1F] bg-[#1F1F1F] shadow-xl overflow-hidden" data-demo-preview>
+              <PhoneScreen bg={pageTheme(page.look?.background).bg}>
+                <BusinessPageView page={page} preview />
+              </PhoneScreen>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-5" data-demo-card-preview>
+              {[AppleCard, GoogleCard].map((C, i) => (
+                <C key={i} s={{ businessName: name.trim() || 'Your business', offerTitle: d.offerTitle, maxStamps: d.maxStamps, backgroundColor: d.cardColor,
+                  cardTextColor: d.cardTextColor, logoImage: d.logo, logoMode: d.logo ? 'custom' : 'none' }} />
+              ))}
+            </div>
+          )}
+          <p className="text-[11px] text-gray-500 text-center">In the preview nothing opens. On the demo page the card, stamp and menu buttons work.</p>
+        </aside>
+      </div>
+
+      <div className="fixed bottom-0 left-0 md:left-60 right-0 z-30 bg-white/95 backdrop-blur border-t notion-border px-4 md:px-8 py-3 flex items-center justify-end gap-2">
+        {uploading && <span className="text-xs text-gray-500 mr-auto inline-flex items-center gap-1.5"><Loader2 className="w-3.5 h-3.5 animate-spin" />{progress !== null ? `Preparing video ${Math.round(progress * 100)}%` : 'Uploading'}</span>}
+        <button type="button" className={btnLight} onClick={cancel} disabled={saving}>Cancel</button>
+        <button type="button" className={btnDark} onClick={() => void save()} disabled={saving || !!uploading} data-demo-save>
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{row ? 'Save' : 'Create demo'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ColorField({ label: title, value, auto, onChange }: { label: string; value: string | null; auto?: string; onChange: (v: string | null) => void }) {
+  const [text, setText] = useState(value ?? '');
+  useEffect(() => setText(value ?? ''), [value]);
+  return (
+    <div>
+      <span className={label}>{title}</span>
+      <div className="flex items-center gap-2">
+        <input type="color" value={value ?? '#888888'} onChange={(e) => onChange(e.target.value)} aria-label={title}
+          className="w-10 h-9 rounded-lg border notion-border bg-white p-1 shrink-0 cursor-pointer" />
+        <input value={text} maxLength={7} placeholder={auto ?? '#1F2937'} className={`${inputCls} font-mono`}
+          onChange={(e) => { setText(e.target.value); if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) onChange(e.target.value); else if (!e.target.value && auto) onChange(null); }} />
+        {auto && value && <button type="button" className={iconBtn} title={auto} aria-label={`${title}: ${auto}`} onClick={() => onChange(null)}><X className="w-4 h-4" /></button>}
+      </div>
+    </div>
+  );
+}
+
+/** Pick a shop from Admin > Outreach: fills in its name, website and Instagram. */
+function LeadPicker({ lead, onPick, onClear }: { lead: { id: string; label: string } | null; onPick: (l: Lead) => void; onClear: () => void }) {
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState<Lead[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const s = q.trim();
+    if (s.length < 2) { setFound(null); return; }
+    let live = true;
+    setBusy(true);
+    const tm = setTimeout(() => {
+      listLeads('all', s, 8)
+        .then((r) => { if (live) setFound(r); })
+        .catch(() => { if (live) setFound([]); })
+        .finally(() => { if (live) setBusy(false); });
+    }, 300);
+    return () => { live = false; clearTimeout(tm); };
+  }, [q]);
+
+  if (lead) {
+    return (
+      <div className="flex items-center gap-2 rounded-lg bg-[#F7F7F5] px-3 py-2 text-sm" data-demo-lead>
+        <span className="text-gray-500">Outreach lead:</span>
+        <span className="font-medium text-[#37352F] min-w-0 truncate">{lead.label}</span>
+        <button type="button" className={`${iconBtn} ml-auto`} aria-label="Unlink the lead" onClick={onClear}><X className="w-4 h-4" /></button>
+      </div>
+    );
+  }
+  return (
+    <div className="relative">
+      <label className={label} htmlFor="demo-lead">From an Outreach lead (optional)</label>
+      <div className="relative">
+        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <input id="demo-lead" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your leads by name, city or email" className={`${inputCls} pl-9`} data-demo-lead-search />
+        {busy && <Loader2 className="w-4 h-4 animate-spin text-gray-400 absolute right-3 top-1/2 -translate-y-1/2" />}
+      </div>
+      {found && (
+        <div className="absolute z-20 mt-1 w-full rounded-lg border notion-border bg-white shadow-lg max-h-72 overflow-y-auto">
+          {found.length === 0 ? <div className="px-3 py-2.5 text-sm text-gray-500">No leads found.</div> : found.map((l) => (
+            <button key={l.id} type="button" onClick={() => { onPick(l); setQ(''); setFound(null); }} data-demo-lead-option={l.id}
+              className="w-full text-left px-3 py-2 hover:bg-[#F7F7F5] border-b notion-border last:border-0">
+              <div className="text-sm font-medium text-[#37352F] break-words">{l.business_name}</div>
+              <div className="text-xs text-gray-500 break-words">{[l.category, l.city, l.email].filter(Boolean).join(' · ')}</div>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+

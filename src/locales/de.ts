@@ -1478,6 +1478,20 @@ const de = {
     aGluten: 'Gluten', aCrustaceans: 'Krebstiere', aEggs: 'Eier', aFish: 'Fisch', aPeanuts: 'Erdnüsse', aSoy: 'Soja', aMilk: 'Milch',
     aNuts: 'Schalenfrüchte', aCelery: 'Sellerie', aMustard: 'Senf', aSesame: 'Sesam', aSulphites: 'Sulfite', aLupin: 'Lupinen', aMolluscs: 'Weichtiere',
   },
+  // Demo pages (stampfix.app/4821)
+  demo: {
+    limited: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann noch einmal.',
+    goneTitle: 'Diese Seite ist nicht mehr verfügbar',
+    goneText: 'Möchtest du sie noch einmal sehen? Schreib uns an',
+    cardTitle: 'Stempelkarte von {{name}}',
+    addTo: 'Zu {{wallet}} hinzufügen',
+    addedNote: 'Auf der echten Seite landet die Karte jetzt in {{wallet}}. Probier das Stempelsammeln aus:',
+    stamped: 'Stempel gesammelt',
+    rewardReady: 'Prämie freigeschaltet!',
+    redeem: 'Einlösen und neu starten',
+    orderSent: 'Bestellung gesendet!',
+    orderSentSub: 'Auf der echten Seite geht die Bestellung direkt auf den Bestellbildschirm an der Theke, und der Gast sieht, wann sie fertig ist.',
+  },
   order: {
     toPage: 'Zur Seite',
     loadErr: 'Die Speisekarte konnte nicht geladen werden. Bitte erneut versuchen.',
