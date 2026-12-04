@@ -30,7 +30,6 @@ import { scanErrorMessage, scanSuccessMessage, type ScanOutcome } from '../lib/s
 import { MerchantOnboarding, consumePendingCampaign } from './MerchantOnboarding';
 import { MerchantDashboard } from './MerchantDashboard';
 import { BrandLoading } from './BrandLoading';
-import { OnboardingWizard } from './OnboardingWizard';
 import { markShopBrowser } from '../lib/siteInsights';
 
 interface MerchantAppProps {
@@ -471,7 +470,6 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
   // Show the first-run wizard when the merchant hasn't dismissed it AND
   // hasn't completed the core milestones. Once they've dismissed (or
   // completed) it, the dashboard's "Get Started" checklist takes over.
-  const shouldShowWizard = campaign && !onboarding.wizard_dismissed;
 
   return (
     <>
@@ -498,19 +496,6 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
         onMarkOnboardingStep={handleMarkOnboardingStep}
         onLogout={handleLogout}
       />
-      {shouldShowWizard && (
-        <OnboardingWizard
-          campaign={campaign}
-          locations={locations}
-          initialState={onboarding}
-          onMarkStep={handleMarkOnboardingStep}
-          onUpdateCampaign={handleUpdateCampaign}
-          onClose={() => {
-            // The wizard already saves wizard_dismissed=true to the server;
-            // local state will sync via handleMarkOnboardingStep.
-          }}
-        />
-      )}
 
       {capPrompt && (
         <StampReasonModal

@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
 import {
   ScanLine, Settings, Users, ChevronRight, Plus, Palette, Camera, X, Eye, Menu,
   BarChart3, TrendingUp, Award, Upload, History, LogOut, Trash2, Ban, Search, CheckCircle2,
-  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound } from 'lucide-react';
+  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound, BookOpen, Loader2 } from 'lucide-react';
 import { CampaignsPanel } from './CampaignsPanel';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
@@ -50,6 +50,9 @@ import { DownloadMyDataButton } from './DownloadMyDataButton';
 import { InsightsPanel } from './InsightsPanel';
 import { RevealableEmail } from './RevealableEmail';
 import { GetHelpPanel } from './GetHelpPanel';
+import { SetupTour, SetupTourPill, type TourTarget } from './SetupTour';
+// The Guide is long text: loaded when it is opened.
+const GuidePanel = lazy(() => import('./GuidePanel').then((m) => ({ default: m.GuidePanel })));
 import { useToast } from './ToastProvider';
 import { supabase } from '../lib/supabase';
 import { buildPosterHtml, type PosterSize } from '../services/posterGenerator';
@@ -90,7 +93,7 @@ interface MerchantDashboardProps {
 // Links & socials and Posters & print moved to the Business page.
 type SettingsSection = 'stamping' | 'general' | 'wallet' | 'locations' | 'staff' | 'billing' | 'account' | 'privacy' | 'danger';
 // 'SHARE' (the former Share & Promote) is only an old name: it opens the Business page's QR codes.
-type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP';
+type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP' | 'GUIDE';
 
 /** Each dashboard tab has a real URL so refresh, back/forward and deep links work. */
 const TAB_PATH: Record<Tab, string> = {
@@ -108,6 +111,7 @@ const TAB_PATH: Record<Tab, string> = {
   SETTINGS: '/settings',
   SHARE: '/business-page/qr',
   HELP: '/help',
+  GUIDE: '/guide',
 };
 const SETTINGS_SECTIONS: SettingsSection[] = ['general', 'wallet', 'stamping', 'locations', 'staff', 'billing', 'account', 'privacy', 'danger'];
 /** Former tabs that now live in Settings: Staff, and Preview Card (the card preview is in Wallet & card). */
@@ -420,6 +424,35 @@ export function MerchantDashboard({
     window.history.pushState({}, '', `/settings/${sec}`);
     setShowMobileMoreMenu(false);
   };
+  /** A page named by the Guide or the setup steps. */
+  const openTarget = (to: TourTarget) => {
+    if ('page' in to) openPageSection(to.page);
+    else if ('settings' in to) openSettingsSection(to.settings);
+    else handleTabChange(to.tab);
+  };
+
+  // Setup steps: shown once to the owner, on a new shop's first sign-in (and
+  // to shops from before, once). "Do it now" opens the page and leaves a
+  // "Continue setup" button; the Guide opens them again.
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(() => onboarding.setup_tour_step ?? 0);
+  const [tourParked, setTourParked] = useState(false);
+  useEffect(() => {
+    if (!activeStaff && !onboarding.setup_tour_done && onboarding.setup_tour_step === undefined) setTourOpen(true);
+  }, [activeStaff, onboarding.setup_tour_done, onboarding.setup_tour_step]);
+  const tourGo = (to: TourTarget, step: number) => {
+    setTourOpen(false);
+    setTourStep(step);
+    setTourParked(true);
+    if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_step: step });
+    openTarget(to);
+  };
+  const tourClose = () => {
+    setTourOpen(false);
+    setTourParked(false);
+    if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_done: true });
+  };
+  const showTour = () => { setTourStep(0); setTourOpen(true); };
 
   /** Shows the outcome of a stamp / redeem in the scan banner (and, for a
    *  success, the celebration). Nothing is shown before the server answers. */
@@ -845,6 +878,7 @@ export function MerchantDashboard({
   ].filter((g) => g.items.length > 0);
   const bottomItems: NavItem[] = ([
     { id: 'SETTINGS', icon: Settings, label: t('dash.nav.settings', { defaultValue: 'Settings' }) },
+    { id: 'GUIDE', icon: BookOpen, label: t('dash.nav.guide', { defaultValue: 'Guide' }) },
     { id: 'HELP', icon: LifeBuoy, label: t('dash.nav.getHelp', { defaultValue: 'Get help' }) },
   ] as NavItem[]).filter((x) => canSee(x.id));
   const itemIsNew = (it: NavItem) => it.isNew ?? isNewTab(it.id);
@@ -1010,6 +1044,10 @@ export function MerchantDashboard({
           <button onClick={onLogout} className="text-gray-400 p-1"><LogOut className="w-5 h-5" /></button>
         </div>
 
+        {/* Not while the camera is on: the Scanner page fits one screen. */}
+        {!tourOpen && !activeStaff && !isScannerOpen && (tourParked || (!onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined)) && (
+          <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={tourClose} />
+        )}
         <div className="hidden md:flex items-center text-sm text-gray-400 mb-6 gap-2">
           <span>{campaign.businessName}</span>
           <ChevronRight className="w-4 h-4" />
@@ -1134,62 +1172,6 @@ export function MerchantDashboard({
               )}
               </div>
             </div>
-
-            {/* Get Started checklist — disappears once all three milestones are hit.
-                Hidden on mobile to keep the Scan view non-scrollable; merchants
-                see it on desktop where there's room. */}
-            {!onboarding.checklist_dismissed && !(onboarding.poster_downloaded && onboarding.test_signup_done && onboarding.first_stamp_given) && (
-              <div className="hidden md:block bg-gradient-to-br from-[#F7F7F5] to-white border notion-border rounded-lg p-5 max-w-2xl flex-shrink-0">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h3 className="font-semibold flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-500" /> {t('dash.scan.getStarted', { defaultValue: 'Get Started' })}
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {t('dash.scan.getStartedSub', { defaultValue: 'Three small steps to your first stamp.' })}
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                    <span className="text-xs font-medium text-gray-500">
-                      {Number(!!onboarding.poster_downloaded) + Number(!!onboarding.test_signup_done) + Number(!!onboarding.first_stamp_given)} / 3
-                    </span>
-                    <button
-                      onClick={() => onMarkOnboardingStep({ checklist_dismissed: true })}
-                      className="text-[11px] text-gray-400 hover:text-[#37352F] transition"
-                    >
-                      {t('dash.scan.skipForNow', { defaultValue: 'Skip for now' })}
-                    </button>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <ChecklistItem
-                    done={!!onboarding.poster_downloaded}
-                    label={t('dash.scan.cl1', { defaultValue: 'Download your QR poster' })}
-                    actionLabel={t('dash.scan.cl1b', { defaultValue: 'Go to Business page' })}
-                    onClick={() => openPageSection('qr')}
-                  />
-                  <ChecklistItem
-                    done={!!onboarding.test_signup_done}
-                    label={t('dash.scan.cl2', { defaultValue: 'Try the customer flow yourself' })}
-                    actionLabel={t('dash.scan.cl2a', { defaultValue: 'Open in new tab' })}
-                    onClick={async () => {
-                      const primary = activeLocations[0];
-                      const url = primary
-                        ? `${window.location.origin}/?campaign=${campaign.id}&location=${primary.id}`
-                        : `${window.location.origin}/?campaign=${campaign.id}`;
-                      window.open(url, '_blank');
-                      await onMarkOnboardingStep({ test_signup_done: true });
-                    }}
-                  />
-                  <ChecklistItem
-                    done={!!onboarding.first_stamp_given}
-                    label={t('dash.scan.cl3', { defaultValue: 'Give your first stamp' })}
-                    actionLabel={t('dash.scan.cl3a', { defaultValue: 'Open scanner' })}
-                    onClick={() => setIsScannerOpen(true)}
-                  />
-                </div>
-              </div>
-            )}
 
             <div className="flex-1 min-h-0 flex flex-col max-w-2xl w-full mx-auto md:mx-0">
               {/* Upgrade banner — sits above the scanner so it's seen the
@@ -2129,6 +2111,18 @@ export function MerchantDashboard({
             />
           )
         )}
+
+        {activeTab === 'GUIDE' && (
+          <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>}>
+            <GuidePanel
+              onOpen={openTarget}
+              canOpen={(to) => ('page' in to ? canSee('PAGE')
+                : 'settings' in to ? canSee('SETTINGS') && !(to.settings === 'staff' && staffHidden.includes('STAFF'))
+                  : canSee(to.tab))}
+              onShowTour={activeStaff ? undefined : showTour}
+            />
+          </Suspense>
+        )}
       </main>
 
       {/* Mobile Bottom Nav */}
@@ -2242,6 +2236,22 @@ export function MerchantDashboard({
         />
       )}
 
+      {tourOpen && !activeStaff && !showStaffGate && (
+        <SetupTour
+          campaign={campaign}
+          facts={{
+            pageOn: pageIsOn(bizPage),
+            qrDownloaded: !!(onboarding.page_qr_downloaded || onboarding.poster_downloaded),
+            firstStamp: !!onboarding.first_stamp_given,
+            tryUrl: bizPage && pageIsOn(bizPage) ? businessPageUrl(bizPage.slug) : joinUrlForLocation(activeLocations[0]?.id ?? null),
+          }}
+          step={tourStep}
+          onStep={setTourStep}
+          onUpdateCampaign={onUpdateCampaign}
+          onGo={tourGo}
+          onClose={tourClose}
+        />
+      )}
       {showUpgradeModal && (
         <UpgradeModal country={country ?? null} onClose={() => setShowUpgradeModal(false)} />
       )}
@@ -2339,31 +2349,3 @@ function ProFeatureLock({
   );
 }
 
-/**
- * Single line in the "Get Started" checklist. Done state shows a green
- * check and strikes through. Undone state shows a tappable action button.
- */
-function ChecklistItem({
-  done, label, actionLabel, onClick,
-}: { done: boolean; label: string; actionLabel: string; onClick: () => void | Promise<void> }) {
-  return (
-    <div className="flex items-center justify-between bg-white border notion-border rounded-md px-3 py-2.5 text-sm">
-      <div className="flex items-center gap-2.5">
-        <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
-          done ? 'bg-green-500 text-white' : 'border-2 border-gray-300'
-        }`}>
-          {done && <Check className="w-3 h-3" strokeWidth={3} />}
-        </div>
-        <span className={done ? 'text-gray-400 line-through' : 'text-[#37352F]'}>{label}</span>
-      </div>
-      {!done && (
-        <button
-          onClick={onClick}
-          className="text-xs text-[#37352F] font-medium hover:underline flex items-center gap-1"
-        >
-          {actionLabel} <ArrowRight className="w-3 h-3" />
-        </button>
-      )}
-    </div>
-  );
-}

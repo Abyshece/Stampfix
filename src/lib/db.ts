@@ -754,22 +754,7 @@ async function logActivity(
 // Merchant onboarding state
 // ---------------------------------------------------------------------
 
-/** Tracked onboarding steps. Keep this union narrow so typos are caught. */
-export type OnboardingKey =
-  | 'poster_downloaded'
-  | 'test_signup_done'
-  | 'first_stamp_given'
-  | 'wizard_dismissed'
-  | 'checklist_dismissed'
-  | 'campaigns_opened'
-  | 'campaigns_intro_done'
-  | 'page_previewed'
-  | 'page_qr_downloaded'
-  | 'page_opened'
-  | 'deals_opened'
-  | 'addons_opened'
-  | 'results_opened';
-
+/** Tracked onboarding steps. Keep the keys explicit so typos are caught. */
 export interface OnboardingState {
   poster_downloaded?: boolean;
   test_signup_done?: boolean;
@@ -789,6 +774,10 @@ export interface OnboardingState {
   deals_opened?: boolean;
   addons_opened?: boolean;
   results_opened?: boolean;
+  /** Finished or closed the setup steps (they don't open by themselves again). */
+  setup_tour_done?: boolean;
+  /** The step left at with "Do it now" (the "Continue setup" button). */
+  setup_tour_step?: number;
 }
 
 export async function getOnboardingState(merchantId: string): Promise<OnboardingState> {
@@ -811,7 +800,7 @@ export async function getOnboardingState(merchantId: string): Promise<Onboarding
  */
 export async function setOnboardingFlag(
   merchantId: string,
-  patch: Partial<Record<OnboardingKey, boolean>>,
+  patch: Partial<OnboardingState>,
 ): Promise<OnboardingState> {
   // Read-modify-write. Race window is small and the worst case is one
   // flag flipping back briefly — not worth a stored procedure for v1.
