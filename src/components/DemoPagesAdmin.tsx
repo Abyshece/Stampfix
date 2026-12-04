@@ -143,7 +143,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
               No demo pages yet.{!readOnly && ' Make one for a shop you are about to call or email.'}
             </div>
           ) : (
-            <div className="rounded-xl border notion-border bg-white divide-y notion-divide overflow-hidden">
+            <div className="rounded-xl border notion-border bg-white divide-y notion-divide">
               {shown.map((r) => {
                 const left = daysLeft(r.expires_at);
                 return (
