@@ -16,8 +16,10 @@
 --     "opened" count (admins' own visits don't count).
 --  5. Outreach: {demo_link} in email and Instagram templates becomes the
 --     shop's demo address. A lead without a live demo is skipped when its
---     template uses {demo_link} (reason "no_demo"), so no email goes out
---     with a missing link. Same for emails the AI finder queues by itself.
+--     email template uses {demo_link} (reason "no_demo"), so no email goes
+--     out with a missing link. Same for emails the AI finder queues by
+--     itself. Instagram messages are sent by hand: there the link is just
+--     left empty for a shop without a demo.
 --
 -- Safe to run more than once.
 -- =====================================================================
