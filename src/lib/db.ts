@@ -1059,31 +1059,6 @@ export async function selfServeStamp(
   return (data ?? { ok: false, error: 'network' }) as SelfServeStampResult;
 }
 
-/** One stamp from the Business page: the counter code at the till, then the
- *  same checks as the counter stamp QR (at the shop, 45 minutes apart, the
- *  daily limit). Extra stamps still go through selfServeStamp with the
- *  cashier code. */
-export async function pageStamp(
-  campaignId: string,
-  locationId: string,
-  lat: number,
-  lng: number,
-  counterCode: string,
-  email?: string,
-): Promise<SelfServeStampResult> {
-  const { data, error } = await supabase.rpc('page_stamp', {
-    p_campaign: campaignId,
-    p_location: locationId,
-    p_lat: lat,
-    p_lng: lng,
-    p_email: email ?? null,
-    p_counter_code: counterCode,
-    p_tz: deviceTimeZone(),
-  });
-  if (error) throw error;
-  return (data ?? { ok: false, error: 'network' }) as SelfServeStampResult;
-}
-
 export async function setRecoveryCode(newCode: string, customerId?: string): Promise<number> {
   const { data, error } = await supabase.rpc('set_recovery_code', { p_new_code: newCode, p_customer_id: customerId ?? null });
   if (error) throw error;

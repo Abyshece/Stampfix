@@ -191,9 +191,9 @@ export function SetupTour({ campaign, facts, step, onStep, onUpdateCampaign, onG
             {option(!self, ScanLine, t('dash.tour.scannerHead', { defaultValue: 'Scanner' }),
               t('dash.tour.scannerText', { defaultValue: 'Your staff scan the card in the guest’s wallet, in the Scanner. You need a phone or tablet at the counter.' }))}
             {option(self, Smartphone, t('dash.tour.selfHead', { defaultValue: 'Self-serve' }),
-              t('dash.tour.selfText', { defaultValue: 'Guests tap “Collect a stamp” on your page and type your counter code. We check they are at your shop. No device needed.' }))}
+              t('dash.tour.selfText', { defaultValue: 'Guests tap “Collect a stamp” on your page and scan your stamp QR. We check they are at your shop. No device needed.' }))}
           </div>
-          {self && <p className="text-xs text-gray-500">{t('dash.tour.selfHint', { defaultValue: 'For self-serve, add your street address in Settings › Locations and put the counter card from Business page › QR code at the till.' })}</p>}
+          {self && <p className="text-xs text-gray-500">{t('dash.tour.selfHint', { defaultValue: 'For self-serve, add your street address in Settings › Locations and put the stamp sticker from Business page › QR code at the till.' })}</p>}
           <div>{doIt(t('dash.tour.stampsGo', { defaultValue: 'Stamping settings' }), { settings: 'stamping' })}</div>
         </>
       );

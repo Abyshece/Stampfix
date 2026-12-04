@@ -10,6 +10,8 @@ interface QRScannerProps {
   onClose: () => void;
   /** How long to wait after a successful scan before accepting the next one (ms). */
   debounceMs?: number;
+  /** The line under the frame while scanning (default: the staff scanner's). */
+  prompt?: string;
 }
 
 /**
@@ -28,7 +30,7 @@ interface QRScannerProps {
  *  - We downsample the canvas to ~480px wide for speed. The scanner happily
  *    decodes QR codes at this resolution from ~30cm away.
  */
-export function QRScanner({ onScan, onClose, debounceMs = 2000 }: QRScannerProps) {
+export function QRScanner({ onScan, onClose, debounceMs = 2000, prompt }: QRScannerProps) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -156,7 +158,7 @@ export function QRScanner({ onScan, onClose, debounceMs = 2000 }: QRScannerProps
         </div>
         <div className="mt-8 bg-black/60 backdrop-blur-md px-4 py-2 rounded-full text-white text-sm font-medium">
           {status === 'starting' && t('dash.scanner.starting', { defaultValue: 'Starting camera…' })}
-          {status === 'scanning' && t('dash.scanner.point', { defaultValue: 'Point at a customer QR code' })}
+          {status === 'scanning' && (prompt ?? t('dash.scanner.point', { defaultValue: 'Point at a customer QR code' }))}
           {status === 'error' && t('dash.scanner.unavailable', { defaultValue: 'Camera unavailable' })}
         </div>
       </div>

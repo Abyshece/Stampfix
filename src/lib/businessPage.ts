@@ -34,8 +34,6 @@ export interface PageStory {
 export interface MyBusinessPage {
   slug: string;
   about: string | null;
-  /** The code at the till that guests type to collect a stamp from the page. */
-  counterCode: string | null;
   /** Missing until the second Business page database update has run. */
   look?: PageLook;
   extras?: PageExtras;
@@ -118,7 +116,7 @@ export async function getMyBusinessPage(campaignId: string): Promise<MyBusinessP
   if (error) throw error;
   const d = data as Record<string, unknown>;
   return {
-    slug: String(d.slug), about: (d.about as string | null) ?? null, counterCode: (d.counter_code as string | null) ?? null,
+    slug: String(d.slug), about: (d.about as string | null) ?? null,
     look: 'background' in d ? parseLook(d) ?? undefined : undefined,
     extras: 'feedback_enabled' in d ? parseExtras(d) : undefined,
     enabled: 'enabled' in d ? d.enabled === true : undefined,
@@ -183,21 +181,9 @@ export async function saveBusinessPage(campaignId: string, slug: string, about: 
   Promise<{ ok: true; page: MyBusinessPage } | { ok: false; error: SavePageError }> {
   const { data, error } = await supabase.rpc('save_business_page', { p_campaign: campaignId, p_slug: slug, p_about: about ?? '' });
   if (error) return { ok: false, error: 'network' };
-  const d = data as { ok: boolean; error?: SavePageError; slug?: string; about?: string | null; counter_code?: string | null };
+  const d = data as { ok: boolean; error?: SavePageError; slug?: string; about?: string | null };
   if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
-  return { ok: true, page: { slug: d.slug!, about: d.about ?? null, counterCode: d.counter_code ?? null } };
-}
-
-export type CounterCodeError = 'bad_code' | 'same_as_cashier_code' | 'no_page' | 'network';
-
-/** A chosen code, or a new random one when `code` is empty. */
-export async function setCounterCode(campaignId: string, code?: string | null):
-  Promise<{ ok: true; code: string } | { ok: false; error: CounterCodeError }> {
-  const { data, error } = await supabase.rpc('set_counter_code', { p_campaign: campaignId, p_code: code || null });
-  if (error) return { ok: false, error: 'network' };
-  const d = data as { ok: boolean; error?: CounterCodeError; counter_code?: string };
-  if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
-  return { ok: true, code: d.counter_code! };
+  return { ok: true, page: { slug: d.slug!, about: d.about ?? null } };
 }
 
 /** The page for an address, or null when there is none. Throws on network errors. */
