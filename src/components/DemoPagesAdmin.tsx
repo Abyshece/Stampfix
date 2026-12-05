@@ -10,7 +10,7 @@ import { PhoneScreen } from './BusinessPagePanel';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
 import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
 import { DEMO_CATEGORIES, EMPTY_FILL, categoryFill, type DemoFill } from '../lib/demoCategories';
-import { sameName, sameSite, type MapsShop, type ShopSite } from '../lib/demoImport';
+import { sameCity, sameName, sameSite, type MapsShop, type ShopSite } from '../lib/demoImport';
 import { DemoImport } from './DemoImport';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
@@ -350,7 +350,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
   const linkLead = async (shopName: string | null, website: string | null, city: string | null) => {
     if (lead || !shopName) return;
     const found = await listLeads('all', shopName, 20).catch(() => [] as Lead[]);
-    const l = found.find((x) => (website && sameSite(x.website, website)) || (sameName(x.business_name, shopName) && !!city && sameName(x.city, city)));
+    const l = found.find((x) => (website && sameSite(x.website, website)) || (sameName(x.business_name, shopName) && !!city && sameCity(x.city, city)));
     if (l) setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · '), city: l.city ?? null });
   };
 

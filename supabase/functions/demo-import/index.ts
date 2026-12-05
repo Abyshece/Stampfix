@@ -106,7 +106,14 @@ async function fromMaps(link: string) {
   let resolved = unwrapConsent(start);
   let place = parseMapsUrl(resolved);
   if (!place) {
-    const hop = await fetchChecked(start, (u) => isGoogleMapsUrl(u), {
+    // Links shared from the phone app (…?g_st=ic) open Google's "open in the app?" page;
+    // _imcp=1 is what that page's "continue" button adds to get the redirect instead.
+    let first = start;
+    try {
+      const u = new URL(start);
+      if (u.hostname === 'maps.app.goo.gl') { u.searchParams.set('_imcp', '1'); first = u.toString(); }
+    } catch { /* checked above */ }
+    const hop = await fetchChecked(first, (u) => isGoogleMapsUrl(u), {
       hops: 6, ms: 10000, accept: 'text/html', stopAt: (u) => !!parseMapsUrl(unwrapConsent(u)),
     });
     resolved = unwrapConsent(hop.url);
@@ -152,7 +159,7 @@ async function fromMaps(link: string) {
   return {
     ...out,
     address: out.address ?? listing.address,
-    city: out.city ?? listing.city,
+    city: listing.city ?? out.city, // "Würzburg", not the address's "Würzburg-Altstadt"
     country: out.country ?? listing.country,
     website: listing.website, phone: listing.phone, instagram: listing.instagram, facebook: listing.facebook,
     listing: true,

@@ -102,3 +102,11 @@ export const sameName = (a: string | null | undefined, b: string | null | undefi
   const f = (s: string | null | undefined) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
   return !!f(a) && f(a) === f(b);
 };
+
+/** Same city; "Würzburg-Altstadt" (a district, as Google writes it) counts as Würzburg. */
+export const sameCity = (lead: string | null | undefined, shop: string | null | undefined) => {
+  const f = (s: string | null | undefined) => (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+  const a = f(lead);
+  const b = f(shop);
+  return !!a && (a === b || b.startsWith(`${a} `));
+};
