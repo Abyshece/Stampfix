@@ -3,15 +3,16 @@ import QRCode from 'react-qr-code';
 import { useTranslation } from 'react-i18next';
 
 /**
- * Hero card loop.
+ * Hero page loop.
  *
- * A straight horizontal rail of live Apple-Wallet-style loyalty cards that
- * scrolls forever and wraps seamlessly. Click a card and it springs up out of
- * the line; the rail pauses while it's up. Click again (or anywhere else in
- * the strip) to put it back.
+ * A straight horizontal rail of phones showing Stampfix business pages, one
+ * per kind of shop, that scrolls forever and wraps seamlessly. Click a phone
+ * and it springs up out of the line; the rail pauses while it's up. Click
+ * again (or anywhere else in the strip) to put it back.
  *
- * The cards are real DOM + SVG — no images — so they stay crisp at any size
- * and cost nothing to download. Colours mirror the real Apple Wallet passes.
+ * The screens are screenshots of the real business page (public/hero-pages,
+ * one set per language), in the colours of the wallet cards (WalletPass) the
+ * other homepage sections show.
  */
 
 export interface CardSpec {
@@ -25,24 +26,27 @@ export interface CardSpec {
 
 const MAX_STAMPS = 6;
 
-/** Intrinsic card size. The rail scales this with a transform, so it stays sharp. */
+/** Intrinsic card size. */
 const CARD_W = 268;
 const CARD_H = 374;
 
-const CARDS: CardSpec[] = [
-  { bg: '#75FBFD', mark: '#1A1A1A', text: '#223355', name: 'Bloom Coffee',    reward: 'Buy 6, get 1 free',        stamps: 2 },
-  { bg: '#DB2F20', mark: '#FFFFFF', text: '#FFFFFF', name: 'Fade Barbers',    reward: '6 cuts, 7th on us',        stamps: 4 },
-  { bg: '#F7CE46', mark: '#1A1A1A', text: '#000000', name: 'Rise Bakery',     reward: 'Free pastry at 6 stamps',  stamps: 5 },
-  { bg: '#1132F5', mark: '#FFFFFF', text: '#FFFFFF', name: 'Nori Sushi',      reward: 'Free miso every 6 visits', stamps: 3 },
-  { bg: '#F0A479', mark: '#1A1A1A', text: '#1A1A1A', name: 'Lush Nail Bar',   reward: 'Free file & polish',       stamps: 5 },
-  { bg: '#000000', mark: '#FFFFFF', text: '#FFFFFF', name: 'Iron Gym',        reward: '6 sessions, 1 free',       stamps: 1 },
-  { bg: '#510AF5', mark: '#FFFFFF', text: '#FCFF54', name: 'Pulp Juice',      reward: 'Free juice, every 6th',    stamps: 6 },
-  { bg: '#75FBE2', mark: '#1A1A1A', text: '#1A1A1A', name: 'Green Grocer',    reward: 'Free tote at 6 stamps',    stamps: 2 },
-  { bg: '#CD2CA0', mark: '#FFFFFF', text: '#FFFFFF', name: 'Sprinkle Donuts', reward: 'Free donut, every 6th',    stamps: 3 },
-  { bg: '#EFECE2', mark: '#1A1A1A', text: '#1A1A1A', name: 'Paper & Bind',    reward: 'Free bookmark at 6',       stamps: 4 },
-  { bg: '#ABC2C2', mark: '#1A1A1A', text: '#223355', name: 'Wash & Fold',     reward: '7th wash free',            stamps: 1 },
-  { bg: '#FFFFFF', mark: '#1A1A1A', text: '#000000', name: 'Piccolo Pizza',   reward: 'Free slice at 6 stamps',   stamps: 4 },
-];
+/** Intrinsic phone size (screen 252 x 546, the screenshots' shape). The rail scales it with a transform. */
+const PHONE_W = 268;
+const PHONE_H = 562;
+
+/** One business page per kind of shop; the screenshot is public/hero-pages/<lang>/<id>.webp. */
+const PAGES = [
+  { id: 'cafes', de: 'Café Luna', en: 'Luna Coffee' },
+  { id: 'pizzerias', de: 'Pizzahaus am Markt', en: 'Stone Oven Pizza' },
+  { id: 'florists', de: 'Blumen Flora', en: 'Flora Flowers' },
+  { id: 'dog-groomers', de: 'Pfotenglück', en: 'Happy Paws' },
+  { id: 'bakeries', de: 'Bäckerei Korn', en: 'Golden Crust Bakery' },
+  { id: 'nail-studios', de: 'Nagelstudio Rosé', en: 'Rosé Nail Studio' },
+  { id: 'ice-cream-shops', de: 'Eisdiele Sonnenschein', en: 'Sweet Scoops' },
+  { id: 'hair-salons', de: 'Schnittwerk', en: 'Cut & Co' },
+  { id: 'restaurants', de: 'Gasthaus zur Linde', en: 'The Garden Table' },
+  { id: 'snack-bars', de: 'Burger Eck', en: 'Corner Burger' },
+] as const;
 
 /** One stamp slot. Cycles the Stampfix square / circle / cross marks. */
 function Stamp({ index, filled, color }: { index: number; filled: boolean; color: string }) {
@@ -123,8 +127,9 @@ export function WalletPass({ spec }: { spec: CardSpec }) {
   );
 }
 
-export function HeroCardLoop() {
-  const { t } = useTranslation();
+export function HeroPageLoop() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language?.startsWith('de') ? 'de' : 'en';
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
   const pickedRef = useRef<number | null>(null);
@@ -133,16 +138,16 @@ export function HeroCardLoop() {
   useEffect(() => { pickedRef.current = picked; }, [picked]);
 
   useEffect(() => {
-    const N = CARDS.length;
+    const N = PAGES.length;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const CRUISE = reduced ? 0 : 0.62;   // cards travelled per second — tune speed here
+    const CRUISE = reduced ? 0 : 0.62;   // phones travelled per second — tune speed here
 
     // Cache viewport-dependent sizing rather than reading layout every frame.
     let scale = 1;
     let gap = 0;
     const measure = () => {
-      scale = window.innerWidth < 768 ? 0.68 : 1;
-      gap = (CARD_W + 30) * scale;       // straight rail: cards sit side by side, no overlap
+      scale = window.innerWidth < 768 ? 0.62 : 0.92;
+      gap = (PHONE_W + 30) * scale;      // straight rail: phones sit side by side, no overlap
     };
     measure();
     window.addEventListener('resize', measure);
@@ -154,8 +159,8 @@ export function HeroCardLoop() {
     const LIFT_SCALE = 0.05;
 
     // Per-card spring state for the click-lift, and an eased dim for the rest.
-    const lift = CARDS.map(() => ({ x: 0, v: 0 }));
-    const dim = CARDS.map(() => 0);
+    const lift = PAGES.map(() => ({ x: 0, v: 0 }));
+    const dim = PAGES.map(() => 0);
 
     let t = 0;
     let vel = CRUISE;
@@ -214,7 +219,7 @@ export function HeroCardLoop() {
 
   return (
     <section
-      className="relative h-[360px] md:h-[470px] overflow-hidden"
+      className="relative h-[420px] md:h-[620px] overflow-hidden"
       onMouseEnter={() => { hoverRef.current = true; }}
       onMouseLeave={() => { hoverRef.current = false; }}
       onClick={() => setPicked(null)}
@@ -236,24 +241,36 @@ export function HeroCardLoop() {
         }}
       />
 
-      {CARDS.map((spec, i) => (
+      {PAGES.map((pg, i) => (
         <button
-          key={spec.name}
+          key={pg.id}
           type="button"
           ref={(el) => { cardRefs.current[i] = el; }}
           onClick={(e) => {
             e.stopPropagation();
             setPicked((p) => (p === i ? null : i));
           }}
-          aria-label={t('landing.hero.cardAria', { name: spec.name, defaultValue: '{{name}} loyalty card' })}
-          className={`absolute left-1/2 top-1/2 rounded-[22px] p-0 border-0 bg-transparent cursor-pointer
+          aria-label={t('landing.hero.pageAria', { name: pg[lang], defaultValue: '{{name}} business page' })}
+          className={`absolute left-1/2 top-1/2 rounded-[44px] p-0 border-0 bg-transparent cursor-pointer
             transition-shadow duration-300 will-change-transform
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37352F] focus-visible:ring-offset-4
             ${picked === i
               ? 'shadow-[0_44px_64px_-22px_rgba(20,20,30,0.5)]'
               : 'shadow-[0_16px_36px_-14px_rgba(20,20,30,0.35)]'}`}
         >
-          <WalletPass spec={{ ...spec, reward: t(`landing.hero.r${i}`, { defaultValue: spec.reward }) }} />
+          {/* Phone: dark frame around the page screenshot */}
+          <div className="rounded-[44px] bg-[#16161A] p-2 ring-1 ring-black/10" style={{ width: PHONE_W, height: PHONE_H }}>
+            <img
+              src={`/hero-pages/${lang}/${pg.id}.webp`}
+              alt=""
+              width={500}
+              height={1084}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="block w-full h-full rounded-[36px] object-cover object-top select-none"
+            />
+          </div>
         </button>
       ))}
     </section>

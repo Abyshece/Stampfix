@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   ArrowRight, ScanLine, X, Loader2, ArrowLeft, Mail, CheckCircle,
   Users, Zap, QrCode, Wallet, RefreshCw, BadgePercent} from 'lucide-react';
-import { HeroCardLoop } from './HeroCardLoop';
+import { HeroPageLoop } from './HeroCardLoop';
 import { christmasOn, Snowfall, StringLights, SantaHat, Holly, SnowGround } from './ChristmasDecor';
 import { VisitTimeline, AutopilotCampaigns, LoyaltyCardSection, FeedbackSection, WorksWithSection, DemoQrSection, OneTapBand } from './RetentionSections';
 import { StepCard, StatCard } from './FeatureVisuals';
@@ -427,8 +427,8 @@ export function LandingPage({
 
       {xmas && <SnowGround />}
 
-      {/* Hero visual — live wallet cards on a straight looping rail */}
-      <HeroCardLoop />
+      {/* Hero visual: business pages on phones, on a straight looping rail */}
+      <HeroPageLoop />
       <TrustpilotWidget />
       <ReplacesStrip />
 
