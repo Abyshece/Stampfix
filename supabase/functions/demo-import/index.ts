@@ -1,9 +1,15 @@
 // supabase/functions/demo-import/index.ts
 //
-// Admin > Demo pages: fill a demo from the shop's Google Maps link and its
-// website. Platform admins only. No AI: everything comes from the link, the
-// OpenStreetMap listing (Geoapify) and the website's own HTML.
+// Admin > Demo pages: fill a demo from the shop's Instagram account, its
+// Google Maps link and its website. Platform admins only. No AI: everything
+// comes from Instagram (Meta's official API), the link, the OpenStreetMap
+// listing (Geoapify) and the website's own HTML.
 //
+//   { action: 'instagram', handle } -> a business or creator account through Meta's business
+//                               discovery: name, bio, website, profile picture, followers and
+//                               its latest photos and videos. Instagram keeps the file of videos
+//                               with music from its library (and of reels whose owner turned
+//                               downloads off): those come with their cover picture only.
 //   { action: 'maps', url }  -> the shop from a Google Maps link: name, address, city, country,
 //                               and from its map listing the website, phone, Instagram, Facebook.
 //                               Only the link is read (redirects are followed, the Maps page
@@ -18,15 +24,25 @@
 //
 // Secrets: SUPABASE_URL, SUPABASE_ANON_KEY (always set by Supabase);
 //          GEOAPIFY_API_KEY (the same key Outreach uses; without it, 'maps' returns only what
-//          the link itself says).
+//          the link itself says);
+//          IG_USER_ID and IG_ACCESS_TOKEN for 'instagram': the id of Stampfix's own Instagram
+//          business account and a Facebook user access token with instagram_basic,
+//          instagram_manage_insights and pages_read_engagement. Optional IG_GRAPH_VERSION
+//          (e.g. v24.0; without it, the Meta app's default version).
 // Deploy:  supabase functions deploy demo-import --no-verify-jwt   (it checks callers itself)
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-import { isGoogleMapsUrl, isPublicUrl, unwrapConsent, parseMapsUrl, splitAddress, pickListing, readSite, pageRedirect, cleanWebsite } from './parse.ts';
+import {
+  isGoogleMapsUrl, isPublicUrl, unwrapConsent, parseMapsUrl, splitAddress, pickListing, readSite, pageRedirect, cleanWebsite,
+  instagramHandle, shapeInstagram, instagramError,
+} from './parse.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const GEOAPIFY_KEY = (Deno.env.get('GEOAPIFY_API_KEY') ?? '').trim();
+const IG_USER_ID = (Deno.env.get('IG_USER_ID') ?? '').trim();
+const IG_TOKEN = (Deno.env.get('IG_ACCESS_TOKEN') ?? '').trim();
+const IG_VERSION = (Deno.env.get('IG_GRAPH_VERSION') ?? '').trim();
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -166,6 +182,35 @@ async function fromMaps(link: string) {
   };
 }
 
+// ---- instagram ---------------------------------------------------------------------------
+
+const IG_MEDIA = 'media_type,media_url,thumbnail_url,permalink';
+
+async function fromInstagram(raw: string) {
+  const handle = instagramHandle(raw);
+  if (!handle) return { error: 'ig_bad_handle' };
+  if (!IG_TOKEN || !/^\d+$/.test(IG_USER_ID)) return { error: 'ig_not_setup' };
+  const fields = `business_discovery.username(${handle}){username,name,biography,website,profile_picture_url,followers_count,media_count,`
+    + `media.limit(24){${IG_MEDIA},children{${IG_MEDIA}}}}`;
+  const version = /^v\d+\.\d+$/.test(IG_VERSION) ? `${IG_VERSION}/` : '';
+  // The address carries the key: it never goes into an error or the log.
+  let res: Response;
+  try {
+    res = await fetch(`https://graph.facebook.com/${version}${IG_USER_ID}?${new URLSearchParams({ fields, access_token: IG_TOKEN })}`, {
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (e) {
+    throw new Error(e instanceof Error && (e.name === 'AbortError' || e.name === 'TimeoutError') ? 'timeout' : 'ig_unreachable');
+  }
+  const body = await res.json().catch(() => null);
+  const err = (body as { error?: { code?: unknown; error_subcode?: unknown; message?: unknown } } | null)?.error;
+  if (!res.ok || !body || err) {
+    console.error('[demo-import] instagram', res.status, err?.code, err?.error_subcode, String(err?.message ?? '').slice(0, 200));
+    return { error: instagramError(body) };
+  }
+  return shapeInstagram(handle, body) ?? { error: 'ig_not_found' };
+}
+
 // ---- site --------------------------------------------------------------------------------
 
 async function fromSite(raw: string) {
@@ -217,6 +262,7 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const url = String(body.url ?? '').slice(0, 2000);
+    if (body.action === 'instagram') return json(await fromInstagram(String(body.handle ?? '').slice(0, 200)));
     if (body.action === 'maps') return json(await fromMaps(url));
     if (body.action === 'site') return json(await fromSite(url));
     if (body.action === 'file') return await fileFrom(url);

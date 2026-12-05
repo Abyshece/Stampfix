@@ -10,7 +10,7 @@ import { PhoneScreen } from './BusinessPagePanel';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
 import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
 import { DEMO_CATEGORIES, EMPTY_FILL, LIBRARY_PREFIX, categoryFill, libraryLabel, libraryStories, type DemoFill } from '../lib/demoCategories';
-import { sameCity, sameName, sameSite, type MapsShop, type ShopSite } from '../lib/demoImport';
+import { sameCity, sameName, sameSite, type InstaShop, type MapsShop, type ShopSite } from '../lib/demoImport';
 import { DemoImport } from './DemoImport';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
@@ -380,6 +380,35 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
     if (l) setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · '), city: l.city ?? null });
   };
 
+  /**
+   * "Fill from Instagram": the name (when empty), the bio as the about text and the website and
+   * Instagram links, into fields that are empty or still hold the category's guess. The language
+   * stays: Instagram doesn't say where the shop is. Pictures come only when picked.
+   */
+  const onInstagram = async (r: InstaShop) => {
+    const nextName = name.trim() ? name : (r.name ?? r.handle).slice(0, 80);
+    if (!name.trim()) setName(nextName);
+    const guess = filled.current;
+    setD((x) => ({
+      ...x,
+      about: r.bio && (!x.about || x.about === guess.about) ? r.bio.slice(0, 300) : x.about,
+      links: {
+        ...x.links,
+        ...(!x.links.instagram ? { instagram: igProfileUrl(r.handle) } : {}),
+        ...(r.website && !x.links.website ? { website: r.website } : {}),
+      },
+    }));
+    if (nextName !== name) refill({ name: nextName });
+    // The Outreach lead with this Instagram account; else the usual match (same website).
+    if (!lead) {
+      const found = await listLeads('all', r.handle, 20).catch(() => [] as Lead[]);
+      const handleOf = (v: string | null) => (v ?? '').trim().replace(/^.*instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '').toLowerCase();
+      const l = found.find((x) => handleOf(x.instagram) === r.handle);
+      if (l) { setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · '), city: l.city ?? null }); return; }
+    }
+    await linkLead(nextName, r.website, null);
+  };
+
   /** "Fill from Maps": name, country, language, the Google button and the listing's links. Typed fields stay. */
   const onPlace = async (r: MapsShop, link: string) => {
     const nextName = name.trim() ? name : r.name ?? '';
@@ -522,7 +551,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
                 and adds its 6 stock videos as stories (after the shop's own, up to 6). Your own photos and videos stay, and anything you typed yourself is kept.
               </p>
             </div>
-            <DemoImport lead={lead} onUnlinkLead={() => setLead(null)} website={d.links.website ?? ''} onPlace={onPlace} onSite={onSite}
+            <DemoImport lead={lead} onUnlinkLead={() => setLead(null)} website={d.links.website ?? ''} onInstagram={onInstagram} onPlace={onPlace} onSite={onSite}
               onPick={(k, f) => upload(k, f)} storiesFull={ownStories >= DEMO_MAX_STORIES} disabled={!!uploading} />
             <div className="grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4">
               <div>

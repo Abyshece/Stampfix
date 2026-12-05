@@ -472,3 +472,85 @@ export function pageRedirect(html: string, pageUrl: string): string | null {
   const to = meta?.[1] ?? script?.[1] ?? script?.[2];
   return to ? abs(decodeEntities(to), pageUrl) : null;
 }
+
+// ---- Instagram (Meta's business discovery) ------------------------------------------
+
+/** "@cafeluna", "cafeluna" or a link to the profile: the account name, or null. */
+export function instagramHandle(raw: string): string | null {
+  let s = raw.trim();
+  const link = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:instagram\.com|instagr\.am)\/([^/?#]+)/i.exec(s);
+  if (link) s = link[1];
+  else if (/[/:\s]/.test(s)) return null;
+  s = s.replace(/^@/, '').toLowerCase();
+  return /^[a-z0-9._]{1,30}$/.test(s) && !IG_RESERVED.has(s) ? s : null;
+}
+
+/** One picture or video from the account. A video Instagram keeps the file of has only its cover. */
+export interface IgItem { kind: 'photo' | 'video'; image: string | null; video: string | null; link: string | null }
+export interface IgProfile {
+  handle: string;
+  name: string | null;
+  bio: string | null;
+  /** Their website; link-in-bio pages (Linktree and the like) are left out. */
+  website: string | null;
+  picture: string | null;
+  followers: number | null;
+  posts: number | null;
+  items: IgItem[];
+}
+
+const LINK_IN_BIO = /(^|\.)(linktr\.ee|linkin\.bio|beacons\.ai|lnk\.bio|taplink\.(cc|at)|bio\.link|campsite\.bio|solo\.to|msha\.ke|linkr\.bio|bio\.site|hoo\.be|allmylinks\.com)$/i;
+const igText = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+const igHttps = (v: unknown) => { const s = igText(v, 2000); return s && /^https:\/\//i.test(s) ? s : null; };
+const igCount = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
+const igList = (v: unknown): Raw[] => {
+  const data = (v as { data?: unknown } | null | undefined)?.data;
+  return Array.isArray(data) ? data.filter((x): x is Raw => !!x && typeof x === 'object') : [];
+};
+
+/** The business discovery answer as the editor needs it; null when it holds no account. */
+export function shapeInstagram(handle: string, raw: unknown): IgProfile | null {
+  const bd = (raw as { business_discovery?: unknown } | null)?.business_discovery;
+  if (!bd || typeof bd !== 'object') return null;
+  const p = bd as Raw;
+  const items: IgItem[] = [];
+  const seen = new Set<string>();
+  const add = (m: Raw, link: string | null) => {
+    const video = m.media_type === 'VIDEO';
+    const item: IgItem = { kind: video ? 'video' : 'photo', image: igHttps(video ? m.thumbnail_url : m.media_url), video: video ? igHttps(m.media_url) : null, link };
+    const key = item.video ?? item.image;
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    items.push(item);
+  };
+  for (const m of igList(p.media)) {
+    const link = igHttps(m.permalink);
+    const children = igList(m.children);
+    if (m.media_type === 'CAROUSEL_ALBUM' && children.length) children.forEach((c) => add(c, link));
+    else add(m, link);
+    if (items.length >= 30) break;
+  }
+  const site = cleanWebsite(igText(p.website, 500));
+  let host = '';
+  try { host = site ? new URL(site).hostname : ''; } catch { /* cleanWebsite checked it */ }
+  return {
+    handle: igText(p.username, 30)?.toLowerCase() ?? handle,
+    name: igText(p.name, 80),
+    bio: igText(p.biography, 600),
+    website: site && !LINK_IN_BIO.test(host) && !/(^|\.)instagram\.com$/i.test(host) ? site : null,
+    picture: igHttps(p.profile_picture_url),
+    followers: igCount(p.followers_count),
+    posts: igCount(p.media_count),
+    items: items.slice(0, 30),
+  };
+}
+
+/** A Graph API error as one of the editor's messages. Codes: 190 the key, 4/17/32/613/80002 limits, 10/2xx permissions. */
+export function instagramError(raw: unknown): string {
+  const code = Number((raw as { error?: { code?: unknown } } | null)?.error?.code);
+  if (code === 190) return 'ig_token';
+  if ([4, 17, 32, 613, 80002].includes(code)) return 'ig_limit';
+  if (code === 10 || (code >= 200 && code < 300)) return 'ig_permission';
+  if (code === 100 || code === 110) return 'ig_not_found';
+  return 'ig_failed';
+}
