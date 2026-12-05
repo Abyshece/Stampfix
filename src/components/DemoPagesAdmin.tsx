@@ -9,7 +9,7 @@ import { BusinessPageView, pageTheme } from './BusinessPage';
 import { PhoneScreen } from './BusinessPagePanel';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
 import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
-import { DEMO_CATEGORIES, EMPTY_FILL, categoryFill, type DemoFill } from '../lib/demoCategories';
+import { DEMO_CATEGORIES, EMPTY_FILL, LIBRARY_PREFIX, categoryFill, libraryLabel, libraryStories, type DemoFill } from '../lib/demoCategories';
 import { sameCity, sameName, sameSite, type MapsShop, type ShopSite } from '../lib/demoImport';
 import { DemoImport } from './DemoImport';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
@@ -17,7 +17,7 @@ import { preparePagePhoto } from '../lib/pagePhoto';
 import { prepareStoryMedia, StoryMediaError, STORY_MAX_SECONDS, type StoryMediaErrorCode } from '../lib/storyMedia';
 import {
   listDemoPages, saveDemoPage, extendDemoPage, deleteDemoPage, normalizeDemo, demoToPage, parseMenuText, menuToText,
-  uploadDemoFile, cleanDemoFolder, demoFiles, prepareDemoLogo, demoUrl, demoShortUrl,
+  uploadDemoFile, cleanDemoFolder, demoFiles, prepareDemoLogo, demoUrl, demoShortUrl, demoLibraryUrl,
   DEMO_MAX_STORIES, DEMO_DATA_MAX, type DemoData, type DemoPageRow,
 } from '../lib/demoPages';
 
@@ -333,8 +333,34 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
     }));
   };
 
+  /** The category the stock videos were last asked for (a slower earlier answer is dropped). */
+  const libraryFor = useRef('');
+  const ownStories = d.stories.filter((s) => !s.id.startsWith(LIBRARY_PREFIX)).length;
+  /**
+   * The category's stock videos as stories, after the demo's own ones and up to the limit.
+   * Only once they are in Storage (one cover picture is loaded to check), so a demo never
+   * gets broken videos.
+   */
+  const attachLibrary = async (id: string, forLang: 'de' | 'en') => {
+    libraryFor.current = id;
+    const lib = id ? libraryStories(id, forLang, demoLibraryUrl) : [];
+    const ready = lib.length === 0 || await new Promise<boolean>((done) => {
+      const img = new Image();
+      img.onload = () => done(true);
+      img.onerror = () => done(false);
+      img.src = lib[0].posterUrl;
+    });
+    if (libraryFor.current !== id) return;
+    if (!ready) toast.error("This category's stock videos aren't in Storage yet (demo-pages/library). Upload the folder from the zip first.");
+    setD((x) => ({ ...x, stories: [...x.stories.filter((s) => !s.id.startsWith(LIBRARY_PREFIX)), ...(ready ? lib : [])].slice(0, DEMO_MAX_STORIES) }));
+  };
+  /** Stock video labels in the page's language. */
+  const relabelLibrary = (forLang: 'de' | 'en') =>
+    setD((x) => ({ ...x, stories: x.stories.map((s) => { const l = libraryLabel(s.id, forLang); return l ? { ...s, label: l } : s; }) }));
+
   const pickCategory = (id: string) => {
     setCategory(id);
+    void attachLibrary(id, lang);
     const c = DEMO_CATEGORIES.find((x) => x.id === id);
     if (c) {
       setD((x) => ({
@@ -360,7 +386,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
     if (!name.trim() && r.name) setName(r.name);
     const country = r.country === 'CA' ? 'CA' : r.country ? 'DE' : d.country;
     const nextLang = r.country && !['DE', 'AT', 'CH'].includes(r.country) && !row ? 'en' : lang;
-    if (nextLang !== lang) setLang(nextLang);
+    if (nextLang !== lang) { setLang(nextLang); relabelLibrary(nextLang); }
     setPlace({ link, city: r.city });
     const guess = filled.current;
     setD((x) => ({
@@ -418,9 +444,11 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
           uploadDemoFile(d.folder, p.media, p.mediaType === 'video/mp4' ? 'mp4' : 'jpg'),
           uploadDemoFile(d.folder, p.poster, 'jpg'),
         ]);
-        setD((x) => ({ ...x, stories: [...x.stories, {
-          id: crypto.randomUUID(), kind: p.kind, mediaUrl, posterUrl, label: null, durationMs: p.durationMs, hasSound: p.hasSound,
-        }] }));
+        // The shop's own go before the category's stock videos, pushing the last one out when full.
+        const own = { id: crypto.randomUUID(), kind: p.kind, mediaUrl, posterUrl, label: null, durationMs: p.durationMs, hasSound: p.hasSound };
+        setD((x) => ({ ...x, stories: [
+          ...x.stories.filter((st) => !st.id.startsWith(LIBRARY_PREFIX)), own, ...x.stories.filter((st) => st.id.startsWith(LIBRARY_PREFIX)),
+        ].slice(0, DEMO_MAX_STORIES) }));
       }
       ok = true;
     } catch (e) {
@@ -490,12 +518,12 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
                 {DEMO_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
               </select>
               <p className="text-[11px] text-gray-500 mt-1">
-                Fills the about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google review, Facebook, TikTok, order and delivery links for this kind of shop.
-                Photos and videos stay as they are, and anything you typed yourself is kept.
+                Fills the about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google review, Facebook, TikTok, order and delivery links for this kind of shop,
+                and adds its 6 stock videos as stories (after the shop's own, up to 6). Your own photos and videos stay, and anything you typed yourself is kept.
               </p>
             </div>
             <DemoImport lead={lead} onUnlinkLead={() => setLead(null)} website={d.links.website ?? ''} onPlace={onPlace} onSite={onSite}
-              onPick={(k, f) => upload(k, f)} storiesFull={d.stories.length >= DEMO_MAX_STORIES} disabled={!!uploading} />
+              onPick={(k, f) => upload(k, f)} storiesFull={ownStories >= DEMO_MAX_STORIES} disabled={!!uploading} />
             <div className="grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4">
               <div>
                 <label className={label} htmlFor="demo-name">Business name</label>
@@ -503,7 +531,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
               </div>
               <div>
                 <label className={label} htmlFor="demo-lang">Page language</label>
-                <select id="demo-lang" value={lang} onChange={(e) => { const v = e.target.value as 'de' | 'en'; setLang(v); refill({ lang: v }); }} className={inputCls}>
+                <select id="demo-lang" value={lang} onChange={(e) => { const v = e.target.value as 'de' | 'en'; setLang(v); refill({ lang: v }); relabelLibrary(v); }} className={inputCls}>
                   <option value="de">German</option><option value="en">English</option>
                 </select>
               </div>
@@ -583,7 +611,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
                       className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center"><X className="w-3 h-3" /></button>
                   </div>
                 ))}
-                {d.stories.length < DEMO_MAX_STORIES && (
+                {ownStories < DEMO_MAX_STORIES && (
                   <label className={`w-14 h-20 rounded-lg border-2 border-dashed notion-border flex items-center justify-center cursor-pointer text-gray-400 hover:text-[#37352F] ${uploading ? 'pointer-events-none opacity-40' : ''}`}>
                     {uploading === 'story'
                       ? (progress !== null ? <span className="text-[11px] font-semibold text-[#37352F]">{Math.round(progress * 100)}%</span> : <Loader2 className="w-5 h-5 animate-spin" />)
@@ -593,7 +621,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
                   </label>
                 )}
               </div>
-              <p className="text-[11px] text-gray-500 mt-1">Videos play for up to {STORY_MAX_SECONDS} seconds (the start of longer ones), with sound.</p>
+              <p className="text-[11px] text-gray-500 mt-1">Videos play for up to {STORY_MAX_SECONDS} seconds (the start of longer ones), with sound.{ownStories < d.stories.length ? " The shop's own photos and videos go first; each one you add replaces the last stock video when all 6 are taken." : ''}</p>
             </div>
           </section>
 
