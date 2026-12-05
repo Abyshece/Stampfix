@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   Wallet, QrCode, BellRing, UtensilsCrossed, BarChart3, Store, Check, ChevronDown, BadgePercent,
-  Star, Wifi, Gamepad2, MessageSquare, Link2, Play, CreditCard, ArrowRight, X,
+  Star, Wifi, Gamepad2, MessageSquare, Link2, Play, CreditCard, ArrowRight,
 } from 'lucide-react';
 
 // Landing page: what Stampfix is now (a marketing and retention platform),
@@ -58,24 +58,6 @@ export function PlatformGrid() {
               ))}
             </ul>
           </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** "One QR code replaces": the things on the counter that Stampfix takes over. */
-export function ReplacesStrip() {
-  const { t } = useTranslation();
-  const things = ['Paper stamp cards', 'Price lists and menu PDFs', 'Wi-Fi password signs', 'Review cards', 'Link-in-bio pages', 'A separate ordering app'];
-  return (
-    <section className="max-w-5xl mx-auto px-6 py-10 text-center" data-replaces>
-      <p className="text-sm font-medium text-gray-500 mb-4">{t('landing.replaces.title', { defaultValue: 'One QR code replaces' })}</p>
-      <div className="flex flex-wrap justify-center gap-2.5">
-        {things.map((th, i) => (
-          <span key={th} className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F7F5] border notion-border px-3.5 py-2 text-sm text-gray-500">
-            <X className="w-3.5 h-3.5 text-rose-500" /><span className="line-through decoration-gray-300">{t(`landing.replaces.i${i}`, { defaultValue: th })}</span>
-          </span>
         ))}
       </div>
     </section>
