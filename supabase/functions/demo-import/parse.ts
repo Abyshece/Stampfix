@@ -503,7 +503,6 @@ const LINK_IN_BIO = /(^|\.)(linktr\.ee|linkin\.bio|beacons\.ai|lnk\.bio|taplink\
 const igText = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const igHttps = (v: unknown) => { const s = igText(v, 2000); return s && /^https:\/\//i.test(s) ? s : null; };
 const igCount = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
-type Raw = Record<string, unknown>;
 const igList = (v: unknown): Raw[] => {
   const data = (v as { data?: unknown } | null | undefined)?.data;
   return Array.isArray(data) ? data.filter((x): x is Raw => !!x && typeof x === 'object') : [];
