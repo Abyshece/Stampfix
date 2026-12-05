@@ -1,7 +1,22 @@
 import { supabase } from './supabase';
 
-// Admin > Demo pages: filling a demo from the shop's Google Maps link and
-// its website, through supabase/functions/demo-import. No AI.
+// Admin > Demo pages: filling a demo from the shop's Instagram account, its
+// Google Maps link and its website, through supabase/functions/demo-import. No AI.
+
+/** One picture or video from the account. kind 'video' without a video file: Instagram keeps it, only the cover comes. */
+export interface InstaItem { kind: 'photo' | 'video'; image: string | null; video: string | null; link: string | null }
+
+export interface InstaShop {
+  handle: string;
+  name: string | null;
+  bio: string | null;
+  /** Their website (link-in-bio pages left out). */
+  website: string | null;
+  picture: string | null;
+  followers: number | null;
+  posts: number | null;
+  items: InstaItem[];
+}
 
 export interface MapsShop {
   name: string | null;
@@ -33,6 +48,14 @@ export interface ShopSite {
 }
 
 const ERRORS: Record<string, string> = {
+  ig_bad_handle: "That isn't an Instagram account. Paste @name or a link to their profile.",
+  ig_not_setup: "The Instagram import isn't set up yet: save IG_USER_ID and IG_ACCESS_TOKEN as Edge Function secrets in Supabase.",
+  ig_token: 'The Instagram key has run out or was taken back. Make a new one and save it as IG_ACCESS_TOKEN in Supabase.',
+  ig_limit: 'Instagram is limiting requests right now. Please try again in a few minutes.',
+  ig_permission: 'The Instagram key is missing a permission (instagram_basic, instagram_manage_insights, pages_read_engagement).',
+  ig_not_found: "Couldn't read that account. Only business and creator accounts can be read (not personal or age-restricted ones). Check the name.",
+  ig_failed: "Instagram didn't answer properly. Please try again.",
+  ig_unreachable: "Couldn't reach Instagram. Please try again.",
   not_maps_link: "That isn't a Google Maps link. In Google Maps, open the shop, tap Share and copy the link.",
   no_place_in_link: "Couldn't read a shop from that link. Open the shop itself in Google Maps (not a list of results), tap Share and copy the link again.",
   blocked_url: "Couldn't follow that link.",
@@ -63,6 +86,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   return d;
 }
 
+export const shopFromInstagram = (handle: string) => call<InstaShop>({ action: 'instagram', handle });
 export const shopFromMaps = (url: string) => call<MapsShop>({ action: 'maps', url });
 export const readShopSite = (url: string) => call<ShopSite>({ action: 'site', url });
 
