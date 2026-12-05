@@ -264,6 +264,9 @@ function pathOf(u: string): string | null {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
+/** The web address of a shared file in the bucket (the stock story videos in library/). */
+export const demoLibraryUrl = (path: string) => supabase.storage.from(DEMO_BUCKET).getPublicUrl(path).data.publicUrl;
+
 /** Every file a demo uses. */
 export function demoFiles(d: DemoData): string[] {
   return [d.logo, d.cover, d.avatar, ...d.stories.flatMap((s) => [s.mediaUrl, s.posterUrl])]

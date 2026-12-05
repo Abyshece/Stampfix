@@ -1,4 +1,4 @@
-import type { PageLook } from './businessPage';
+import type { PageLook, PageStory } from './businessPage';
 import type { DemoData } from './demoPages';
 
 // Admin > Demo pages: picking a kind of shop fills the general parts of a
@@ -343,4 +343,46 @@ export function categoryFill(c: DemoCategory, lang: Lang, name: string, city: st
     order: food ? (ca ? 'https://www.doordash.com/en-CA' : `https://wolt.com/${lang}/deu`) : '',
     delivery: food ? (ca ? 'https://www.ubereats.com/ca' : 'https://www.lieferando.de') : '',
   };
+}
+
+// ---- Stock story videos ------------------------------------------------------------------
+// Six short vertical videos per category, in Storage at demo-pages/library/<category>/<n>.mp4
+// with a cover picture <n>.jpg. All from Mixkit under its Stock Video Free License
+// (commercial use, no credit needed); the list of sources is LICENSES.txt in the upload zip.
+
+/** Stories from the library have ids starting with this; they are never the demo's own files. */
+export const LIBRARY_PREFIX = 'lib-';
+
+/** Per category: [German label, English label, length in ms] for videos 1 to 6. */
+const LIBRARY: Record<string, Array<[string, string, number]>> = {
+  cafes: [['Latte Art', 'Latte art', 10000], ['Croissant', 'Croissant', 10000], ['Unser Café', 'Coffee shop', 10000], ['Kaffeebohnen', 'Coffee beans', 10000], ['Cappuccino', 'Cappuccino', 10000], ['Schokokuchen', 'Chocolate cake', 10000]],
+  bakeries: [['Frisches Brot', 'Fresh loaf', 8867], ['Teig kneten', 'Kneading dough', 10000], ['Kekse', 'Cookies', 10000], ['Teig und Mehl', 'Dough and flour', 10000], ['Macarons', 'Macarons', 7600], ['Ab in den Ofen', 'Into the oven', 9467]],
+  restaurants: [['Spaghetti', 'Spaghetti', 10000], ['Parmesan', 'Parmesan', 10000], ['Wein', 'Wine', 10000], ['Vom Grill', 'On the grill', 10000], ['Frischer Knoblauch', 'Fresh garlic', 10000], ['Unser Gastraum', 'Our dining room', 10000]],
+  pizzerias: [['Frischer Teig', 'Fresh dough', 9000], ['Tomatensoße', 'Tomato sauce', 6167], ['Käse', 'Cheese', 10000], ['Ab in den Ofen', 'Into the oven', 9100], ['Anschneiden', 'Cutting', 10000], ['Ein Stück', 'A slice', 6133]],
+  'snack-bars': [['Pommes', 'Fries', 10000], ['Burger', 'Burgers', 10000], ['Chicken Burger', 'Chicken burger', 10000], ['Pommes mit Ketchup', 'Fries and ketchup', 10000], ['Tacos', 'Tacos', 10000], ['Heiß serviert', 'Served hot', 10000]],
+  'ice-cream-shops': [['Erdbeere', 'Strawberry', 10000], ['Karamell', 'Caramel', 10000], ['Süße Waffel', 'Sweet cone', 10000], ['Schokosoße', 'Chocolate sauce', 10000], ['Fürst Pückler', 'Neapolitan', 10000], ['Frische Waffeln', 'Fresh cones', 10000]],
+  'hair-salons': [['Der Schnitt', 'The cut', 10000], ['Feinarbeit', 'Detail work', 10000], ['Finish', 'Finishing', 10000], ['Unser Werkzeug', 'Our tools', 7767], ['Scheren', 'Scissors', 10000], ['Styling', 'Styling', 10000]],
+  'nail-studios': [['Rote Nägel', 'Red nails', 10000], ['Nageldesigns', 'Nail looks', 10000], ['Beauty', 'Beauty', 10000], ['Hautpflege', 'Skin care', 10000], ['Gesichtsmaske', 'Face mask', 10000], ['Entspannung', 'Relax', 10000]],
+  florists: [['Rosen', 'Roses', 10000], ['Tulpen', 'Tulips', 10000], ['Unser Laden', 'Our shop', 9967], ['Gestecke', 'Arrangements', 10000], ['Sträuße', 'Bouquets', 10000], ['Hochzeiten', 'Weddings', 10000]],
+  'dog-groomers': [['Pflege', 'Grooming', 10000], ['Verwöhnt', 'Pampered', 10000], ['Schnitt', 'Trim', 10000], ['Bürsten', 'Brushing', 10000], ['Gleich dran', 'Next up', 10000], ['Glücklicher Hund', 'Happy dog', 10000]],
+};
+
+/** The category's stock videos as stories; url turns a Storage path into its web address. */
+export function libraryStories(categoryId: string, lang: Lang, url: (path: string) => string): PageStory[] {
+  return (LIBRARY[categoryId] ?? []).map(([de, en, ms], i) => ({
+    id: `${LIBRARY_PREFIX}${categoryId}-${i + 1}`,
+    kind: 'video',
+    mediaUrl: url(`library/${categoryId}/${i + 1}.mp4`),
+    posterUrl: url(`library/${categoryId}/${i + 1}.jpg`),
+    label: lang === 'de' ? de : en,
+    durationMs: ms,
+    hasSound: false,
+  }));
+}
+
+/** A library story's label in the other language (null for the demo's own stories). */
+export function libraryLabel(storyId: string, lang: Lang): string | null {
+  const m = new RegExp(`^${LIBRARY_PREFIX}(.+)-(\\d)$`).exec(storyId);
+  const row = m ? LIBRARY[m[1]]?.[Number(m[2]) - 1] : undefined;
+  return row ? (lang === 'de' ? row[0] : row[1]) : null;
 }
