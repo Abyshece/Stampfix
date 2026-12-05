@@ -12,7 +12,7 @@ import { SiteFooter } from './SiteFooter';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { PasswordInput } from './PasswordInput';
-import { PlatformGrid, OneQrSection, ReplacesStrip, SoundFamiliar, LandingFaq, ClosingCta } from './PlatformSections';
+import { PlatformGrid, OneQrSection, SoundFamiliar, LandingFaq, ClosingCta } from './PlatformSections';
 import { TrustpilotWidget } from './TrustpilotWidget';
 import { FeatureVideo } from './FeatureVideo';
 import { InstaCarousel } from './InstaCarousel';
@@ -430,7 +430,6 @@ export function LandingPage({
       {/* Hero visual: business pages on phones, on a straight looping rail */}
       <HeroPageLoop />
       <TrustpilotWidget />
-      <ReplacesStrip />
 
       {/* Social proof */}
       <section className="border-y notion-border bg-[#F7F7F5]/50 py-16">

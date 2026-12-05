@@ -1868,10 +1868,6 @@ const de = {
       insights: { t: 'Einblicke und Ergebnisse', i0: 'Wissen, wer Ihre Stammkunden sind', i1: 'Besuche, Prämien und Wiederkehrrate', i2: 'Durchschnittlicher Umsatz und Kampagnen-Erfolg', i3: 'Kundenliste und Aktivitätsprotokoll', i4: 'Ihre Daten jederzeit exportieren' },
       shop: { t: 'Gemacht für Ihr Geschäft', i0: 'Mitarbeiterkonten, die Sie steuern', i1: 'Mehrere Standorte', i2: 'Druckfertige Poster und QR-Codes', i3: 'In wenigen Minuten startklar', i4: 'DSGVO für Sie erledigt', i5: 'Deutsch und Englisch' },
     },
-    replaces: {
-      title: 'Ein QR-Code ersetzt',
-      i0: 'Stempelkarten aus Papier', i1: 'Preislisten und Speisekarten als PDF', i2: 'WLAN-Passwort-Schilder', i3: 'Bewertungskarten', i4: 'Link-in-Bio-Seiten', i5: 'Eine separate Bestell-App',
-    },
     familiar: {
       h2: 'Kommt Ihnen das bekannt vor?',
       q0: 'Wer sind Ihre Stammkunden?', a0: 'Die meisten Geschäfte könnten ihre 20 besten Kunden nicht benennen. Stampfix zeigt Ihnen, wer sie sind, wie oft sie kommen und was sie ausgeben.',
