@@ -37,14 +37,14 @@ const PHONE_H = 562;
 /** One business page per kind of shop; the screenshot is public/hero-pages/<lang>/<id>.webp. */
 const PAGES = [
   { id: 'cafes', de: 'Café Luna', en: 'Luna Coffee' },
-  { id: 'pizzerias', de: 'Pizzeria Napoli', en: 'Pizzeria Napoli' },
+  { id: 'pizzerias', de: 'Pizzahaus am Markt', en: 'Stone Oven Pizza' },
   { id: 'florists', de: 'Blumen Flora', en: 'Flora Flowers' },
   { id: 'dog-groomers', de: 'Pfotenglück', en: 'Happy Paws' },
   { id: 'bakeries', de: 'Bäckerei Korn', en: 'Golden Crust Bakery' },
   { id: 'nail-studios', de: 'Nagelstudio Rosé', en: 'Rosé Nail Studio' },
-  { id: 'ice-cream-shops', de: 'Eiscafé Dolce', en: 'Dolce Gelato' },
+  { id: 'ice-cream-shops', de: 'Eisdiele Sonnenschein', en: 'Sweet Scoops' },
   { id: 'hair-salons', de: 'Schnittwerk', en: 'Cut & Co' },
-  { id: 'restaurants', de: 'Trattoria Sole', en: 'Trattoria Sole' },
+  { id: 'restaurants', de: 'Gasthaus zur Linde', en: 'The Garden Table' },
   { id: 'snack-bars', de: 'Burger Eck', en: 'Corner Burger' },
 ] as const;
 
