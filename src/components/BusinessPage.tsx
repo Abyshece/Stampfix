@@ -190,7 +190,9 @@ export function PageHeader({ theme, accent, banner, coverImage, avatarImage, log
 
 /** The page itself; used by the live page and the dashboard preview. */
 export function BusinessPageView({ page, locationId, table, hasCard, preview, here, demo }: ViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Tile labels hyphenate in the page's language, so a long word breaks at a syllable ("Bewer-tung"), not mid-letter.
+  const labelLang = i18n.language?.startsWith('de') ? 'de' : 'en';
   const theme = pageTheme(page.look?.background);
   const accent = pageAccent(page.look?.accentColor ?? page.primaryColor, theme.dark);
   const serif = page.look?.headingStyle !== 'sans';
@@ -346,7 +348,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
                         <Icon className="w-5 h-5" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block font-semibold leading-snug break-words">{label}</span>
+                        <span lang={labelLang} className="block font-semibold leading-snug break-words" style={{ WebkitHyphens: 'auto', hyphens: 'auto' }}>{label}</span>
                         {sub && <span className="block text-xs truncate mt-0.5" style={{ color: theme.faint }}>{sub}</span>}
                       </span>
                     </>
