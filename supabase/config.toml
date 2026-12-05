@@ -33,3 +33,7 @@ verify_jwt = false
 
 [functions.referral-credit]
 verify_jwt = false
+
+# Admin > Demo pages import: checks the caller is a platform admin itself.
+[functions.demo-import]
+verify_jwt = false

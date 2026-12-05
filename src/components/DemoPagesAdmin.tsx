@@ -10,6 +10,8 @@ import { PhoneScreen } from './BusinessPagePanel';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
 import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
 import { DEMO_CATEGORIES, EMPTY_FILL, categoryFill, type DemoFill } from '../lib/demoCategories';
+import { sameCity, sameName, sameSite, type MapsShop, type ShopSite } from '../lib/demoImport';
+import { DemoImport } from './DemoImport';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
 import { prepareStoryMedia, StoryMediaError, STORY_MAX_SECONDS, type StoryMediaErrorCode } from '../lib/storyMedia';
@@ -282,6 +284,8 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
   const [category, setCategory] = useState('');
   /** What the category last put in the fields people can also type: those are only replaced while unchanged. */
   const filled = useRef<DemoFill>(EMPTY_FILL);
+  /** The shop's Google Maps link (the Google button) and its city, from "Fill from Maps". */
+  const [place, setPlace] = useState<{ link: string; city: string | null } | null>(null);
   const [d, setD] = useState<DemoData>(() => ({ ...original, folder: original.folder || crypto.randomUUID() }));
   const [menuText, setMenuText] = useState(() => menuToText(original.menu));
   const [uploading, setUploading] = useState<string | null>(null);
@@ -303,12 +307,12 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
    * city, country and language. A field is only replaced while it still holds
    * what the category last put there: typed or cleared fields stay as they are.
    */
-  const refill = (next: { category?: string; lang?: 'de' | 'en'; name?: string; city?: string | null; country?: string }) => {
+  const refill = (next: { category?: string; lang?: 'de' | 'en'; name?: string; city?: string | null; country?: string; maps?: string | null }) => {
     const c = DEMO_CATEGORIES.find((x) => x.id === (next.category ?? category));
     const was = filled.current;
-    const now = c
-      ? categoryFill(c, next.lang ?? lang, next.name ?? name, next.city !== undefined ? next.city : lead?.city ?? null, next.country ?? d.country)
-      : EMPTY_FILL;
+    const city = next.city !== undefined ? next.city : place?.city ?? lead?.city ?? null;
+    const maps = next.maps !== undefined ? next.maps : place?.link ?? null;
+    const now = c ? categoryFill(c, next.lang ?? lang, next.name ?? name, city, next.country ?? d.country, maps) : EMPTY_FILL;
     filled.current = now;
     const keep = (cur: string, old: string, fresh: string) => (cur === old ? fresh : cur);
     const wifiText = (w: DemoData['wifi']) => (w ? `${w.ssid}\n${w.password ?? ''}` : '');
@@ -342,32 +346,63 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
     refill({ category: id });
   };
 
-  const pickLead = (l: Lead) => {
-    setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · '), city: l.city ?? null });
-    const nextName = name.trim() ? name : l.business_name;
-    if (!name.trim()) setName(l.business_name);
-    const country = l.country === 'CA' ? 'CA' : 'DE';
+  /** Links the demo to the Outreach lead for this shop (same website, or same name in the same city), if there is one. */
+  const linkLead = async (shopName: string | null, website: string | null, city: string | null) => {
+    if (lead || !shopName) return;
+    const found = await listLeads('all', shopName, 20).catch(() => [] as Lead[]);
+    const l = found.find((x) => (website && sameSite(x.website, website)) || (sameName(x.business_name, shopName) && !!city && sameCity(x.city, city)));
+    if (l) setLead({ id: l.id, label: [l.business_name, l.city].filter(Boolean).join(' · '), city: l.city ?? null });
+  };
+
+  /** "Fill from Maps": name, country, language, the Google button and the listing's links. Typed fields stay. */
+  const onPlace = async (r: MapsShop, link: string) => {
+    const nextName = name.trim() ? name : r.name ?? '';
+    if (!name.trim() && r.name) setName(r.name);
+    const country = r.country === 'CA' ? 'CA' : r.country ? 'DE' : d.country;
+    const nextLang = r.country && !['DE', 'AT', 'CH'].includes(r.country) && !row ? 'en' : lang;
+    if (nextLang !== lang) setLang(nextLang);
+    setPlace({ link, city: r.city });
+    const guess = filled.current;
     setD((x) => ({
       ...x,
       country,
       links: {
         ...x.links,
-        ...(l.website && !x.links.website ? { website: l.website } : {}),
-        ...(l.instagram && !x.links.instagram ? { instagram: igProfileUrl(l.instagram) } : {}),
+        ...(r.website && !x.links.website ? { website: r.website } : {}),
+        ...(r.instagram && !x.links.instagram ? { instagram: r.instagram } : {}),
+        ...(r.facebook && (!x.links.facebook || x.links.facebook === guess.facebook) ? { facebook: r.facebook } : {}),
+        ...(!x.links.googleReview || x.links.googleReview === guess.googleReview ? { googleReview: link } : {}),
       },
     }));
-    const nextLang = l.country && l.country !== 'DE' && l.country !== 'AT' && l.country !== 'CH' && !row ? 'en' : lang;
-    if (nextLang !== lang) setLang(nextLang);
-    refill({ name: nextName, city: l.city ?? null, country, lang: nextLang });
+    refill({ name: nextName, city: r.city, country, lang: nextLang, maps: link });
+    await linkLead(r.name, r.website, r.city);
   };
 
-  const upload = async (key: 'logo' | 'cover' | 'avatar' | 'story', file: File | undefined) => {
-    if (!file) return;
+  /** "Read website": its own links and description go into fields that are empty or still hold the category's guess. */
+  const onSite = (s: ShopSite) => {
+    const guess = filled.current as unknown as Record<string, string>;
+    setD((x) => {
+      const links = { ...x.links };
+      if (!links.website) links.website = s.url;
+      for (const k of ['instagram', 'facebook', 'tiktok', 'order', 'delivery'] as const) {
+        const v = s.links[k];
+        if (v && (!links[k] || links[k] === guess[k])) links[k] = v;
+      }
+      const about = s.description && (!x.about || x.about === filled.current.about) ? s.description : x.about;
+      return { ...x, links, about };
+    });
+    void linkLead(name.trim() || null, s.url, place?.city ?? null);
+  };
+
+  /** True when the file was added. */
+  const upload = async (key: 'logo' | 'cover' | 'avatar' | 'story', file: File | undefined): Promise<boolean> => {
+    if (!file) return false;
     const video = file.type.startsWith('video/');
     if (!file.type.startsWith('image/') && !(key === 'story' && video)) {
       toast.error(key === 'story' ? 'Please pick a photo or a video.' : 'Please pick a photo (JPG, PNG or WebP).');
-      return;
+      return false;
     }
+    let ok = false;
     setUploading(key);
     setProgress(null);
     try {
@@ -387,11 +422,13 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
           id: crypto.randomUUID(), kind: p.kind, mediaUrl, posterUrl, label: null, durationMs: p.durationMs, hasSound: p.hasSound,
         }] }));
       }
+      ok = true;
     } catch (e) {
       toast.error(e instanceof StoryMediaError ? MEDIA_ERRORS[e.code] : `Upload failed: ${errText(e)}`);
     }
     setUploading(null);
     setProgress(null);
+    return ok;
   };
 
   const cancel = () => {
@@ -457,7 +494,8 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
                 Photos and videos stay as they are, and anything you typed yourself is kept.
               </p>
             </div>
-            <LeadPicker lead={lead} onPick={pickLead} onClear={() => { setLead(null); refill({ city: null }); }} />
+            <DemoImport lead={lead} onUnlinkLead={() => setLead(null)} website={d.links.website ?? ''} onPlace={onPlace} onSite={onSite}
+              onPick={(k, f) => upload(k, f)} storiesFull={d.stories.length >= DEMO_MAX_STORIES} disabled={!!uploading} />
             <div className="grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4">
               <div>
                 <label className={label} htmlFor="demo-name">Business name</label>
@@ -678,53 +716,4 @@ function ColorField({ label: title, value, auto, onChange }: { label: string; va
 }
 
 /** Pick a shop from Admin > Outreach: fills in its name, website and Instagram. */
-function LeadPicker({ lead, onPick, onClear }: { lead: { id: string; label: string } | null; onPick: (l: Lead) => void; onClear: () => void }) {
-  const [q, setQ] = useState('');
-  const [found, setFound] = useState<Lead[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const s = q.trim();
-    if (s.length < 2) { setFound(null); return; }
-    let live = true;
-    setBusy(true);
-    const tm = setTimeout(() => {
-      listLeads('all', s, 8)
-        .then((r) => { if (live) setFound(r); })
-        .catch(() => { if (live) setFound([]); })
-        .finally(() => { if (live) setBusy(false); });
-    }, 300);
-    return () => { live = false; clearTimeout(tm); };
-  }, [q]);
-
-  if (lead) {
-    return (
-      <div className="flex items-center gap-2 rounded-lg bg-[#F7F7F5] px-3 py-2 text-sm" data-demo-lead>
-        <span className="text-gray-500">Outreach lead:</span>
-        <span className="font-medium text-[#37352F] min-w-0 truncate">{lead.label}</span>
-        <button type="button" className={`${iconBtn} ml-auto`} aria-label="Unlink the lead" onClick={onClear}><X className="w-4 h-4" /></button>
-      </div>
-    );
-  }
-  return (
-    <div className="relative">
-      <label className={label} htmlFor="demo-lead">From an Outreach lead (optional)</label>
-      <div className="relative">
-        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-        <input id="demo-lead" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your leads by name, city or email" className={`${inputCls} pl-9`} data-demo-lead-search />
-        {busy && <Loader2 className="w-4 h-4 animate-spin text-gray-400 absolute right-3 top-1/2 -translate-y-1/2" />}
-      </div>
-      {found && (
-        <div className="absolute z-20 mt-1 w-full rounded-lg border notion-border bg-white shadow-lg max-h-72 overflow-y-auto">
-          {found.length === 0 ? <div className="px-3 py-2.5 text-sm text-gray-500">No leads found.</div> : found.map((l) => (
-            <button key={l.id} type="button" onClick={() => { onPick(l); setQ(''); setFound(null); }} data-demo-lead-option={l.id}
-              className="w-full text-left px-3 py-2 hover:bg-[#F7F7F5] border-b notion-border last:border-0">
-              <div className="text-sm font-medium text-[#37352F] break-words">{l.business_name}</div>
-              <div className="text-xs text-gray-500 break-words">{[l.category, l.city, l.email].filter(Boolean).join(' · ')}</div>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 

@@ -323,10 +323,11 @@ Ayran; 2,00; veg`,
 
 /**
  * The typed parts a category fills for this shop: the Google review link is a
- * Google Maps search for the shop (needs its name); Facebook, TikTok and, for
+ * the shop's own Google Maps link when there is one, else a Google Maps search
+ * for it (needs its name); Facebook, TikTok and, for
  * food places, ordering and delivery are those sites' home pages.
  */
-export function categoryFill(c: DemoCategory, lang: Lang, name: string, city: string | null, country: string): DemoFill {
+export function categoryFill(c: DemoCategory, lang: Lang, name: string, city: string | null, country: string, maps: string | null = null): DemoFill {
   const t = c.text[lang];
   const food = !c.services;
   const ca = country === 'CA';
@@ -336,7 +337,7 @@ export function categoryFill(c: DemoCategory, lang: Lang, name: string, city: st
     offer: t.offer,
     menu: t.menu,
     wifi: lang === 'de' ? { ssid: 'Gäste-WLAN', password: 'willkommen' } : { ssid: 'Guest-WiFi', password: 'welcome' },
-    googleReview: name.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}` : '',
+    googleReview: maps || (name.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}` : ''),
     facebook: 'https://www.facebook.com',
     tiktok: 'https://www.tiktok.com',
     order: food ? (ca ? 'https://www.doordash.com/en-CA' : `https://wolt.com/${lang}/deu`) : '',
