@@ -11,6 +11,7 @@ import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
 import { storedReferralCode, lookupReferral, forgetReferralCode } from '../lib/referrals';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage, siteInsightsForm } from '../lib/siteInsights';
+import { SignupFrame } from '../site/SignupFrame';
 
 const NOTION_COLORS = [
   { name: 'Default', hex: '#37352F' },
@@ -50,7 +51,12 @@ interface OnboardingProps {
  * creation (because they need to be authenticated for RLS to allow the
  * insert). Otherwise we create immediately.
  */
-export function MerchantOnboarding({ onComplete, initialStep = 'FORM', onBack }: OnboardingProps) {
+/** Sign up and sign in. With the new website on, it wears the new brand (see site/siteDesign.ts). */
+export function MerchantOnboarding(props: OnboardingProps) {
+  return <SignupFrame><OnboardingScreens {...props} /></SignupFrame>;
+}
+
+function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: OnboardingProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<'FORM' | 'CHECK_EMAIL' | 'LOGIN' | 'THANK_YOU' | 'FINISH'>(() => {
     // Survive the remount caused by signing out right after signup, so the

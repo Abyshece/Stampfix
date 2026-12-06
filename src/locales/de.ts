@@ -1856,6 +1856,26 @@ const de = {
     country: { selectPh: 'Wählen Sie Ihr Land', searchPh: 'Länder suchen …', noMatches: 'Keine Treffer' },
     phone: { code: 'Code', searchPh: 'Land suchen …', noMatches: 'Keine Treffer', ariaCode: 'Ländervorwahl', ariaPhone: 'Telefonnummer' },
   },
+  site: {
+    bar: { a: 'Kostenlos für Ihre ersten 5 Kunden.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.' },
+    close: { a: 'Ein QR-Code.', b: 'Jeder Grund, wiederzukommen.' },
+    soon: 'Bald',
+    home: {
+      eyebrow: 'Für Cafés, Bäckereien, Salons und jedes Geschäft mit Theke',
+      h1a: 'Ein QR-Code.', h1b: 'Ihr ganzer Laden.',
+      note: 'Keine Kreditkarte, Debitkarte oder PayPal nötig. Eine Demo dauert nur 10 bis 12 Minuten über Google Meet.',
+      tagCounter: 'Gemacht für die Theke', altPage: 'Die Geschäftsseite eines Cafés auf dem Handy', altPage2: 'Die Geschäftsseite eines Blumenladens auf dem Handy',
+      scanStamp: 'Scannen und Stempel sammeln', plusOne: '+1', stamp: 'Stempel',
+      tagBusy: 'Volle Hände, keine Zeit für Papier',
+      tRestaurants: 'Restaurants', tKitchens: 'Küchen', tCafes: 'Cafés', tFlorists: 'Blumenläden', tBakeries: 'Bäckereien',
+      tagJoined: 'In Sekunden dabei',
+      lockDay: 'Dienstag, 9. Dezember', now: 'jetzt', ago: 'vor 2 Std.', mon: 'Mo',
+      n1: 'Dienstagsangebot: doppelte Stempel bis 15 Uhr ☕', n2: 'Noch ein Stempel: Ihr Gratis-Gebäck wartet.', n3: 'Wir vermissen Sie! 20 % auf Ihren nächsten Schnitt diese Woche.',
+      stamps: 'Stempel', passReward: '8 Stempel = ein Kaffee gratis',
+      yourShop: 'Ihr Onlineshop', try1: 'Jetzt', try2: 'testen',
+      igTitle: 'Von unserem Instagram', igFollow: 'Folgen Sie uns auf Instagram', allFaq: 'Alle Fragen',
+    },
+  },
   landing: {
     platform: {
       kicker: 'Eine Plattform',
