@@ -76,7 +76,7 @@
 .sf .legal-line { color: rgba(255,243,228,.6); font-size: 14px; text-align: center; padding-top: 28px; display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .sf .legal-line button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .sf .legal-line .soc { display: inline-flex; gap: 12px; }
-.sf footer.site .pre { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-block: 90px 60px; color: var(--cream); }
+.sf footer.site .pre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 30px; padding-block: 90px 60px; color: var(--cream); }
 
 /* Layouts */
 .sf .split { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
@@ -345,7 +345,7 @@
 .sf .claim .row { display: flex; gap: 10px; }
 .sf .claim .field-in { flex: 1; min-width: 0; display: flex; align-items: center; background: #fff; border-radius: 999px; padding: 0 22px; box-shadow: inset 0 0 0 2px rgba(26,20,35,.08); cursor: text; }
 .sf .claim .field-in:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
-.sf .claim .pre { color: #8A8291; font-weight: 600; font-size: 17px; white-space: nowrap; }
+.sf .claim .addr { color: #8A8291; font-weight: 600; font-size: 17px; white-space: nowrap; }
 .sf .claim input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 700 17px Inter, sans-serif; color: var(--ink); padding: 18px 0; }
 .sf .claim input::placeholder { color: #C4BEC8; }
 .sf .claim .msg { min-height: 22px; margin-top: 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
@@ -355,5 +355,7 @@
 @media (max-width: 760px) {
   .sf .claim .row { flex-direction: column; }
   .sf .claim .field-in { padding: 0 18px; }
-  .sf .claim .pre, .sf .claim input { font-size: 16px; }
+  .sf .claim .addr, .sf .claim input { font-size: 16px; }
+  /* Stacked: the box takes the screen's width instead of the text field's default width. */
+  .sf .claim input { width: 0; }
 }
