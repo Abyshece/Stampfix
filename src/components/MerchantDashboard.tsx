@@ -636,7 +636,7 @@ export function MerchantDashboard({
     const joinUrlOverride = bizPage && size !== 'selfscan'
       ? businessPageUrl(bizPage.slug, { locationId: activeLocations.length > 1 ? location?.id ?? null : null })
       : undefined;
-    const html = buildPosterHtml({ campaign, location, size, lang, joinUrlOverride });
+    const html = buildPosterHtml({ campaign, location, size, lang, joinUrlOverride, paper: country === 'CA' ? 'letter' : 'a4' });
     void downloadPosterPng(html, size, `stampfix-${size}-poster.png`);
     // Onboarding: downloading any poster from the Business page counts as
     // the poster-downloaded milestone. Fire and forget.

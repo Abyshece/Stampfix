@@ -19,7 +19,7 @@ import { ButtonsFields, LookFields, sameColours, sameExtras, sameLook, LOOK_ERRO
 import { StoriesTab } from './BusinessPageStories';
 import { FeedbackTab } from './BusinessPageFeedback';
 import { LinksSettings, normalizeLink } from './LinksSettings';
-import { PosterSettings } from './PosterSettings';
+import { LoyaltyPosterCard } from './LoyaltyPosterCard';
 import { TableStickerDesigner } from './TableStickerDesigner';
 import { StampStickerCard } from './StampStickerCard';
 import { useStickerDesign } from './stickerShared';
@@ -784,7 +784,7 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
 }
 
 /** Last step: the QR code(s), posters, the stamp QR and the rest. */
-function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation,
+function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation, country,
   stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes }: Props & {
     active: Location[]; pageUrl: string | null; on: boolean; hasSwitch: boolean; switching: boolean; onTurnOn: () => void;
     /** Opens the table codes in the menu step (not for staff who can't see it). */
@@ -896,6 +896,12 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
         <StampStickerCard sticker={sticker} canEdit={canEdit} campaign={campaign} locations={active} stampUrlFor={(loc) => stampUrlForLocation(loc?.id ?? null)} />
       )}
 
+      {/* The loyalty poster for the counter or window, with its colours. */}
+      <LoyaltyPosterCard campaign={campaign} country={country} locations={active} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade} onUpdateCampaign={onUpdateCampaign}
+        urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)}
+        pageUrl={pageUrl} stampUrl={active[0] ? stampUrlForLocation(active[0].id) : null}
+        onDownloaded={() => { markPrinted(); if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true }); }} />
+
       {orderingEnabled && (
         <div className={`${box} flex flex-wrap items-center gap-3`} data-table-codes>
           <UtensilsCrossed className="w-5 h-5 shrink-0" />
@@ -905,19 +911,6 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
           </div>
           {onOpenTableCodes && <button type="button" className={btnLight} onClick={onOpenTableCodes}>{t('dash.page.tablesBtn2', { defaultValue: 'Table codes (optional)' })}<ChevronRight className="w-4 h-4" /></button>}
         </div>
-      )}
-
-      {canEdit && !stickerOn && (
-        <details className={`${box} group`} data-poster-options>
-          <summary className="cursor-pointer select-none font-medium flex items-center gap-2">
-            <ChevronRight className="w-4 h-4 transition group-open:rotate-90" />{t('dash.page.morePoster', { defaultValue: 'Poster colours and more sizes' })}
-          </summary>
-          <div className="mt-4">
-            <PosterSettings campaign={campaign} onUpdated={(updated) => onUpdateCampaign({ posterColor: updated.posterColor })}
-              isPro={isPro} onUpgrade={onUpgrade} pageUrl={pageUrl} onDownloaded={markPrinted}
-              stampUrl={active[0] ? stampUrlForLocation(active[0].id) : null} />
-          </div>
-        </details>
       )}
 
       {/* The links from before: they keep working, so they stay available. */}
