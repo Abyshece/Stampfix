@@ -3,6 +3,8 @@ import { ArrowLeft } from 'lucide-react';
 import { Logo } from '../Logo';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage } from '../../lib/siteInsights';
+import { NEW_SITE } from '../../site/siteDesign';
+import { LegalFrame } from '../../site/PageFrames';
 
 interface LegalPageProps {
   title: string;
@@ -16,6 +18,13 @@ interface LegalPageProps {
  * deliberately plain — legal text should be easy to read, not flashy.
  */
 export function LegalPage({ title, lastUpdated, children }: LegalPageProps) {
+  return NEW_SITE
+    ? <LegalFrame title={title} lastUpdated={lastUpdated}>{children}</LegalFrame>
+    : <ClassicLegalPage title={title} lastUpdated={lastUpdated}>{children}</ClassicLegalPage>;
+}
+
+/** The previous site's legal frame, kept for switching back (see site/siteDesign.ts). */
+function ClassicLegalPage({ title, lastUpdated, children }: LegalPageProps) {
   const { t } = useTranslation();
   useSiteInsightsPage();
   return (

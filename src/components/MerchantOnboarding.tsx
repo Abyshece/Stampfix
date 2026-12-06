@@ -11,6 +11,8 @@ import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
 import { storedReferralCode, lookupReferral, forgetReferralCode } from '../lib/referrals';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage, siteInsightsForm } from '../lib/siteInsights';
+import { SignupFrame } from '../site/SignupFrame';
+import { applyClaim, claimedAddress } from '../site/claim';
 
 const NOTION_COLORS = [
   { name: 'Default', hex: '#37352F' },
@@ -50,7 +52,12 @@ interface OnboardingProps {
  * creation (because they need to be authenticated for RLS to allow the
  * insert). Otherwise we create immediately.
  */
-export function MerchantOnboarding({ onComplete, initialStep = 'FORM', onBack }: OnboardingProps) {
+/** Sign up and sign in. With the new website on, it wears the new brand (see site/siteDesign.ts). */
+export function MerchantOnboarding(props: OnboardingProps) {
+  return <SignupFrame><OnboardingScreens {...props} /></SignupFrame>;
+}
+
+function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: OnboardingProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<'FORM' | 'CHECK_EMAIL' | 'LOGIN' | 'THANK_YOU' | 'FINISH'>(() => {
     // Survive the remount caused by signing out right after signup, so the
@@ -107,6 +114,7 @@ export function MerchantOnboarding({ onComplete, initialStep = 'FORM', onBack }:
   }, [refCode]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [claimed] = useState(claimedAddress);
 
   const createCampaignForCurrentUser = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -133,6 +141,8 @@ export function MerchantOnboarding({ onComplete, initialStep = 'FORM', onBack }:
       campaignId: campaign.id,
       name: primaryLocationName.trim() || busName,
     });
+    // The page address they claimed on the website, if any.
+    await applyClaim(campaign.id);
   };
 
   const handleSignup = async () => {
@@ -369,6 +379,12 @@ export function MerchantOnboarding({ onComplete, initialStep = 'FORM', onBack }:
           <div className="h-1.5 w-16 rounded-full mx-auto mb-4" style={{ background: 'linear-gradient(90deg,#75FBFD,#1132F5,#510AF5,#EA33B6,#EA3323,#F0A479,#F7CE46,#75FBFD)' }} />
           <h2 className="text-3xl font-serif-display font-semibold mb-2">{t('dash.signup.createWorkspace', { defaultValue: 'Create your workspace' })}</h2>
           <p className="text-gray-500">{t('dash.signup.createSub', { defaultValue: "Set up your business's loyalty program in under a minute." })}</p>
+          {claimed && (
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white text-[#37352F] text-sm font-medium px-4 py-1.5 shadow-sm border notion-border" data-claimed>
+              <Check className="w-4 h-4 shrink-0 text-green-600" />
+              <span>{t('site.claim.saved', { defaultValue: 'Your page address: stampfix.app/v/{{a}}', a: claimed })}</span>
+            </p>
+          )}
           {refName && (
             <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-sm font-medium px-4 py-1.5 shadow-sm" data-invited-by>
               <Gift className="w-4 h-4 shrink-0" />
@@ -540,6 +556,7 @@ export async function consumePendingCampaign(userId: string): Promise<boolean> {
       campaignId: campaign.id,
       name: p.primaryLocationName || p.busName,
     });
+    await applyClaim(campaign.id);
     sessionStorage.removeItem('pending_campaign');
     return true;
   } catch {
