@@ -9,13 +9,13 @@ import type { Campaign, Location } from '../types';
 import type { OnboardingState } from '../lib/db';
 import type { PosterSize } from '../services/posterGenerator';
 import {
-  businessPageUrl, saveBusinessPage, setBusinessPageEnabled, savePageLook, savePageExtras, getMyPageStories, validSlug, pageIsOn,
+  businessPageUrl, saveBusinessPage, setBusinessPageEnabled, savePageLook, savePageTheme, savePageExtras, getMyPageStories, validSlug, pageIsOn,
   setPagePhoto, pagePhotoUrl, ABOUT_MAX, DEFAULT_LOOK,
   type MyBusinessPage, type PublicBusinessPage, type SavePageError, type MyPageStory, type PageLook, type PageExtras, type PagePhotoKind,
 } from '../lib/businessPage';
 import { preparePagePhoto, PagePhotoPrepFailed } from '../lib/pagePhoto';
 import { BusinessPageView, pageTheme, pageBanner } from './BusinessPage';
-import { ButtonsFields, LookFields, sameExtras, sameLook, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
+import { ButtonsFields, LookFields, sameColours, sameExtras, sameLook, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
 import { StoriesTab } from './BusinessPageStories';
 import { FeedbackTab } from './BusinessPageFeedback';
 import { LinksSettings, normalizeLink } from './LinksSettings';
@@ -245,7 +245,7 @@ export function BusinessPagePanel(props: Props) {
   const [aboutDraft, setAboutDraft] = useState(page?.about ?? '');
   useEffect(() => { setAboutDraft(page?.about ?? ''); }, [page?.about]);
   const [lookDraft, setLookDraft] = useState<PageLook>(page?.look ?? DEFAULT_LOOK);
-  const lookKey = page?.look ? `${page.look.accentColor}|${page.look.background}|${page.look.headingStyle}` : '';
+  const lookKey = page?.look ? `${page.look.accentColor}|${page.look.background}|${page.look.headingStyle}|${page.look.theme}` : '';
   useEffect(() => { if (page?.look) setLookDraft(page.look); }, [lookKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [extrasDraft, setExtrasDraft] = useState<PageExtras>(page?.extras ?? DEFAULT_EXTRAS);
   const extrasKey = page?.extras ? JSON.stringify(page.extras) : '';
@@ -264,7 +264,7 @@ export function BusinessPagePanel(props: Props) {
     ...(hasStories ? [
       { id: 'look' as const, label: t('dash.page.sLook', { defaultValue: 'Look' }), pro: true, done: !!page?.look && !sameLook(page.look, DEFAULT_LOOK),
         title: t('dash.page.tLook', { defaultValue: 'Make it look like you' }),
-        desc: t('dash.page.dLook', { defaultValue: 'Your button colour, background and headings. Your logo and name come from your stamp card.' }) },
+        desc: t('dash.page.dLook', { defaultValue: 'Pick a ready-made look, or your own button colour, background and headings. Your logo and name come from your stamp card.' }) },
       { id: 'stories' as const, label: t('dash.page.sStories', { defaultValue: 'Stories' }), pro: true, done: (stories?.length ?? 0) > 0,
         title: t('dash.page.tStories', { defaultValue: 'Add stories' }),
         desc: t('dash.page.dStories', { defaultValue: 'Short videos or photos in round bubbles at the top of your page, like Instagram. They stay until you delete them.' }) },
@@ -368,10 +368,20 @@ export function BusinessPagePanel(props: Props) {
   const saveLook = async () => {
     if (!page?.look) return;
     setBusy(true);
-    const r = await savePageLook(campaign.id, lookDraft);
+    // The classic colours and the ready-made look save separately; each only when it changed.
+    let saved = page.look;
+    if (!sameColours(lookDraft, saved)) {
+      const r = await savePageLook(campaign.id, { ...lookDraft, theme: saved.theme });
+      if (!r.ok) { setBusy(false); fail(LOOK_ERRORS[r.error]); return; }
+      saved = r.look;
+    }
+    if (lookDraft.theme !== saved.theme) {
+      const r = await savePageTheme(campaign.id, lookDraft.theme);
+      if (!r.ok) { setBusy(false); fail(LOOK_ERRORS[r.error]); return; }
+      saved = { ...saved, theme: r.theme };
+    }
     setBusy(false);
-    if (!r.ok) { fail(LOOK_ERRORS[r.error]); return; }
-    onPageSaved({ ...page, look: r.look });
+    onPageSaved({ ...page, look: saved });
     next();
   };
   const saveButtons = async () => {
@@ -418,7 +428,7 @@ export function BusinessPagePanel(props: Props) {
         break;
       case 'look':
         body = (
-          <ProLockOverlay locked={!isPro} title={t('dash.page.lookPro', { defaultValue: 'Your own colours are a Pro feature' })} onUpgrade={onUpgrade}>
+          <ProLockOverlay locked={!isPro} title={t('dash.page.lookPro', { defaultValue: 'Looks and your own colours are a Pro feature' })} onUpgrade={onUpgrade}>
             <LookFields campaign={campaign} draft={lookDraft} setDraft={(l) => { setLookDraft(l); setStepError(null); }} disabled={!canEdit || !isPro} />
           </ProLockOverlay>
         );
