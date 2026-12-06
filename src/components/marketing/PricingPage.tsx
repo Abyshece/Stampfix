@@ -7,6 +7,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { proMonthly, type MerchantCountry } from '../../lib/pricing';
+import { PlanCompare } from './PlanCompare';
 
 const FREE = [
   'Up to 5 customer cards',
@@ -143,6 +144,9 @@ export function PricingPage() {
           {t('pricing.noCard', { defaultValue: 'No card details needed to start. You only upgrade once Stampfix is already working for you.' })}
         </p>
       </section>
+
+      {/* Free and Pro side by side, by area */}
+      <PlanCompare symbol={symbol} amount={amount} />
 
       {/* Enterprise */}
       <section className="max-w-4xl mx-auto px-6 pb-4">
