@@ -6,8 +6,11 @@ import { buildPosterHtml } from '../services/posterGenerator';
 import { downloadPosterPng } from '../services/posterImage';
 import { PosterSettings } from './PosterSettings';
 
-const POSTER_W = 560;
+/** The poster in CSS pixels: the A-series shape (A4), or US Letter (a little wider). */
+const POSTER_W = { a4: 560, letter: 614 } as const;
 const POSTER_H = 794;
+/** Downloads at this pixel ratio, so they print sharp at full size. */
+const PRINT_RATIO = 3;
 /** The preview is shown at this width at most (the poster itself is A5). */
 const PREVIEW_MAX = 300;
 
@@ -20,13 +23,16 @@ const previewDoc = (html: string) => html.replace('</head>',
   + 'body>[class^="size-"]:not(.size-loyalty){display:none!important}.size-loyalty{margin:0!important;box-shadow:none!important}</style></head>');
 
 /**
- * The A5 loyalty poster ("Your Loyalty Card") for the counter or window
- * (Business page > QR code): live preview, English or German, one per branch,
- * and the poster colours (Pro) underneath. Its QR code opens the Business page
- * (or the sign-up form when there is no page yet).
+ * The loyalty poster ("Your Loyalty Card") for the counter or window
+ * (Business page > QR code): live preview, A4 or US Letter (by the shop's
+ * country, switchable), English or German, one per branch, and the poster
+ * colours (Pro) underneath. Its QR code opens the Business page (or the
+ * sign-up form when there is no page yet).
  */
-export function LoyaltyPosterCard({ campaign, locations, urlFor, canEdit, isPro, onUpgrade, onUpdateCampaign, pageUrl, stampUrl, onDownloaded }: {
+export function LoyaltyPosterCard({ campaign, country, locations, urlFor, canEdit, isPro, onUpgrade, onUpdateCampaign, pageUrl, stampUrl, onDownloaded }: {
   campaign: Campaign;
+  /** The shop's country: Canada prints on US Letter, everyone else on A4. */
+  country: string | null;
   /** Active branches; with several, the owner picks which one. */
   locations: Location[];
   /** The link in the poster's QR code for a branch; undefined: the shop's sign-up link. */
@@ -43,6 +49,7 @@ export function LoyaltyPosterCard({ campaign, locations, urlFor, canEdit, isPro,
 }) {
   const { t, i18n } = useTranslation();
   const [lang, setLang] = useState<'en' | 'de'>(i18n.language?.startsWith('de') ? 'de' : 'en');
+  const [paper, setPaper] = useState<'a4' | 'letter'>(country === 'CA' ? 'letter' : 'a4');
   const [locId, setLocId] = useState<string | null>(locations[0]?.id ?? null);
   const [busy, setBusy] = useState(false);
   // The colours picked in the panel below (saved or not); null: the saved ones.
@@ -51,26 +58,27 @@ export function LoyaltyPosterCard({ campaign, locations, urlFor, canEdit, isPro,
   const loc = locations.find((l) => l.id === locId) ?? locations[0] ?? null;
   const url = urlFor(loc);
   const html = useMemo(() => buildPosterHtml({
-    campaign, location: loc, size: 'loyalty', lang, joinUrlOverride: url,
+    campaign, location: loc, size: 'loyalty', lang, paper, joinUrlOverride: url,
     posterBgOverride: look?.bg, cardColorOverride: look?.card || undefined,
-  }), [campaign, loc, lang, url, look]);
+  }), [campaign, loc, lang, paper, url, look]);
+  const width = POSTER_W[paper];
 
   const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(PREVIEW_MAX / POSTER_W);
+  const [scale, setScale] = useState(PREVIEW_MAX / POSTER_W.a4);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setScale(Math.min(PREVIEW_MAX, el.clientWidth) / POSTER_W);
+    const fit = () => setScale(Math.min(PREVIEW_MAX, el.clientWidth) / width);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [width]);
 
   const download = async () => {
     setBusy(true);
-    await downloadPosterPng(html, 'loyalty', `stampfix-loyalty-poster-${lang}.png`,
-      t('dash.sticker.pngError', { defaultValue: "Couldn't make the image. Please try again." }));
+    await downloadPosterPng(html, 'loyalty', `stampfix-loyalty-poster-${paper}-${lang}.png`,
+      t('dash.sticker.pngError', { defaultValue: "Couldn't make the image. Please try again." }), PRINT_RATIO);
     setBusy(false);
     onDownloaded();
   };
@@ -82,22 +90,22 @@ export function LoyaltyPosterCard({ campaign, locations, urlFor, canEdit, isPro,
         <Printer className="w-5 h-5 mt-0.5 shrink-0" />
         <div>
           <h3 className="font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Loyalty poster' })}</h3>
-          <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'An A5 poster for your counter or window. Guests scan the code, or tap it with an NFC tag behind it, and save your stamp card to their wallet.' })}</p>
+          <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. Guests scan the code, or tap it with an NFC tag behind it, and save your stamp card to their wallet.' })}</p>
         </div>
       </div>
 
       <div className="space-y-4">
         <div className="rounded-xl bg-[#F1EFEC] p-3 sm:p-5" data-theme-keep>
-          <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: POSTER_H * scale }}>
+          <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: POSTER_H * scale }} data-loyalty-poster-paper={paper}>
             <iframe title={t('dash.loyaltyPoster.preview', { defaultValue: 'Loyalty poster preview' })} srcDoc={previewDoc(html)} sandbox="allow-same-origin" data-loyalty-poster-preview
               className="absolute left-0 top-0 border-0 rounded-md shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)] bg-white pointer-events-none"
-              style={{ width: POSTER_W, height: POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
+              style={{ width, height: POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
           </div>
         </div>
         {canEdit && (
           <div className="min-w-0" data-loyalty-poster-colours>
             <PosterSettings campaign={campaign} onUpdated={(updated) => onUpdateCampaign({ posterColor: updated.posterColor })}
-              isPro={isPro} onUpgrade={onUpgrade} pageUrl={pageUrl} stampUrl={stampUrl} onDownloaded={onDownloaded} onChange={setLook} />
+              isPro={isPro} onUpgrade={onUpgrade} pageUrl={pageUrl} stampUrl={stampUrl} onDownloaded={onDownloaded} onChange={setLook} paper={paper} />
           </div>
         )}
       </div>
@@ -107,6 +115,13 @@ export function LoyaltyPosterCard({ campaign, locations, urlFor, canEdit, isPro,
           {(['en', 'de'] as const).map((l) => (
             <button key={l} type="button" className={seg(lang === l)} onClick={() => setLang(l)} aria-pressed={lang === l} data-loyalty-poster-lang={l}>
               {l === 'en' ? 'English' : 'Deutsch'}
+            </button>
+          ))}
+        </div>
+        <div className="inline-flex bg-[#F1F1EF] rounded-lg p-1" role="group" aria-label={t('dash.loyaltyPoster.paper', { defaultValue: 'Paper size' })}>
+          {(['a4', 'letter'] as const).map((pp) => (
+            <button key={pp} type="button" className={seg(paper === pp)} onClick={() => setPaper(pp)} aria-pressed={paper === pp} data-loyalty-poster-paper-btn={pp}>
+              {pp === 'a4' ? 'A4' : t('dash.loyaltyPoster.letter', { defaultValue: 'US Letter' })}
             </button>
           ))}
         </div>

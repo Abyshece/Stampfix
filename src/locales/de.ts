@@ -346,9 +346,9 @@ const de = {
     },
     loyaltyPoster: {
       title: 'Treuekarten-Poster',
-      sub: 'Ein A5-Poster für Theke oder Schaufenster. Gäste scannen den Code, oder legen ihr Handy auf, wenn ein NFC-Tag dahinter klebt, und speichern Ihre Stempelkarte im Wallet.',
+      sub: 'Ein Poster für Theke oder Schaufenster, in A4 oder US Letter. Gäste scannen den Code, oder legen ihr Handy auf, wenn ein NFC-Tag dahinter klebt, und speichern Ihre Stempelkarte im Wallet.',
       preview: 'Vorschau des Treuekarten-Posters',
-      download: 'Poster herunterladen',
+      download: 'Poster herunterladen', paper: 'Papierformat', letter: 'US Letter',
     },
     sticker: {
       title: 'Tisch-Sticker',

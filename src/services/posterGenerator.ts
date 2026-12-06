@@ -24,6 +24,8 @@ interface BuildPosterInput {
   posterBgOverride?: string;
   /** Explicit wallet-card colour on the poster (overrides the auto default). */
   cardColorOverride?: string;
+  /** Paper for the loyalty poster: 'a4' (default, the A-series shape) or 'letter' (US Letter, a little wider). */
+  paper?: 'a4' | 'letter';
 }
 
 /**
@@ -79,6 +81,7 @@ const POSTER_DE: [string, string][] = [
 
 export function buildPosterHtml(input: BuildPosterInput): string {
   const { campaign, location, joinUrlOverride, posterBgOverride, cardColorOverride } = input;
+  const paper = input.paper === 'letter' ? 'letter' : 'a4';
 
   // ----- Resolve dynamic values from the campaign -----
   const businessName = (campaign.businessName || 'Your Business').toUpperCase();
@@ -214,7 +217,9 @@ export function buildPosterHtml(input: BuildPosterInput): string {
     .replaceAll('__ACCENT__',         accent)
     .replaceAll('__DUMMY_STAMPS__',   buildDummyStamps(maxStamps))
     .replaceAll('__LOYALTY_STAMPS__', buildDummyStamps(6))
-    .replaceAll('__PAGE__',           input.size === 'card' || input.size === 'selfscan' ? '85mm 55mm' : input.size === 'pamphlet' ? '297mm 210mm' : input.size === 'instagram' ? '210mm 210mm' : input.size === 'table' ? '45mm 45mm' : input.size === 'sticker' ? '210mm 297mm' : input.size === 'loyalty' ? '148mm 210mm' : '210mm 297mm')
+    .replaceAll('__PAGE__',           input.size === 'card' || input.size === 'selfscan' ? '85mm 55mm' : input.size === 'pamphlet' ? '297mm 210mm' : input.size === 'instagram' ? '210mm 210mm' : input.size === 'table' ? '45mm 45mm' : input.size === 'sticker' ? '210mm 297mm' : input.size === 'loyalty' ? (paper === 'letter' ? '8.5in 11in' : '210mm 297mm') : '210mm 297mm')
+    .replaceAll('__PAPER__',          paper)
+    .replaceAll('__LY_PAPER__',       paper === 'letter' ? ' letter' : '')
     .replaceAll('__SIZE__',           input.size);
   if (input.lang === 'de') {
     let out = __html;
@@ -538,6 +543,8 @@ const PAGE_TEMPLATE = `<!DOCTYPE html>
     width: 560px; height: 794px; background: __POSTER_BG__; color: var(--ink);
     position: relative; overflow: hidden; margin: 30px auto; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
   }
+  /* US Letter (8.5 x 11 in) is a little wider than the A-series shape. */
+  .size-loyalty.letter { width: 614px; }
   .size-loyalty .ly-vbrand { position: absolute; left: 0; top: 0; bottom: 0; width: 42px; display: flex; align-items: center; justify-content: center; z-index: 5; }
   .size-loyalty .ly-vbrand span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; white-space: nowrap; opacity: 0.5; }
   .size-loyalty .ly-pb { position: absolute; top: 44px; left: 58px; display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--ink); opacity: 1; z-index: 3; }
@@ -807,7 +814,7 @@ const PAGE_TEMPLATE = `<!DOCTYPE html>
   .size-card .bc-right .nfc-ic { filter: none; }
 </style>
 </head>
-<body data-size="__SIZE__">
+<body data-size="__SIZE__" data-paper="__PAPER__">
   <div class="controls">
     <button onclick="window.print()">🖨️ Print</button>
     <button onclick="window.close()">Close</button>
@@ -846,7 +853,7 @@ const PAGE_TEMPLATE = `<!DOCTYPE html>
   </div>
 
   <!-- ============= A5 PAMPHLET ============= -->
-  <div class="size-loyalty">
+  <div class="size-loyalty__LY_PAPER__">
     <div class="ly-vbrand"><span>__BUSINESS_NAME_RAW__</span></div>
     <div class="ly-pb">Powered by __BRAND_MARK__ Stampfix</div>
     <div class="ly-badge"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50.0,2.0 57.4,12.7 68.4,5.7 71.1,18.4 83.9,16.1 81.6,28.9 94.3,31.6 87.3,42.6 98.0,50.0 87.3,57.4 94.3,68.4 81.6,71.1 83.9,83.9 71.1,81.6 68.4,94.3 57.4,87.3 50.0,98.0 42.6,87.3 31.6,94.3 28.9,81.6 16.1,83.9 18.4,71.1 5.7,68.4 12.7,57.4 2.0,50.0 12.7,42.6 5.7,31.6 18.4,28.9 16.1,16.1 28.9,18.4 31.6,5.7 42.6,12.7" fill="__ACCENT__"/><text x="50" y="38" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="800" fill="#1A1A1F">READY IN</text><text x="50" y="60" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="800" fill="#1A1A1F">15</text><text x="50" y="76" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="800" fill="#1A1A1F">SECONDS</text></svg></div>
@@ -993,7 +1000,7 @@ const PAGE_TEMPLATE = `<!DOCTYPE html>
       : size === 'instagram' ? '210mm 210mm'
       : size === 'table' ? '45mm 45mm'
       : size === 'sticker' ? 'A4 portrait'
-      : size === 'loyalty' ? 'A5 portrait'
+      : size === 'loyalty' ? (document.body.dataset.paper === 'letter' ? 'letter portrait' : 'A4 portrait')
       : 'A4 portrait'
     ) + '; margin: 0; }';
     document.head.appendChild(style);

@@ -164,7 +164,7 @@ const EN: Guide = {
         h('QR code, posters and the stamp QR'),
         list(
           'One QR code works for the door, the tables and the counter.',
-          'Download the poster in different sizes and colours, or the table sticker with your menu and Wi-Fi.',
+          'Download the loyalty poster in A4 or US Letter and in your colours, or the table sticker with your menu and Wi-Fi.',
           'With self-serve stamps, guests tap **Collect a stamp** on your page and scan your **stamp QR** with their camera. Download the **stamp sticker**, keep it at the till and show it to paying guests.',
         ),
         open('Print your QR code', { page: 'qr' }),
@@ -404,7 +404,7 @@ const DE: Guide = {
         h('QR-Code, Poster und Stempel-QR'),
         list(
           'Ein QR-Code reicht für Tür, Tische und Kasse.',
-          'Laden Sie das Poster in verschiedenen Größen und Farben herunter, oder den Tischaufsteller mit Speisekarte und WLAN.',
+          'Laden Sie das Treuekarten-Poster in A4 oder US Letter und in Ihren Farben herunter, oder den Tischaufsteller mit Speisekarte und WLAN.',
           'Bei Selbstbedienung tippen Gäste auf Ihrer Seite auf **Stempel sammeln** und scannen Ihren **Stempel-QR** mit der Kamera. Laden Sie den **Stempel-Sticker** herunter, legen Sie ihn an die Kasse und zeigen Sie ihn zahlenden Gästen.',
         ),
         open('QR-Code drucken', { page: 'qr' }),

@@ -784,7 +784,7 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
 }
 
 /** Last step: the QR code(s), posters, the stamp QR and the rest. */
-function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation,
+function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation, country,
   stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes }: Props & {
     active: Location[]; pageUrl: string | null; on: boolean; hasSwitch: boolean; switching: boolean; onTurnOn: () => void;
     /** Opens the table codes in the menu step (not for staff who can't see it). */
@@ -897,7 +897,7 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
       )}
 
       {/* The loyalty poster for the counter or window, with its colours. */}
-      <LoyaltyPosterCard campaign={campaign} locations={active} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade} onUpdateCampaign={onUpdateCampaign}
+      <LoyaltyPosterCard campaign={campaign} country={country} locations={active} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade} onUpdateCampaign={onUpdateCampaign}
         urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)}
         pageUrl={pageUrl} stampUrl={active[0] ? stampUrlForLocation(active[0].id) : null}
         onDownloaded={() => { markPrinted(); if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true }); }} />

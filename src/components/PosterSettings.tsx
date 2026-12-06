@@ -25,6 +25,8 @@ interface PosterSettingsProps {
   onDownloaded?: () => void;
   /** Reports the colours picked so far (saved or not), for a live poster preview. */
   onChange?: (look: { bg: string; card: string }) => void;
+  /** Paper for the loyalty poster download. */
+  paper?: 'a4' | 'letter';
 }
 
 /**
@@ -55,7 +57,7 @@ const GRAD_DEFAULTS = { from: '#1E40AF', to: '#7C3AED', angle: 135 };
  * posterGenerator.ts drops the value straight into `background:`, so
  * solids and gradients are treated identically.
  */
-export function PosterSettings({ campaign, onUpdated, isPro, onUpgrade, pageUrl, stampUrl, onDownloaded, onChange }: PosterSettingsProps) {
+export function PosterSettings({ campaign, onUpdated, isPro, onUpgrade, pageUrl, stampUrl, onDownloaded, onChange, paper }: PosterSettingsProps) {
   const { t } = useTranslation();
   const stored = campaign.posterColor;
 
@@ -117,6 +119,7 @@ export function PosterSettings({ campaign, onUpdated, isPro, onUpgrade, pageUrl,
       size,
       posterBgOverride: previewBg,
       cardColorOverride: cardColor || undefined,
+      paper,
       // Without a branch the stamp link is refused, so the self-scan poster gets the shop's first one.
       joinUrlOverride: size === 'selfscan' ? (stampUrl || undefined) : (pageUrl || undefined),
     });
