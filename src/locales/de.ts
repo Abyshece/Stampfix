@@ -1875,12 +1875,6 @@ const de = {
     bar: { a: 'Kostenlos für Ihre ersten 5 Kunden.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.' },
     close: { a: 'Ein QR-Code.', b: 'Jeder Grund, wiederzukommen.' },
     soon: 'Bald',
-    claim: {
-      ph: 'ihr-laden', label: 'Ihre Seitenadresse', go: 'QR-Code sichern',
-      free: 'stampfix.app/v/{{a}} ist noch frei.', taken: 'Diese Adresse ist vergeben. Versuchen Sie eine andere, zum Beispiel mit Ihrer Stadt.',
-      invalid: 'Bitte 3 bis 40 Buchstaben oder Zahlen, mit Bindestrichen dazwischen.', checking: 'Wird geprüft…',
-      saved: 'Ihre Seitenadresse: stampfix.app/v/{{a}}',
-    },
     home: {
       eyebrow: 'Für Cafés, Bäckereien, Salons und jedes Geschäft mit Theke',
       h1a: 'Ein QR-Code.', h1b: 'Ihr ganzer Laden.',
