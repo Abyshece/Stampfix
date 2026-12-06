@@ -266,7 +266,11 @@
   .sf .lead { font-size: 18px; }
   .sf nav.top { gap: 12px; padding-block: 16px; }
   .sf nav.top .links, .sf nav.top .right .hide-s { display: none; }
-  .sf nav.top .btn { padding: 11px 16px; font-size: 14px; }
+  .sf nav.top .btn { padding: 10px 14px; font-size: 14px; }
+  .sf nav.top .right { gap: 8px; }
+  .sf nav.top .logo { gap: 8px; font-size: 21px; }
+  .sf nav.top .logo svg { height: 16px; }
+  .sf nav.top .show-s { display: inline-flex; }
   .sf .logo { font-size: 23px; }
   .sf .split, .sf .split.wide-l, .sf .split.wide-r { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .sf .split.rev > :first-child { order: 2; }
@@ -282,6 +286,7 @@
   .sf .scale-s { transform: scale(var(--k, .7)); transform-origin: top left; width: calc(100% / var(--k, .7)); margin-bottom: calc(var(--h, 600px) * (var(--k, .7) - 1)); }
   .sf .hide-s { display: none !important; }
   .sf .btn { white-space: normal; text-align: center; }
+  .sf nav.top .btn { white-space: nowrap; }
   .sf .pass { width: 320px; }
   .sf .hero-grid { grid-template-columns: minmax(0, 1fr); padding-block: 10px 60px; }
   .sf .hero-h1 { font-size: 58px; }
@@ -331,3 +336,6 @@
 .sf-plain button[class*="bg-[#37352F]"], .sf-plain a[class*="bg-[#37352F]"] { background: var(--ink) !important; color: var(--cream) !important; border-radius: 999px !important; font-weight: 700 !important; padding: 14px 26px !important; }
 .sf-plain .bg-white.border, .sf-plain [class*="bg-white"][class*="rounded-2xl"] { background: var(--cream) !important; border: 0 !important; border-radius: 28px !important; }
 .sf-plain .text-gray-500 { color: rgba(26,20,35,.78) !important; }
+
+/* The narrowest phones: the logo marks stay, the word gives way so the menu fits */
+@media (max-width: 380px) { .sf nav.top .logo .word { display: none; } }

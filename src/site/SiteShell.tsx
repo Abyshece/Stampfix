@@ -57,7 +57,7 @@ export function SiteNav({ active, button = 'b-ink', actions }: { active?: string
   const start = <><span className="hide-s">{startText}</span><span className="show-s">{t('nav.startFreeShort', { defaultValue: 'Start free' })}</span></>;
   return (
     <nav className="top">
-      <a className="logo" href="/" aria-label="Stampfix home"><Logo className="" />stampfix</a>
+      <a className="logo" href="/" aria-label="Stampfix home"><Logo className="" /><span className="word">stampfix</span></a>
       <div className="links hide-s">
         {NAV.map((l) => (
           <a key={l.href} href={l.href} className={active === l.href ? 'on' : ''}>{t(l.key, { defaultValue: l.en })}</a>
