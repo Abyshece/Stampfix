@@ -23,6 +23,8 @@ interface PosterSettingsProps {
   stampUrl?: string | null;
   /** Called after any download (the Business page checklist). */
   onDownloaded?: () => void;
+  /** Reports the colours picked so far (saved or not), for a live poster preview. */
+  onChange?: (look: { bg: string; card: string }) => void;
 }
 
 /**
@@ -53,7 +55,7 @@ const GRAD_DEFAULTS = { from: '#1E40AF', to: '#7C3AED', angle: 135 };
  * posterGenerator.ts drops the value straight into `background:`, so
  * solids and gradients are treated identically.
  */
-export function PosterSettings({ campaign, onUpdated, isPro, onUpgrade, pageUrl, stampUrl, onDownloaded }: PosterSettingsProps) {
+export function PosterSettings({ campaign, onUpdated, isPro, onUpgrade, pageUrl, stampUrl, onDownloaded, onChange }: PosterSettingsProps) {
   const { t } = useTranslation();
   const stored = campaign.posterColor;
 
@@ -89,6 +91,7 @@ export function PosterSettings({ campaign, onUpdated, isPro, onUpgrade, pageUrl,
   const previewTheme = posterInk(previewBg);
   const previewInk = previewTheme.light ? '#1A1A1A' : '#FFFFFF';
   const previewShadow = previewTheme.halo ? haloShadow(previewTheme.light) : undefined;
+  useEffect(() => { onChange?.({ bg: previewBg, card: cardColor }); }, [previewBg, cardColor]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSave = async () => {
     setSaving(true);

@@ -344,6 +344,12 @@ const de = {
       preview: 'Vorschau des Stempel-Stickers',
       shared: 'Geteilt mit Ihrem Tisch-Sticker, damit beide immer zusammenpassen.',
     },
+    loyaltyPoster: {
+      title: 'Treuekarten-Poster',
+      sub: 'Ein A5-Poster für Theke oder Schaufenster. Gäste scannen den Code, oder legen ihr Handy auf, wenn ein NFC-Tag dahinter klebt, und speichern Ihre Stempelkarte im Wallet.',
+      preview: 'Vorschau des Treuekarten-Posters',
+      download: 'Poster herunterladen',
+    },
     sticker: {
       title: 'Tisch-Sticker',
       sub: 'Ein kleiner Sticker für Tische und Theke, 12,5 × 5 cm. Gäste scannen ihn, oder tippen mit dem Handy darauf, wenn ein NFC-Tag dahinter klebt, und sehen Ihre Seite.',
@@ -510,7 +516,7 @@ const de = {
       shareOn: 'Ihre Seite ist an. Gäste, die diesen Code scannen, sehen Ihre Seite.',
       offTitle: 'Ihre Seite ist aus',
       offText: 'Im Moment führt dieser Code Gäste direkt zur Anmeldung. Schalten Sie Ihre Seite ein, dann öffnet derselbe Code Ihre Seite. Kein neuer Druck nötig.',
-      counterOffNote: 'Funktioniert, sobald Ihre Seite an ist.', morePoster: 'Posterfarben und weitere Größen',
+      counterOffNote: 'Funktioniert, sobald Ihre Seite an ist.',
       ownColourHint: 'Ihre eigene Farbe für die Schaltflächen auf Ihrer Seite.', orHex: 'oder eingeben',
       reviewOnHint: 'Erscheint auf Ihrer Seite und öffnet Ihre Google-Bewertungsseite.',
       reviewHint: 'Fügen Sie Ihren Google-Bewertungslink ein, dann erscheint die Schaltfläche.',
