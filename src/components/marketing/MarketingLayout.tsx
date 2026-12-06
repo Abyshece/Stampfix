@@ -6,6 +6,8 @@ import { MobileNav } from '../MobileNav';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage } from '../../lib/siteInsights';
 import { christmasOn, Snowfall } from '../ChristmasDecor';
+import { NEW_SITE } from '../../site/siteDesign';
+import { MarketingFrame } from '../../site/PageFrames';
 
 // Pages that get the Christmas snow (20 Nov to 6 Jan, like the landing page).
 const SNOW_PAGES = new Set(['/pricing', '/features']);
@@ -72,6 +74,11 @@ export function Eyebrow({ children }: { children: ReactNode }) {
  * one site, not bolt-ons.
  */
 export function MarketingLayout({ children, active }: { children: ReactNode; active?: string }) {
+  return NEW_SITE ? <MarketingFrame active={active}>{children}</MarketingFrame> : <ClassicMarketingLayout active={active}>{children}</ClassicMarketingLayout>;
+}
+
+/** The previous site's frame, kept for switching back (see site/siteDesign.ts). */
+function ClassicMarketingLayout({ children, active }: { children: ReactNode; active?: string }) {
   const { t } = useTranslation();
   useSiteInsightsPage();
   const snow = !!active && SNOW_PAGES.has(active) && christmasOn();

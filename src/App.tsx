@@ -3,6 +3,9 @@ import { NotFound } from './components/NotFound';
 import { useAuth, signOut } from './lib/auth';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { LandingPage } from './components/LandingPage';
+import { HomePage } from './site/HomePage';
+import { NEW_SITE } from './site/siteDesign';
+import { PlainFrame } from './site/PageFrames';
 const MerchantApp = lazy(() => import('./components/MerchantApp').then((m) => ({ default: m.MerchantApp })));
 import { CustomerApp } from './components/CustomerApp';
 import { EmailConfirmed } from './components/EmailConfirmed';
@@ -227,8 +230,8 @@ export default function App() {
   if (path === '/cardholder-privacy') return <CardholderPrivacy />;
   if (path === '/cookies') return <CookiePolicy />;
   if (path === '/accessibility') return <AccessibilityStatement />;
-  if (path === '/unsubscribe') return <Unsubscribe />;
-  if (path === '/stop-emails') return <StopEmails />;
+  if (path === '/unsubscribe') return NEW_SITE ? <PlainFrame><Unsubscribe /></PlainFrame> : <Unsubscribe />;
+  if (path === '/stop-emails') return NEW_SITE ? <PlainFrame><StopEmails /></PlainFrame> : <StopEmails />;
   if (path === '/faq') return <Faq />;
   if (path === '/wallet-guide') return <AppleWalletGuide />;
   if (path === '/about') return <Suspense fallback={<BrandLoading />}><AboutPage /></Suspense>;
@@ -239,7 +242,7 @@ export default function App() {
   if (path === '/use-cases') return <Suspense fallback={<BrandLoading />}><UseCasesPage /></Suspense>;
   if (path === '/blog' || path.startsWith('/blog/')) return <Suspense fallback={<BrandLoading />}><BlogPage /></Suspense>;
   if (path === '/savings') return <Suspense fallback={<BrandLoading />}><PaybackCalculatorPage /></Suspense>;
-  if (path === '/find-card') return <Suspense fallback={<BrandLoading />}><CardRecovery /></Suspense>;
+  if (path === '/find-card') return <Suspense fallback={<BrandLoading />}>{NEW_SITE ? <PlainFrame band="sky"><CardRecovery /></PlainFrame> : <CardRecovery />}</Suspense>;
   if (path.startsWith('/order/')) return <Suspense fallback={<BrandLoading />}><OrderPage /></Suspense>;
   // A shop's Business page (its one QR code): stampfix.app/v/<address>.
   if (path.startsWith('/v/') && path.length > 3) return <Suspense fallback={<BrandLoading />}><BusinessPage /></Suspense>;
@@ -320,17 +323,26 @@ export default function App() {
     );
   }
 
-  if (path !== '/' && !MERCHANT_PATHS.includes(path)) return <NotFound />;
+  if (path !== '/' && !MERCHANT_PATHS.includes(path)) return NEW_SITE ? <PlainFrame band="pink"><NotFound /></PlainFrame> : <NotFound />;
 
   // 4) Landing.
   return (
     <>
-      <LandingPage
-        isAuthenticated={Boolean(user) && hasMerchantRow}
-        onEnterMerchantFlow={() => setView('merchant')}
-        onResumeMerchant={() => setView('merchant')}
-        autoOpenLoginChoice={enterOnLogin}
-      />
+      {NEW_SITE ? (
+        <HomePage
+          isAuthenticated={Boolean(user) && hasMerchantRow}
+          onEnterMerchantFlow={() => setView('merchant')}
+          onResumeMerchant={() => setView('merchant')}
+          autoOpenLoginChoice={enterOnLogin}
+        />
+      ) : (
+        <LandingPage
+          isAuthenticated={Boolean(user) && hasMerchantRow}
+          onEnterMerchantFlow={() => setView('merchant')}
+          onResumeMerchant={() => setView('merchant')}
+          autoOpenLoginChoice={enterOnLogin}
+        />
+      )}
       {showUpgraded && <UpgradeSuccessToast onClose={() => setShowUpgraded(false)} />}
     </>
   );
