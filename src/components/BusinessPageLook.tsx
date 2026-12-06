@@ -7,9 +7,10 @@ import {
   type PageLook, type PageExtras, type PageBackground, type SaveLookError, type SaveExtrasError,
 } from '../lib/businessPage';
 import { pageAccent, pageTheme } from './BusinessPage';
+import { LookPicker } from '../pageLooks/LookPicker';
 
 // The fields of two Business page steps (the step itself has the Save button):
-//   Look (Pro): button colour, background and heading style.
+//   Look (Pro): a ready-made look, or (classic page) button colour, background and heading style.
 //   Buttons (every plan): Google review (Pro), Wi-Fi, feedback, game.
 
 const PRESETS = ['#2F2A26', '#1F5C4A', '#0F766E', '#2563EB', '#7C3AED', '#DB2777', '#B91C1C', '#C2410C', '#CA8A04'];
@@ -20,10 +21,11 @@ const BG_LABEL: Record<PageBackground, [string, string]> = {
 };
 
 export const LOOK_ERRORS: Record<SaveLookError, [string, string]> = {
-  pro_only: ['dash.page.lookErrPro', 'Your own colours are a Pro feature.'],
+  pro_only: ['dash.page.lookErrPro', 'Looks and your own colours are a Pro feature.'],
   bad_colour: ['dash.page.lookErrColour', 'Use a colour like #1F5C4A.'],
   bad_background: ['dash.page.errNetwork', "Couldn't save. Check your connection and try again."],
   bad_heading: ['dash.page.errNetwork', "Couldn't save. Check your connection and try again."],
+  bad_theme: ['dash.page.errNetwork', "Couldn't save. Check your connection and try again."],
   no_page: ['dash.page.errNoPage', "Your page isn't ready yet. Reload and try again."],
   network: ['dash.page.errNetwork', "Couldn't save. Check your connection and try again."],
 };
@@ -36,6 +38,11 @@ export const EXTRA_ERRORS: Record<SaveExtrasError, [string, string]> = {
 };
 
 export function sameLook(a: PageLook, b: PageLook): boolean {
+  return sameColours(a, b) && a.theme === b.theme;
+}
+
+/** The classic page's settings only (not the ready-made look). */
+export function sameColours(a: PageLook, b: PageLook): boolean {
   return (a.accentColor ?? '').toUpperCase() === (b.accentColor ?? '').toUpperCase() && a.background === b.background && a.headingStyle === b.headingStyle;
 }
 
@@ -53,7 +60,7 @@ export function Switch({ on, onChange, disabled, label, testId }: { on: boolean;
   );
 }
 
-/** Button colour, background and headings. */
+/** A ready-made look, or Classic with button colour, background and headings. */
 export function LookFields({ campaign, draft, setDraft, disabled }: {
   campaign: Campaign; draft: PageLook; setDraft: (l: PageLook) => void; disabled: boolean;
 }) {
@@ -83,69 +90,78 @@ export function LookFields({ campaign, draft, setDraft, disabled }: {
   return (
     <div className="space-y-6" data-look-card>
       <div>
-        <div className="text-sm font-medium mb-1">{t('dash.page.buttonColour', { defaultValue: 'Button colour' })}</div>
-        <p className="text-xs text-gray-500 mb-3">{draft.accentColor === null
-          ? t('dash.page.cardColourHint', { defaultValue: 'Uses the colour of your stamp card.' })
-          : t('dash.page.ownColourHint', { defaultValue: 'Your own colour for the buttons on your page.' })}</p>
-        <div className="flex flex-wrap items-center gap-2.5">
-          {swatch(null, t('dash.page.cardColour', { defaultValue: 'Same as my card' }), 'card')}
-          <span className="w-px h-7 bg-[#E9E9E7] mx-0.5" aria-hidden="true" />
-          {PRESETS.map((h) => swatch(h, h, h))}
-        </div>
-        <label className="mt-3 inline-flex items-center gap-2 text-xs text-gray-500">
-          <input type="color" disabled={disabled} value={HEX_RE.test(hexDraft) ? hexDraft : (wanted && HEX_RE.test(wanted) ? wanted : '#2F2A26')}
-            onChange={(e) => pick(e.target.value.toUpperCase())} aria-label={t('dash.page.pickColour', { defaultValue: 'Pick a colour' })}
-            className="w-8 h-8 rounded-full border notion-border cursor-pointer bg-white p-0.5" />
-          {t('dash.page.orHex', { defaultValue: 'or type one' })}
-          <input value={hexDraft} disabled={disabled} maxLength={7} placeholder="#1F5C4A" data-accent-hex
-            onChange={(e) => {
-              const v = e.target.value.trim();
-              setHexDraft(v);
-              const full = v.startsWith('#') ? v : `#${v}`;
-              if (HEX_RE.test(full)) set({ accentColor: full.toUpperCase() });
-            }}
-            className="w-24 border notion-border rounded-md px-2 py-1.5 text-sm font-mono uppercase text-[#37352F] disabled:bg-white" />
-        </label>
-        {fallback && (
-          <p className="text-xs text-amber-700 mt-2 flex items-start gap-1.5" data-look-contrast>
-            <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-            {dark
-              ? t('dash.page.tooDark', { defaultValue: 'This colour is too dark to see on the dark page, so your buttons will be light instead.' })
-              : t('dash.page.tooLight', { defaultValue: 'This colour is too light for buttons, so your buttons will be dark instead.' })}
-          </p>
-        )}
+        <div className="text-sm font-medium mb-1">{t('dash.page.style', { defaultValue: 'Style' })}</div>
+        <p className="text-xs text-gray-500 mb-3" data-look-hint>{draft.theme
+          ? t('dash.page.styleLookHint', { defaultValue: 'This look has its own colours and fonts. Your logo, name, photos and buttons stay the same.' })
+          : t('dash.page.styleClassicHint', { defaultValue: 'Pick a ready-made look, or keep Classic and choose your own colours below.' })}</p>
+        <LookPicker value={draft.theme} onChange={(theme) => set({ theme })} disabled={disabled} />
       </div>
-      <div>
-        <div className="text-sm font-medium mb-3">{t('dash.page.background', { defaultValue: 'Background' })}</div>
-        <div className="grid grid-cols-4 gap-2 max-w-md">
-          {PAGE_BACKGROUNDS.map((bg) => {
-            const th = pageTheme(bg);
-            const active = draft.background === bg;
-            return (
-              <button key={bg} type="button" disabled={disabled} onClick={() => set({ background: bg })} aria-pressed={active} data-bg={bg}
-                className={`rounded-xl border-2 p-1.5 text-xs font-medium transition ${active ? 'border-[#37352F]' : 'border-[#E9E9E7] hover:border-gray-300'}`}>
-                <span className="block h-12 rounded-lg relative overflow-hidden" style={{ background: th.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }} data-theme-keep>
-                  <span className="absolute left-2 right-2 top-2 h-2 rounded-full" style={{ background: th.dark ? '#F4F1EC' : '#2F2A26', opacity: 0.7 }} />
-                  <span className="absolute left-2 right-2 bottom-2 h-4 rounded" style={{ background: th.card, border: `1px solid ${th.border}` }} />
-                </span>
-                <span className="block mt-1.5">{t(BG_LABEL[bg][0], { defaultValue: BG_LABEL[bg][1] })}</span>
+      {!draft.theme && (<>
+        <div>
+          <div className="text-sm font-medium mb-1">{t('dash.page.buttonColour', { defaultValue: 'Button colour' })}</div>
+          <p className="text-xs text-gray-500 mb-3">{draft.accentColor === null
+            ? t('dash.page.cardColourHint', { defaultValue: 'Uses the colour of your stamp card.' })
+            : t('dash.page.ownColourHint', { defaultValue: 'Your own colour for the buttons on your page.' })}</p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {swatch(null, t('dash.page.cardColour', { defaultValue: 'Same as my card' }), 'card')}
+            <span className="w-px h-7 bg-[#E9E9E7] mx-0.5" aria-hidden="true" />
+            {PRESETS.map((h) => swatch(h, h, h))}
+          </div>
+          <label className="mt-3 inline-flex items-center gap-2 text-xs text-gray-500">
+            <input type="color" disabled={disabled} value={HEX_RE.test(hexDraft) ? hexDraft : (wanted && HEX_RE.test(wanted) ? wanted : '#2F2A26')}
+              onChange={(e) => pick(e.target.value.toUpperCase())} aria-label={t('dash.page.pickColour', { defaultValue: 'Pick a colour' })}
+              className="w-8 h-8 rounded-full border notion-border cursor-pointer bg-white p-0.5" />
+            {t('dash.page.orHex', { defaultValue: 'or type one' })}
+            <input value={hexDraft} disabled={disabled} maxLength={7} placeholder="#1F5C4A" data-accent-hex
+              onChange={(e) => {
+                const v = e.target.value.trim();
+                setHexDraft(v);
+                const full = v.startsWith('#') ? v : `#${v}`;
+                if (HEX_RE.test(full)) set({ accentColor: full.toUpperCase() });
+              }}
+              className="w-24 border notion-border rounded-md px-2 py-1.5 text-sm font-mono uppercase text-[#37352F] disabled:bg-white" />
+          </label>
+          {fallback && (
+            <p className="text-xs text-amber-700 mt-2 flex items-start gap-1.5" data-look-contrast>
+              <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+              {dark
+                ? t('dash.page.tooDark', { defaultValue: 'This colour is too dark to see on the dark page, so your buttons will be light instead.' })
+                : t('dash.page.tooLight', { defaultValue: 'This colour is too light for buttons, so your buttons will be dark instead.' })}
+            </p>
+          )}
+        </div>
+        <div>
+          <div className="text-sm font-medium mb-3">{t('dash.page.background', { defaultValue: 'Background' })}</div>
+          <div className="grid grid-cols-4 gap-2 max-w-md">
+            {PAGE_BACKGROUNDS.map((bg) => {
+              const th = pageTheme(bg);
+              const active = draft.background === bg;
+              return (
+                <button key={bg} type="button" disabled={disabled} onClick={() => set({ background: bg })} aria-pressed={active} data-bg={bg}
+                  className={`rounded-xl border-2 p-1.5 text-xs font-medium transition ${active ? 'border-[#37352F]' : 'border-[#E9E9E7] hover:border-gray-300'}`}>
+                  <span className="block h-12 rounded-lg relative overflow-hidden" style={{ background: th.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }} data-theme-keep>
+                    <span className="absolute left-2 right-2 top-2 h-2 rounded-full" style={{ background: th.dark ? '#F4F1EC' : '#2F2A26', opacity: 0.7 }} />
+                    <span className="absolute left-2 right-2 bottom-2 h-4 rounded" style={{ background: th.card, border: `1px solid ${th.border}` }} />
+                  </span>
+                  <span className="block mt-1.5">{t(BG_LABEL[bg][0], { defaultValue: BG_LABEL[bg][1] })}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div>
+          <div className="text-sm font-medium mb-3">{t('dash.page.headings', { defaultValue: 'Headings' })}</div>
+          <div className="flex gap-2">
+            {(['serif', 'sans'] as const).map((h) => (
+              <button key={h} type="button" disabled={disabled} onClick={() => set({ headingStyle: h })} aria-pressed={draft.headingStyle === h} data-heading={h}
+                className={`rounded-xl border-2 px-5 py-2.5 transition ${draft.headingStyle === h ? 'border-[#37352F]' : 'border-[#E9E9E7] hover:border-gray-300'}`}>
+                <span className={`block text-2xl leading-none ${h === 'serif' ? 'font-serif-display font-semibold' : 'font-bold tracking-tight'}`}>Aa</span>
+                <span className="block text-xs text-gray-500 mt-1">{h === 'serif' ? t('dash.page.headClassic', { defaultValue: 'Classic' }) : t('dash.page.headModern', { defaultValue: 'Modern' })}</span>
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </div>
-      <div>
-        <div className="text-sm font-medium mb-3">{t('dash.page.headings', { defaultValue: 'Headings' })}</div>
-        <div className="flex gap-2">
-          {(['serif', 'sans'] as const).map((h) => (
-            <button key={h} type="button" disabled={disabled} onClick={() => set({ headingStyle: h })} aria-pressed={draft.headingStyle === h} data-heading={h}
-              className={`rounded-xl border-2 px-5 py-2.5 transition ${draft.headingStyle === h ? 'border-[#37352F]' : 'border-[#E9E9E7] hover:border-gray-300'}`}>
-              <span className={`block text-2xl leading-none ${h === 'serif' ? 'font-serif-display font-semibold' : 'font-bold tracking-tight'}`}>Aa</span>
-              <span className="block text-xs text-gray-500 mt-1">{h === 'serif' ? t('dash.page.headClassic', { defaultValue: 'Classic' }) : t('dash.page.headModern', { defaultValue: 'Modern' })}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      </>)}
     </div>
   );
 }

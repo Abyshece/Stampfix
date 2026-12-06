@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { isLookId, type LookId } from '../pageLooks/looks';
 
 // The Business page: one page, and one QR code, per shop.
 //   stampfix.app/v/<slug>            the shop's page
@@ -16,8 +17,10 @@ export interface PageLook {
   accentColor: string | null;
   background: PageBackground;
   headingStyle: PageHeading;
+  /** One of the ready-made looks, or null for the classic page (which uses the three fields above). */
+  theme: LookId | null;
 }
-export const DEFAULT_LOOK: PageLook = { accentColor: null, background: 'cream', headingStyle: 'serif' };
+export const DEFAULT_LOOK: PageLook = { accentColor: null, background: 'cream', headingStyle: 'serif', theme: null };
 
 /** A story as guests get it: ready-to-use web addresses for the files. */
 export interface PageStory {
@@ -154,7 +157,7 @@ export function parseLook(d: unknown): PageLook | null {
   const o = d as Record<string, unknown>;
   const accent = typeof o.accent_color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(o.accent_color) ? o.accent_color : null;
   const background = PAGE_BACKGROUNDS.includes(o.background as PageBackground) ? o.background as PageBackground : 'cream';
-  return { accentColor: accent, background, headingStyle: o.heading_style === 'sans' ? 'sans' : 'serif' };
+  return { accentColor: accent, background, headingStyle: o.heading_style === 'sans' ? 'sans' : 'serif', theme: isLookId(o.theme) ? o.theme : null };
 }
 
 /** The public web address of a file in the stories bucket. */
@@ -271,7 +274,7 @@ function parseWifi(v: unknown): PublicBusinessPage['wifi'] {
 
 // ---- The look (Pro) ----------------------------------------------------------
 
-export type SaveLookError = 'pro_only' | 'bad_colour' | 'bad_background' | 'bad_heading' | 'no_page' | 'network';
+export type SaveLookError = 'pro_only' | 'bad_colour' | 'bad_background' | 'bad_heading' | 'bad_theme' | 'no_page' | 'network';
 
 export async function savePageLook(campaignId: string, look: PageLook):
   Promise<{ ok: true; look: PageLook } | { ok: false; error: SaveLookError }> {
@@ -281,7 +284,18 @@ export async function savePageLook(campaignId: string, look: PageLook):
   if (error) return { ok: false, error: 'network' };
   const d = data as { ok: boolean; error?: SaveLookError } & Record<string, unknown>;
   if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
-  return { ok: true, look: parseLook(d) ?? DEFAULT_LOOK };
+  // This call saves the colours only; the ready-made look is saved by savePageTheme.
+  return { ok: true, look: { ...(parseLook(d) ?? DEFAULT_LOOK), theme: look.theme } };
+}
+
+/** Picks one of the ready-made looks, or null for the classic page (Pro). */
+export async function savePageTheme(campaignId: string, theme: LookId | null):
+  Promise<{ ok: true; theme: LookId | null } | { ok: false; error: SaveLookError }> {
+  const { data, error } = await supabase.rpc('save_page_theme', { p_campaign: campaignId, p_theme: theme });
+  if (error) return { ok: false, error: 'network' };
+  const d = data as { ok: boolean; error?: SaveLookError; theme?: unknown };
+  if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
+  return { ok: true, theme: isLookId(d.theme) ? d.theme : null };
 }
 
 // ---- Wi-Fi, feedback and game switches (every plan) ----------------------------

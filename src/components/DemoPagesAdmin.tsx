@@ -16,6 +16,7 @@ import { DemoEmailDialog } from './DemoEmailDialog';
 import { demoEmailLog, type DemoEmailLogLine } from '../lib/demoEmail';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
+import { LookPicker } from '../pageLooks/LookPicker';
 import { prepareStoryMedia, StoryMediaError, STORY_MAX_SECONDS, type StoryMediaErrorCode } from '../lib/storyMedia';
 import {
   listDemoPages, saveDemoPage, extendDemoPage, deleteDemoPage, normalizeDemo, demoToPage, parseMenuText, menuToText,
@@ -623,7 +624,12 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
               {photo('cover', 'Header photo', 'Across the top of the page.')}
               {photo('avatar', 'Profile photo', 'In the round-cornered tile (instead of the logo).')}
             </div>
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div>
+              <span className={label}>Look</span>
+              <LookPicker value={d.look.theme} onChange={(theme) => set('look', { ...d.look, theme })} />
+              {d.look.theme && <p className="text-[11px] text-gray-500 mt-1">This look has its own colours and fonts, so background, headings and button colour don't apply.</p>}
+            </div>
+            {!d.look.theme && <div className="grid sm:grid-cols-3 gap-4">
               <div>
                 <span className={label}>Background</span>
                 <div className="flex flex-wrap gap-1.5">
@@ -643,7 +649,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
                 </div>
               </div>
               <ColorField label="Button colour" value={d.look.accentColor} auto="Same as the card" onChange={(v) => set('look', { ...d.look, accentColor: v })} />
-            </div>
+            </div>}
             <div>
               <span className={label}>Stories (photos and videos, up to {DEMO_MAX_STORIES})</span>
               <div className="flex flex-wrap items-center gap-2">
