@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { DEFAULT_LOOK, PAGE_BACKGROUNDS, type PageLook, type PageStory, type PublicBusinessPage } from './businessPage';
+import { isLookId } from '../pageLooks/looks';
 import { MAX_SPICE, type ItemDetails, type ItemDiet, type ItemLabel, type PublicMenu } from './ordering';
 
 // Demo pages (Admin > Demo pages): a Business page the team builds for a shop
@@ -123,6 +124,7 @@ export function normalizeDemo(d: Partial<DemoData> | null | undefined): DemoData
       accentColor: typeof look.accentColor === 'string' && HEX.test(look.accentColor) ? look.accentColor : null,
       background: PAGE_BACKGROUNDS.includes(look.background as PageLook['background']) ? look.background as PageLook['background'] : DEFAULT_LOOK.background,
       headingStyle: look.headingStyle === 'sans' ? 'sans' : 'serif',
+      theme: isLookId(look.theme) ? look.theme : null,
     },
     stories: Array.isArray(x.stories)
       ? x.stories.filter((s) => s && url(s.mediaUrl) && url(s.posterUrl)).slice(0, DEMO_MAX_STORIES).map((s) => ({

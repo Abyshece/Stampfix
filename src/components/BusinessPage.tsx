@@ -12,6 +12,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { StoryRail, StoryViewer, readSeen, writeSeen } from './PageStories';
 import { FeedbackSheet, WifiSheet } from './PageExtras';
 import { PageStampScan } from './PageStampScan';
+import { ThemedPage } from '../pageLooks/ThemedPage';
 import { pageTapKind, trackPageEvent, type PageTapKind } from '../lib/pageStats';
 
 // The game loads only when a guest opens it.
@@ -286,6 +287,46 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
     </>
   );
 
+  // Stories, Wi-Fi, stamp, feedback and game open over the page (classic or a ready-made look).
+  const overlays = (
+    <>
+      {viewer !== null && page.stories.length > 0 && (
+        <StoryViewer stories={page.stories} start={viewer} title={page.businessName} logo={logoNode}
+          onClose={closeStory} onSeen={markSeen} />
+      )}
+      {sheet === 'wifi' && page.wifi && <WifiSheet wifi={page.wifi} accent={accent} onClose={() => setSheet(null)} />}
+      {sheet === 'stamp' && (
+        <PageStampScan campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview}
+          stampUrl={stamp} onClose={() => setSheet(null)} />
+      )}
+      {sheet === 'feedback' && (
+        <FeedbackSheet campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview} demo={!!demo}
+          locationId={loc?.id ?? null} table={table ?? null} onClose={() => setSheet(null)} />
+      )}
+      {sheet === 'game' && (
+        <Suspense fallback={<div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center"><Loader2 className="w-8 h-8 text-white animate-spin" /></div>}>
+          <PageGame accent={accent} title={page.businessName} onClose={() => setSheet(null)} />
+        </Suspense>
+      )}
+    </>
+  );
+
+  // A ready-made look (Pro): same content and buttons, its own colours and fonts.
+  if (page.look?.theme) {
+    return (
+      <>
+        <ThemedPage look={page.look.theme} page={page} preview={preview} hasCard={hasCard} join={join} onJoin={via(demo?.join)}
+          onStamp={page.selfServe && page.locations.length > 0 ? (demo ? demo.stamp : () => setSheet('stamp')) : null}
+          order={order ? { href: order, onClick: via(demo?.order) } : null} tableLabel={tableLabel}
+          branch={loc && page.locations.length > 1 ? loc.name : null} tiles={tiles}
+          links={rows.map(({ key, icon, en, tkey, href }) => ({ key, icon, label: t(tkey, { defaultValue: en }), href }))}
+          socials={socials.map(({ key, icon, en, tkey, href }) => ({ key, icon, label: t(tkey, { defaultValue: en }), href }))}
+          block={block} onOpenStory={openStory} labelLang={labelLang} />
+        {overlays}
+      </>
+    );
+  }
+
   return (
     <div className="min-h-full w-full" style={{ background: theme.bg, color: theme.ink, ...vars }} data-business-page={page.slug}
       data-page-theme={page.look?.background ?? 'cream'}>
@@ -401,24 +442,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
         </div>
       </div>
 
-      {viewer !== null && page.stories.length > 0 && (
-        <StoryViewer stories={page.stories} start={viewer} title={page.businessName} logo={logoNode}
-          onClose={closeStory} onSeen={markSeen} />
-      )}
-      {sheet === 'wifi' && page.wifi && <WifiSheet wifi={page.wifi} accent={accent} onClose={() => setSheet(null)} />}
-      {sheet === 'stamp' && (
-        <PageStampScan campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview}
-          stampUrl={stamp} onClose={() => setSheet(null)} />
-      )}
-      {sheet === 'feedback' && (
-        <FeedbackSheet campaignId={page.campaignId} businessName={page.businessName} accent={accent} preview={preview} demo={!!demo}
-          locationId={loc?.id ?? null} table={table ?? null} onClose={() => setSheet(null)} />
-      )}
-      {sheet === 'game' && (
-        <Suspense fallback={<div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center"><Loader2 className="w-8 h-8 text-white animate-spin" /></div>}>
-          <PageGame accent={accent} title={page.businessName} onClose={() => setSheet(null)} />
-        </Suspense>
-      )}
+      {overlays}
     </div>
   );
 }

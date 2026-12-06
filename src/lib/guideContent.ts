@@ -153,7 +153,7 @@ const EN: Guide = {
         h('The steps'),
         list(
           '**Basics**: your page address (the link inside your QR code), a short hello about your shop, a header photo and a profile photo.',
-          '**Look** (Pro): your button colour, background (white, cream, stone or dark) and heading style.',
+          '**Look** (Pro): one of 24 ready-made looks, each with its own colours and fonts. Or keep Classic and choose your button colour, background (white, cream, stone or dark) and heading style.',
           '**Stories** (Pro): short videos or photos in round bubbles at the top of your page, like Instagram. Record one with your camera or upload it. They stay until you delete them.',
           '**Buttons**: switch on Wi-Fi (guests copy the password with one tap), anonymous feedback, Stamp Snake (a small game while guests wait) and a Google review button (Pro).',
           '**Menu**: your menu online and table ordering. See the next section.',
@@ -393,7 +393,7 @@ const DE: Guide = {
         h('Die Schritte'),
         list(
           '**Grundlagen**: Ihre Seitenadresse (der Link in Ihrem QR-Code), ein kurzes Hallo über Ihr Geschäft, ein Titelbild und ein Profilbild.',
-          '**Aussehen** (Pro): Ihre Schaltflächenfarbe, der Hintergrund (Weiß, Creme, Stein oder Dunkel) und der Stil der Überschriften.',
+          '**Aussehen** (Pro): eines von 24 fertigen Designs, jedes mit eigenen Farben und Schriften. Oder bleiben Sie bei Klassisch und wählen Sie Schaltflächenfarbe, Hintergrund (Weiß, Creme, Stein oder Dunkel) und den Stil der Überschriften.',
           '**Storys** (Pro): kurze Videos oder Fotos in runden Kreisen oben auf Ihrer Seite, wie bei Instagram. Nehmen Sie eine mit der Kamera auf oder laden Sie sie hoch. Sie bleiben, bis Sie sie löschen.',
           '**Schaltflächen**: Schalten Sie WLAN ein (Gäste kopieren das Passwort mit einem Tipp), anonymes Feedback, Stamp Snake (ein kleines Spiel für die Wartezeit) und eine Google-Bewertungs-Schaltfläche (Pro).',
           '**Speisekarte**: Ihre Speisekarte online und Bestellung am Tisch. Siehe nächster Abschnitt.',
