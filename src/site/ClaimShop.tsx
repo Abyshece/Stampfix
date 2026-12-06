@@ -42,7 +42,7 @@ export function ClaimShop({ onStart, dark = false }: { onStart?: () => void; dar
     <form className={`claim${dark ? ' dark' : ''}`} onSubmit={(e) => { e.preventDefault(); go(); }} data-claim>
       <div className="row">
         <label className="field-in">
-          <span className="pre">stampfix.app/v/</span>
+          <span className="addr">stampfix.app/v/</span>
           <input ref={input} value={value} onChange={(e) => setValue(toAddress(e.target.value))} placeholder={t('site.claim.ph', { defaultValue: 'your-shop' })}
             aria-label={t('site.claim.label', { defaultValue: 'Your page address' })} autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={40} data-claim-input />
         </label>
