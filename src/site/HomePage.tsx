@@ -4,7 +4,6 @@ import QRCode from 'react-qr-code';
 import { Loader2 } from 'lucide-react';
 import { SiteShell, BOOK_DEMO_URL, useFitShots, type NavActions } from './SiteShell';
 import { LoginChoice, LoginDialog } from './LoginDialogs';
-import { ClaimShop } from './ClaimShop';
 import { TrustpilotWidget } from '../components/TrustpilotWidget';
 import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
@@ -103,11 +102,11 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
                 <span className="c-cream">{t('site.home.h1a', { defaultValue: 'One QR code.' })}</span><br />{t('site.home.h1b', { defaultValue: 'Your whole shop.' })}
               </h1>
               <p className="lead mt" style={{ maxWidth: 600 }}>{t('hero.sub2', { defaultValue: 'Loyalty cards in Apple and Google Wallet, one QR code for your services, Wi-Fi and reviews, and offers that bring people back. Everything a local business needs, in one place.' })}</p>
-              <div className="mt"><ClaimShop onStart={onEnterMerchantFlow} /></div>
-              <div className="btns" style={{ marginTop: 10 }}>
-                <a className="btn b-line sm" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
-                <span className="note-s" style={{ marginTop: 0 }}>{t('site.home.note', { defaultValue: 'No credit card, debit card or PayPal required. A demo takes just 10 to 12 minutes over Google Meet.' })}</span>
+              <div className="btns mt">
+                <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}>{t('hero.startFree', { defaultValue: 'Start your free trial' })}</button>
+                <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
               </div>
+              <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card, debit card or PayPal required. A demo takes just 10 to 12 minutes over Google Meet.' })}</p>
             </div>
             <div className="collage scale-s">
               <div className="shot" style={{ position: 'absolute', left: 0, top: 10 }}>
