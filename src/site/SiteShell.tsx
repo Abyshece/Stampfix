@@ -7,7 +7,6 @@ import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
 import { reopenCookieBanner } from '../lib/cookieConsent';
 import { useSiteInsightsPage } from '../lib/siteInsights';
-import { ClaimShop } from './ClaimShop';
 import './site.css';
 
 export const BOOK_DEMO_URL = 'https://calendar.app.google/WCPgkaPjeoUbkQJq7';
@@ -103,6 +102,7 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 /** Footer: the last call to action, then the site map. */
 export function SiteFooter({ actions }: { actions?: NavActions }) {
   const { t } = useTranslation();
+  const startLabel = t('hero.startFree', { defaultValue: 'Start your free trial' });
   return (
     <footer className="site">
       <div className="wrap">
@@ -115,9 +115,11 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
             <p className="lead mt-s" style={{ opacity: 0.85, maxWidth: 620 }}>
               {t('landing.close.sub', { defaultValue: 'Set up your loyalty card and business page in a few minutes. Free to start, no card needed.' })}
             </p>
-            <div className="mt"><ClaimShop onStart={actions?.onStart} dark /></div>
           </div>
           <div className="btns">
+            {actions?.onStart
+              ? <button type="button" className="btn b-butter" onClick={actions.onStart}>{startLabel}</button>
+              : <a className="btn b-butter" href="/?signup=1">{startLabel}</a>}
             <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
           </div>
         </div>
