@@ -339,3 +339,21 @@
 
 /* The narrowest phones: the logo marks stay, the word gives way so the menu fits */
 @media (max-width: 380px) { .sf nav.top .logo .word { display: none; } }
+
+/* Claim your shop: the address field and its button */
+.sf .claim { max-width: 620px; }
+.sf .claim .row { display: flex; gap: 10px; }
+.sf .claim .field-in { flex: 1; min-width: 0; display: flex; align-items: center; background: #fff; border-radius: 999px; padding: 0 22px; box-shadow: inset 0 0 0 2px rgba(26,20,35,.08); cursor: text; }
+.sf .claim .field-in:focus-within { box-shadow: inset 0 0 0 2px var(--ink); }
+.sf .claim .pre { color: #8A8291; font-weight: 600; font-size: 17px; white-space: nowrap; }
+.sf .claim input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 700 17px Inter, sans-serif; color: var(--ink); padding: 18px 0; }
+.sf .claim input::placeholder { color: #C4BEC8; }
+.sf .claim .msg { min-height: 22px; margin-top: 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.sf .claim .msg.taken, .sf .claim .msg.invalid { color: #5C0A00; }
+.sf .claim.dark .msg.taken, .sf .claim.dark .msg.invalid { color: var(--pink); }
+.sf .claim.dark .field-in { box-shadow: none; }
+@media (max-width: 760px) {
+  .sf .claim .row { flex-direction: column; }
+  .sf .claim .field-in { padding: 0 18px; }
+  .sf .claim .pre, .sf .claim input { font-size: 16px; }
+}
