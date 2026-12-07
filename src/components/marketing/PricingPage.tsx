@@ -10,7 +10,7 @@ import { proMonthly, type MerchantCountry } from '../../lib/pricing';
 import { PlanCompare } from './PlanCompare';
 
 const FREE = [
-  'Up to 5 customer cards',
+  'Up to 50 customer cards',
   '1 location',
   'Apple Wallet & Google Wallet passes',
   'Your phone or tablet as the scanner',
