@@ -19,15 +19,6 @@ const INDUSTRIES = [
   ['spa', '💆'], ['carWash', '🚗'], ['dogGrooming', '🐶'], ['dryCleaner', '👔'], ['yoga', '🧘'],
 ] as const;
 
-const GROUPS = [
-  { key: 'loyalty', band: 'butter', title: 'Loyalty cards', items: ['Stamp cards in Apple and Google Wallet', 'No app to download, no paper to lose', 'Your phone is the scanner, no hardware', 'Your logo, colours and stamp icons', 'Stamp limits that stop cheating', 'Lost cards found again in seconds'] },
-  { key: 'page', band: 'tomato', title: 'Business page', items: ['One QR code for everything', 'Services, prices, Wi-Fi and Google reviews', 'Website, online shop, delivery apps and socials', 'Stories with your photos and videos', 'Private feedback and a quick game', 'Change it any time, no reprinting'] },
-  { key: 'marketing', band: 'mint', title: 'Marketing and win-back', items: ['Offers on the lock screen', 'Reminders when customers are nearby', 'Ready-made “we miss you” offers', 'See who has stopped coming', 'Coupons for orders', 'Marketing consent collected for you'] },
-  { key: 'deals', band: 'pink', title: 'Deals marketplace', items: ['List a deal in a minute', 'Percent off, amount off, free item or 2 for 1', 'Set the dates, days and hours', 'Shown on the Stampfix deals page', 'Found by city and business type', 'Free on every plan'] },
-  { key: 'insights', band: 'sky', title: 'Insights and results', items: ['Know who your regulars are', 'Visits, rewards and retention', 'Average spend and campaign returns', 'Customer list and activity log', 'Export your data any time'] },
-  { key: 'shop', band: 'cream', title: 'Built for your shop', items: ['Staff accounts you control', 'Multiple locations', 'Print-ready posters and QR codes', 'Live in a few minutes', 'GDPR handled for you', 'English and German'] },
-] as const;
-
 const QR_ITEMS = [
   ['join', 'Join your loyalty card'], ['menu', 'See your services and prices, and order'], ['review', 'Leave a Google review'], ['wifi', 'Connect to your Wi-Fi'],
   ['links', 'Find your website, online shop, delivery apps and socials'], ['stories', 'Watch your latest photos and videos'], ['feedback', 'Send you private feedback'], ['game', 'Play a quick game while they wait'],
@@ -195,15 +186,8 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             <h2 className="display h2 c-butter">{t('landing.platform.h2', { defaultValue: 'Everything you need to bring customers back' })}</h2>
             <p className="lead" style={{ opacity: 0.9 }}>{t('landing.platform.sub', { defaultValue: 'More than 30 tools that usually come from five different apps. In Stampfix they share one login, one QR code and one flat price.' })}</p>
           </div>
-          <div className="grid3 mt-l">
-            {GROUPS.map((g) => (
-              <div key={g.key} className={`card ${g.band}`}>
-                <div className="h4">{t(`landing.platform.${g.key}.t`, { defaultValue: g.title })}</div>
-                <ul className="ticks">
-                  {g.items.map((it, i) => <li key={it}>{t(`landing.platform.${g.key}.i${i}`, { defaultValue: it })}</li>)}
-                </ul>
-              </div>
-            ))}
+          <div className="btns mt-l">
+            <a className="btn b-butter" href="/features" data-home-features>{t('landing.platform.cta', { defaultValue: 'See all features' })}</a>
           </div>
         </div>
       </section>
@@ -248,24 +232,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             <div className="deco round" style={{ width: 380, height: 380, background: 'var(--butter)', borderRadius: '50%', left: '50%', top: '50%', transform: 'translate(-40%,-46%)' }} />
             <div className="qrbig" style={{ position: 'relative' }}><QRCode value={HOMEPAGE_DEMO_URL} size={248} /></div>
             <div className="pop" style={{ right: 40, top: -20, width: 110, height: 110, fontSize: 19, background: 'var(--tomato)' }}>{t('site.home.try1', { defaultValue: 'Try it' })}<br />{t('site.home.try2', { defaultValue: 'now' })}</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Budget */}
-      <section className="band tomato pad" data-home="budget">
-        <div className="deco sq" style={{ '--s': '260px', left: -80, bottom: -90, color: 'rgba(255,243,228,.18)', transform: 'rotate(-12deg)' } as Css} />
-        <div className="wrap center narrow">
-          <span className="eyebrow">{t('budget.badge', { defaultValue: 'Built for independent merchants' })}</span>
-          <h2 className="display h2"><span className="c-cream">{t('budget.t1b', { defaultValue: 'Big-brand marketing,' })}</span><br />{t('budget.t2', { defaultValue: 'on a local-business budget.' })}</h2>
-          <p className="lead mt">{t('budget.body2', { defaultValue: 'Loyalty cards, offers, your business page and deals on the Stampfix deals page for one flat monthly price. No setup fees, no app development, no hardware, and unlimited customers.' })}</p>
-          <div className="btns mt" style={{ justifyContent: 'center' }}><a className="btn b-ink" href="/savings">{t('budget.cta', { defaultValue: 'See what paper cards cost you' })}</a></div>
-        </div>
-        <div className="wrap">
-          <div className="grid3 mt-l" style={{ maxWidth: 1000, marginInline: 'auto' }}>
-            <div className="card cream center"><div className="display" style={{ fontSize: 64 }}>$0</div><p className="mt-s"><b>{t('budget.s1', { defaultValue: 'Setup & hardware' })}</b></p></div>
-            <div className="card plum center"><div className="display c-butter" style={{ fontSize: 64 }}>{t('budget.v2', { defaultValue: 'Unlimited' })}</div><p className="mt-s"><b>{t('budget.s2', { defaultValue: 'Customers & cards' })}</b></p></div>
-            <div className="card butter center"><div className="display" style={{ fontSize: 64 }}>{t('budget.v3', { defaultValue: 'Cancel anytime' })}</div><p className="mt-s"><b>{t('budget.s3', { defaultValue: 'No contract' })}</b></p></div>
           </div>
         </div>
       </section>
