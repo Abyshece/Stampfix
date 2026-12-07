@@ -35,7 +35,7 @@ export function SiteBar() {
     <>
       <PromoBannerBar />
       <div className="bar">
-        {t('site.bar.a', { defaultValue: 'Free for your first 5 customers.' })}{' '}
+        {t('site.bar.a', { defaultValue: 'Free until you have your first 50 customers.' })}{' '}
         <b>{t('site.bar.b', { defaultValue: 'No app. No hardware. Just one QR code.' })}</b>
       </div>
     </>

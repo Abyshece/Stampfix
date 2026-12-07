@@ -139,7 +139,7 @@ const EN: Guide = {
           '**Pending deletion** shows guests who asked for their data to be deleted. They are removed within 24 hours.',
         ),
         example('On a quiet afternoon, filter for **One away** to see who is one stamp from a reward. Then send them a nudge from Campaigns.'),
-        note('The free plan covers your first 5 customers. After that, new guests can\'t join until you upgrade to Pro. Guests who already have your card keep collecting stamps.'),
+        note('The free plan covers your first 50 customers. After that, new guests can\'t join until you upgrade to Pro. Guests who already have your card keep collecting stamps.'),
       ],
     },
     {
@@ -379,7 +379,7 @@ const DE: Guide = {
           '**Löschung ausstehend** zeigt Gäste, die die Löschung ihrer Daten verlangt haben. Sie werden innerhalb von 24 Stunden entfernt.',
         ),
         example('An einem ruhigen Nachmittag filtern Sie nach **Einer fehlt** und sehen, wem nur noch ein Stempel bis zur Belohnung fehlt. Schicken Sie diesen Gästen dann eine Erinnerung über Kampagnen.'),
-        note('Der kostenlose Tarif gilt für Ihre ersten 5 Kunden. Danach können neue Gäste erst beitreten, wenn Sie auf Pro wechseln. Gäste, die Ihre Karte schon haben, sammeln weiter Stempel.'),
+        note('Der kostenlose Tarif gilt für Ihre ersten 50 Kunden. Danach können neue Gäste erst beitreten, wenn Sie auf Pro wechseln. Gäste, die Ihre Karte schon haben, sammeln weiter Stempel.'),
       ],
     },
     {

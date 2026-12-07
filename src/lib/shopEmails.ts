@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { FREE_TIER_CARD_LIMIT } from '../types';
 import { SHOP_EMAIL_FOOTER, shopFooter, withShopFooter, unfilledFields, type EmailLang } from '../../supabase/functions/admin-send-email/footer';
 
 export { SHOP_EMAIL_FOOTER, shopFooter, withShopFooter, unfilledFields, type EmailLang };
@@ -51,7 +52,7 @@ export const SHOP_EMAIL_TEMPLATES: ShopEmailTemplate[] = [
       subject: 'Your Stampfix Pro plan has ended',
       body: `Hi there,
 
-Your Stampfix Pro plan for {business} has ended, so your account is back on the free plan. The free plan covers your first 5 customers; Pro removes that limit and unlocks branding and multi-location features.
+Your Stampfix Pro plan for {business} has ended, so your account is back on the free plan. The free plan covers your first 50 customers; Pro removes that limit and unlocks branding and multi-location features.
 
 To keep everything running for your regulars, you can renew Pro in a minute: log in at stampfix.app and go to Settings, Account & billing.
 
@@ -63,7 +64,7 @@ ${SIGN}`,
       subject: 'Ihr Stampfix Pro-Tarif ist abgelaufen',
       body: `Hallo,
 
-Ihr Stampfix Pro-Tarif für {business} ist abgelaufen, Ihr Konto läuft jetzt wieder im kostenlosen Tarif. Der kostenlose Tarif umfasst Ihre ersten 5 Kundinnen und Kunden; Pro hebt diese Grenze auf und schaltet eigenes Branding und mehrere Standorte frei.
+Ihr Stampfix Pro-Tarif für {business} ist abgelaufen, Ihr Konto läuft jetzt wieder im kostenlosen Tarif. Der kostenlose Tarif umfasst Ihre ersten 50 Kundinnen und Kunden; Pro hebt diese Grenze auf und schaltet eigenes Branding und mehrere Standorte frei.
 
 Damit für Ihre Stammkundschaft alles weiterläuft, können Sie Pro in einer Minute verlängern: Melden Sie sich auf stampfix.app an und öffnen Sie Einstellungen, Konto & Abrechnung.
 
@@ -159,9 +160,9 @@ ${SIGN}`,
     },
   },
   {
-    id: 'free_limit', icon: '📈', title: 'Reached 5 customers', when: 'The free plan is full; new customers can’t join.', kind: 'service', fields: [],
+    id: 'free_limit', icon: '📈', title: 'Reached 50 customers', when: 'The free plan is full; new customers can’t join.', kind: 'service', fields: [],
     en: {
-      subject: '{business} has reached the free plan’s 5 customers',
+      subject: '{business} has reached the free plan’s 50 customers',
       body: `Hi there,
 
 Great news: {customers} customers have joined your stamp card at {business}. That's the limit of the free plan, so new customers can't join until you upgrade.
@@ -171,7 +172,7 @@ Pro removes the limit and unlocks branding and multi-location features. You can 
 ${SIGN}`,
     },
     de: {
-      subject: '{business} hat die 5 Kunden des kostenlosen Tarifs erreicht',
+      subject: '{business} hat die 50 Kunden des kostenlosen Tarifs erreicht',
       body: `Hallo,
 
 gute Nachrichten: {customers} Kundinnen und Kunden haben sich bei {business} für Ihre Stempelkarte angemeldet. Das ist die Grenze des kostenlosen Tarifs, neue Kundschaft kann sich erst nach einem Upgrade anmelden.
@@ -385,7 +386,7 @@ export function fieldLabel(key: string, tpl: ShopEmailTemplate | null): Template
 export function templateWarning(id: string, shop: { plan: string; card_count: number }): string | null {
   if ((id === 'pro_ended' || id === 'winback' || id === 'free_limit') && shop.plan === 'pro') return 'This shop is on Pro right now.';
   if (id === 'payment_failed' && shop.plan !== 'pro') return 'This shop is on the free plan.';
-  if (id === 'free_limit' && shop.card_count < 5) return `This shop has ${shop.card_count} customers, fewer than 5.`;
+  if (id === 'free_limit' && shop.card_count < FREE_TIER_CARD_LIMIT) return `This shop has ${shop.card_count} customers, fewer than ${FREE_TIER_CARD_LIMIT}.`;
   if (id === 'setup_incomplete' && shop.card_count > 0) return `This shop already has ${shop.card_count} customers.`;
   return null;
 }

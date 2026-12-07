@@ -50,7 +50,7 @@ const de = {
     sub: 'Treue, Marketing und Bestellen per QR-Code in einer Plattform. Keine Gebühren pro Kunde, keine Verträge, jederzeit kündbar.',
     planCA: 'CA$ · Kanada', planDE: '€ · Deutschland',
     freeName: 'Kostenlos', proName: 'Pro', month: '/Monat', popular: 'Am beliebtesten',
-    free: ['Bis zu 5 Kundenkarten', '1 Standort', 'Apple Wallet & Google Wallet Pässe', 'Ihr Handy oder Tablet als Scanner', 'Stempel, Belohnungen & QR-Anmeldeposter', 'Ihre Geschäftsseite mit einem QR-Code', 'Bestellen per QR-Code mit Speisekarte oder Preisliste', 'Ihre Deals auf der Stampfix-Deals-Seite'],
+    free: ['Bis zu 50 Kundenkarten', '1 Standort', 'Apple Wallet & Google Wallet Pässe', 'Ihr Handy oder Tablet als Scanner', 'Stempel, Belohnungen & QR-Anmeldeposter', 'Ihre Geschäftsseite mit einem QR-Code', 'Bestellen per QR-Code mit Speisekarte oder Preisliste', 'Ihre Deals auf der Stampfix-Deals-Seite'],
     pro: ['Unbegrenzte Kundenkarten', 'Unbegrenzte Standorte', 'Individuelles Kartendesign + Live-Vorschau', 'Analysen pro Standort und pro Angebot', 'Mitarbeiter-PINs, Aktivität & Berechtigungen', 'Individuelle Links auf Ihren Karten', 'CSV-Export', 'Stempellimits pro Kunde', 'Individuell gestaltete Poster (3 Größen)', 'Kundensegmente & animierte Stempel', 'Eigene Seitenfarben, Stories und Google-Bewertungs-Button'],
     freeDesc: 'Alles, was Sie brauchen, um Treuekarte, Geschäftsseite und Bestellen per QR-Code zu starten.',
     startFree: 'Jetzt kostenlos testen',
@@ -60,7 +60,7 @@ const de = {
       title: 'Tarife vergleichen', sub: 'Alles aus Kostenlos, und was Pro dazu bringt. Tippen Sie auf eine Funktion, um zu sehen, was sie macht.',
       areas: 'Bereiche', features: 'Funktionen', yes: 'Enthalten', no: 'Nicht enthalten',
       startFree: 'Kostenlos starten', tryPro: 'Kostenlos starten, jederzeit upgraden',
-      upTo5: 'Bis zu 5', unlimited: 'Unbegrenzt', one: '1',
+      upTo50: 'Bis zu 50', unlimited: 'Unbegrenzt', one: '1',
       g: { loyalty: 'Treuekarte', page: 'Geschäftsseite', marketing: 'Marketing', print: 'Druck', insights: 'Auswertungen', team: 'Team und Standorte', support: 'Support und Abrechnung' },
       r: {
         cards: 'Kundenkarten', wallet: 'Apple Wallet und Google Wallet', scanner: 'Ihr Handy oder Tablet als Scanner', rewards: 'Stempel und Belohnungen',
@@ -489,7 +489,7 @@ const de = {
       staffTitle: 'Mitarbeiter', staffHint: 'Geben Sie Ihrem Team eigene PINs, sehen Sie, wer was gestempelt hat, und legen Sie fest, was jede Person sieht.',
       locationsTitle: 'Standorte', locationsHint: 'Fügen Sie jede Filiale hinzu, damit Stempel dem richtigen Geschäft zugeordnet werden. Auf dem Scan-Bildschirm wählen Mitarbeiter, an welchem Standort sie arbeiten, und Einblicke schlüsseln die Ergebnisse pro Filiale auf.',
       stampingTitle: 'Stempelmodus', stampingHint: 'Wählen Sie, wie Kunden Stempel sammeln – Mitarbeiter-Scanner oder Selbstbedienung, bei der der Kunde Ihren Theken-QR scannt (gerätefrei, standortgeprüft).',
-      billingTitle: 'Konto & Abrechnung', billingHint: 'Ihr Tarif, Rechnungen und Zahlungsmethode. Der kostenlose Tarif deckt Ihre ersten 5 Kunden ab; Pro hebt dieses Limit auf und schaltet Branding- und Multi-Standort-Funktionen frei.',
+      billingTitle: 'Konto & Abrechnung', billingHint: 'Ihr Tarif, Rechnungen und Zahlungsmethode. Der kostenlose Tarif deckt Ihre ersten 50 Kunden ab; Pro hebt dieses Limit auf und schaltet Branding- und Multi-Standort-Funktionen frei.',
       accountTitle: 'Login & Sicherheit', accountHint: 'Ändern Sie die E-Mail-Adresse und das Passwort, mit denen Sie sich anmelden. Das Ändern Ihrer E-Mail erfordert das Klicken eines Bestätigungslinks, den wir an Ihre alte und neue Adresse senden.',
       linksTitle: 'Links & Soziales', linksHint: 'Fügen Sie Ihre Website, sozialen Profile und Bestell- oder Lieferlinks hinzu. Jeder ausgefüllte wird zu einem antippbaren Link auf der Rückseite der Apple Wallet Karte und in den Google Wallet Kartendetails.',
       privacyTitle: 'Datenschutz & Daten', privacyHint: 'Ihre Gewerbeanmeldungsdaten (nötig für die DSGVO und Ihr Impressum), der Datenschutzhinweis, den Ihre Kunden bei der Anmeldung sehen, und ein vollständiger Export Ihrer Daten.',
@@ -1926,7 +1926,7 @@ const de = {
     phone: { code: 'Code', searchPh: 'Land suchen …', noMatches: 'Keine Treffer', ariaCode: 'Ländervorwahl', ariaPhone: 'Telefonnummer' },
   },
   site: {
-    bar: { a: 'Kostenlos für Ihre ersten 5 Kunden.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.' },
+    bar: { a: 'Kostenlos, bis Sie Ihre ersten 50 Kunden haben.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.' },
     close: { a: 'Ein QR-Code.', b: 'Jeder Grund, wiederzukommen.' },
     soon: 'Bald',
     home: {
@@ -2108,7 +2108,7 @@ const de = {
       eyebrow: 'Amortisation',
       h1: 'Sehen Sie, was Treue für Ihr Geschäft wert ist',
       sub: 'Dies ist derselbe Amortisationsrechner, den Sie nach der Anmeldung in Ihrem Dashboard erhalten. Geben Sie Ihre eigenen Zahlen ein und sehen Sie, Woche für Woche oder über ein ganzes Jahr, wie viel zusätzlichen Umsatz wiederkehrende Kunden bringen und wie schnell sich Stampfix amortisiert.',
-      freeNote: 'Kostenlos bis zu 5 Kunden. Keine Karte, keine App zu installieren.',
+      freeNote: 'Kostenlos bis zu 50 Kunden. Keine Karte, keine App zu installieren.',
     },
   },
   blog: {

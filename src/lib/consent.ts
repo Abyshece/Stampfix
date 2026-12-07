@@ -43,7 +43,8 @@ export async function logConsent(opts: {
 export const CONSENT_VERSIONS = {
   // v2.2: the free plan covers 5 Cardholders (was 10).
   // v2.3: Business page content (stories, Wi-Fi details, guest feedback).
-  terms: 'ToS_v2.3_2026-11',
+  // v2.4: the free plan covers 50 Cardholders (was 5).
+  terms: 'ToS_v2.4_2026-12',
   cardholder_terms: 'CardholderTerms_v1_2026-08',
   privacy: 'Privacy_v1_2026-08',
   dpa: 'DPA_v1_2026-08',

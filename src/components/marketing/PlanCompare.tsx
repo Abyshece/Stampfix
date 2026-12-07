@@ -2,19 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, X } from 'lucide-react';
 
-/** A cell: included (true), not included (false), or a value such as "Up to 5". */
+/** A cell: included (true), not included (false), or a value such as "Up to 50". */
 type Cell = boolean | { key: string; en: string };
 interface Row { key: string; en: string; desc: string; free: Cell; pro: Cell }
 interface Group { key: string; en: string; rows: Row[] }
 
-const UP_TO_5 = { key: 'upTo5', en: 'Up to 5' };
+const UP_TO_50 = { key: 'upTo50', en: 'Up to 50' };
 const UNLIMITED = { key: 'unlimited', en: 'Unlimited' };
 const ONE = { key: 'one', en: '1' };
 
 /** Free vs Pro, by area. Matches what the app unlocks on each plan. */
 const GROUPS: Group[] = [
   { key: 'loyalty', en: 'Loyalty card', rows: [
-    { key: 'cards', en: 'Customer cards', desc: 'Every guest who joins your loyalty card counts as one.', free: UP_TO_5, pro: UNLIMITED },
+    { key: 'cards', en: 'Customer cards', desc: 'Every guest who joins your loyalty card counts as one.', free: UP_TO_50, pro: UNLIMITED },
     { key: 'wallet', en: 'Apple Wallet and Google Wallet', desc: 'The card lives in the wallet guests already use. No app to download.', free: true, pro: true },
     { key: 'scanner', en: 'Your phone or tablet as the scanner', desc: 'Stamp with the device you already have. No hardware to buy.', free: true, pro: true },
     { key: 'rewards', en: 'Stamps and rewards', desc: 'Choose how many stamps earn which reward.', free: true, pro: true },
