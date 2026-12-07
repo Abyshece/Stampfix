@@ -309,3 +309,11 @@
 
 /* The narrowest phones: the logo marks stay, the word gives way so the menu fits */
 @media (max-width: 380px) { .sf nav.top .logo .word { display: none; } }
+
+/* Christmas (20 Nov to 6 Jan, see ChristmasDecor): string lights under the nav, a Santa hat on the logo. */
+.sf .xmas-lights { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; pointer-events: none; }
+.sf .logo .mark { position: relative; display: inline-flex; }
+.sf .logo .xmas-hat { position: absolute; width: 25px; height: 22px; left: -8px; top: -14px; transform: rotate(-18deg); }
+@media (max-width: 760px) { .sf .logo .xmas-hat { width: 19px; height: 17px; left: -6px; top: -11px; } }
+/* Room under the home hero for the snowy ground's gifts and candy canes on phones. */
+@media (max-width: 760px) { .sf .hero-grid.xmas-room { padding-bottom: 130px; } }

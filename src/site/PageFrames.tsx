@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SiteShell } from './SiteShell';
+import { SNOW_PAGES } from '../components/ChristmasDecor';
 
 /** The colour band each marketing page opens with. */
 const PAGE_BAND: Record<string, string> = {
@@ -17,7 +18,8 @@ const DARK_BANDS = new Set(['plum', 'teal']);
 export function MarketingFrame({ active, children }: { active?: string; children: ReactNode }) {
   const band = (active && PAGE_BAND[active]) || 'butter';
   return (
-    <SiteShell active={active} band={band} button={band === 'butter' || band === 'mint' || band === 'sky' || band === 'pink' ? 'b-ink' : 'b-butter'}>
+    <SiteShell active={active} band={band} button={band === 'butter' || band === 'mint' || band === 'sky' || band === 'pink' ? 'b-ink' : 'b-butter'}
+      xmas={!!active && SNOW_PAGES.has(active)}>
       <div className={`sf-content${DARK_BANDS.has(band) ? ' sf-dark-hero' : ''}`} style={{ ['--page' as string]: BAND_VAR[band] }} data-sf-page={active}>
         {children}
       </div>
