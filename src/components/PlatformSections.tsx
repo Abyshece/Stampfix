@@ -9,22 +9,28 @@ import {
 
 // Every feature, in six groups (only what the product really does).
 const GROUPS = [
-  { key: 'loyalty', icon: Wallet, color: '#16A34A', title: 'Loyalty cards', items: [
+  { key: 'loyalty', icon: Wallet, color: '#16A34A', title: 'Loyalty cards',
+    desc: 'A stamp card your customers actually keep. It sits in Apple Wallet or Google Wallet next to their bank cards, you stamp it with the phone in your pocket, and nobody loses it in a coat pocket again.', items: [
     'Stamp cards in Apple and Google Wallet', 'No app to download, no paper to lose', 'Your phone is the scanner, no hardware',
     'Your logo, colours and stamp icons', 'Stamp limits that stop cheating', 'Lost cards found again in seconds'] },
-  { key: 'page', icon: QrCode, color: '#7C3AED', title: 'Business page', items: [
+  { key: 'page', icon: QrCode, color: '#7C3AED', title: 'Business page',
+    desc: 'One page for your whole shop, behind one QR code on your counter and tables. Guests see your services and prices, connect to your Wi-Fi, leave a Google review, follow your socials and send you private feedback. You can change it all without reprinting.', items: [
     'One QR code for everything', 'Services, prices, Wi-Fi and Google reviews', 'Website, online shop, delivery apps and socials',
     'Stories with your photos and videos', 'Private feedback and a quick game', 'Change it any time, no reprinting'] },
-  { key: 'marketing', icon: BellRing, color: '#F59E0B', title: 'Marketing and win-back', items: [
+  { key: 'marketing', icon: BellRing, color: '#F59E0B', title: 'Marketing and win-back',
+    desc: 'Bring people back without extra work. Offers land on their lock screen, reminders pop up when they walk past, and a ready-made “we miss you” offer for guests who stopped coming goes out in one tap.', items: [
     'Offers on the lock screen', 'Reminders when customers are nearby', 'Ready-made “we miss you” offers',
     'See who has stopped coming', 'Coupons for orders', 'Marketing consent collected for you'] },
-  { key: 'deals', icon: BadgePercent, color: '#0EA5E9', title: 'Deals marketplace', items: [
+  { key: 'deals', icon: BadgePercent, color: '#0EA5E9', title: 'Deals marketplace',
+    desc: 'Reach people who don’t know you yet. List an offer in a minute and choose when it runs. It shows on the Stampfix deals page, where locals browse by city and type of business.', items: [
     'List a deal in a minute', 'Percent off, amount off, free item or 2 for 1', 'Set the dates, days and hours',
     'Shown on the Stampfix deals page', 'Found by city and business type', 'Free on every plan'] },
-  { key: 'insights', icon: BarChart3, color: '#2563EB', title: 'Insights and results', items: [
+  { key: 'insights', icon: BarChart3, color: '#2563EB', title: 'Insights and results',
+    desc: 'See what your loyalty card brings in. Know your regulars by name, how often they come and what they spend, and which campaigns brought people back.', items: [
     'Know who your regulars are', 'Visits, rewards and retention', 'Average spend and campaign returns',
     'Customer list and activity log', 'Export your data any time'] },
-  { key: 'shop', icon: Store, color: '#E11D48', title: 'Built for your shop', items: [
+  { key: 'shop', icon: Store, color: '#E11D48', title: 'Built for your shop',
+    desc: 'Made for the way a small shop runs. Give your team their own logins, add branches as you grow, print posters and QR codes, and use it all in English or German, with GDPR handled for you.', items: [
     'Staff accounts you control', 'Multiple locations', 'Print-ready posters and QR codes',
     'Live in a few minutes', 'GDPR handled for you', 'English and German'] },
 ] as const;
@@ -44,12 +50,13 @@ export function PlatformGrid() {
         </p>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {GROUPS.map(({ key, icon: Icon, color, title, items }) => (
+        {GROUPS.map(({ key, icon: Icon, color, title, desc, items }) => (
           <div key={key} className="rounded-2xl border notion-border bg-white p-6 hover:shadow-md transition" data-feature-group={key}>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}14`, color }}><Icon className="w-5 h-5" /></div>
               <h3 className="font-semibold text-lg text-[#37352F]">{t(`landing.platform.${key}.t`, { defaultValue: title })}</h3>
             </div>
+            <p className="text-[15px] text-gray-700 leading-relaxed mb-4">{t(`landing.platform.${key}.d`, { defaultValue: desc })}</p>
             <ul className="space-y-2">
               {items.map((it, i) => (
                 <li key={it} className="flex items-start gap-2 text-[15px] text-gray-600">
