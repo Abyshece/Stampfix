@@ -5,12 +5,10 @@ import { Logo } from '../Logo';
 import { MobileNav } from '../MobileNav';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage } from '../../lib/siteInsights';
-import { christmasOn, Snowfall } from '../ChristmasDecor';
+import { christmasOn, Snowfall, SNOW_PAGES } from '../ChristmasDecor';
 import { NEW_SITE } from '../../site/siteDesign';
 import { MarketingFrame } from '../../site/PageFrames';
 
-// Pages that get the Christmas snow (20 Nov to 6 Jan, like the landing page).
-const SNOW_PAGES = new Set(['/pricing', '/features']);
 
 const NAV_LINKS = [
   { href: '/features', label: 'Features', tkey: 'nav.features' },

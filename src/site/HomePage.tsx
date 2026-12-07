@@ -8,6 +8,7 @@ import { TrustpilotWidget } from '../components/TrustpilotWidget';
 import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
+import { christmasOn, SantaHat, Holly, SnowGround } from '../components/ChristmasDecor';
 
 const P = '/brand/photos';
 type Css = CSSProperties & Record<string, string | number>;
@@ -48,6 +49,8 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
   const [login, setLogin] = useState(false);
   useEffect(() => { if (autoOpenLoginChoice) setChoice(true); }, [autoOpenLoginChoice]);
   useFitShots();
+  // Christmas decorations (20 Nov to 6 Jan); see ChristmasDecor.
+  const xmas = christmasOn();
 
   const actions: NavActions = isAuthenticated && onResumeMerchant
     ? { onDashboard: onResumeMerchant, onStart: onEnterMerchantFlow }
@@ -55,14 +58,14 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
   const soon = <span className="soon">{t('site.soon', { defaultValue: 'Soon' })}</span>;
 
   return (
-    <SiteShell band="tomato" button="b-ink" actions={actions} insightsPath="/">
+    <SiteShell band="tomato" button="b-ink" actions={actions} insightsPath="/" xmas>
       {choice && <LoginChoice onClose={() => setChoice(false)} onMerchant={() => { setChoice(false); setLogin(true); }} />}
       {login && <LoginDialog onClose={() => setLogin(false)} onSignup={onEnterMerchantFlow} />}
 
       {/* Hero */}
       <section className="band tomato" data-home="hero">
         <div className="wrap">
-          <div className="hero-grid">
+          <div className={`hero-grid${xmas ? ' xmas-room' : ''}`}>
             <div>
               <span className="eyebrow">{t('site.home.eyebrow', { defaultValue: 'For cafés, bakeries, salons and every shop with a counter' })}</span>
               <h1 className="display hero-h1">
@@ -83,11 +86,13 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
               </div>
               <div className="phone" style={{ position: 'absolute', right: 0, top: 80, width: 256, height: 552, zIndex: 2 }}>
                 <img src="/brand/pages/cafes.webp" alt={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })} />
+                {xmas && <SantaHat className="absolute -top-9 -right-6 w-24 h-[84px] rotate-[20deg] z-10" />}
               </div>
               <div className="sticker" style={{ left: -20, bottom: -20, transform: 'rotate(-7deg)' }}>
                 <div className="mk"><i className="sq" /><i className="ci" /><i className="cr" /></div>
                 <div className="q"><QRCode value={HOMEPAGE_DEMO_URL} size={140} style={{ width: '100%', height: '100%' }} /></div>
                 <div className="t">{t('site.home.scanStamp', { defaultValue: 'Scan for your stamp' })}</div>
+                {xmas && <Holly className="absolute -top-5 -right-4 w-16 h-11 rotate-12" />}
               </div>
               <div className="pop" style={{ right: 200, top: 24, width: 118, height: 118, fontSize: 21, transform: 'rotate(10deg)' }}>
                 {t('site.home.plusOne', { defaultValue: '+1' })}<br />{t('site.home.stamp', { defaultValue: 'stamp' })}
@@ -95,6 +100,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             </div>
           </div>
         </div>
+        {xmas && <SnowGround className="absolute inset-x-0 bottom-0 h-28 z-[3]" />}
       </section>
 
       {/* Trust and numbers */}

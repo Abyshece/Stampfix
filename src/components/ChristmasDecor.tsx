@@ -7,6 +7,9 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 // On from 20 November to 6 January. ?xmas=1 / ?xmas=0 forces it on or off
 // (for checking). With "reduce motion" set, the snow and twinkling stop.
 
+/** Pages besides the home page that get the Christmas snow. */
+export const SNOW_PAGES = new Set(['/pricing', '/features']);
+
 export function christmasOn(now = new Date(), search = typeof location !== 'undefined' ? location.search : ''): boolean {
   const force = new URLSearchParams(search).get('xmas');
   if (force === '1') return true;
@@ -148,10 +151,11 @@ export function Holly({ className, style }: { className?: string; style?: CSSPro
   );
 }
 
-/** A snowy ground line with gifts and candy canes at both ends, under the hero. */
-export function SnowGround() {
+/** A snowy ground line with gifts and candy canes at both ends, under the hero.
+ *  `className` places it (default: its own row under the hero, page width). */
+export function SnowGround({ className = 'relative max-w-6xl mx-auto h-28 -mt-4' }: { className?: string }) {
   return (
-    <div aria-hidden data-xmas-ground className="pointer-events-none relative max-w-6xl mx-auto h-28 -mt-4">
+    <div aria-hidden data-xmas-ground className={`pointer-events-none ${className}`}>
       <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute bottom-0 left-0 w-full h-8">
         <path d="M0 40 L0 22 C 80 8, 160 30, 260 18 C 360 6, 440 28, 560 16 C 680 4, 760 30, 880 18 C 980 8, 1080 28, 1200 14 L1200 40 Z" fill="#EEF4FA" />
         <path d="M0 22 C 80 8, 160 30, 260 18 C 360 6, 440 28, 560 16 C 680 4, 760 30, 880 18 C 980 8, 1080 28, 1200 14" fill="none" stroke="#DCE6F2" strokeWidth="2" />
