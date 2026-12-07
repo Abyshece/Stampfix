@@ -18,7 +18,7 @@ export const DEMO_EMAIL_TEMPLATES: Record<DemoLang, { subject: string; html: str
     html: '<p>Hi there,</p><p><br></p>'
       + '<p>I made a page for {business} to show what Stampfix could look like for you: your own page with a digital stamp card, with your photos and videos.</p><p><br></p>'
       + '<p>{demo_button}</p><p><br></p>'
-      + '<p>Your customers scan one QR code at the counter. Their stamp card goes into Apple Wallet or Google Wallet, with nothing to download. It\'s free for your first 5 customers.</p><p><br></p>'
+      + '<p>Your customers scan one QR code at the counter. Their stamp card goes into Apple Wallet or Google Wallet, with nothing to download. It\'s free for your first 50 customers.</p><p><br></p>'
       + '<p>Any questions? Just reply to this email.</p><p><br></p>'
       + '<p>Abhishek<br>Stampfix</p>',
   },
@@ -27,7 +27,7 @@ export const DEMO_EMAIL_TEMPLATES: Record<DemoLang, { subject: string; html: str
     html: '<p>Hallo,</p><p><br></p>'
       + '<p>ich habe für {business} eine Seite gebaut, die zeigt, wie Stampfix bei Ihnen aussehen könnte: Ihre eigene Seite mit digitaler Stempelkarte, mit Ihren Fotos und Videos.</p><p><br></p>'
       + '<p>{demo_button}</p><p><br></p>'
-      + '<p>Ihre Kunden scannen an der Kasse einen QR-Code. Die Stempelkarte landet in Apple Wallet oder Google Wallet, ganz ohne App. Für Ihre ersten 5 Kunden ist es kostenlos.</p><p><br></p>'
+      + '<p>Ihre Kunden scannen an der Kasse einen QR-Code. Die Stempelkarte landet in Apple Wallet oder Google Wallet, ganz ohne App. Für Ihre ersten 50 Kunden ist es kostenlos.</p><p><br></p>'
       + '<p>Fragen? Antworten Sie einfach auf diese E-Mail.</p><p><br></p>'
       + '<p>Viele Grüße<br>Abhishek<br>Stampfix</p>',
   },
