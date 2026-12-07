@@ -7,6 +7,7 @@ import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
 import { reopenCookieBanner } from '../lib/cookieConsent';
 import { useSiteInsightsPage } from '../lib/siteInsights';
+import { christmasOn, Snowfall, StringLights, SantaHat } from '../components/ChristmasDecor';
 import './site.css';
 
 export const BOOK_DEMO_URL = 'https://calendar.app.google/WCPgkaPjeoUbkQJq7';
@@ -51,13 +52,15 @@ const NAV = [
 ];
 
 /** The top nav. `button` is the colour class of the Start button, which changes with the band behind it. */
-export function SiteNav({ active, button = 'b-ink', actions }: { active?: string; button?: string; actions?: NavActions }) {
+export function SiteNav({ active, button = 'b-ink', actions, xmas }: { active?: string; button?: string; actions?: NavActions; xmas?: boolean }) {
   const { t } = useTranslation();
   const startText = t('nav.startFree', { defaultValue: 'Start free' });
   const start = <><span className="hide-s">{startText}</span><span className="show-s">{t('nav.startFreeShort', { defaultValue: 'Start free' })}</span></>;
   return (
     <nav className="top">
-      <a className="logo" href="/" aria-label="Stampfix home"><Logo className="" /><span className="word">stampfix</span></a>
+      <a className="logo" href="/" aria-label="Stampfix home">
+        <span className="mark"><Logo className="" />{xmas && <SantaHat className="xmas-hat" />}</span><span className="word">stampfix</span>
+      </a>
       <div className="links hide-s">
         {NAV.map((l) => (
           <a key={l.href} href={l.href} className={active === l.href ? 'on' : ''}>{t(l.key, { defaultValue: l.en })}</a>
@@ -209,15 +212,20 @@ export function useFitShots(deps: unknown[] = []) {
  * The frame around every page of the new site: announcement bar, nav, the page, footer.
  * `band` is the colour class of the page's first band, which the nav sits on.
  */
-export function SiteShell({ active, band = 'cream', button = 'b-ink', children, actions, insightsPath }: {
+export function SiteShell({ active, band = 'cream', button = 'b-ink', children, actions, insightsPath, xmas }: {
   active?: string; band?: string; button?: string; children: ReactNode; actions?: NavActions; insightsPath?: string | null;
+  /** This page gets the Christmas snow, lights and Santa hat (only from 20 Nov to 6 Jan). */
+  xmas?: boolean;
 }) {
   useSiteInsightsPage(insightsPath);
+  const festive = !!xmas && christmasOn();
   return (
     <div className="sf">
+      {festive && <Snowfall />}
       <SiteBar />
       <div className={`band ${band}`} style={{ overflow: 'visible' }}>
-        <div className="wrap"><SiteNav active={active} button={button} actions={actions} /></div>
+        <div className="wrap"><SiteNav active={active} button={button} actions={actions} xmas={festive} /></div>
+        {festive && <div className="xmas-lights"><StringLights /></div>}
       </div>
       {children}
       <SiteFooter actions={actions} />
