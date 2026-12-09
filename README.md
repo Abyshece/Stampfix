@@ -1,41 +1,59 @@
-# Stampfix — German i18n, complete set
+# Stampfix
 
-This folder contains **every file changed for the German translation**, each already
-in its correct repo path. To apply: copy the `src/` folder here over your repo's `src/`.
-Only these files are overwritten — nothing else is touched.
+Digital loyalty stamp cards for cafés and small shops. Customers keep their card in
+Apple Wallet or Google Wallet, and every shop gets a public Business page at
+`stampfix.app/<code>` with its stamp card, deals, ordering and campaigns.
+Live at [stampfix.app](https://stampfix.app).
 
-`de.ts` is the single, final German dictionary (supersedes all earlier per-batch copies).
+Plans are Free (up to 50 customers) and Pro, billed through Stripe.
 
-## What's inside
+## Stack
 
-**Dictionary**
-- src/locales/de.ts  ← final, complete
+- **Frontend:** React 19, Vite and TypeScript, as a single-page app. Translations with
+  i18next in English and German (`src/locales/`).
+- **Backend:** Supabase: Postgres (`supabase/migrations/`) and Edge Functions
+  (`supabase/functions/`) for wallet passes, Stripe billing, stamp tokens, email and outreach.
+- **Hosting:** Vercel. `vercel.json` holds the rewrites and security headers, and `api/` holds
+  the Vercel functions for the sitemap and the server-rendered blog and Business pages.
+- **Services:** Stripe, Resend (email), Cloudflare Turnstile (bot check), Sentry (errors),
+  Apple and Google Wallet.
 
-**Marketing site**
-- src/components/marketing/PricingPage.tsx, FeaturesPage.tsx, AboutPage.tsx, UseCasesPage.tsx, MarketingLayout.tsx
-- src/components/SiteFooter.tsx, Faq.tsx, ContactFormSection.tsx
-- src/components/legal/LegalPage.tsx  (shared legal/FAQ chrome)
+## Run it locally
 
-**Merchant dashboard** (incl. the new language switcher in the header)
-- src/components/MerchantDashboard.tsx
-- src/components/StaffPanel.tsx, LinksSettings.tsx, LocationsPanel.tsx, DangerZonePanel.tsx,
-  AccountBilling.tsx, AccountSecurity.tsx, UpgradeModal.tsx, GetHelpPanel.tsx,
-  ComplianceSettings.tsx, CustomerPrivacyNoticePanel.tsx, DownloadMyDataButton.tsx,
-  PosterSettings.tsx, InsightsPanel.tsx
+```bash
+npm install
+cp .env.example .env   # then fill in the values
+npm run dev
+```
 
-**Customer app + onboarding**
-- src/components/CustomerApp.tsx, MyCardPage.tsx, CardRecovery.tsx, AddToAppleWalletButton.tsx,
-  CustomerActivityLog.tsx, AppleWalletGuide.tsx, StaffGate.tsx
-- src/components/OnboardingWizard.tsx, MerchantOnboarding.tsx
+Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are required. Sentry, Turnstile and
+Stripe switch themselves off when their keys are blank. `.env.example` says where each key
+comes from.
 
-## Already in your repo (from the earlier phases 1–2, no need to re-copy)
-- src/i18n.ts, src/components/LanguageSwitcher.tsx, src/components/LandingPage.tsx, src/locales/en.ts
+`npm run build` type-checks (`tsc -b`) and builds into `dist/`.
 
-## Notes / known tiny gaps (English on purpose)
-- Relative timestamps in the Insights recent-activity feed ("just now", "3d ago").
-- The language switcher's own screen-reader label ("Change language").
-- Legal page *bodies* (Terms, Privacy, Impressum, DPA, Cardholder pages) were deferred —
-  German legal text should get a lawyer's review before going live. Their chrome (nav,
-  "last updated", footer) is translated.
+## Where things are
 
-Every file was type-checked (`tsc -b`, exit 0) as a complete set.
+| Path | What it is |
+| --- | --- |
+| `src/site/` | The public website. `src/site/siteDesign.ts` switches between it and the previous site in `src/components/marketing/`. |
+| `src/components/` | The merchant dashboard, customer card pages, onboarding and admin panel. |
+| `src/pageLooks/` | Ready-made looks for Business pages. |
+| `src/lib/`, `src/services/` | Shared helpers and the Supabase calls. |
+| `supabase/migrations/` | Database schema, in order. |
+| `supabase/functions/` | Edge Functions. Their secrets are set with `supabase secrets set`, never in `.env`. |
+| `api/` | Vercel functions (sitemap, blog SSR, Business page SSR). |
+| `browser-extension/stampfix-phone/` | Chrome extension that shows Instagram beside the admin panel for outreach. See its README. |
+
+## Deploying
+
+- **Website:** merging to `main` deploys to Vercel.
+- **Database:** run each new file in `supabase/migrations/` in the Supabase SQL Editor.
+- **Edge Functions:** `supabase functions deploy <name>` for each function that changed.
+
+A pull request that needs a migration or a function deploy says so in its description.
+
+## Seasonal
+
+Christmas decorations on the website turn on by themselves from 20 November to 6 January.
+Add `?xmas=1` or `?xmas=0` to a URL to force them on or off.
