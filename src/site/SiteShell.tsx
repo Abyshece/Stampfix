@@ -151,6 +151,11 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
             ['/about', t('nav.about', { defaultValue: 'About' })],
             ['/blog', t('footer.blog', { defaultValue: 'Blog' })],
           ]} />
+          <Col title={t('footer.compare', { defaultValue: 'Compare' })} links={[
+            ['/compare/paper-punch-cards', t('footer.vsPaper', { defaultValue: 'vs paper punch cards' })],
+            ['/compare/loopy-loyalty', t('footer.vsLoopy', { defaultValue: 'vs Loopy Loyalty' })],
+            ['/compare/boomerangme', t('footer.vsBoomerangme', { defaultValue: 'vs Boomerangme' })],
+          ]} />
           <Col title={t('footer.legal', { defaultValue: 'Legal' })} links={[
             ['/privacy', t('footer.privacy', { defaultValue: 'Privacy' })],
             ['/cardholder-privacy', t('footer.cardholderPrivacy', { defaultValue: 'Cardholder Privacy' })],

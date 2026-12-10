@@ -67,7 +67,7 @@
 .sf nav.top .login { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 0; }
 .sf .sf-lang button { box-shadow: inset 0 0 0 2px currentColor; border-radius: 999px; opacity: .85; }
 .sf footer.site { background: var(--ink); padding-block: 0 46px; }
-.sf .foot { background: var(--cream); color: var(--ink); border-radius: 30px; padding: 50px 54px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 30px; }
+.sf .foot { background: var(--cream); color: var(--ink); border-radius: 30px; padding: 50px 54px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr 1fr; gap: 30px; }
 .sf .foot h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 16px; color: var(--muted); font-weight: 700; }
 .sf .foot a { display: block; font-weight: 500; margin-bottom: 10px; font-size: 15px; }
 .sf .foot a.logo { display: flex; font-size: 28px; margin-bottom: 0; }
