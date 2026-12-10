@@ -130,10 +130,10 @@ grant execute on function public.admin_finance_save_settings(jsonb) to authentic
 -- ---------------------------------------------------------------------
 insert into public.finance_costs (sort, name, vendor, category, plan, paid_by, billing, amount, currency, start_month, end_month, status, notes, url)
 select * from (values
-  (10, 'Supabase Pro', 'Supabase', 'Hosting & database', 'Pro', 'Abhishek', 'monthly', 26.25, 'USD', date '2026-08-01', null, 'verified',
-   'Database, sign-in, storage and edge functions. Pro since 31 Aug 2026 ("Welcome Lucky to Supabase Pro" email). Invoice UMQNMA-00021 on 31 Aug was US$26.25 (US$25 + 5% GST). Sep and Oct invoices are not in Gmail, so they are assumed to be the same.', 'https://supabase.com/dashboard/org/_/billing'),
-  (11, 'Supabase extra usage (Nov 2026)', 'Supabase', 'Hosting & database', 'Usage above Pro', 'Abhishek', 'one_time', 23.06, 'USD', date '2026-11-01', null, 'verified',
-   'Invoice UMQNMA-00025 paid 30 Nov 2026 was US$49.31, which is US$23.06 more than the usual US$26.25.', 'https://supabase.com/dashboard/org/_/billing'),
+  (10, 'Supabase Pro', 'Supabase', 'Hosting & database', 'Pro', 'Mohit', 'monthly', 26.25, 'USD', date '2026-08-01', null, 'verified',
+   'Database, sign-in, storage and edge functions. Pro since 31 Aug 2026: invoice UMQNMA-00021 (US$25 + 5% BC tax = US$26.25) was the first paid one. Billed to Stampfix, Surrey BC, and paid by Mohit. The Sep and Oct invoices are not in Gmail, so they are assumed to be the same.', 'https://supabase.com/dashboard/org/_/billing'),
+  (11, 'Supabase extra compute (Nov 2026)', 'Supabase', 'Hosting & database', 'Usage above Pro', 'Mohit', 'one_time', 23.06, 'USD', date '2026-11-01', null, 'verified',
+   'Invoice UMQNMA-00025 (paid 30 Nov 2026) was US$49.31: Pro US$25 + US$19.03 compute for three Micro databases (31 Oct to 29 Nov, after the US$10 credit) + 12% tax. Two of the three projects are not Stampify; pausing them saves about US$20 a month.', 'https://supabase.com/dashboard/org/_/billing'),
   (20, 'Vercel Pro', 'Vercel', 'Hosting & database', 'Pro', 'Abhishek', 'monthly', 23.80, 'USD', date '2026-07-01', null, 'verified',
    'Website hosting. US$20 + 19% German VAT = US$23.80, paid on the 18th each month since 18 Jul 2026 (receipts Jul, Aug, Sep, Oct, Nov in Gmail).', 'https://vercel.com/dashboard'),
   (30, 'Claude Pro (Claude Code)', 'Anthropic via Apple', 'AI tools', 'Pro', 'Abhishek', 'monthly', 22.00, 'EUR', date '2026-04-01', date '2026-09-01', 'verified',
