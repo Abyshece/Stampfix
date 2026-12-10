@@ -22,31 +22,32 @@ const TIERS = [
 const RULES = [
   ['own', 'Your account, your video', 'Post it on your own account. We may ask for a short screen recording of you logged in, to show it is yours. Nothing hateful, illegal or misleading.'],
   ['days', 'Public for 14 days', 'Keep the post up and public for at least 14 days after you claim.'],
-  ['screen', 'Stampfix on screen', 'Stampfix is on screen for at least 10 seconds, and in use for at least 5 of them: a scan, a stamp, a card landing in Wallet, a Business page.'],
+  ['screen', 'Stampfix on screen', 'Stampfix is on screen for at least 10 seconds, and in use for at least 5 of them: the scan, the Business page, an order, a review.'],
   ['real', 'Real views only', 'At least 1 like for every 20 views. Bought, botted or swapped views and likes rule a video out.'],
   ['tag', 'Tag us', 'Tag @stampfix.app on Instagram or send us a collab invite. On TikTok or YouTube, name Stampfix in the caption.'],
   ['link', 'Point people to us', 'Put stampfix.app in your caption, description or bio while the post is live.'],
 ] as const;
 
+/** The video we want: a guest at a table, and the whole Business page behind one QR code. */
 const IDEAS = [
-  ['s1', 'Start with the problem', 'A wallet stuffed with paper punch cards. A regular who lost theirs again.'],
-  ['s2', 'Show the QR code', 'The code on the counter, and a customer scanning it with their camera.'],
-  ['s3', 'The card lands in Wallet', 'No app, no sign-up form. Show it next to their boarding passes.'],
-  ['s4', 'Give a stamp', 'The owner scans the card from their own phone. +1 stamp.'],
-  ['s5', 'The reward', 'Card full, free coffee. Show the moment.'],
-  ['s6', 'Tell them where', 'End with stampfix.app, free for the first 50 customers.'],
+  ['s1', 'One QR code on the table', 'Start where the guest sits. One scan, and the whole business opens on their phone. No app.'],
+  ['s2', 'See the food first', 'Swipe through the stories and photos of the dishes before choosing. Show how good it looks.'],
+  ['s3', 'Order from the table', 'Pick from the menu, add to the order, send it. No waving for the waiter.'],
+  ['s4', 'Wi-Fi in one tap', 'Connected without asking for the password.'],
+  ['s5', 'Leave a Google review', 'From the same page, in a few taps, while the meal is still fresh.'],
+  ['s6', 'One code, the whole business', 'End on the owner’s side: a digital Business page with one QR code, set up in minutes at stampfix.app.'],
 ] as const;
 
 const FORMATS = [
-  ['f1', 'Shop owner POV'], ['f2', 'Day in a café'], ['f3', 'Paper card vs Stampfix'], ['f4', 'Set it up in 5 minutes'],
-  ['f5', 'Customer reacts'], ['f6', 'Skit'], ['f7', 'Tools for small businesses'], ['f8', 'Tutorial'],
+  ['f1', 'Guest at the table POV'], ['f2', 'Owner shows their page'], ['f3', 'Paper menu vs Stampfix page'], ['f4', 'Set it up in 5 minutes'],
+  ['f5', 'Date night, no waiter needed'], ['f6', 'Skit'], ['f7', 'Tools for small businesses'], ['f8', 'Tutorial'],
 ] as const;
 
 const FAQ = [
   ['who', 'Who can join?', 'Anyone 18 or older with a public Instagram, TikTok or YouTube account. There is no application and no follower minimum. Shop owners, baristas, students and small business creators are all welcome.'],
   ['where', 'Which platforms count?', 'Public Instagram Reels, TikTok videos and YouTube Shorts.'],
   ['many', 'Can I send more than one video?', 'Yes, as many as you like. Each video is checked and paid on its own, once, at the highest tier it reaches.'],
-  ['shop', 'Do I need to run a shop?', 'No. You can film in your own shop, a friend’s café, or show Stampfix on your phone and laptop. Setting up a free Stampfix account to film it takes a few minutes.'],
+  ['shop', 'Do I need to run a shop?', 'No. Film at a café or restaurant that uses Stampfix, in your own shop, or show a Business page on your phone. Setting up a free Stampfix account to film it takes a few minutes.'],
   ['pay', 'How and when am I paid?', 'In euros, by PayPal or bank transfer, usually within 5 working days after we have checked your video.'],
   ['when', 'When should I claim?', 'Whenever your video has reached a tier. Claim once per video, so waiting until the views settle gets you the most.'],
   ['fine', 'The small print', 'Rewards depend on us checking the video against the rules on this page. We may change or end the program at any time; videos claimed before that are still paid. This program is run by Stampfix and is not sponsored by or connected to Instagram, TikTok or YouTube.'],
@@ -78,7 +79,7 @@ export function CreatorRewardsPage() {
             <span className="eyebrow">{k('eyebrow', 'Creator rewards')}</span>
             <h1 className="display h1">{k('h1a', 'Film Stampfix.')}<br /><span className="c-cream">{k('h1b', 'Your views set the pay.')}</span></h1>
             <p className="lead mt" style={{ maxWidth: 600 }}>
-              {k('sub', 'Post a Reel, TikTok or Short that shows Stampfix in action. The more people watch it, the more you earn, up to {{max}} a video. No application, no follower minimum.', { max: eur(TIERS[TIERS.length - 1].reward) })}
+              {k('sub', 'Post a Reel, TikTok or Short that shows how easy one Stampfix QR code makes it to order, review and connect at a local business. The more people watch it, the more you earn, up to {{max}} a video. No application, no follower minimum.', { max: eur(TIERS[TIERS.length - 1].reward) })}
             </p>
             <div className="btns mt">
               <a className="btn b-ink" href="#rules">{k('ctaRules', 'See the rules')}</a>
@@ -122,7 +123,7 @@ export function CreatorRewardsPage() {
       <section className="band plum pad">
         <div className="wrap">
           <h2 className="display h2 c-butter">{k('ideasH2', 'A video that works')}</h2>
-          <p className="lead mt-s" style={{ maxWidth: 760, opacity: 0.9 }}>{k('ideasSub', 'Short, real and in a real shop. One idea you can copy, in six beats:')}</p>
+          <p className="lead mt-s" style={{ maxWidth: 760, opacity: 0.9 }}>{k('ideasSub', 'Show how easy it is for a business to have a digital Business page behind one QR code. Short, real, in a real place. The story we want, in six beats:')}</p>
           <div className="grid3 mt-l">
             {IDEAS.map(([key, h, p], i) => (
               <div key={key} className="card cr-idea">
@@ -132,6 +133,9 @@ export function CreatorRewardsPage() {
               </div>
             ))}
           </div>
+          <p className="mt" style={{ opacity: 0.9, fontWeight: 500, maxWidth: 820 }}>
+            {k('more', 'Show any other part of the page too: the loyalty card in Apple or Google Wallet, prices and services, links and socials, private feedback, or the game guests play while they wait.')}
+          </p>
           <p className="h4 mt-l c-butter">{k('formatsH', 'Other formats that count')}</p>
           <div className="chips mt" style={{ justifyContent: 'flex-start' }}>
             {FORMATS.map(([key, en]) => <span key={key}>{k(`formats.${key}`, en)}</span>)}
