@@ -37,6 +37,47 @@ export function proMonthly(country: MerchantCountry): {
   return { amount: 29.99, symbol: 'CA$', vat: false };
 }
 
+export type BillingInterval = 'month' | 'year';
+
+/**
+ * Yearly Pro prices. Must match the yearly Stripe prices set in
+ * STRIPE_PRICE_ID_CAD_YEARLY / STRIPE_PRICE_ID_EUR_YEARLY
+ * (supabase/functions/create-checkout-session). The "Save X%" badge is
+ * worked out from these against 12 monthly payments.
+ */
+/**
+ * Turn on once the yearly Stripe prices exist and their IDs are set as
+ * Supabase secrets. While false, the Monthly/Yearly switch is hidden and
+ * everyone sees and buys the monthly plan.
+ */
+export const YEARLY_ENABLED = false;
+
+const YEARLY_CAD = 239.99;
+const YEARLY_EUR = 159.99;
+
+/** Yearly Pro price, its monthly equivalent and the saving vs paying monthly. */
+export function proYearly(country: MerchantCountry): {
+  amount: string;     // e.g. 'CA$239.99'
+  perMonth: string;   // monthly equivalent, e.g. 'CA$20.00'
+  savePct: number;    // e.g. 33
+  note: string;       // billing sentence shown under the price
+} {
+  const de = country === 'DE';
+  const yearly = de ? YEARLY_EUR : YEARLY_CAD;
+  const monthly = de ? 19.99 : 29.99;
+  const symbol = de ? '€' : 'CA$';
+  return {
+    amount: `${symbol}${yearly.toFixed(2)}`,
+    perMonth: `${symbol}${(yearly / 12).toFixed(2)}`,
+    savePct: Math.floor((1 - yearly / (monthly * 12)) * 100),
+    note: de
+      ? 'Billed once a year in euros, incl. USt.'
+      : country === 'CA'
+        ? 'Billed once a year in Canadian dollars.'
+        : 'Billed once a year in Canadian dollars — your bank converts to your local currency.',
+  };
+}
+
 /** Canonical Pro feature list — used in Pricing, Account & Billing, and the upgrade modal. */
 export const PRO_FEATURES: string[] = [
   'Unlimited customer cards — Apple & Google Wallet',

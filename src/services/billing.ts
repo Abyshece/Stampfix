@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import type { BillingInterval } from '../lib/pricing';
 
 /**
  * Starts an embedded Stripe Checkout session and returns the client
@@ -8,10 +9,10 @@ import { supabase } from '../lib/supabase';
  * UI — silent failures here are worse than a noisy one (the merchant
  * thinks they're paying but nothing happens).
  */
-export async function createCheckoutSession(): Promise<string> {
+export async function createCheckoutSession(interval: BillingInterval = 'month'): Promise<string> {
   const { data, error } = await supabase.functions.invoke<{ clientSecret: string }>(
     'create-checkout-session',
-    { body: {} },
+    { body: { interval } },
   );
   if (error) {
     // Try to extract the server's error message from the response body
