@@ -40,9 +40,9 @@ const cleanName = (s: string) => s.replace(/["<>\r\n]/g, '').trim().slice(0, 60)
 type Sent = { ok: true; id: string } | { ok: false; error: string; retry: boolean };
 
 async function sendViaResend(p: {
-  to: string; subject: string; text: string; fromName: string; messageId?: string; unsubToken?: string; footer?: string | null;
+  to: string; subject: string; text: string; fromName: string; messageId?: string; unsubToken?: string; footer?: string | null; clickCode?: string | null;
 }): Promise<Sent> {
-  const email = outreachEmail(p.text, p.subject, p.footer);
+  const email = outreachEmail(p.text, p.subject, p.footer, p.clickCode);
   if (!RESEND_API_KEY) return { ok: false, error: 'RESEND_API_KEY not set', retry: false };
   const headers: Record<string, string> = {};
   if (p.unsubToken) {
@@ -124,9 +124,12 @@ Deno.serve(async (req) => {
     if (error) throw new Error(error.message);
     const c = claim as { status: string; id?: string; to?: string; subject?: string; body?: string; from_name?: string; unsub_token?: string };
     if (c.status !== 'send' || !c.id) return json({ status: c.status });
+    // The email's click code for its demo pill links (none before the clicks SQL is run).
+    const { data: cc } = await db.from('outreach_messages').select('click_code').eq('id', c.id).maybeSingle();
+    const clickCode = (cc as { click_code?: string } | null)?.click_code ?? null;
 
     const sent = await sendViaResend({
-      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token, footer,
+      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token, footer, clickCode,
     });
     if (sent.ok) {
       await db.rpc('outreach_mark_sent', { p_id: c.id, p_resend_id: sent.id });

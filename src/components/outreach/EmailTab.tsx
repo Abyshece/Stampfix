@@ -3,9 +3,10 @@ import { Loader2, Send, Eye, Pencil, X, AlertTriangle, ChevronDown, Play } from 
 import { useToast } from '../ToastProvider';
 import { Switch, btnDark, btnLight } from '../addonsUi';
 import {
-  listLeads, queueEmails, cancelQueued, updateLead, saveOutreachSettings, sendNextNow, sendGapMinutes,
-  type Lead, type LeadView, type OutreachState,
+  listLeads, listPillClicks, queueEmails, cancelQueued, updateLead, saveOutreachSettings, sendNextNow, sendGapMinutes,
+  type Lead, type LeadView, type OutreachState, type PillClick,
 } from '../../lib/outreach';
+import { DEMO_PILLS } from '../../../supabase/functions/outreach-send/render';
 import { ShopCell, Pill, EMAIL_STATUS, BlockPill, LeadEditDialog, PreviewDialog, FilterChips, errorText } from './common';
 
 type View = Extract<LeadView, 'email_ready' | 'email_queued' | 'email_sent' | 'email_followup' | 'email_replied' | 'email_stopped'>;
@@ -25,6 +26,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
   const s = state.settings;
   const [view, setView] = useState<View>('email_ready');
   const [leads, setLeads] = useState<Lead[] | null>(null);
+  const [clicks, setClicks] = useState<Record<string, PillClick[]>>({});
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Lead | null>(null);
@@ -34,6 +36,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
   const load = useCallback(() => {
     setLeads(null);
     listLeads(view, '', 500).then((l) => { setLeads(l); setPicked(new Set()); }).catch((e) => { toast.error(errorText(e)); setLeads([]); });
+    void listPillClicks().then(setClicks);
   }, [view, toast]);
   useEffect(load, [load]);
   const after = () => { load(); onChanged(); };
@@ -189,6 +192,22 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
                   </div>
                 )}
                 {l.email_sent_at && <div className="text-[11px] text-gray-400 mt-1">Emailed {new Date(l.email_sent_at).toLocaleDateString()}</div>}
+                {(clicks[l.id]?.length ?? 0) > 0 && (
+                  <div className="flex items-center gap-1 flex-wrap mt-1.5" data-pill-clicks>
+                    <span className="text-[11px] text-gray-500">Opened:</span>
+                    {clicks[l.id].map((c) => {
+                      const p = DEMO_PILLS.find((x) => x.slug === c.page);
+                      const when = new Date(c.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                      return (
+                        <span key={c.page} title={c.unsure ? `${when}. Opened right after sending, likely a mail filter checking the link.` : when}
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.unsure ? 'opacity-50 border border-dashed border-gray-400' : ''}`}
+                          style={{ background: p?.bg ?? '#E5E7EB', color: p?.ink ?? '#37352F' }}>
+                          {p ? `${p.emoji} ${p.label}` : c.page}{c.unsure ? ' (unsure)' : ''}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
                 {l.last_error && view === 'email_ready' && <div className="text-xs text-red-600 mt-1 break-words">Last try failed: {l.last_error}</div>}
                 <div className="flex items-center gap-2 flex-wrap mt-2">
                   {(view === 'email_ready' || view === 'email_followup') && (
