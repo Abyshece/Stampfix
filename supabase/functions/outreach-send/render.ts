@@ -2,7 +2,8 @@
 // sends what this builds and the admin panel's preview shows the same.
 //
 // Outreach emails are plain text. A template with {demo_pills} also gets an
-// HTML part, where {demo_pills} becomes a row of colourful links to the
+// HTML part, where {demo_pills} becomes a row of off-white pill links (the
+// emoji brings the colour) to the
 // sample demo page of each kind of shop (stampfix.app/demo/<kind>). In the
 // text part it becomes a list of those links. With a click code, the links
 // carry it (?r=<code>) so the page can report which shop opened it
@@ -43,7 +44,7 @@ const INK = '#37352F';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const pillsHtml = (ref?: string | null) => DEMO_PILLS.map((p) =>
-  `<a href="${esc(demoPillUrl(p.slug, ref))}" style="display:inline-block;background:${p.bg};color:${p.ink};text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:8px 14px;border-radius:999px;margin:0 6px 8px 0;white-space:nowrap">${p.emoji}&nbsp;${esc(p.label)}</a>`,
+  `<a href="${esc(demoPillUrl(p.slug, ref))}" style="display:inline-block;background:#F7F6F3;color:#37352F;border:1px solid #E3E2DE;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:7px 14px;border-radius:999px;margin:0 6px 8px 0;white-space:nowrap">${p.emoji}&nbsp;${esc(p.label)}</a>`,
 ).join('');
 
 const pillsText = (ref?: string | null) => DEMO_PILLS.map((p) => `- ${p.label}: ${demoPillUrl(p.slug, ref)}`).join('\n');
