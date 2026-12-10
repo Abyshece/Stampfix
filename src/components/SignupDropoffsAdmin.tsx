@@ -43,7 +43,7 @@ export function SignupDropoffsAdmin() {
     setRows(null);
     adminListSignupAttempts(days)
       .then((r) => { setRows(r); setErr(null); })
-      .catch((e) => { setRows([]); setErr(e instanceof Error ? e.message : String(e)); });
+      .catch((e) => { setRows([]); setErr((e as { message?: string })?.message || String(e)); });
   }, [days]);
   useEffect(load, [load]);
 
