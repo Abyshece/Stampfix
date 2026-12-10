@@ -38,13 +38,14 @@ export interface FinanceSettings {
   churn_pct: number;      // % of paying customers who cancel each month
   new_per_month: number;  // new paying customers per month in the plan
   promo_share_pct: number; // % of new customers who join on the promo code
+  revenue_to_date: number; // CAD received from shops so far (Stripe balance + payouts)
 }
 
 export const DEFAULT_SETTINGS: FinanceSettings = {
   usd_cad: 1.4288, eur_cad: 1.5536, fx_date: '2026-12-09',
   price: 29.99, promo_price: 4.99, promo_months: 3,
   stripe_pct: 2.9, stripe_fixed: 0.3,
-  var_cost: 0.5, churn_pct: 4, new_per_month: 3, promo_share_pct: 100,
+  var_cost: 0.5, churn_pct: 4, new_per_month: 3, promo_share_pct: 100, revenue_to_date: 0,
 };
 
 export interface FinanceData {
