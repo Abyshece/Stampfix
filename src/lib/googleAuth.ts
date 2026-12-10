@@ -32,7 +32,7 @@ export function clearGoogleIntent(): void {
 
 /** Leaves for Google's sign-in page; Google sends the person back to `returnPath`. */
 export async function startGoogleSignIn(intent: GoogleIntent, returnPath: string): Promise<void> {
-  try { localStorage.setItem(KEY, JSON.stringify({ ...intent, at: Date.now() })); } catch { /* ignore */ }
+  saveIntent(intent);
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
@@ -41,6 +41,46 @@ export async function startGoogleSignIn(intent: GoogleIntent, returnPath: string
     },
   });
   if (error) { clearGoogleIntent(); throw error; }
+}
+
+function saveIntent(intent: GoogleIntent): void {
+  try { localStorage.setItem(KEY, JSON.stringify({ ...intent, at: Date.now() })); } catch { /* ignore */ }
+}
+
+/** The OAuth client id for Google's own button (VITE_GOOGLE_CLIENT_ID, public). */
+export function googleClientId(): string | null {
+  const id = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim();
+  return id ? id : null;
+}
+
+/** Signs in on the page with the ID token from Google's button. */
+export async function signInWithGoogleCredential(intent: GoogleIntent, idToken: string, nonce: string): Promise<void> {
+  saveIntent(intent);
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken, nonce });
+  if (error) { clearGoogleIntent(); throw error; }
+}
+
+// Google Identity Services. Loaded only where a Google button is shown.
+interface GoogleIdentity {
+  initialize: (config: Record<string, unknown>) => void;
+  renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void;
+}
+let gisPromise: Promise<GoogleIdentity> | null = null;
+export function loadGoogleIdentity(): Promise<GoogleIdentity> {
+  const ready = () => (window as unknown as { google?: { accounts?: { id?: GoogleIdentity } } }).google?.accounts?.id;
+  if (!gisPromise) {
+    gisPromise = new Promise<GoogleIdentity>((resolve, reject) => {
+      if (ready()) { resolve(ready()!); return; }
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      const timer = setTimeout(() => reject(new Error('timeout')), 8000);
+      s.onload = () => { clearTimeout(timer); const g = ready(); if (g) resolve(g); else reject(new Error('no gis')); };
+      s.onerror = () => { clearTimeout(timer); reject(new Error('load failed')); };
+      document.head.appendChild(s);
+    }).catch((e) => { gisPromise = null; throw e; });
+  }
+  return gisPromise;
 }
 
 /** Signed in with a Google account (directly, or linked to an email account). */
