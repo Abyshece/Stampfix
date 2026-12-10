@@ -312,6 +312,7 @@ const de = {
     r3k: 'Zurückkehren', r3v: 'Nächste Woche geht sie vorbei. Ihr Handy vibriert: Sie hat eine Stempelkarte bei Ihnen. Sie kommt herein, doppelklickt, um die Karte aufzurufen, bekommt Stempel zwei und geht lächelnd.',
   },
   footer: {
+    compare: 'Vergleich', vsPaper: 'vs. Papier-Stempelkarten', vsLoopy: 'vs. Loopy Loyalty', vsBoomerangme: 'vs. Boomerangme',
     everyBusiness: 'Marketing und Treue für jede Art von Geschäft',
     tagline: 'Die All-in-one-Plattform für Marketing und Kundenbindung für lokale Geschäfte. Machen Sie aus Erstkunden Stammkunden.',
     product: 'Produkt', support: 'Support', company: 'Unternehmen', legal: 'Rechtliches',
