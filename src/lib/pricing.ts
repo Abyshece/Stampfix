@@ -45,6 +45,13 @@ export type BillingInterval = 'month' | 'year';
  * (supabase/functions/create-checkout-session). The "Save X%" badge is
  * worked out from these against 12 monthly payments.
  */
+/**
+ * Turn on once the yearly Stripe prices exist and their IDs are set as
+ * Supabase secrets. While false, the Monthly/Yearly switch is hidden and
+ * everyone sees and buys the monthly plan.
+ */
+export const YEARLY_ENABLED = false;
+
 const YEARLY_CAD = 239.99;
 const YEARLY_EUR = 159.99;
 

@@ -1,4 +1,4 @@
-import { PRO_FEATURES, proYearly, type BillingInterval } from '../lib/pricing';
+import { PRO_FEATURES, proYearly, YEARLY_ENABLED, type BillingInterval } from '../lib/pricing';
 import { BillingToggle } from './BillingToggle';
 import { useEffect, useState } from 'react';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
@@ -47,7 +47,7 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [interval, setBillingInterval] = useState<BillingInterval>('year');
+  const [interval, setBillingInterval] = useState<BillingInterval>(YEARLY_ENABLED ? 'year' : 'month');
 
   // Price shown in the currency the merchant is actually billed (see
   // create-checkout-session): CA → CAD, DE → EUR (incl. USt.).
@@ -146,9 +146,11 @@ function PricingView({
 
       <div className="px-8 -mt-6">
         <div className="bg-white border notion-border rounded-xl p-5 shadow-md text-center">
-          <div className="mb-4">
-            <BillingToggle value={interval} onChange={onInterval} savePct={yearly.savePct} />
-          </div>
+          {YEARLY_ENABLED && (
+            <div className="mb-4">
+              <BillingToggle value={interval} onChange={onInterval} savePct={yearly.savePct} />
+            </div>
+          )}
           <div className="flex items-baseline justify-center gap-1">
             <span className="text-4xl font-bold">{isYear ? yearly.amount : monthlyPrice}</span>
             <span className="text-gray-500 text-sm">{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</span>

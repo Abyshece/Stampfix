@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { proMonthly, proYearly, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
+import { proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
 import { BillingToggle } from '../BillingToggle';
 import { PlanCompare } from './PlanCompare';
 
@@ -72,7 +72,7 @@ export const BENEFITS = [
 
 export function PricingPage() {
   const [country, setCountry] = useState<MerchantCountry>('CA');
-  const [interval, setBillingInterval] = useState<BillingInterval>('year');
+  const [interval, setBillingInterval] = useState<BillingInterval>(YEARLY_ENABLED ? 'year' : 'month');
   const { amount, symbol } = proMonthly(country);
   const yearly = proYearly(country);
   const isYear = interval === 'year';
@@ -92,7 +92,7 @@ export function PricingPage() {
       {/* Plans */}
       <section className="max-w-4xl mx-auto px-6 pb-6">
         <div className="flex flex-wrap justify-center gap-3 mb-8">
-          <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />
+          {YEARLY_ENABLED && <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />}
           <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm">
             {(['CA', 'DE'] as const).map((c) => (
               <button
