@@ -2,6 +2,7 @@ import type { LookId } from '../pageLooks/looks';
 import { DEMO_PILLS } from '../../supabase/functions/outreach-send/render';
 import { DEMO_CATEGORIES, categoryFill, libraryStories } from './demoCategories';
 import { demoLibraryUrl, parseMenuText, type DemoData, type PublicDemo } from './demoPages';
+import { supabase } from './supabase';
 
 // Sample demo pages, one per kind of shop: stampfix.app/demo/<kind>. Built
 // from code (the category's text, menu and stock videos), so they never
@@ -26,6 +27,11 @@ const SAMPLES: Record<string, { category: string; look: LookId; name: Record<Lan
 
 export const CATEGORY_DEMO_PATH = /^\/demo\/([a-z-]+)\/?$/;
 export const categoryDemoSlugs = DEMO_PILLS.map((p) => p.slug);
+
+/** Reports that the shop an outreach email went to opened this page (?r= is the email's click code). */
+export async function trackDemoClick(ref: string, slug: string): Promise<void> {
+  await supabase.rpc('track_demo_click', { p_ref: ref, p_page: slug });
+}
 
 /** The sample page for a kind of shop, in English (Canadian dollars) or German (euros); null for an unknown kind. */
 export function categoryDemo(slug: string, lang: Lang): PublicDemo | null {

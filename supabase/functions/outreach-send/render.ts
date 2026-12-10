@@ -4,7 +4,9 @@
 // Outreach emails are plain text. A template with {demo_pills} also gets an
 // HTML part, where {demo_pills} becomes a row of colourful links to the
 // sample demo page of each kind of shop (stampfix.app/demo/<kind>). In the
-// text part it becomes a list of those links.
+// text part it becomes a list of those links. With a click code, the links
+// carry it (?r=<code>) so the page can report which shop opened it
+// (migration 20261221000000_outreach_pill_clicks.sql).
 
 export interface DemoPill { slug: string; label: string; emoji: string; bg: string; ink: string }
 
@@ -22,7 +24,7 @@ export const DEMO_PILLS: DemoPill[] = [
   { slug: 'dog-groomer', label: 'Dog groomer', emoji: '🐶', bg: '#06B6D4', ink: '#062E36' },
 ];
 
-export const demoPillUrl = (slug: string) => `https://stampfix.app/demo/${slug}`;
+export const demoPillUrl = (slug: string, ref?: string | null) => `https://stampfix.app/demo/${slug}${ref ? `?r=${encodeURIComponent(ref)}` : ''}`;
 
 export const PILLS_FIELD = '{demo_pills}';
 
@@ -30,35 +32,36 @@ const FONT = '-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans
 const INK = '#37352F';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const pillsHtml = () => DEMO_PILLS.map((p) =>
-  `<a href="${demoPillUrl(p.slug)}" style="display:inline-block;background:${p.bg};color:${p.ink};text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:8px 14px;border-radius:999px;margin:0 6px 8px 0;white-space:nowrap">${p.emoji}&nbsp;${esc(p.label)}</a>`,
+const pillsHtml = (ref?: string | null) => DEMO_PILLS.map((p) =>
+  `<a href="${esc(demoPillUrl(p.slug, ref))}" style="display:inline-block;background:${p.bg};color:${p.ink};text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:8px 14px;border-radius:999px;margin:0 6px 8px 0;white-space:nowrap">${p.emoji}&nbsp;${esc(p.label)}</a>`,
 ).join('');
 
-const pillsText = () => DEMO_PILLS.map((p) => `- ${p.label}: ${demoPillUrl(p.slug)}`).join('\n');
+const pillsText = (ref?: string | null) => DEMO_PILLS.map((p) => `- ${p.label}: ${demoPillUrl(p.slug, ref)}`).join('\n');
 
 /** Escapes a line and turns https links and stampfix.app addresses into links. */
 const lineHtml = (s: string) => esc(s).replace(/\bhttps:\/\/[^\s<>"]+[^\s<>".,;:!?)]|\bstampfix\.app(?:\/[^\s<>"]*[^\s<>".,;:!?)])?/g, (m) =>
   `<a href="${m.startsWith('https://') ? m : `https://${m}`}" style="color:${INK};text-decoration:underline">${m}</a>`);
 
-const paragraphs = (text: string, style: string) => text.trim().split(/\n{2,}/).map((block) => {
-  if (block.trim() === PILLS_FIELD) return `<div style="margin:0 0 10px">${pillsHtml()}</div>`;
-  return `<p style="${style}">${block.split('\n').map(lineHtml).join('<br>').replace(esc(PILLS_FIELD), pillsHtml())}</p>`;
+const paragraphs = (text: string, style: string, ref?: string | null) => text.trim().split(/\n{2,}/).map((block) => {
+  if (block.trim() === PILLS_FIELD) return `<div style="margin:0 0 10px">${pillsHtml(ref)}</div>`;
+  return `<p style="${style}">${block.split('\n').map(lineHtml).join('<br>').replace(esc(PILLS_FIELD), pillsHtml(ref))}</p>`;
 }).join('');
 
 /**
  * The email for a rendered body (template filled in, footer appended).
  * html is null for a body without {demo_pills}: it goes out as plain text, as before.
  * When the footer is given and ends the body, it is set small and grey in the HTML.
+ * ref: the email's click code for the pill links (none in tests and previews).
  */
-export function outreachEmail(body: string, subject: string, footer?: string | null): { text: string; html: string | null } {
-  const text = body.replace(/\{demo_pills\}/g, pillsText);
+export function outreachEmail(body: string, subject: string, footer?: string | null, ref?: string | null): { text: string; html: string | null } {
+  const text = body.replace(/\{demo_pills\}/g, () => pillsText(ref));
   if (!body.includes(PILLS_FIELD)) return { text, html: null };
   const foot = footer?.trim() && body.trimEnd().endsWith(footer.trim()) ? footer.trim() : '';
   const main = foot ? body.trimEnd().slice(0, -foot.length) : body;
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
     + `<title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:#FFFFFF">`
     + `<div style="max-width:560px;margin:0 auto;padding:24px 20px;font-family:${FONT};font-size:15px;line-height:1.55;color:${INK}">`
-    + paragraphs(main, 'margin:0 0 14px')
+    + paragraphs(main, 'margin:0 0 14px', ref)
     + (foot ? `<div style="margin-top:28px;padding-top:14px;border-top:1px solid #E9E9E7;font-size:12px;line-height:1.5;color:#787774">${paragraphs(foot, 'margin:0 0 6px')}</div>` : '')
     + '</div></body></html>';
   return { text, html };

@@ -162,6 +162,11 @@ async function call<T>(fn: string, body: Record<string, unknown>): Promise<T> {
 }
 
 export const getOutreachState = () => rpc<OutreachState>('admin_outreach_state');
+
+/** A sample demo page a shop opened from its email's pills; unsure: only right after sending (likely a mail filter). */
+export interface PillClick { page: string; at: string; unsure: boolean }
+/** Per lead id; empty before the clicks SQL is run. */
+export const listPillClicks = () => rpc<Record<string, PillClick[]>>('admin_outreach_clicks').catch(() => ({} as Record<string, PillClick[]>));
 export const listLeads = (view: LeadView, search = '', limit = 300) =>
   rpc<Lead[]>('admin_outreach_leads', { p_view: view, p_search: search || null, p_limit: limit });
 export const previewEmail = (id: string, kind: 'first' | 'followup' = 'first') =>

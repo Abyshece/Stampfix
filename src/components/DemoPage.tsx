@@ -4,7 +4,7 @@ import { Check, Gift, Loader2, Stamp, Store, Wallet } from 'lucide-react';
 import {
   DEMO_PATH, getDemoPage, trackDemoView, normalizeDemo, demoToPage, demoToMenu, type PublicDemo, type DemoData,
 } from '../lib/demoPages';
-import { CATEGORY_DEMO_PATH, categoryDemo } from '../lib/categoryDemos';
+import { CATEGORY_DEMO_PATH, categoryDemo, trackDemoClick } from '../lib/categoryDemos';
 import { menuMoney, type PublicMenu } from '../lib/ordering';
 import { BusinessPageView, pageTheme, pageAccent } from './BusinessPage';
 import { Shell, MenuView } from './OrderPage';
@@ -51,6 +51,18 @@ export function DemoPage() {
     setDemo(d);
     setState(d ? 'ready' : 'missing');
   }, [sample, sampleLang]);
+
+  // Opened from an outreach email's pill: tell the team which shop looked (once per visit).
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('r');
+    if (!sample || !ref || !/^[0-9a-f]{10}$/.test(ref)) return;
+    const key = `sf_demo_click_${ref}_${sample}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch { /* counted once per page load then */ }
+    void trackDemoClick(ref, sample).catch(() => { /* not counted */ });
+  }, [sample]);
 
   useEffect(() => {
     if (sample) return;
