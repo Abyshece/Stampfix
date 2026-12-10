@@ -4,6 +4,8 @@ import { useToast } from '../ToastProvider';
 import { Switch, inputCls, btnDark } from '../addonsUi';
 import { saveOutreachSettings, sendGapMinutes, type OutreachSettings } from '../../lib/outreach';
 import { errorText } from './common';
+import { EmailFormatBar } from './EmailFormatBar';
+import { outreachEmail } from '../../../supabase/functions/outreach-send/render';
 
 /** Limits, sending hours and the wording of emails and Instagram messages. */
 export function SettingsTab({ settings, readOnly, onSaved }: { settings: OutreachSettings; readOnly: boolean; onSaved: () => void }) {
@@ -30,6 +32,25 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
   const area = (k: 'body_tpl' | 'followup_tpl' | 'ig_tpl' | 'footer', rows: number) => (
     <textarea id={`os-${k}`} rows={rows} value={f[k]} disabled={readOnly} onChange={(e) => set(k, e.target.value)} className={`${inputCls} resize-y font-mono text-xs leading-relaxed`} />
   );
+  /** An email template with formatting buttons above it and, when it has formatting, how it looks below it. */
+  const emailArea = (k: 'body_tpl' | 'followup_tpl', subject: string, rows: number) => {
+    const sample = (t: string) => t.replace(/\{business\}/g, 'Maple Grounds Coffee').replace(/\{first_line\}/g, f.default_first_line.replace(/\{business\}/g, 'Maple Grounds Coffee').replace(/\{category\}/g, 'cafés').replace(/\{city\}/g, 'Surrey'))
+      .replace(/\{city\}/g, 'Surrey').replace(/\{category\}/g, 'cafés').replace(/\{demo_link\}/g, 'https://stampfix.app/4821');
+    const html = outreachEmail(`${sample(f[k])}\n\n${f.footer}`, sample(subject), f.footer).html;
+    return (
+      <>
+        {!readOnly && <EmailFormatBar targetId={`os-${k}`} />}
+        <textarea id={`os-${k}`} rows={rows} value={f[k]} disabled={readOnly} onChange={(e) => set(k, e.target.value)}
+          className={`${inputCls} resize-y font-mono text-xs leading-relaxed ${readOnly ? '' : 'rounded-t-none'}`} />
+        {html && (
+          <details className="mt-2" open>
+            <summary className="text-xs font-medium text-gray-500 cursor-pointer">How it looks (sample shop)</summary>
+            <iframe title="Email preview" sandbox="" srcDoc={html} className="mt-2 w-full h-[420px] rounded-lg border notion-border bg-white" data-template-preview={k} />
+          </details>
+        )}
+      </>
+    );
+  };
 
   return (
     <div className="space-y-5 max-w-3xl">
@@ -67,7 +88,7 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
 
       <section className="rounded-xl border notion-border bg-white p-4 sm:p-5 space-y-4">
         <h3 className="font-semibold text-[#37352F]">Email</h3>
-        <p className="text-xs text-gray-500">Fields: <code>{'{business}'}</code> <code>{'{first_line}'}</code> <code>{'{city}'}</code> <code>{'{category}'}</code> <code>{'{demo_link}'}</code> <code>{'{demo_pills}'}</code>. <code>{'{demo_link}'}</code> is the shop's page from Demo pages; shops without one are skipped. <code>{'{demo_pills}'}</code> (on a line of its own) becomes colourful links to the sample page of each kind of shop (stampfix.app/demo/cafe and so on); that email also gets an HTML version, where a line like <code>[Set up my page](https://stampfix.app/?signup=1)</code> on its own becomes a button. Otherwise plain text works best: short, one link, no images.</p>
+        <p className="text-xs text-gray-500">Fields: <code>{'{business}'}</code> <code>{'{first_line}'}</code> <code>{'{city}'}</code> <code>{'{category}'}</code> <code>{'{demo_link}'}</code> <code>{'{demo_pills}'}</code>. <code>{'{demo_link}'}</code> is the shop's page from Demo pages; shops without one are skipped. <code>{'{demo_pills}'}</code> (on a line of its own) becomes colourful links to the sample page of each kind of shop (stampfix.app/demo/cafe and so on); that email also gets an HTML version, where a line like <code>[Set up my page](https://stampfix.app/?signup=1)</code> on its own becomes a button. The buttons above each email add bold, italic, underline, links, headings, lists and buttons; any of them also gives the email an HTML version. Otherwise plain text works best: short, one link, no images.</p>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className={label} htmlFor="os-from">Sender name</label>
@@ -84,12 +105,12 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
           <label className={label} htmlFor="os-subj">Subject</label>
           <input id="os-subj" value={f.subject_tpl} maxLength={150} disabled={readOnly} onChange={(e) => set('subject_tpl', e.target.value)} className={inputCls} />
         </div>
-        <div><label className={label} htmlFor="os-body_tpl">First email</label>{area('body_tpl', 14)}</div>
+        <div><label className={label} htmlFor="os-body_tpl">First email</label>{emailArea('body_tpl', f.subject_tpl, 14)}</div>
         <div>
           <label className={label} htmlFor="os-fsubj">Follow-up subject</label>
           <input id="os-fsubj" value={f.followup_subject_tpl} maxLength={150} disabled={readOnly} onChange={(e) => set('followup_subject_tpl', e.target.value)} className={inputCls} />
         </div>
-        <div><label className={label} htmlFor="os-followup_tpl">Follow-up email</label>{area('followup_tpl', 7)}</div>
+        <div><label className={label} htmlFor="os-followup_tpl">Follow-up email</label>{emailArea('followup_tpl', f.followup_subject_tpl, 7)}</div>
         <div>
           <label className={label} htmlFor="os-footer">Footer under every email</label>
           {area('footer', 3)}
