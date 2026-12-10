@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import {
-  ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Pencil, Play, Plus, QrCode, RefreshCw, Search, Trash2, X,
+  ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Mail, Pencil, Play, Plus, QrCode, RefreshCw, Search, Trash2, X,
 } from 'lucide-react';
 import { useToast } from './ToastProvider';
 import { ActionMenu, ConfirmDialog, Dialog, Switch, btnDark, btnLight, iconBtn, inputCls } from './addonsUi';
@@ -12,6 +12,8 @@ import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
 import { DEMO_CATEGORIES, EMPTY_FILL, LIBRARY_PREFIX, categoryFill, libraryLabel, libraryStories, type DemoFill } from '../lib/demoCategories';
 import { sameCity, sameName, sameSite, type InstaShop, type MapsShop, type ShopSite } from '../lib/demoImport';
 import { DemoImport } from './DemoImport';
+import { DemoEmailDialog } from './DemoEmailDialog';
+import { demoEmailLog, type DemoEmailLogLine } from '../lib/demoEmail';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
 import { LookPicker } from '../pageLooks/LookPicker';
@@ -67,6 +69,9 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<DemoPageRow | 'new' | null>(null);
   const [qrFor, setQrFor] = useState<DemoPageRow | null>(null);
+  const [emailFor, setEmailFor] = useState<DemoPageRow | null>(null);
+  /** When each demo was last emailed (empty until the demo email SQL is run). */
+  const [emailed, setEmailed] = useState<Record<string, DemoEmailLogLine>>({});
   const [deleting, setDeleting] = useState<DemoPageRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
@@ -74,6 +79,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   const load = () => {
     setLoadError(null);
     listDemoPages().then(setRows).catch((e) => setLoadError(errText(e)));
+    void demoEmailLog().then(setEmailed);
   };
   useEffect(load, []);
 
@@ -166,11 +172,17 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
                         <Copy className="w-4 h-4" />
                       </button>
                       <button type="button" className={iconBtn} title="QR code" aria-label="QR code" onClick={() => setQrFor(r)} data-demo-qr><QrCode className="w-4 h-4" /></button>
+                      {!readOnly && (
+                        <button type="button" className={iconBtn} title="Email the shop" aria-label="Email the shop" onClick={() => setEmailFor(r)} data-demo-email-open><Mail className="w-4 h-4" /></button>
+                      )}
                     </div>
                     <div className="text-xs w-36 shrink-0" data-demo-views={r.views}>
                       {r.views > 0
                         ? <><span className="font-semibold text-green-700">Opened {r.views}×</span><br /><span className="text-gray-500">last {ago(r.last_viewed_at ?? r.updated_at)}</span></>
                         : <span className="text-gray-400">Not opened yet</span>}
+                      {emailed[r.id] && (
+                        <><br /><span className="text-gray-500" data-demo-emailed>Emailed {ago(emailed[r.id].last_at)}{emailed[r.id].last_status === 'bounced' ? ' (bounced)' : ''}</span></>
+                      )}
                     </div>
                     <div className="text-xs w-24 shrink-0">
                       {r.expired ? <span className="font-semibold text-red-600">Switched off</span> : <span className={left <= 7 ? 'text-amber-700' : 'text-gray-500'}>{left} days left</span>}
@@ -178,6 +190,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
                     {!readOnly && (
                       <ActionMenu label={`Actions for ${r.business_name}`} actions={[
                         { label: 'Edit', icon: Pencil, onClick: () => setEditing(r) },
+                        { label: 'Email the shop', icon: Mail, onClick: () => setEmailFor(r) },
                         { label: r.expired ? 'Switch on for 60 days' : 'Extend by 60 days', icon: RefreshCw, onClick: () => void extend(r) },
                         { label: 'Delete', icon: Trash2, danger: true, onClick: () => setDeleting(r) },
                       ]} />
@@ -190,7 +203,8 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
         </>
       )}
 
-      {qrFor && <QrDialog row={qrFor} onClose={() => setQrFor(null)} />}
+      {qrFor && <QrDialog row={qrFor} onClose={() => setQrFor(null)} onEmail={readOnly || qrFor.expired ? undefined : () => { setEmailFor(qrFor); setQrFor(null); }} />}
+      {emailFor && <DemoEmailDialog demoId={emailFor.id} onClose={() => setEmailFor(null)} onSent={load} />}
       {deleting && (
         <ConfirmDialog title={`Delete the demo for ${deleting.business_name}?`} confirmLabel="Delete" busy={busy}
           body={`${demoShortUrl(deleting.code)} stops working and its photos are removed. The number is never given to another shop.`}
@@ -201,7 +215,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
 }
 
 /** The link, the QR code (to download) and how to say it on the phone. */
-function QrDialog({ row, onClose }: { row: DemoPageRow; onClose: () => void }) {
+function QrDialog({ row, onClose, onEmail }: { row: DemoPageRow; onClose: () => void; onEmail?: () => void }) {
   const toast = useRef(useToast()).current;
   const box = useRef<HTMLDivElement>(null);
   const download = async () => {
@@ -248,6 +262,7 @@ function QrDialog({ row, onClose }: { row: DemoPageRow; onClose: () => void }) {
           <button type="button" className={btnLight} onClick={() => void download()} data-demo-qr-download><Download className="w-4 h-4" />QR</button>
           <a className={btnLight} href={demoUrl(row.code)} target="_blank" rel="noopener noreferrer"><ExternalLink className="w-4 h-4" />Open</a>
         </div>
+        {onEmail && <button type="button" className={`${btnDark} w-full`} onClick={onEmail} data-demo-qr-email><Mail className="w-4 h-4" />Email it to the shop</button>}
         {row.expired && <p className="text-xs text-red-600 text-center">This demo is switched off. Extend it from the list to use the link again.</p>}
       </div>
     </Dialog>
