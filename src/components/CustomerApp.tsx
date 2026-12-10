@@ -13,6 +13,8 @@ import { verifyTurnstile } from '../services/turnstile';
 import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
+import { GoogleButton, OrDivider } from './GoogleButton';
+import { startGoogleSignIn, readGoogleIntent, clearGoogleIntent, isGoogleUser, googleName, useGoogleEnabled } from '../lib/googleAuth';
 
 interface CustomerAppProps {
   campaignId: string;
@@ -42,6 +44,8 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
   const [card, setCard] = useState<UserCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Sign-up form messages, shown in the form (error above replaces the whole page).
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Magic-link form state
   const [formData, setFormData] = useState({ firstName: '', surname: '', email: '', phone: '' });
@@ -54,6 +58,13 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [showPrivacyNotice, setShowPrivacyNotice] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
+  // Joining is two steps: 1) Google or an email address, 2) name, phone and
+  // consent. A guest back from Google is already signed in and only sees step 2.
+  const [joinStep, setJoinStep] = useState<1 | 2>(1);
+  const [needsDetails, setNeedsDetails] = useState(false);
+  const [detailsTick, setDetailsTick] = useState(0);
+  const googleOn = useGoogleEnabled();
+  const [googleBusy, setGoogleBusy] = useState(false);
   useEffect(() => {
     if (card && (card.currentStamps ?? 0) === 0) {
       try { if (localStorage.getItem('sf_welcome_' + card.id) !== '1') setShowWelcome(true); }
@@ -106,6 +117,29 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
         // A card the shop already created for this email (added by hand at
         // the counter) becomes theirs, stamps included.
         if (!existing) existing = await claimMyCard(campaign.id).catch(() => null);
+        const pendingRaw = sessionStorage.getItem('pending_customer_signup');
+        let pendingCampaign: string | undefined;
+        try { pendingCampaign = pendingRaw ? JSON.parse(pendingRaw).campaignId : undefined; } catch { /* ignore */ }
+        const hasPendingHere = Boolean(pendingRaw) && (!pendingCampaign || pendingCampaign === campaign.id);
+        if (!existing && !hasPendingHere) {
+          // Signed in with Google and no details for this card yet: ask for
+          // them (step 2) instead of making a card with no name or consent.
+          const intent = readGoogleIntent();
+          const cameFromGoogle = (intent?.kind === 'customer' && intent.campaignId === campaign.id && isGoogleUser(user))
+            || (user.app_metadata as { provider?: string } | undefined)?.provider === 'google';
+          if (cameFromGoogle) {
+            if (mounted) {
+              const g = googleName(user);
+              setFormData((f) => ({ ...f, firstName: f.firstName || g.firstName, surname: f.surname || g.surname }));
+              setNeedsDetails(true);
+            }
+            // Mark the account as a guest's, like an email sign-up does (never a shop's).
+            if (!user.user_metadata?.role) {
+              void supabase.auth.updateUser({ data: { role: 'customer', signup_campaign_id: campaign.id } });
+            }
+            return;
+          }
+        }
         if (!existing) {
           // Resolve signup details. Three sources, in priority order:
           //   1. sessionStorage (same-tab signup → magic link click)
@@ -118,7 +152,6 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
           let pendingRowId: string | null = null;
           let resolvedJoinedLocationId: string | null = joinedLocationId ?? null;
 
-          const pendingRaw = sessionStorage.getItem('pending_customer_signup');
           if (pendingRaw) {
             try {
               const p = JSON.parse(pendingRaw);
@@ -173,7 +206,8 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
             await supabase.from('pending_customer_signups').delete().eq('id', pendingRowId);
           }
         }
-        if (mounted) setCard(existing);
+        if (readGoogleIntent()?.kind === 'customer') clearGoogleIntent();
+        if (mounted) { setNeedsDetails(false); setCard(existing); }
       } catch (e) {
         if (mounted) setError(e instanceof Error ? e.message : t('cust.app.errLoadCard', { defaultValue: 'Could not load card' }));
       } finally {
@@ -183,20 +217,20 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
     return () => {
       mounted = false;
     };
-  }, [authLoading, campaign, user]);
+  }, [authLoading, campaign, user, detailsTick]);
 
   const handleSendLink = async () => {
     if (!formData.firstName || !formData.email) return;
     if (!turnstileToken) {
-      setError(t('cust.app.errSecurity', { defaultValue: 'Please complete the security check.' }));
+      setFormError(t('cust.app.errSecurity', { defaultValue: 'Please complete the security check.' }));
       return;
     }
-    setError(null);
+    setFormError(null);
     setIsSendingLink(true);
     try {
       const ok = await verifyTurnstile(turnstileToken);
       if (!ok) {
-        setError(t('cust.app.errSecurityFailed', { defaultValue: 'Security check failed. Please try again.' }));
+        setFormError(t('cust.app.errSecurityFailed', { defaultValue: 'Security check failed. Please try again.' }));
         setTurnstileToken(null);
         setIsSendingLink(false);
         return;
@@ -209,6 +243,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
         ...formData,
         termsAccepted,
         marketingOptIn,
+        campaignId,
       }));
 
       // The database saves the phone onto the customer's new card from this
@@ -234,10 +269,79 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
       // re-renders into the signed-in branch, which creates/loads the card.
       await signUpOrInCustomer(formData.email.trim().toLowerCase(), campaignId, formData.phone);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('cust.app.errSignIn', { defaultValue: 'Could not sign you in' }));
+      setFormError(e instanceof Error ? e.message : t('cust.app.errSignIn', { defaultValue: 'Could not sign you in' }));
     } finally {
       setIsSendingLink(false);
     }
+  };
+
+  // Step 1 by email: nothing is created yet, the account is made in step 2.
+  const handleEmailContinue = () => {
+    setFormError(null);
+    const e = formData.email.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) {
+      setFormError(t('cust.app.errInvalidEmail', { defaultValue: 'Please enter a valid email address.' }));
+      return;
+    }
+    if (e !== formData.email) setFormData({ ...formData, email: e });
+    setJoinStep(2);
+  };
+
+  // Step 1 with Google: Google sends the guest back here, signed in, for step 2.
+  const handleGoogle = async () => {
+    setFormError(null);
+    setGoogleBusy(true);
+    try {
+      const q = `?campaign=${encodeURIComponent(campaignId)}${joinedLocationId ? `&location=${encodeURIComponent(joinedLocationId)}` : ''}`;
+      await startGoogleSignIn({ kind: 'customer', campaignId, locationId: joinedLocationId ?? null }, `/${q}`);
+    } catch (e) {
+      setFormError(e instanceof Error ? e.message : t('cust.app.errGoogle', { defaultValue: 'Could not open Google sign-in. Please try again or use your email.' }));
+      setGoogleBusy(false);
+    }
+  };
+
+  // Step 2 after Google: save the details, then the card is made as for an email sign-up.
+  const handleGoogleJoin = async () => {
+    if (!user?.email || !formData.firstName.trim() || !termsAccepted) return;
+    setFormError(null);
+    setIsSendingLink(true);
+    try {
+      sessionStorage.setItem('pending_customer_signup', JSON.stringify({
+        ...formData,
+        email: user.email,
+        termsAccepted,
+        marketingOptIn,
+        campaignId,
+      }));
+      // Saved before the card is made: the database copies the phone onto it from here.
+      try {
+        await stashPendingSignup({
+          email: user.email.trim().toLowerCase(),
+          campaignId,
+          firstName: formData.firstName,
+          surname: formData.surname || null,
+          phone: formData.phone.trim() || null,
+          code: null,
+          locationId: joinedLocationId ?? null,
+          termsAccepted,
+          marketingOptIn,
+        });
+      } catch (e) {
+        console.warn('[signup] could not save signup details:', e);
+      }
+      setNeedsDetails(false);
+      setDetailsTick((n) => n + 1);
+    } finally {
+      setIsSendingLink(false);
+    }
+  };
+
+  // "Not you?" on step 2 after Google: sign out and start again.
+  const handleGoogleSwitch = async () => {
+    clearGoogleIntent();
+    setNeedsDetails(false);
+    setJoinStep(1);
+    try { await signOut(); } catch { /* ignore */ }
   };
 
   const handleSignOut = async () => {
@@ -302,8 +406,22 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
     );
   }
 
-  // ----- Not authenticated: signup form -----
-  if (!user) {
+  // Still reading the session (e.g. just back from Google): don't flash step 1.
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white text-gray-500">
+        <Loader2 className="w-6 h-6 animate-spin" />
+      </div>
+    );
+  }
+
+  // ----- Not authenticated (or back from Google): two-step signup -----
+  if (!user || needsDetails) {
+    const atDetails = needsDetails || joinStep === 2;
+    const inputCls = 'w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-gray-400 placeholder-gray-400';
+    const errorBox = formError && (
+      <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-2 rounded">{formError}</div>
+    );
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-[#37352F]">
         <button onClick={onExit} aria-label={t('cust.app.goBack', { defaultValue: 'Go back' })} className="absolute top-6 left-6 text-gray-500 hover:text-gray-600">
@@ -315,11 +433,61 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
             <div className="w-12 h-12 bg-[#F7F7F5] rounded-md mx-auto flex items-center justify-center text-xl border notion-border mb-4">
               {campaign.customIcon || '👋'}
             </div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">{t('cust.app.stepOf', { n: atDetails ? 2 : 1, defaultValue: 'Step {{n}} of 2' })}</p>
             <h1 className="text-2xl font-serif-display font-semibold">{t('cust.app.join', { name: campaign.businessName, defaultValue: 'Join {{name}}' })}</h1>
             <p className="text-gray-500 text-sm">{campaign.offerTitle}</p>
           </div>
 
-          <div className="space-y-4">
+          {!atDetails ? (
+            // Step 1: Google or an email address.
+            <form onSubmit={(e) => { e.preventDefault(); handleEmailContinue(); }} className="space-y-4" data-join-step="1">
+              {googleOn && (
+                <>
+                  <GoogleButton onClick={handleGoogle} busy={googleBusy} className="py-3" />
+                  <OrDivider />
+                </>
+              )}
+              <div className="space-y-1">
+                <label htmlFor="sf-email" className="text-[11px] font-bold uppercase text-gray-500 tracking-wider">{t('cust.app.emailAddress', { defaultValue: 'Email Address' })}</label>
+                <input
+                  id="sf-email"
+                  type="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className={inputCls}
+                  placeholder={t('cust.app.emailPh', { defaultValue: 'jane@example.com' })}
+                />
+              </div>
+              {errorBox}
+              <button
+                type="submit"
+                disabled={!formData.email.trim()}
+                className="w-full bg-[#37352F] text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition disabled:opacity-50 shadow-sm flex items-center justify-center gap-2"
+              >
+                {t('cust.app.continue', { defaultValue: 'Continue' })} <ArrowRight className="w-4 h-4" />
+              </button>
+              <p className="text-[10px] text-gray-500 text-center">
+                {t('cust.app.noPassword', { defaultValue: "No password needed — you'll get your card right away." })}
+              </p>
+            </form>
+          ) : (
+          // Step 2: the details Google doesn't give us, consent, and (email only) the security check.
+          <div className="space-y-4" data-join-step="2">
+            <p className="text-xs text-gray-500 text-center">
+              {t('cust.app.joiningAs', { defaultValue: 'Joining as' })} <strong className="text-gray-700">{needsDetails ? user?.email : formData.email}</strong>{' · '}
+              <button
+                type="button"
+                onClick={() => {
+                  setFormError(null);
+                  if (needsDetails) void handleGoogleSwitch();
+                  else { setFormData({ ...formData, phone: '' }); setJoinStep(1); }
+                }}
+                className="underline text-[#37352F]"
+              >
+                {needsDetails ? t('cust.app.notYou', { defaultValue: 'Not you?' }) : t('cust.app.change', { defaultValue: 'Change' })}
+              </button>
+            </p>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label htmlFor="sf-firstname" className="text-[11px] font-bold uppercase text-gray-500 tracking-wider">{t('cust.app.firstName', { defaultValue: 'First Name' })}</label>
@@ -327,8 +495,9 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
                   id="sf-firstname"
                   value={formData.firstName}
                   maxLength={60}
+                  autoComplete="given-name"
                   onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                  className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-gray-400 placeholder-gray-400"
+                  className={inputCls}
                   placeholder={t('cust.app.firstNamePh', { defaultValue: 'Jane' })}
                 />
               </div>
@@ -338,33 +507,21 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
                   id="sf-surname"
                   value={formData.surname}
                   maxLength={60}
+                  autoComplete="family-name"
                   onChange={(e) => setFormData({ ...formData, surname: e.target.value })}
-                  className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-gray-400 placeholder-gray-400"
+                  className={inputCls}
                   placeholder={t('cust.app.surnamePh', { defaultValue: 'Doe' })}
                 />
               </div>
             </div>
             <div className="space-y-1">
-              <label htmlFor="sf-email" className="text-[11px] font-bold uppercase text-gray-500 tracking-wider">{t('cust.app.emailAddress', { defaultValue: 'Email Address' })}</label>
-              <input
-                id="sf-email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-gray-400 placeholder-gray-400"
-                placeholder={t('cust.app.emailPh', { defaultValue: 'jane@example.com' })}
-              />
-            </div>
-            <div className="space-y-1">
               <label htmlFor="sf-phone" className="text-[11px] font-bold uppercase text-gray-500 tracking-wider">{t('cust.app.phoneNumber', { defaultValue: 'Phone Number' })} <span className="font-normal normal-case text-gray-400">{t('cust.app.optional', { defaultValue: '(optional)' })}</span></label>
-              <PhoneField id="sf-phone" onChange={(v) => setFormData({ ...formData, phone: v })} />
+              <PhoneField id="sf-phone" onChange={(v) => setFormData((f) => ({ ...f, phone: v }))} />
               <p className="text-[11px] text-gray-500 leading-relaxed">
                 {t('cust.app.phoneHint2', { name: campaign.businessName, defaultValue: 'Recommended so {{name}} can reach you about your rewards.' })}
               </p>
             </div>
-            {error && (
-              <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-2 rounded">{error}</div>
-            )}
+            {errorBox}
 
             {/* Consent — required by GDPR. Customer must explicitly tick this. */}
             <div className="space-y-2.5 pt-2 border-t notion-border">
@@ -404,24 +561,24 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
               </label>
             </div>
 
-            <Turnstile
-              onVerify={setTurnstileToken}
-              onError={() => setTurnstileToken(null)}
-            />
+            {!needsDetails && (
+              <Turnstile
+                onVerify={setTurnstileToken}
+                onError={() => setTurnstileToken(null)}
+              />
+            )}
 
             <button
-              onClick={handleSendLink}
-              disabled={!formData.firstName || !formData.email || !turnstileToken || !termsAccepted || isSendingLink}
+              onClick={needsDetails ? handleGoogleJoin : handleSendLink}
+              disabled={!formData.firstName.trim() || !termsAccepted || isSendingLink || (!needsDetails && (!formData.email || !turnstileToken))}
               className="w-full bg-[#37352F] text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition disabled:opacity-50 shadow-sm flex items-center justify-center gap-2 mt-2"
             >
               {isSendingLink ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                 <>{t('cust.app.joinNow', { defaultValue: 'Join now' })} <ArrowRight className="w-4 h-4" /></>
               )}
             </button>
-            <p className="text-[10px] text-gray-500 text-center">
-              {t('cust.app.noPassword', { defaultValue: "No password needed — you'll get your card right away." })}
-            </p>
           </div>
+          )}
         </div>
 
         {/* Privacy notice modal */}

@@ -1,7 +1,9 @@
 import { PhoneField } from './PhoneField';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Mail, Loader2, ArrowLeft, Smile, Check, Eye, EyeOff, Info, Gift } from 'lucide-react';
-import { signUpMerchant, signInMerchant } from '../lib/auth';
+import { signUpMerchant, signInMerchant, completeGoogleMerchantSignup } from '../lib/auth';
+import { startGoogleSignIn, clearGoogleIntent, useGoogleEnabled } from '../lib/googleAuth';
+import { GoogleButton, OrDivider } from './GoogleButton';
 import { CountrySelect } from './CountrySelect';
 import { createCampaign, createLocation } from '../lib/db';
 import { supabase } from '../lib/supabase';
@@ -40,6 +42,8 @@ interface OnboardingProps {
   initialStep?: 'FORM' | 'LOGIN' | 'FINISH';
   /** Optional: show a back button that returns to the landing page. */
   onBack?: () => void;
+  /** Signed in with Google but no store yet: open on "One last step" with this email. */
+  googleEmail?: string | null;
 }
 
 /**
@@ -60,13 +64,16 @@ export function MerchantOnboarding(props: OnboardingProps) {
   return <SignupFrame><OnboardingScreens {...props} /></SignupFrame>;
 }
 
-function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: OnboardingProps) {
+function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEmail }: OnboardingProps) {
   const { t, i18n } = useTranslation();
+  const viaGoogle = Boolean(googleEmail);
+  const googleOn = useGoogleEnabled();
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [step, setStep] = useState<'FORM' | 'DETAILS' | 'CHECK_EMAIL' | 'LOGIN' | 'THANK_YOU' | 'FINISH'>(() => {
     // Survive the remount caused by signing out right after signup, so the
     // thank-you screen shows instead of bouncing back to the empty form.
     try { if (sessionStorage.getItem('sf_just_registered') === '1') return 'THANK_YOU'; } catch { /* ignore */ }
-    return initialStep;
+    return googleEmail ? 'DETAILS' : initialStep;
   });
   // Website statistics: the two signup screens count as the pages "/signup" and "/signup/details".
   useSiteInsightsPage(step === 'FORM' ? '/signup' : step === 'DETAILS' ? '/signup/details' : null);
@@ -75,12 +82,23 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
       sessionStorage.removeItem('sf_just_registered');
       sessionStorage.removeItem('sf_registered_email');
       sessionStorage.removeItem('sf_registered_business');
+      sessionStorage.removeItem('sf_registered_via');
     } catch { /* ignore */ }
+  };
+  const justRegisteredViaGoogle = () => {
+    try { return sessionStorage.getItem('sf_registered_via') === 'google'; } catch { return false; }
   };
 
   const [email, setEmail] = useState(() => {
-    try { return sessionStorage.getItem('sf_registered_email') ?? ''; } catch { return ''; }
+    try { return sessionStorage.getItem('sf_registered_email') ?? googleEmail ?? ''; } catch { return googleEmail ?? ''; }
   });
+  // Back from Google: continue at "One last step", and count step 1 for Admin > Signup drop-offs.
+  const trackedGoogle = useRef(false);
+  useEffect(() => {
+    if (!googleEmail) return;
+    if (step === 'FORM' || step === 'LOGIN') { setEmail(googleEmail); setStep('DETAILS'); }
+    if (!trackedGoogle.current && step !== 'THANK_YOU') { trackedGoogle.current = true; trackSignup(1, googleEmail, null, i18n.language); }
+  }, [googleEmail, step, i18n.language]);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busName, setBusName] = useState(() => {
@@ -167,25 +185,78 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
     setStep('DETAILS');
   };
 
+  // Step 1 with Google: Google sends them back signed in, to "One last step".
+  const handleGoogle = async () => {
+    setError(null);
+    setGoogleBusy(true);
+    siteInsightsForm('signup-account', 'submit');
+    try {
+      await startGoogleSignIn({ kind: 'merchant' }, '/?signup=1');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('dash.signup.errGoogle', { defaultValue: 'Could not open Google sign-in. Please try again or use your email.' }));
+      setGoogleBusy(false);
+    }
+  };
+
+  // "Back" from a Google sign-up: sign out of the Google account and show step 1 again.
+  const handleGoogleBack = async () => {
+    setError(null);
+    clearGoogleIntent();
+    try { await supabase.auth.signOut(); } catch { /* ignore */ }
+    setEmail('');
+    setStep('FORM');
+  };
+
   const handleSignup = async () => {
     setError(null);
-    if (!busName || !email || !password || !country) return;
+    if (!busName || !email || (!password && !viaGoogle) || !country) return;
     siteInsightsForm('signup', 'submit');
     const emailTrimmed = email.trim();
     if (!legalAccepted) {
       setError(t('dash.signup.errAcceptAll', { defaultValue: 'Please accept the Terms, Privacy Policy, and Data Processing Agreement to continue.' }));
       return;
     }
-    if (!turnstileToken) {
+    if (!turnstileToken && !viaGoogle) {
       setError(t('dash.signup.errSecurity', { defaultValue: 'Please complete the security check.' }));
       return;
     }
     setLoading(true);
+    if (viaGoogle) {
+      // The Google account already exists (Google did the bot check), so save
+      // the details and create the store. The flags keep this screen up while
+      // the account update re-renders the app (see MerchantApp).
+      try {
+        trackSignup(2, emailTrimmed, null, i18n.language);
+        try {
+          sessionStorage.setItem('sf_just_registered', '1');
+          sessionStorage.setItem('sf_registered_email', emailTrimmed);
+          sessionStorage.setItem('sf_registered_business', busName);
+          sessionStorage.setItem('sf_registered_via', 'google');
+        } catch { /* ignore */ }
+        await completeGoogleMerchantSignup(busName, country, marketingOptIn, phone, refName ? refCode : null);
+        await createCampaignForCurrentUser();
+        trackSignup(3, emailTrimmed, null, i18n.language);
+        if (refName) forgetReferralCode();
+        logConsent({ subjectType: 'merchant', document: 'terms', version: CONSENT_VERSIONS.terms });
+        logConsent({ subjectType: 'merchant', document: 'privacy', version: CONSENT_VERSIONS.privacy });
+        logConsent({ subjectType: 'merchant', document: 'dpa', version: CONSENT_VERSIONS.dpa });
+        clearGoogleIntent();
+        siteInsightsForm('signup', 'done');
+        setStep('THANK_YOU');
+      } catch (err) {
+        clearRegFlags();
+        trackSignup(2, emailTrimmed, err instanceof Error ? err.message : 'Signup failed', i18n.language);
+        setError(err instanceof Error ? err.message : t('dash.signup.errSignup', { defaultValue: 'Signup failed' }));
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     try {
       // Verify the Turnstile token server-side BEFORE creating an account.
       // verifyTurnstile fails open on infra issues so legitimate users
       // aren't blocked by a Cloudflare outage.
-      const ok = await verifyTurnstile(turnstileToken);
+      const ok = await verifyTurnstile(turnstileToken ?? '');
       if (!ok) {
         trackSignup(2, emailTrimmed, 'Security check failed', i18n.language);
         setError(t('dash.signup.errSecurityFailed', { defaultValue: 'Security check failed. Please try again.' }));
@@ -282,12 +353,22 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
               {t('dash.signup.review24a', { defaultValue: 'Please give us' })} <strong>{t('dash.signup.hours24', { defaultValue: '24 hours' })}</strong> {t('dash.signup.review24b', { defaultValue: "while we review your request. You can sign in now and start setting things up — you'll see your approval status on the dashboard." })}
             </span>
           </div>
+          {viaGoogle || justRegisteredViaGoogle() ? (
+            // Still signed in with Google: open the dashboard (a fresh load picks up the new store).
+            <button
+              onClick={() => { clearRegFlags(); window.location.assign('/'); }}
+              className="w-full bg-[#37352F] text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition"
+            >
+              {t('dash.signup.openDashboard', { defaultValue: 'Open my dashboard' })}
+            </button>
+          ) : (
           <button
             onClick={() => { clearRegFlags(); handleSwitchToLogin(); }}
             className="w-full bg-[#37352F] text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition"
           >
             {t('dash.signup.signIn', { defaultValue: 'Sign in' })}
           </button>
+          )}
         </div>
       </div>
     );
@@ -328,6 +409,12 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
             <h1 className="text-3xl font-serif-display font-semibold">{t('dash.signup.signIn', { defaultValue: 'Sign in' })}</h1>
             <p className="text-gray-500 text-sm">{t('dash.signup.loginSub', { defaultValue: 'Enter the credentials you just created.' })}</p>
           </div>
+          {googleOn && (
+            <div className="space-y-6">
+              <GoogleButton onClick={handleGoogle} busy={googleBusy} className="!rounded-full !py-3" />
+              <OrDivider />
+            </div>
+          )}
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div className="space-y-1">
               <label className="text-xs font-bold uppercase text-gray-400 tracking-wider">{t('dash.signup.email', { defaultValue: 'Email' })}</label>
@@ -398,7 +485,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
       <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
         <div className="max-w-xl w-full">
           <button
-            onClick={() => { setError(null); setStep('FORM'); }}
+            onClick={() => { if (viaGoogle) void handleGoogleBack(); else { setError(null); setStep('FORM'); } }}
             className="mb-6 text-sm text-gray-500 hover:text-[#37352F] flex items-center gap-1 transition"
           >
             <ArrowLeft className="w-4 h-4" /> {t('dash.signup.back', { defaultValue: 'Back' })}
@@ -484,14 +571,16 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
             {/* Anti-bot challenge. Renders nothing if no Turnstile site key
                 is configured (dev/preview), in which case the form still
                 works but you're trusting your audience. */}
-            <Turnstile
-              onVerify={setTurnstileToken}
-              onError={() => setTurnstileToken(null)}
-            />
+            {!viaGoogle && (
+              <Turnstile
+                onVerify={setTurnstileToken}
+                onError={() => setTurnstileToken(null)}
+              />
+            )}
 
             <button
               onClick={handleSignup}
-              disabled={!busName || !email || !password || !country || !legalAccepted || !turnstileToken || loading}
+              disabled={!busName || !email || (!password && !viaGoogle) || !country || !legalAccepted || (!turnstileToken && !viaGoogle) || loading}
               className="w-full bg-[#37352F] text-white py-3 rounded hover:bg-opacity-90 transition font-medium disabled:opacity-50 shadow-sm flex items-center justify-center gap-2"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
@@ -520,7 +609,9 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
           {logo}
           {stepLabel(1)}
           <h2 className="text-3xl font-serif-display font-semibold mb-2">{t('dash.signup.launchTitle', { defaultValue: 'Launch your store for free' })}</h2>
-          <p className="text-gray-500">{t('dash.signup.launchSub', { defaultValue: 'Start with your email and a password. No credit card needed.' })}</p>
+          <p className="text-gray-500">{googleOn
+            ? t('dash.signup.launchSubGoogle', { defaultValue: 'Start with Google or your email. No credit card needed.' })
+            : t('dash.signup.launchSub', { defaultValue: 'Start with your email and a password. No credit card needed.' })}</p>
           {refName && (
             <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-sm font-medium px-4 py-1.5 shadow-sm" data-invited-by>
               <Gift className="w-4 h-4 shrink-0" />
@@ -530,6 +621,12 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
         </div>
 
         <form onSubmit={handleContinue} className="bg-white rounded-lg p-8 shadow-sm border notion-border space-y-5" data-insight-form="signup-account">
+          {googleOn && (
+            <>
+              <GoogleButton onClick={handleGoogle} busy={googleBusy} className="!rounded-full !py-3" />
+              <OrDivider />
+            </>
+          )}
           <div className="space-y-1">
             <label className="text-sm font-medium">{t('dash.signup.emailAddress', { defaultValue: 'Email Address' })}</label>
             <input

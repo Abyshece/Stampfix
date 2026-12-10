@@ -11,6 +11,7 @@ const de = {
     emailAddr: 'E-Mail-Adresse', sendReset: 'Link zum Zurücksetzen senden', back: 'Zurück zur Anmeldung',
     checkInbox: 'Überprüfen Sie Ihren Posteingang', resetSent: 'Wir haben einen Link zum Zurücksetzen des Passworts gesendet an',
   },
+  auth: { google: 'Weiter mit Google', or: 'oder' },
   hero: {
     l1: 'Keine Apps.', l2: 'Keine Papier-Stempelkarten.', l3: 'Keine zusätzliche Hardware.', l4: 'Einfach Treue.',
     subtitle: 'Erstellen Sie in 30 Sekunden eine digitale Stempelkarte. Keine App zum Herunterladen. Nur ein einfacher Link, der im Apple oder Google Wallet Ihrer Kunden lebt.',
@@ -1488,6 +1489,9 @@ const de = {
       lastStepSub: 'Erzählen Sie uns von Ihrem Unternehmen, dann ist Ihr Shop startklar.',
       signingUpAs: 'Registrierung als',
       launchBtn: 'Meinen Shop starten',
+      launchSubGoogle: 'Beginnen Sie mit Google oder Ihrer E-Mail-Adresse. Keine Kreditkarte nötig.',
+      errGoogle: 'Die Google-Anmeldung konnte nicht geöffnet werden. Bitte versuchen Sie es erneut oder nutzen Sie Ihre E-Mail-Adresse.',
+      openDashboard: 'Zu meinem Dashboard',
     },
     scanner: {
       errDenied: 'Kamerazugriff verweigert. Erlauben Sie den Zugriff in Ihren Browser-Einstellungen.',
@@ -1734,6 +1738,13 @@ const de = {
     },
     app: {
       errLoadCampaign: 'Kampagne konnte nicht geladen werden',
+      stepOf: 'Schritt {{n}} von 2',
+      continue: 'Weiter',
+      joiningAs: 'Beitritt als',
+      notYou: 'Nicht Sie?',
+      change: 'Ändern',
+      errInvalidEmail: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+      errGoogle: 'Die Google-Anmeldung konnte nicht geöffnet werden. Bitte versuchen Sie es erneut oder nutzen Sie Ihre E-Mail-Adresse.',
       errLoadCard: 'Karte konnte nicht geladen werden',
       errSecurity: 'Bitte schließen Sie die Sicherheitsprüfung ab.',
       errSecurityFailed: 'Sicherheitsprüfung fehlgeschlagen. Bitte versuchen Sie es erneut.',
