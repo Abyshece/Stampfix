@@ -10,7 +10,8 @@
 //                     Admins only: sends the email a shop would get to our own
 //                     inbox, marked [Test]. Changes nothing.
 //
-// Each email: plain text, Reply-To hello@stampfix.app, a one-click unsubscribe
+// Each email: plain text (plus an HTML part when the template has {demo_pills},
+// see render.ts), Reply-To hello@stampfix.app, a one-click unsubscribe
 // header, and a tag so Resend's bounce and spam-report events find it again.
 //
 // Secrets: RESEND_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
@@ -18,6 +19,7 @@
 // Deploy:  supabase functions deploy outreach-send --no-verify-jwt   (it checks callers itself)
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { outreachEmail } from './render.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -38,8 +40,9 @@ const cleanName = (s: string) => s.replace(/["<>\r\n]/g, '').trim().slice(0, 60)
 type Sent = { ok: true; id: string } | { ok: false; error: string; retry: boolean };
 
 async function sendViaResend(p: {
-  to: string; subject: string; text: string; fromName: string; messageId?: string; unsubToken?: string;
+  to: string; subject: string; text: string; fromName: string; messageId?: string; unsubToken?: string; footer?: string | null;
 }): Promise<Sent> {
+  const email = outreachEmail(p.text, p.subject, p.footer);
   if (!RESEND_API_KEY) return { ok: false, error: 'RESEND_API_KEY not set', retry: false };
   const headers: Record<string, string> = {};
   if (p.unsubToken) {
@@ -60,7 +63,8 @@ async function sendViaResend(p: {
       to: [p.to],
       reply_to: FROM_EMAIL,
       subject: p.subject,
-      text: p.text,
+      text: email.text,
+      ...(email.html ? { html: email.html } : {}),
       headers,
       ...(p.messageId ? { tags: [{ name: 'outreach_message', value: p.messageId }] } : {}),
     }),
@@ -100,6 +104,10 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // The footer, so the HTML version can set it apart.
+    const { data: st } = await db.from('outreach_settings').select('footer').eq('id', 1).maybeSingle();
+    const footer = (st as { footer?: string } | null)?.footer ?? null;
+
     if (body.mode === 'test') {
       if (fromCron || !userClient) return json({ error: 'Forbidden' }, 403);
       const { data: pv, error } = await userClient.rpc('admin_outreach_preview', {
@@ -107,7 +115,7 @@ Deno.serve(async (req) => {
       });
       if (error || !pv) return json({ error: error?.message ?? 'not_found' }, 400);
       const p = pv as { subject: string; body: string; from_name: string };
-      const sent = await sendViaResend({ to: TEST_TO, subject: `[Test] ${p.subject}`, text: p.body, fromName: p.from_name });
+      const sent = await sendViaResend({ to: TEST_TO, subject: `[Test] ${p.subject}`, text: p.body, fromName: p.from_name, footer });
       return sent.ok ? json({ ok: true, to: TEST_TO }) : json({ error: sent.error }, 502);
     }
 
@@ -118,7 +126,7 @@ Deno.serve(async (req) => {
     if (c.status !== 'send' || !c.id) return json({ status: c.status });
 
     const sent = await sendViaResend({
-      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token,
+      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token, footer,
     });
     if (sent.ok) {
       await db.rpc('outreach_mark_sent', { p_id: c.id, p_resend_id: sent.id });

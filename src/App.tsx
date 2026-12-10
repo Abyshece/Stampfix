@@ -253,6 +253,8 @@ export default function App() {
   if (path.startsWith('/v/') && path.length > 3) return <Suspense fallback={<BrandLoading />}><BusinessPage /></Suspense>;
   // A demo page from Admin > Demo pages: stampfix.app/4821 (same pattern as DEMO_PATH in lib/demoPages).
   if (/^\/[1-9][0-9]{3,5}\/?$/.test(path)) return <Suspense fallback={<BrandLoading />}><DemoPage /></Suspense>;
+  // A sample demo page for a kind of shop: stampfix.app/demo/cafe (lib/categoryDemos).
+  if (/^\/demo\/[a-z-]+\/?$/.test(path)) return <Suspense fallback={<BrandLoading />}><DemoPage /></Suspense>;
   if (path === '/admin') return <Suspense fallback={<BrandLoading />}><AdminPanel onExit={() => { window.history.pushState({}, '', '/'); setView('merchant'); setNavTick((n) => n + 1); }} /></Suspense>;
   if (path === '/my-card') {
     return (

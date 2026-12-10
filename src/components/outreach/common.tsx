@@ -6,6 +6,7 @@ import {
   updateLead, deleteLead, previewEmail, sendTestEmail, mapsUrl, igProfileUrl, countryName, BLOCK_LABEL,
   type Lead, type EmailStatus, type IgStatus, type BlockReason,
 } from '../../lib/outreach';
+import { outreachEmail } from '../../../supabase/functions/outreach-send/render';
 
 // Shared pieces of Admin > Outreach.
 
@@ -173,12 +174,14 @@ export function LeadEditDialog({ lead, defaultFirstLine, readOnly, onClose, onSa
 }
 
 /** The exact email a shop would get, with a test send to our own inbox. */
-export function PreviewDialog({ lead, kind, readOnly, onClose }: { lead: Lead; kind: 'first' | 'followup'; readOnly: boolean; onClose: () => void }) {
+export function PreviewDialog({ lead, kind, footer, readOnly, onClose }: { lead: Lead; kind: 'first' | 'followup'; footer: string; readOnly: boolean; onClose: () => void }) {
   const toast = useToast();
   const [pv, setPv] = useState<Awaited<ReturnType<typeof previewEmail>> | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   useEffect(() => { previewEmail(lead.id, kind).then(setPv).catch((e) => setErr(errorText(e))); }, [lead.id, kind]);
+  // With {demo_pills} the email has an HTML part: show that, as the shop sees it.
+  const html = pv ? outreachEmail(pv.body, pv.subject, footer).html : null;
   const test = async () => {
     setSending(true);
     try {
@@ -203,7 +206,9 @@ export function PreviewDialog({ lead, kind, readOnly, onClose }: { lead: Lead; k
               <dt className="text-gray-500">To</dt><dd className="break-all">{pv.to ?? '—'}</dd>
               <dt className="text-gray-500">Subject</dt><dd className="font-medium break-words">{pv.subject}</dd>
             </dl>
-            <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-sm text-[#37352F] bg-[#F7F7F5] rounded-lg p-3 max-h-[50vh] overflow-y-auto">{pv.body}</pre>
+            {html
+              ? <iframe title="Email preview" sandbox="" srcDoc={html} className="mt-3 w-full h-[50vh] rounded-lg border notion-border bg-white" data-email-html />
+              : <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-sm text-[#37352F] bg-[#F7F7F5] rounded-lg p-3 max-h-[50vh] overflow-y-auto">{pv.body}</pre>}
           </>
         )}
       </div>

@@ -223,7 +223,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
       </p>
 
       {editing && <LeadEditDialog lead={editing} defaultFirstLine={s.default_first_line} readOnly={readOnly} onClose={() => setEditing(null)} onSaved={after} />}
-      {preview && <PreviewDialog lead={preview.lead} kind={preview.kind} readOnly={readOnly} onClose={() => setPreview(null)} />}
+      {preview && <PreviewDialog lead={preview.lead} kind={preview.kind} footer={s.footer} readOnly={readOnly} onClose={() => setPreview(null)} />}
     </div>
   );
 }
