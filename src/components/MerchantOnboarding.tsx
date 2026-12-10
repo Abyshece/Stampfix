@@ -2,7 +2,7 @@ import { PhoneField } from './PhoneField';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Mail, Loader2, ArrowLeft, Smile, Check, Eye, EyeOff, Info, Gift } from 'lucide-react';
 import { signUpMerchant, signInMerchant, completeGoogleMerchantSignup } from '../lib/auth';
-import { startGoogleSignIn, clearGoogleIntent, useGoogleEnabled } from '../lib/googleAuth';
+import { clearGoogleIntent, useGoogleEnabled } from '../lib/googleAuth';
 import { GoogleButton, OrDivider } from './GoogleButton';
 import { CountrySelect } from './CountrySelect';
 import { createCampaign, createLocation } from '../lib/db';
@@ -68,7 +68,6 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
   const { t, i18n } = useTranslation();
   const viaGoogle = Boolean(googleEmail);
   const googleOn = useGoogleEnabled();
-  const [googleBusy, setGoogleBusy] = useState(false);
   const [step, setStep] = useState<'FORM' | 'DETAILS' | 'CHECK_EMAIL' | 'LOGIN' | 'THANK_YOU' | 'FINISH'>(() => {
     // Survive the remount caused by signing out right after signup, so the
     // thank-you screen shows instead of bouncing back to the empty form.
@@ -183,19 +182,6 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
     trackSignup(1, emailTrimmed, null, i18n.language);
     siteInsightsForm('signup-account', 'done');
     setStep('DETAILS');
-  };
-
-  // Step 1 with Google: Google sends them back signed in, to "One last step".
-  const handleGoogle = async () => {
-    setError(null);
-    setGoogleBusy(true);
-    siteInsightsForm('signup-account', 'submit');
-    try {
-      await startGoogleSignIn({ kind: 'merchant' }, '/?signup=1');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('dash.signup.errGoogle', { defaultValue: 'Could not open Google sign-in. Please try again or use your email.' }));
-      setGoogleBusy(false);
-    }
   };
 
   // "Back" from a Google sign-up: sign out of the Google account and show step 1 again.
@@ -411,7 +397,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
           </div>
           {googleOn && (
             <div className="space-y-6">
-              <GoogleButton onClick={handleGoogle} busy={googleBusy} className="!rounded-full !py-3" />
+              <GoogleButton intent={{ kind: 'merchant' }} returnPath="/?signup=1" onError={setError} pill />
               <OrDivider />
             </div>
           )}
@@ -623,7 +609,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
         <form onSubmit={handleContinue} className="bg-white rounded-lg p-8 shadow-sm border notion-border space-y-5" data-insight-form="signup-account">
           {googleOn && (
             <>
-              <GoogleButton onClick={handleGoogle} busy={googleBusy} className="!rounded-full !py-3" />
+              <GoogleButton intent={{ kind: 'merchant' }} returnPath="/?signup=1" onError={setError} pill />
               <OrDivider />
             </>
           )}

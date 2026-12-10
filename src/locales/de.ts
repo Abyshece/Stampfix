@@ -11,7 +11,7 @@ const de = {
     emailAddr: 'E-Mail-Adresse', sendReset: 'Link zum Zurücksetzen senden', back: 'Zurück zur Anmeldung',
     checkInbox: 'Überprüfen Sie Ihren Posteingang', resetSent: 'Wir haben einen Link zum Zurücksetzen des Passworts gesendet an',
   },
-  auth: { google: 'Weiter mit Google', or: 'oder' },
+  auth: { google: 'Weiter mit Google', or: 'oder', googleFailed: 'Die Google-Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut oder nutzen Sie Ihre E-Mail-Adresse.' },
   hero: {
     l1: 'Keine Apps.', l2: 'Keine Papier-Stempelkarten.', l3: 'Keine zusätzliche Hardware.', l4: 'Einfach Treue.',
     subtitle: 'Erstellen Sie in 30 Sekunden eine digitale Stempelkarte. Keine App zum Herunterladen. Nur ein einfacher Link, der im Apple oder Google Wallet Ihrer Kunden lebt.',

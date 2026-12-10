@@ -14,7 +14,7 @@ import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { GoogleButton, OrDivider } from './GoogleButton';
-import { startGoogleSignIn, readGoogleIntent, clearGoogleIntent, isGoogleUser, googleName, useGoogleEnabled } from '../lib/googleAuth';
+import { readGoogleIntent, clearGoogleIntent, isGoogleUser, googleName, useGoogleEnabled } from '../lib/googleAuth';
 
 interface CustomerAppProps {
   campaignId: string;
@@ -64,7 +64,6 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
   const [needsDetails, setNeedsDetails] = useState(false);
   const [detailsTick, setDetailsTick] = useState(0);
   const googleOn = useGoogleEnabled();
-  const [googleBusy, setGoogleBusy] = useState(false);
   useEffect(() => {
     if (card && (card.currentStamps ?? 0) === 0) {
       try { if (localStorage.getItem('sf_welcome_' + card.id) !== '1') setShowWelcome(true); }
@@ -287,19 +286,6 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
     setJoinStep(2);
   };
 
-  // Step 1 with Google: Google sends the guest back here, signed in, for step 2.
-  const handleGoogle = async () => {
-    setFormError(null);
-    setGoogleBusy(true);
-    try {
-      const q = `?campaign=${encodeURIComponent(campaignId)}${joinedLocationId ? `&location=${encodeURIComponent(joinedLocationId)}` : ''}`;
-      await startGoogleSignIn({ kind: 'customer', campaignId, locationId: joinedLocationId ?? null }, `/${q}`);
-    } catch (e) {
-      setFormError(e instanceof Error ? e.message : t('cust.app.errGoogle', { defaultValue: 'Could not open Google sign-in. Please try again or use your email.' }));
-      setGoogleBusy(false);
-    }
-  };
-
   // Step 2 after Google: save the details, then the card is made as for an email sign-up.
   const handleGoogleJoin = async () => {
     if (!user?.email || !formData.firstName.trim() || !termsAccepted) return;
@@ -443,7 +429,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
             <form onSubmit={(e) => { e.preventDefault(); handleEmailContinue(); }} className="space-y-4" data-join-step="1">
               {googleOn && (
                 <>
-                  <GoogleButton onClick={handleGoogle} busy={googleBusy} className="py-3" />
+                  <GoogleButton intent={{ kind: 'customer', campaignId, locationId: joinedLocationId ?? null }} returnPath={`/?campaign=${encodeURIComponent(campaignId)}${joinedLocationId ? `&location=${encodeURIComponent(joinedLocationId)}` : ''}`} onError={setFormError} />
                   <OrDivider />
                 </>
               )}

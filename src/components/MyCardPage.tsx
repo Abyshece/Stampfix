@@ -13,7 +13,7 @@ import { Logo } from './Logo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { GoogleButton, OrDivider } from './GoogleButton';
-import { startGoogleSignIn, useGoogleEnabled } from '../lib/googleAuth';
+import { useGoogleEnabled } from '../lib/googleAuth';
 
 /**
  * Self-service page where any customer can look up their loyalty cards.
@@ -41,17 +41,6 @@ export function MyCardPage({ onExit }: { onExit: () => void }) {
   const [otp, setOtp] = useState('');
   // Guests who joined with Google come back the same way.
   const googleOn = useGoogleEnabled();
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const handleGoogle = async () => {
-    setError(null);
-    setGoogleBusy(true);
-    try {
-      await startGoogleSignIn({ kind: 'mycard' }, '/my-card');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('cust.app.errGoogle', { defaultValue: 'Could not open Google sign-in. Please try again or use your email.' }));
-      setGoogleBusy(false);
-    }
-  };
 
   // Card data (once logged in)
   const [cards, setCards] = useState<UserCard[]>([]);
@@ -322,7 +311,7 @@ export function MyCardPage({ onExit }: { onExit: () => void }) {
           <div className="space-y-3">
             {googleOn && (
               <>
-                <GoogleButton onClick={handleGoogle} busy={googleBusy} className="py-3" />
+                <GoogleButton intent={{ kind: 'mycard' }} returnPath="/my-card" onError={setError} />
                 <OrDivider />
               </>
             )}
