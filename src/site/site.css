@@ -317,3 +317,37 @@
 @media (max-width: 760px) { .sf .logo .xmas-hat { width: 19px; height: 17px; left: -6px; top: -11px; } }
 /* Room under the home hero for the snowy ground's gifts and candy canes on phones. */
 @media (max-width: 760px) { .sf .hero-grid.xmas-room { padding-bottom: 130px; } }
+
+/* Home: the 24 Business page looks, with a live sample page in a phone */
+.sf .looks { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: 'copy phone' 'pick phone'; column-gap: 72px; row-gap: 36px; align-items: start; }
+.sf .looks-copy { grid-area: copy; } .sf .looks-pick { grid-area: pick; } .sf .looks-ph { grid-area: phone; position: sticky; top: 32px; }
+.sf .looks-copy .lead { opacity: .9; max-width: 660px; }
+.sf .looks-note { font-weight: 700; color: var(--butter); }
+.sf .looks-pick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.sf .looks-pick button { min-width: 0; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.sf .looks-pick .th { display: block; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 3px solid transparent; background: rgba(255,255,255,.08); transition: border-color .15s ease, transform .15s ease; }
+.sf .looks-pick .th img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.sf .looks-pick button:hover .th { transform: translateY(-2px); border-color: rgba(255,255,255,.35); }
+.sf .looks-pick button.on .th { border-color: var(--butter); }
+.sf .looks-pick .nm { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; }
+.sf .looks-pick button.on .nm { opacity: 1; color: var(--butter); }
+.sf .look-phone { width: 360px; height: 740px; border-radius: 48px; background: #000; padding: 10px; box-shadow: 0 0 0 2px rgba(255,255,255,.14), 0 30px 60px -20px rgba(0,0,0,.6); }
+.sf .look-phone .screen { width: 100%; height: 100%; border-radius: 38px; overflow-y: auto; overflow-x: hidden; background: #fff; scrollbar-width: none; overscroll-behavior: contain; }
+.sf .look-phone .screen::-webkit-scrollbar { display: none; }
+.sf .look-phone .ph-wait { width: 100%; display: block; }
+.sf .looks-now { text-align: center; margin-top: 16px; font-weight: 700; font-size: 18px; color: var(--butter); }
+/* The sample page sits inside the site: undo the site's own .logo and .pass styles there (the looks set their own). */
+.sf .pl :where(.logo) { gap: 0; font: inherit; letter-spacing: normal; }
+.sf .pl :where(.pass) { width: auto; color: inherit; box-shadow: none; }
+@media (max-width: 1100px) {
+  .sf .looks { grid-template-columns: minmax(0, 1fr) 330px; column-gap: 40px; }
+  .sf .looks-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sf .look-phone { width: 330px; height: 680px; }
+}
+@media (max-width: 760px) {
+  .sf .looks { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'pick' 'phone'; row-gap: 28px; }
+  .sf .looks-ph { position: static; display: flex; flex-direction: column; align-items: center; }
+  .sf .look-phone { width: min(330px, 100%); height: 640px; }
+  .sf .looks-pick { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; margin-inline: -18px; padding: 0 18px 6px; scrollbar-width: none; }
+  .sf .looks-pick::-webkit-scrollbar { display: none; }
+}
