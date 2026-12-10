@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Users, UserCircle, MessageSquare, Mail, Search, Tag, Activity,
   LogOut, Loader2, Shield, ChevronRight, Menu, X,
   Ban, Snowflake, Trash2, RotateCcw, ArrowUpCircle, ArrowDownCircle, AlertCircle, CheckCircle2, Filter, FileText, Bell, Pencil, KeyRound,
-  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus,
+  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus, Wallet,
 } from 'lucide-react';
 import { useAuth, signOut } from '../lib/auth';
 import { BlogAdmin } from './BlogAdmin';
@@ -40,8 +40,9 @@ import { fetchExtendedKPIs, type ExtendedKPIs } from '../lib/db';
 import { markAdminBrowser } from '../lib/siteInsights';
 import { SiteInsightsAdmin } from './SiteInsightsAdmin';
 import { SignupDropoffsAdmin } from './SignupDropoffsAdmin';
+import { FinancesAdmin } from './FinancesAdmin';
 
-type AdminTab = 'OVERVIEW' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
+type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
 
 export function AdminPanel({ onExit }: { onExit: () => void }) {
   const { user, loading: authLoading } = useAuth();
@@ -137,6 +138,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
         <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
           {([
             ['OVERVIEW', LayoutDashboard, 'Overview'],
+            ['FINANCES', Wallet, 'Finances'],
             ['INSIGHTS', BarChart3, 'Website insights'],
             ['SIGNUPS', UserPlus, 'Signup drop-offs'],
             ['B2B', Users, 'B2B Clients'],
@@ -199,6 +201,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
           padding on mobile so tables get more room. */}
       <main className="md:ml-60 p-4 md:p-8 max-w-7xl">
         {tab === 'OVERVIEW' && <OverviewTab />}
+        {tab === 'FINANCES' && <FinancesAdmin readOnly={readOnly} />}
         {tab === 'INSIGHTS' && <SiteInsightsAdmin />}
         {tab === 'SIGNUPS' && <SignupDropoffsAdmin />}
         {tab === 'B2B' && <B2BTab readOnly={readOnly} />}
