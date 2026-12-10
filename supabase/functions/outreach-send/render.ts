@@ -7,6 +7,10 @@
 // text part it becomes a list of those links. With a click code, the links
 // carry it (?r=<code>) so the page can report which shop opened it
 // (migration 20261221000000_outreach_pill_clicks.sql).
+//
+// A line that is only [Label](https://address) becomes a button in the HTML
+// part ("Label: address" in the text part). A stampfix.app button carries the
+// click code too, so a click on it is counted as well.
 
 export interface DemoPill { slug: string; label: string; emoji: string; bg: string; ink: string }
 
@@ -42,8 +46,21 @@ const pillsText = (ref?: string | null) => DEMO_PILLS.map((p) => `- ${p.label}: 
 const lineHtml = (s: string) => esc(s).replace(/\bhttps:\/\/[^\s<>"]+[^\s<>".,;:!?)]|\bstampfix\.app(?:\/[^\s<>"]*[^\s<>".,;:!?)])?/g, (m) =>
   `<a href="${m.startsWith('https://') ? m : `https://${m}`}" style="color:${INK};text-decoration:underline">${m}</a>`);
 
+/** A button line: [Label](https://address) on its own. */
+const BUTTON_LINE = /^\[([^\]\n]{1,60})\]\((https:\/\/[^\s()<>"]+)\)$/;
+const BUTTON_LINES = /^\[([^\]\n]{1,60})\]\((https:\/\/[^\s()<>"]+)\)$/gm;
+
+/** The button's address, with the click code on our own pages. */
+const buttonUrl = (href: string, ref?: string | null) =>
+  ref && /^https:\/\/stampfix\.app(\/|$)/.test(href) ? `${href}${href.includes('?') ? '&' : '?'}r=${encodeURIComponent(ref)}` : href;
+
+const buttonHtml = (label: string, href: string, ref?: string | null) =>
+  `<div style="margin:4px 0 18px"><a href="${esc(buttonUrl(href, ref))}" style="display:inline-block;background:${INK};color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:12px 22px;border-radius:10px">${esc(label)}</a></div>`;
+
 const paragraphs = (text: string, style: string, ref?: string | null) => text.trim().split(/\n{2,}/).map((block) => {
   if (block.trim() === PILLS_FIELD) return `<div style="margin:0 0 10px">${pillsHtml(ref)}</div>`;
+  const button = BUTTON_LINE.exec(block.trim());
+  if (button) return buttonHtml(button[1], button[2], ref);
   return `<p style="${style}">${block.split('\n').map(lineHtml).join('<br>').replace(esc(PILLS_FIELD), pillsHtml(ref))}</p>`;
 }).join('');
 
@@ -54,7 +71,8 @@ const paragraphs = (text: string, style: string, ref?: string | null) => text.tr
  * ref: the email's click code for the pill links (none in tests and previews).
  */
 export function outreachEmail(body: string, subject: string, footer?: string | null, ref?: string | null): { text: string; html: string | null } {
-  const text = body.replace(/\{demo_pills\}/g, () => pillsText(ref));
+  const text = body.replace(/\{demo_pills\}/g, () => pillsText(ref))
+    .replace(BUTTON_LINES, (_m, label: string, href: string) => `${label}: ${buttonUrl(href, ref)}`);
   if (!body.includes(PILLS_FIELD)) return { text, html: null };
   const foot = footer?.trim() && body.trimEnd().endsWith(footer.trim()) ? footer.trim() : '';
   const main = foot ? body.trimEnd().slice(0, -foot.length) : body;

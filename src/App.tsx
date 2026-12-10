@@ -44,6 +44,21 @@ import { isGoogleUser, readGoogleIntent, clearGoogleIntent } from './lib/googleA
 // and open the sign-up form. Runs once, before App reads the address bar.
 captureReferralFromUrl();
 
+// Came from the "Set up my page" button of an outreach email (?r= is that email's
+// click code): count it like a demo pill, so Admin > Outreach shows the shop clicked it.
+{
+  const p = new URLSearchParams(window.location.search);
+  const ref = p.get('r');
+  if (p.get('signup') === '1' && ref && /^[0-9a-f]{10}$/.test(ref)) {
+    try {
+      if (!sessionStorage.getItem(`sf_signup_click_${ref}`)) {
+        sessionStorage.setItem(`sf_signup_click_${ref}`, '1');
+        supabase.rpc('track_demo_click', { p_ref: ref, p_page: 'signup' }).then(() => {}, () => {});
+      }
+    } catch { /* not counted */ }
+  }
+}
+
 /**
  * Top-level routing.
  *
