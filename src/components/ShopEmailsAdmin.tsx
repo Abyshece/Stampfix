@@ -4,6 +4,8 @@ import { listMerchants, type MerchantRow } from '../services/admin';
 import { useToast } from './ToastProvider';
 import { Dialog, Switch, inputCls, btnDark, btnLight } from './addonsUi';
 import { Pill, flag } from './outreach/common';
+import { EmailFormatBar } from './outreach/EmailFormatBar';
+import { outreachEmail } from '../../supabase/functions/outreach-send/render';
 import {
   SHOP_EMAIL_TEMPLATES, SHOP_EMAIL_FOOTER, autoFields, fillFields, unfilledFields, shopFooter, withShopFooter, langForCountry, fieldLabel, templateWarning,
   getShopInfo, listSentEmails, setShopOptOut, sendShopEmail, shopEmailError, SendError, getShopEmailFooter, saveShopEmailFooter,
@@ -12,6 +14,7 @@ import {
 
 const FROM = 'Abhishek from Stampfix <hello@stampfix.app>';
 const AUTO_KEYS = new Set(['business', 'customers']);
+const SHOP_FIELDS = ['{business}', '{customers}', '{demo_pills}'];
 const TPL_BY_ID = new Map(SHOP_EMAIL_TEMPLATES.map((t) => [t.id, t]));
 
 function ago(iso: string | null | undefined): string {
@@ -108,6 +111,9 @@ export function ShopEmailsAdmin({ readOnly }: { readOnly: boolean }) {
   const outBody = fillFields(body, all).trim();
   const askFields = unfilledFields(`${subject}\n${body}`).filter((k) => !AUTO_KEYS.has(k));
   const missing = unfilledFields(`${outSubject}\n${outBody}`);
+  // What the email looks like: HTML when it uses formatting or {demo_pills}, else plain text.
+  const footerText = shopFooter(lang, footers?.[lang]);
+  const preview = outBody ? outreachEmail(withShopFooter(outBody, lang, footerText), outSubject, footerText) : null;
   const blockedMarketing = !!info?.opted_out && tpl?.kind === 'marketing';
   const shopLang = shop ? langForCountry(shop.country) : null;
   const warning = shop && tplId ? templateWarning(tplId, shop) : null;
@@ -213,11 +219,13 @@ export function ShopEmailsAdmin({ readOnly }: { readOnly: boolean }) {
             <input id="se-subject" className={inputCls} value={subject} maxLength={200} disabled={readOnly}
               onChange={(e) => { setSubject(e.target.value); setDirty(true); }} placeholder="What the email is about" />
             <label className="block text-xs font-medium text-gray-600 mt-3 mb-1" htmlFor="se-body">Email</label>
-            <textarea id="se-body" className={`${inputCls} font-[inherit] leading-relaxed`} rows={14} value={body} maxLength={9000} disabled={readOnly}
+            {!readOnly && <EmailFormatBar targetId="se-body" fields={SHOP_FIELDS} />}
+            <textarea id="se-body" className={`${inputCls} font-[inherit] leading-relaxed ${readOnly ? '' : 'rounded-t-none'}`} rows={14} value={body} maxLength={9000} disabled={readOnly}
               onChange={(e) => { setBody(e.target.value); setDirty(true); }} placeholder="Pick a template above, or write your own." />
             <p className="text-xs text-gray-500 mt-1.5">
               <code className="bg-gray-100 rounded px-1">{'{business}'}</code> and <code className="bg-gray-100 rounded px-1">{'{customers}'}</code> fill in by themselves.
               The email footer (our address and the “reply stop” line, set under Email footer) is added at the bottom.
+              Use the buttons above for <b>bold</b>, <i>italic</i>, links, lists and a button; <code className="bg-gray-100 rounded px-1">{'{demo_pills}'}</code> adds the demo page pills. Text pasted from Outreach keeps its formatting.
             </p>
             {askFields.length > 0 && (
               <div className="mt-4 space-y-3 bg-amber-50/60 border border-amber-200 rounded-lg p-3">
@@ -249,9 +257,13 @@ export function ShopEmailsAdmin({ readOnly }: { readOnly: boolean }) {
               <div className="flex gap-2"><dt className="w-14 shrink-0 text-gray-500">To</dt><dd className="min-w-0 break-all" data-preview-to>{info?.to ?? <span className="text-gray-400">Pick a shop</span>}</dd></div>
               <div className="flex gap-2"><dt className="w-14 shrink-0 text-gray-500">Subject</dt><dd className="min-w-0 break-words font-medium" data-preview-subject>{outSubject || <span className="text-gray-400 font-normal">No subject yet</span>}</dd></div>
             </dl>
-            <div className="px-4 py-3 text-sm text-[#37352F] whitespace-pre-wrap break-words max-h-[50vh] overflow-y-auto" data-preview-body>
-              {outBody ? withShopFooter(outBody, lang, footers?.[lang]) : <span className="text-gray-400">The email shows here.</span>}
-            </div>
+            {preview?.html
+              ? <iframe title="Email preview" sandbox="" srcDoc={preview.html} className="block w-full h-[50vh] bg-white" data-preview-html />
+              : (
+                <div className="px-4 py-3 text-sm text-[#37352F] whitespace-pre-wrap break-words max-h-[50vh] overflow-y-auto" data-preview-body>
+                  {preview ? preview.text : <span className="text-gray-400">The email shows here.</span>}
+                </div>
+              )}
           </section>
 
           {recent && (
@@ -517,7 +529,7 @@ function SentEmails({ shop, tick }: { shop: MerchantRow | null; tick: number }) 
                   <div className="px-4 sm:px-5 pb-4 pl-11 sm:pl-12">
                     {r.error && <p className="text-xs text-red-700 bg-red-50 rounded px-2 py-1.5 mb-2 break-words">{r.error}</p>}
                     {r.status === 'sending' && <p className="text-xs text-amber-800 bg-amber-50 rounded px-2 py-1.5 mb-2">We don’t know whether this one went out. Check hello@stampfix.app’s sent mail in Resend before sending it again.</p>}
-                    <div className="text-sm whitespace-pre-wrap break-words text-[#37352F] bg-[#FBFBFA] border notion-border rounded-lg p-3">{r.body}</div>
+                    <div className="text-sm whitespace-pre-wrap break-words text-[#37352F] bg-[#FBFBFA] border notion-border rounded-lg p-3">{outreachEmail(r.body, r.subject).text}</div>
                     {r.sent_by_email && <p className="text-[11px] text-gray-400 mt-1.5">Sent by {r.sent_by_email}</p>}
                   </div>
                 )}
