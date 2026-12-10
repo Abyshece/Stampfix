@@ -682,6 +682,18 @@ const de = {
       stampBtn: 'Stempeln',
       stamps: 'Stempel',
     },
+    quickQr: {
+      button: 'Tisch-QR',
+      title: 'QR-Code für Ihre Tische',
+      sub: 'Gäste scannen ihn und sehen Ihre Seite: Stempelkarte, Speisekarte und Links. Druckfertig, im Design Ihrer Geschäftsseite.',
+      subOff: 'Ihre Seite ist aus, daher führt dieser Code Gäste vorerst zur Anmeldung. Schalten Sie Ihre Seite ein, und derselbe Code öffnet Ihre Seite. Kein neuer Druck nötig.',
+      subJoin: 'Gäste scannen ihn und bekommen Ihre Stempelkarte.',
+      close: 'Schließen',
+      downloadPlain: 'Tisch-QR herunterladen (PNG)',
+      orderingNote: 'Bestellungen am Tisch? Die nummerierten Tisch-Codes finden Sie unter Geschäftsseite > Speisekarte.',
+      editDesign: 'Design ändern',
+      openPage: 'Geschäftsseite öffnen',
+    },
     tab: { DASHBOARD: 'Scanner', ORDERS: 'Bestellungen', PAGE: 'Geschäftsseite', CUSTOMERS: 'Kunden', ACTIVITY: 'Aktivität', ANALYTICS: 'Einblicke', OFFERS: 'Kampagnen', DEALS: 'Deals', VALUE: 'Ergebnisse', STAFF: 'Mitarbeiter', PREVIEW: 'Kartenvorschau', SHARE: 'Teilen & Bewerben', SETTINGS: 'Einstellungen', HELP: 'Hilfe', GUIDE: 'Anleitung' },
     addons: {
       detailSub: 'Gäste scannen den Code auf ihrem Tisch, bestellen mit dem Handy und bezahlen an der Theke.',

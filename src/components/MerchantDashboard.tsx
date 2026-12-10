@@ -11,6 +11,7 @@ import { MerchantDashboardBanner } from './MerchantBannerBar';
 import { useAuth } from '../lib/auth';
 import { NotificationBell } from './NotificationBell';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { QuickTableQr } from './QuickTableQr';
 import { SupportModal } from './SupportModal';
 import { markApprovalBannerSeen, logMerchantActivity } from '../lib/db';
 import type { ScanOutcome } from '../lib/scanOutcome';
@@ -1133,6 +1134,14 @@ export function MerchantDashboard({
                 <p className="text-[11px] md:text-xs text-gray-400 truncate">{t('dash.scan.loggedInAs', { defaultValue: 'You are logged in as' })} {user?.email ?? '—'}</p>
               </div>
               <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
+              {/* Table QR: reprint the table sticker from the page everyone opens first. */}
+              <QuickTableQr campaign={campaign} page={bizPage} orderingEnabled={orderingEnabled}
+                locations={activeLocations} locationId={activeLocationId ?? null} joinUrlFor={joinUrlForLocation}
+                onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
+                onDownloaded={() => {
+                  if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true });
+                  logMerchantActivity('poster_downloaded', { size: 'quick_table_qr' });
+                }} />
               <LanguageSwitcher />
               <NotificationBell />
               {staffRoster.length > 0 && (
