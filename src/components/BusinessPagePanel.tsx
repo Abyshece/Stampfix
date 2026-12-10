@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import type { OnboardingState } from '../lib/db';
-import type { PosterSize } from '../services/posterGenerator';
 import {
   businessPageUrl, saveBusinessPage, setBusinessPageEnabled, savePageLook, savePageTheme, savePageExtras, getMyPageStories, validSlug, pageIsOn,
   setPagePhoto, pagePhotoUrl, ABOUT_MAX, DEFAULT_LOOK,
@@ -54,7 +53,6 @@ interface Props {
   onUpdateCampaign: (patch: Partial<Campaign>) => unknown;
   onboarding: OnboardingState;
   onMarkOnboardingStep: (patch: Partial<OnboardingState>) => Promise<void> | void;
-  onDownloadPoster: (location: Location | null, size: PosterSize, lang: 'en' | 'de') => void;
   joinUrlForLocation: (locationId: string | null) => string;
   stampUrlForLocation: (locationId: string | null) => string;
   onOpenSettings: (section: 'general' | 'wallet' | 'stamping') => void;
@@ -468,7 +466,7 @@ export function BusinessPagePanel(props: Props) {
         footer = <StepFooter onBack={back} primary={cont} onPrimary={next} />;
         break;
       case 'qr':
-        body = <ShareStep {...props} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
+        body = <ShareStep {...props} preview={preview} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
           onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined}
           onTurnOn={() => void toggle(true)} />;
         footer = <StepFooter onBack={back} primary={hasSwitch && !on && canEdit ? t('dash.page.turnOn', { defaultValue: 'Switch my page on' }) : undefined}
@@ -526,7 +524,7 @@ export function BusinessPagePanel(props: Props) {
         <div className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" />{t('dash.page.loading', { defaultValue: 'Loading your page…' })}</div>
       )}
       {/* Without the page (it couldn't load) the classic QR codes are still here. */}
-      {pageError && !page && <ShareStep {...props} active={active} pageUrl={null} on={false} hasSwitch={false} switching={false} onTurnOn={() => {}} />}
+      {pageError && !page && <ShareStep {...props} preview={null} active={active} pageUrl={null} on={false} hasSwitch={false} switching={false} onTurnOn={() => {}} />}
 
       {page && (
         <>
@@ -784,16 +782,17 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
 }
 
 /** Last step: the QR code(s), posters, the stamp QR and the rest. */
-function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation, country,
-  stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes }: Props & {
+function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, joinUrlForLocation, country,
+  stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes, preview }: Props & {
     active: Location[]; pageUrl: string | null; on: boolean; hasSwitch: boolean; switching: boolean; onTurnOn: () => void;
+    /** The page as guests see it, for the counter poster's phone (null: no page). */
+    preview: PublicBusinessPage | null;
     /** Opens the table codes in the menu step (not for staff who can't see it). */
     onOpenTableCodes?: () => void;
   }) {
   const { t } = useTranslation();
   const multi = active.length > 1;
   const markPrinted = () => { if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true }); };
-  const download = (loc: Location | null, lang: 'en' | 'de') => { onDownloadPoster(loc, 'loyalty', lang); markPrinted(); };
   const selfServe = campaign.stampingMode === 'self_serve';
   // With the page on, its QR code opens the page: the table sticker is the print
   // for it. The loyalty posters (stamp card only) are for shops without the page.
@@ -844,10 +843,6 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
                       {multi && loc && <p className="inline-flex items-center gap-1 text-xs font-medium text-gray-500"><MapPin className="w-3 h-3" />{loc.name}</p>}
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
-                      {!stickerOn && <>
-                        <button type="button" className={`${btnDark} !px-2 !py-2 text-xs`} onClick={() => download(loc, 'en')} data-download="en"><Download className="w-3.5 h-3.5" />{t('dash.page.posterEn', { defaultValue: 'Poster · EN' })}</button>
-                        <button type="button" className={`${btnDark} !px-2 !py-2 text-xs`} onClick={() => download(loc, 'de')} data-download="de"><Download className="w-3.5 h-3.5" />{t('dash.page.posterDe', { defaultValue: 'Poster · DE' })}</button>
-                      </>}
                       <CopyButton text={url} label={t('dash.page.copyLink', { defaultValue: 'Copy link' })} testId={loc?.id ?? 'shop'} small />
                       <a href={url} target="_blank" rel="noopener noreferrer" className={`${btnLight} !px-2.5 !py-1.5 text-xs`}><ExternalLink className="w-3.5 h-3.5" />{t('dash.page.open', { defaultValue: 'Open' })}</a>
                     </div>
@@ -897,9 +892,8 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
       )}
 
       {/* The loyalty poster for the counter or window, with its colours. */}
-      <LoyaltyPosterCard campaign={campaign} country={country} locations={active} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade} onUpdateCampaign={onUpdateCampaign}
-        urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)}
-        pageUrl={pageUrl} stampUrl={active[0] ? stampUrlForLocation(active[0].id) : null}
+      <LoyaltyPosterCard campaign={campaign} country={country} locations={active} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade}
+        urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)} page={preview}
         onDownloaded={() => { markPrinted(); if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true }); }} />
 
       {orderingEnabled && (
