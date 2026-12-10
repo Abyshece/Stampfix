@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Loader2, MapPin, Printer } from 'lucide-react';
 import type { Campaign, Location } from '../types';
-import { buildPosterHtml } from '../services/posterGenerator';
-import { downloadPosterPng } from '../services/posterImage';
+import type { PublicBusinessPage } from '../lib/businessPage';
+import { downloadNodePng } from '../services/posterImage';
 import { PosterSettings } from './PosterSettings';
+import { CounterPoster, COUNTER_POSTER_H, COUNTER_POSTER_W } from './CounterPoster';
 
-/** The poster in CSS pixels: the A-series shape (A4), or US Letter (a little wider). */
-const POSTER_W = { a4: 560, letter: 614 } as const;
-const POSTER_H = 794;
 /** Downloads at this pixel ratio, so they print sharp at full size. */
 const PRINT_RATIO = 3;
 /** The preview is shown at this width at most (the poster itself is A5). */
@@ -16,20 +14,15 @@ const PREVIEW_MAX = 300;
 
 const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
 
-/** The poster page without its print buttons, the other formats (a script hides those, and the
- *  preview runs no scripts), page background and shadow: just the poster. */
-const previewDoc = (html: string) => html.replace('</head>',
-  '<style>html,body{background:transparent!important;margin:0!important;overflow:hidden}.controls{display:none!important}'
-  + 'body>[class^="size-"]:not(.size-loyalty){display:none!important}.size-loyalty{margin:0!important;box-shadow:none!important}</style></head>');
-
 /**
- * The loyalty poster ("Your Loyalty Card") for the counter or window
- * (Business page > QR code): live preview, A4 or US Letter (by the shop's
- * country, switchable), English or German, one per branch, and the poster
- * colours (Pro) underneath. Its QR code opens the Business page (or the
- * sign-up form when there is no page yet).
+ * The counter poster for the counter or window (Business page > QR code):
+ * "Scan to see our page", the QR code and a phone showing the shop's own
+ * Business page in its look. Live preview, A4 or US Letter (by the shop's
+ * country, switchable), English or German, one per branch. Its QR code opens
+ * the Business page (or the sign-up form when there is no page yet). The
+ * colour panel underneath is for the other print formats.
  */
-export function LoyaltyPosterCard({ campaign, country, locations, urlFor, canEdit, isPro, onUpgrade, onUpdateCampaign, pageUrl, stampUrl, onDownloaded }: {
+export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onUpdateCampaign, pageUrl, stampUrl, onDownloaded }: {
   campaign: Campaign;
   /** The shop's country: Canada prints on US Letter, everyone else on A4. */
   country: string | null;
@@ -37,6 +30,8 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, canEdi
   locations: Location[];
   /** The link in the poster's QR code for a branch; undefined: the shop's sign-up link. */
   urlFor: (loc: Location | null) => string | undefined;
+  /** The Business page as guests see it, shown in the poster's phone; null: none yet (a plain one is shown). */
+  page: PublicBusinessPage | null;
   /** False for staff who may not change settings: preview and download only. */
   canEdit: boolean;
   isPro: boolean;
@@ -52,19 +47,28 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, canEdi
   const [paper, setPaper] = useState<'a4' | 'letter'>(country === 'CA' ? 'letter' : 'a4');
   const [locId, setLocId] = useState<string | null>(locations[0]?.id ?? null);
   const [busy, setBusy] = useState(false);
-  // The colours picked in the panel below (saved or not); null: the saved ones.
-  const [look, setLook] = useState<{ bg: string; card: string } | null>(null);
 
   const loc = locations.find((l) => l.id === locId) ?? locations[0] ?? null;
-  const url = urlFor(loc);
-  const html = useMemo(() => buildPosterHtml({
-    campaign, location: loc, size: 'loyalty', lang, paper, joinUrlOverride: url,
-    posterBgOverride: look?.bg, cardColorOverride: look?.card || undefined,
-  }), [campaign, loc, lang, paper, url, look]);
-  const width = POSTER_W[paper];
+  const joinUrl = () => {
+    const params = new URLSearchParams({ campaign: campaign.id });
+    if (loc?.id) params.set('location', loc.id);
+    return `${window.location.origin}/?${params.toString()}`;
+  };
+  const url = urlFor(loc) ?? joinUrl();
+  // No page yet: a plain page with the shop's name and card, so the phone still shows the shop.
+  const shown: PublicBusinessPage = page ?? {
+    campaignId: campaign.id, merchantId: campaign.merchantId, slug: '', businessName: campaign.businessName,
+    offerTitle: campaign.offerTitle || null, maxStamps: campaign.maxStamps || null, logoImage: campaign.logoImage ?? null,
+    logoMode: campaign.logoMode ?? null, customIcon: campaign.customIcon || null, primaryColor: campaign.primaryColor || null,
+    cardColor: null, cardTextColor: campaign.cardTextColor ?? null, about: null, links: {}, approved: true, available: true,
+    selfServe: false, orderingOpen: false, locations: [], look: null, stories: [], wifi: null, feedbackOn: false, gameOn: false,
+    enabled: true, coverImage: null, avatarImage: null,
+  };
+  const width = COUNTER_POSTER_W[paper];
 
   const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(PREVIEW_MAX / POSTER_W.a4);
+  const poster = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(PREVIEW_MAX / COUNTER_POSTER_W.a4);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -76,8 +80,9 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, canEdi
   }, [width]);
 
   const download = async () => {
+    if (!poster.current) return;
     setBusy(true);
-    await downloadPosterPng(html, 'loyalty', `stampfix-loyalty-poster-${paper}-${lang}.png`,
+    await downloadNodePng(poster.current, `stampfix-counter-poster-${paper}-${lang}.png`,
       t('dash.sticker.pngError', { defaultValue: "Couldn't make the image. Please try again." }), PRINT_RATIO);
     setBusy(false);
     onDownloaded();
@@ -89,23 +94,24 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, canEdi
       <div className="flex items-start gap-2">
         <Printer className="w-5 h-5 mt-0.5 shrink-0" />
         <div>
-          <h3 className="font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Loyalty poster' })}</h3>
-          <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. Guests scan the code, or tap it with an NFC tag behind it, and save your stamp card to their wallet.' })}</p>
+          <h3 className="font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Counter poster' })}</h3>
+          <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your Business page, in your look, and guests scan the code to open it.' })}</p>
         </div>
       </div>
 
       <div className="space-y-4">
         <div className="rounded-xl bg-[#F1EFEC] p-3 sm:p-5" data-theme-keep>
-          <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: POSTER_H * scale }} data-loyalty-poster-paper={paper}>
-            <iframe title={t('dash.loyaltyPoster.preview', { defaultValue: 'Loyalty poster preview' })} srcDoc={previewDoc(html)} sandbox="allow-same-origin" data-loyalty-poster-preview
-              className="absolute left-0 top-0 border-0 rounded-md shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)] bg-white pointer-events-none"
-              style={{ width, height: POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
+          <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
+            <div className="absolute left-0 top-0 rounded-md overflow-hidden shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)]" data-loyalty-poster-preview
+              style={{ width, height: COUNTER_POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+              <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} />
+            </div>
           </div>
         </div>
         {canEdit && (
           <div className="min-w-0" data-loyalty-poster-colours>
             <PosterSettings campaign={campaign} onUpdated={(updated) => onUpdateCampaign({ posterColor: updated.posterColor })}
-              isPro={isPro} onUpgrade={onUpgrade} pageUrl={pageUrl} stampUrl={stampUrl} onDownloaded={onDownloaded} onChange={setLook} paper={paper} />
+              isPro={isPro} onUpgrade={onUpgrade} pageUrl={pageUrl} stampUrl={stampUrl} onDownloaded={onDownloaded} paper={paper} />
           </div>
         )}
       </div>

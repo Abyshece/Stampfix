@@ -468,7 +468,7 @@ export function BusinessPagePanel(props: Props) {
         footer = <StepFooter onBack={back} primary={cont} onPrimary={next} />;
         break;
       case 'qr':
-        body = <ShareStep {...props} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
+        body = <ShareStep {...props} preview={preview} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
           onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined}
           onTurnOn={() => void toggle(true)} />;
         footer = <StepFooter onBack={back} primary={hasSwitch && !on && canEdit ? t('dash.page.turnOn', { defaultValue: 'Switch my page on' }) : undefined}
@@ -526,7 +526,7 @@ export function BusinessPagePanel(props: Props) {
         <div className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" />{t('dash.page.loading', { defaultValue: 'Loading your page…' })}</div>
       )}
       {/* Without the page (it couldn't load) the classic QR codes are still here. */}
-      {pageError && !page && <ShareStep {...props} active={active} pageUrl={null} on={false} hasSwitch={false} switching={false} onTurnOn={() => {}} />}
+      {pageError && !page && <ShareStep {...props} preview={null} active={active} pageUrl={null} on={false} hasSwitch={false} switching={false} onTurnOn={() => {}} />}
 
       {page && (
         <>
@@ -785,8 +785,10 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
 
 /** Last step: the QR code(s), posters, the stamp QR and the rest. */
 function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, onUpdateCampaign, onDownloadPoster, joinUrlForLocation, country,
-  stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes }: Props & {
+  stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes, preview }: Props & {
     active: Location[]; pageUrl: string | null; on: boolean; hasSwitch: boolean; switching: boolean; onTurnOn: () => void;
+    /** The page as guests see it, for the counter poster's phone (null: no page). */
+    preview: PublicBusinessPage | null;
     /** Opens the table codes in the menu step (not for staff who can't see it). */
     onOpenTableCodes?: () => void;
   }) {
@@ -898,7 +900,7 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
 
       {/* The loyalty poster for the counter or window, with its colours. */}
       <LoyaltyPosterCard campaign={campaign} country={country} locations={active} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade} onUpdateCampaign={onUpdateCampaign}
-        urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)}
+        urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)} page={preview}
         pageUrl={pageUrl} stampUrl={active[0] ? stampUrlForLocation(active[0].id) : null}
         onDownloaded={() => { markPrinted(); if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true }); }} />
 

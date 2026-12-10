@@ -401,9 +401,9 @@ const de = {
       shared: 'Geteilt mit Ihrem Tisch-Sticker, damit beide immer zusammenpassen.',
     },
     loyaltyPoster: {
-      title: 'Treuekarten-Poster',
-      sub: 'Ein Poster für Theke oder Schaufenster, in A4 oder US Letter. Gäste scannen den Code, oder legen ihr Handy auf, wenn ein NFC-Tag dahinter klebt, und speichern Ihre Stempelkarte im Wallet.',
-      preview: 'Vorschau des Treuekarten-Posters',
+      title: 'Theken-Poster',
+      sub: 'Ein Poster für Theke oder Schaufenster, in A4 oder US Letter. Es zeigt Ihre Business-Seite in Ihrem Look, und Gäste scannen den Code, um sie zu öffnen.',
+      preview: 'Vorschau des Theken-Posters',
       download: 'Poster herunterladen', paper: 'Papierformat', letter: 'US Letter',
     },
     sticker: {
