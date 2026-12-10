@@ -1,0 +1,44 @@
+import { lazy, Suspense, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LOOK_IDS, LOOK_NAMES, lookThumb, type LookId } from '../pageLooks/looks';
+
+// The live sample page (and the looks' styles) load only with this section.
+const LookPhone = lazy(() => import('./LookPhone'));
+
+/** The home page's "24 looks" section: pick a look and see a sample café's Business page in it. */
+export function LooksShowcase() {
+  const { t } = useTranslation();
+  const [look, setLook] = useState<LookId>('bold');
+  const name = (id: LookId) => t(`dash.page.looks.${id}`, { defaultValue: LOOK_NAMES[id] });
+
+  return (
+    <section className="band ink pad" id="looks" data-home="looks">
+      <div className="wrap looks">
+        <div className="looks-copy">
+          <h2 className="display h2 c-butter">{t('site.looks.h2', { defaultValue: '24 looks for your Business page' })}</h2>
+          <p className="lead mt-s">{t('site.looks.sub', { defaultValue: 'Pick a look and your whole page changes its colours, fonts and shapes. Your logo, photos, stamp card and buttons stay the same. Tap a look to try it on a sample café.' })}</p>
+          <p className="looks-note mt-s">{t('site.looks.note', { defaultValue: 'All 24 looks are included in Pro.' })}</p>
+        </div>
+        <div className="looks-pick" role="radiogroup" aria-label={t('site.looks.pick', { defaultValue: 'Business page looks' })}>
+          {LOOK_IDS.map((id) => (
+            <button key={id} type="button" role="radio" aria-checked={look === id} className={look === id ? 'on' : undefined}
+              onClick={() => setLook(id)} data-home-look={id}>
+              <span className="th"><img src={lookThumb(id)} alt="" loading="lazy" draggable={false} /></span>
+              <span className="nm">{name(id)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="looks-ph">
+          <div className="look-phone">
+            <div className="screen" key={look} data-home-look-preview={look}>
+              <Suspense fallback={<img src={lookThumb(look)} alt="" className="ph-wait" />}>
+                <LookPhone look={look} />
+              </Suspense>
+            </div>
+          </div>
+          <p className="looks-now">{name(look)}</p>
+        </div>
+      </div>
+    </section>
+  );
+}

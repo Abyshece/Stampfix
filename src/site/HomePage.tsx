@@ -9,6 +9,7 @@ import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
 import { christmasOn, SantaHat, Holly, SnowGround } from '../components/ChristmasDecor';
+import { LooksShowcase } from './LooksShowcase';
 
 const P = '/brand/photos';
 type Css = CSSProperties & Record<string, string | number>;
@@ -223,6 +224,8 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           </div>
         </div>
       </section>
+
+      <LooksShowcase />
 
       {/* Demo QR */}
       <section className="band sky pad" data-home="demo">
