@@ -15,7 +15,7 @@ export default async function handler(): Promise<Response> {
     // Posts written into the site itself (BlogPage.tsx), not stored in the database.
     '/blog/end-of-paper-punch-card', '/blog/hidden-cost-of-paper-punch-cards',
     '/blog/why-nobody-downloads-your-app', '/blog/apple-wallet-vs-native-apps',
-    '/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme',
+    '/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme', '/creator-rewards',
     '/privacy', '/terms', '/impressum', '/dpa', '/subprocessors', '/cookies', '/cardholder-privacy', '/accessibility',
   ];
   const staticUrls = pages.map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('');

@@ -28,6 +28,7 @@ const DealsPage = lazy(() => import('./components/marketing/DealsPage').then((m)
 const StampPage = lazy(() => import('./components/StampPage').then((m) => ({ default: m.StampPage })));
 const UseCasesPage = lazy(() => import('./components/marketing/UseCasesPage').then((m) => ({ default: m.UseCasesPage })));
 const BlogPage = lazy(() => import('./components/marketing/BlogPage').then((m) => ({ default: m.BlogPage })));
+const CreatorRewardsPage = lazy(() => import('./site/CreatorRewardsPage').then((m) => ({ default: m.CreatorRewardsPage })));
 const ComparePage = lazy(() => import('./site/ComparePage').then((m) => ({ default: m.ComparePage })));
 const PaybackCalculatorPage = lazy(() => import('./components/marketing/PaybackCalculatorPage').then((m) => ({ default: m.PaybackCalculatorPage })));
 const CardRecovery = lazy(() => import('./components/CardRecovery').then((m) => ({ default: m.CardRecovery })));
@@ -93,6 +94,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/compare/paper-punch-cards': 'Stampfix vs paper punch cards | Stampfix',
   '/compare/loopy-loyalty': 'Stampfix vs Loopy Loyalty | Stampfix',
   '/compare/boomerangme': 'Stampfix vs Boomerangme | Stampfix',
+  '/creator-rewards': 'Creator rewards: get paid for videos about Stampfix | Stampfix',
   '/find-card': 'Find my card | Stampfix',
   '/privacy': 'Privacy policy | Stampfix',
   '/terms': 'Terms of service | Stampfix',
@@ -291,6 +293,7 @@ export default function App() {
   if (path === '/use-cases') return <Suspense fallback={<BrandLoading />}><UseCasesPage /></Suspense>;
   if (path === '/blog' || path.startsWith('/blog/')) return <Suspense fallback={<BrandLoading />}><BlogPage /></Suspense>;
   if (['/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme'].includes(path)) return <Suspense fallback={<BrandLoading />}><ComparePage slug={path.slice('/compare/'.length)} /></Suspense>;
+  if (path === '/creator-rewards') return <Suspense fallback={<BrandLoading />}><CreatorRewardsPage /></Suspense>;
   if (path === '/savings') return <Suspense fallback={<BrandLoading />}><PaybackCalculatorPage /></Suspense>;
   if (path === '/find-card') return <Suspense fallback={<BrandLoading />}>{NEW_SITE ? <PlainFrame band="sky"><CardRecovery /></PlainFrame> : <CardRecovery />}</Suspense>;
   if (path.startsWith('/order/')) return <Suspense fallback={<BrandLoading />}><OrderPage /></Suspense>;
