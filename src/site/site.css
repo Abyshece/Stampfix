@@ -351,3 +351,40 @@
   .sf .looks-pick { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; margin-inline: -18px; padding: 0 18px 6px; scrollbar-width: none; }
   .sf .looks-pick::-webkit-scrollbar { display: none; }
 }
+
+/* Creator rewards page (/creator-rewards) and its nav link */
+.sf nav.top .links a.cr-link, .sf .cr-link { display: inline-flex; align-items: center; gap: 6px; }
+.sf .cr-link em { font-style: normal; background: var(--ink); color: var(--butter); border-radius: 999px; padding: 2px 8px; font-size: 13px; font-weight: 800; }
+.sf .cr-hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: center; padding-block: 30px 110px; }
+.sf .cr-ladder { background: var(--cream); border-radius: 32px; padding: 26px; box-shadow: 0 30px 60px -24px rgba(26,20,35,.5); max-width: 420px; justify-self: end; width: 100%; }
+.sf .cr-ladder-top { display: flex; align-items: center; gap: 10px; font-weight: 800; margin-bottom: 16px; color: var(--ink); }
+.sf .cr-ladder-top > span:first-child { color: var(--tomato); }
+.sf .cr-ladder-top small { margin-left: auto; font-weight: 700; font-size: 13px; background: var(--butter); border-radius: 999px; padding: 5px 10px; }
+.sf .cr-rung { display: flex; justify-content: space-between; align-items: center; border-radius: 16px; padding: 14px 18px; margin-top: 8px; background: rgba(26,20,35,.06); font-weight: 600; }
+.sf .cr-rung b { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 22px; letter-spacing: -0.03em; }
+.sf .cr-rung.on { background: var(--mint); }
+.sf .cr-rung.now { background: var(--ink); color: var(--cream); }
+.sf .cr-rung.now b { color: var(--butter); }
+.sf .cr-ladder-note { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 14px; }
+.sf .cr-tiers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.sf .cr-tiers .card { padding: 28px 24px; }
+.sf .cr-amt { font-size: 64px; line-height: .9; margin-bottom: 10px; }
+.sf .cr-tiers .card.ink .cr-amt { color: var(--butter); }
+.sf .cr-idea { background: rgba(255,255,255,.08); }
+.sf .cr-n { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; background: var(--butter); color: var(--ink); font-weight: 800; align-items: center; justify-content: center; margin-bottom: 16px; }
+.sf .plum .chips span { background: var(--cream); color: var(--ink); }
+.sf nav.top .links a { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1360px) { .sf nav.top { gap: 24px; } .sf nav.top .links { gap: 18px; } .sf nav.top .right { gap: 14px; } }
+@media (max-width: 1240px) { .sf .cr-link em { display: none; } }
+@media (max-width: 1100px) { .sf .cr-tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .sf nav.top { gap: 16px; } .sf nav.top .links { gap: 12px; font-size: 14px; } .sf nav.top .right { gap: 10px; font-size: 14px; }
+  .sf nav.top .logo { font-size: 24px; gap: 8px; } .sf nav.top .btn { padding: 12px 16px; font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .sf .cr-hero { grid-template-columns: minmax(0, 1fr); padding-block: 10px 60px; gap: 36px; }
+  .sf .cr-ladder { justify-self: stretch; }
+  .sf .cr-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sf .cr-tiers .card:last-child { grid-column: span 2; }
+  .sf .cr-amt { font-size: 48px; }
+}

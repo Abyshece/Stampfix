@@ -65,6 +65,7 @@ export function SiteNav({ active, button = 'b-ink', actions, xmas }: { active?: 
         {NAV.map((l) => (
           <a key={l.href} href={l.href} className={active === l.href ? 'on' : ''}>{t(l.key, { defaultValue: l.en })}</a>
         ))}
+        <a href="/creator-rewards" className={`cr-link${active === '/creator-rewards' ? ' on' : ''}`}>{t('nav.creators', { defaultValue: 'Creators' })} <em>{t('nav.creatorsPill', { defaultValue: '€100' })}</em></a>
       </div>
       <div className="right">
         <span className="sf-lang"><LanguageSwitcher compact /></span>
@@ -84,6 +85,7 @@ export function SiteNav({ active, button = 'b-ink', actions, xmas }: { active?: 
           <MobileNav
             links={[
               { href: '/find-card', label: t('nav.myCard', { defaultValue: 'My loyalty card' }) },
+              { href: '/creator-rewards', label: t('nav.creatorRewardsMobile', { defaultValue: 'Creator rewards: up to €100' }) },
               { href: '/features', label: t('nav.features', { defaultValue: 'Features' }) },
               { href: '/pricing', label: t('nav.pricing', { defaultValue: 'Pricing' }) },
               { href: '/use-cases', label: t('footer.useCases', { defaultValue: 'Use cases' }) },
@@ -150,6 +152,7 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
           <Col title={t('footer.company', { defaultValue: 'Company' })} links={[
             ['/about', t('nav.about', { defaultValue: 'About' })],
             ['/blog', t('footer.blog', { defaultValue: 'Blog' })],
+            ['/creator-rewards', t('nav.creatorRewards', { defaultValue: 'Creator rewards' })],
           ]} />
           <Col title={t('footer.compare', { defaultValue: 'Compare' })} links={[
             ['/compare/paper-punch-cards', t('footer.vsPaper', { defaultValue: 'vs paper punch cards' })],
