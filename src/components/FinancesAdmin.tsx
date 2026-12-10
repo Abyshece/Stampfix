@@ -17,7 +17,7 @@ const CATEGORIES = ['Hosting & database', 'AI tools', 'Company & legal', 'App st
 
 // Display currency for the whole page. All maths stays in CAD; amounts are
 // converted only when shown.
-type Show = 'CAD' | 'EUR' | 'BOTH';
+type Show = 'CAD' | 'EUR';
 const fmt = (n: number, digits: number, sym: string) =>
   `${n < 0 ? '−' : ''}${sym}${Math.abs(n).toLocaleString('en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 const MoneyCtx = createContext<(n: number, digits?: number) => string>((n, d = 0) => fmt(n, d, 'CA$'));
@@ -27,7 +27,6 @@ function moneyFormatter(show: Show, eurCad: number) {
   return (n: number, digits = 0) => {
     const eur = fmt(n / eurCad, digits, '€');
     if (show === 'EUR') return eur;
-    if (show === 'BOTH') return `${fmt(n, digits, 'CA$')} · ${eur}`;
     return fmt(n, digits, 'CA$');
   };
 }
@@ -47,7 +46,7 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
   const [err, setErr] = useState<string | null>(null);
   const [openCost, setOpenCost] = useState<Partial<CostItem> | null>(null);
   const [openMonth, setOpenMonth] = useState<number | null>(null);
-  const [show, setShow] = useState<Show>(() => (localStorage.getItem('sf_fin_currency') as Show) || 'CAD');
+  const [show, setShow] = useState<Show>(() => (localStorage.getItem('sf_fin_currency') === 'EUR' ? 'EUR' : 'CAD'));
   const pickShow = (v: Show) => { setShow(v); try { localStorage.setItem('sf_fin_currency', v); } catch { /* ignore */ } };
 
   const load = useCallback(() => {
@@ -73,10 +72,10 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
   return (
     <MoneyCtx.Provider value={moneyFormatter(show, data.settings.eur_cad)}>
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-6">
         <Title />
         <div className="flex rounded-md border notion-border overflow-hidden text-xs" role="group" aria-label="Currency">
-          {([['CAD', 'CA$'], ['EUR', '€'], ['BOTH', 'CA$ + €']] as const).map(([v, label]) => (
+          {([['CAD', 'CA$'], ['EUR', '€']] as const).map(([v, label]) => (
             <button key={v} onClick={() => pickShow(v)}
               className={`px-3 py-1.5 ${show === v ? 'bg-[#37352F] text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{label}</button>
           ))}
@@ -98,10 +97,10 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
 
 function Title() {
   return (
-    <>
+    <div className="min-w-0 flex-1">
       <h1 className="text-3xl font-serif-display font-semibold mb-1">Finances</h1>
       <p className="text-gray-500 text-sm mb-6">What we’ve spent building Stampfix, who paid, and how many paying shops we need. Amounts are in Canadian dollars or euros (switch on the right).</p>
-    </>
+    </div>
   );
 }
 
@@ -177,7 +176,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
       {/* Headline numbers */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-8">
         <Tile label="Spent so far" value={cad(totalSpent)} sub={`${months.length} months, since ${monthLabel(first)}`} />
-        <Tile label="Received from shops" value={cad(s.revenue_to_date)} sub="money in Stripe so far" />
+        <Tile label="Received from shops" value={cad(s.revenue_to_date)} sub={`${fmt(s.revenue_to_date, 2, 'CA$')} in Stripe so far`} />
         <Tile label="Net spent" value={cad(totalSpent - s.revenue_to_date)} sub="spent minus received" />
         <Tile label="Spending per month now" value={cad(burn)} sub="yearly costs spread over 12 months" />
         <Tile label="Paying shops now" value={String(data.paying_customers)}
