@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus, X, ExternalLink, AlertTriangle, CheckCircle2, Trash2, Table2, BarChart3 } from 'lucide-react';
 import {
   loadFinances, saveCost, deleteCost, saveSettings, DEFAULT_SETTINGS,
-  monthIndex, monthIso, monthLabel, currentMonthIndex, toCad, chargeIn, monthlyEquivalent, spentTo, shareOf,
+  monthIndex, monthLabel, currentMonthIndex, toCad, chargeIn, monthlyEquivalent, spentTo, shareOf,
   perCustomer, buildPlan, cad,
   type CostItem, type FinanceData, type FinanceSettings, type Payer, type Billing, type Currency,
 } from '../lib/finances';
@@ -148,7 +148,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
 
       {/* Costs table */}
       <Section title="What we pay for" action={!readOnly && (
-        <button onClick={() => onOpenCost({ billing: 'monthly', currency: 'USD', paid_by: 'Unassigned', status: 'estimate', category: 'Software', start_month: monthIso(now), amount: 0 })}
+        <button onClick={() => onOpenCost({ billing: 'monthly', currency: 'USD', paid_by: 'Unassigned', status: 'estimate', category: 'Software', start_month: new Date().toISOString().slice(0, 10), amount: 0 })}
           className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md bg-[#37352F] text-white hover:bg-black">
           <Plus className="w-4 h-4" /> Add cost
         </button>
@@ -529,7 +529,7 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
           <Def k="Price" v={`${money(c.amount, c.currency)} · ${BILLING_LABEL[c.billing]}`} />
           <Def k="In CA$" v={cad(toCad(c.amount, c.currency, s), 2)} />
           <Def k="Per month now" v={c.billing === 'one_time' ? 'one-off' : cad(monthlyEquivalent(c, now, s), 2)} />
-          <Def k="Started" v={monthLabel(monthIndex(c.start_month), true)} />
+          <Def k="First payment" v={new Date(c.start_month + 'T00:00:00').toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' })} />
           <Def k="Ended" v={c.end_month ? monthLabel(monthIndex(c.end_month), true) : 'Still paying'} />
           <Def k="Spent so far" v={<b>{cad(total, 2)}</b>} />
           <Def k="Payments so far" v={String(history.length)} />
@@ -579,7 +579,7 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
             {(Object.keys(BILLING_LABEL) as Billing[]).map((b) => <option key={b} value={b}>{BILLING_LABEL[b]}</option>)}
           </select>
         </Field>
-        <Field label="Start month"><input type="month" className={input} value={(f.start_month ?? '').slice(0, 7)} onChange={(e) => set('start_month', e.target.value ? `${e.target.value}-01` : '')} /></Field>
+        <Field label="First payment date"><input type="date" className={input} value={(f.start_month ?? '').slice(0, 10)} onChange={(e) => set('start_month', e.target.value)} /></Field>
         <Field label="End month (blank = still paying)"><input type="month" className={input} value={(f.end_month ?? '').slice(0, 7)} onChange={(e) => set('end_month', e.target.value ? `${e.target.value}-01` : null)} /></Field>
         <Field label="Checked?">
           <select className={input} value={f.status} onChange={(e) => set('status', e.target.value as CostItem['status'])}>

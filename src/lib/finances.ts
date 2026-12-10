@@ -17,7 +17,7 @@ export interface CostItem {
   billing: Billing;
   amount: number;
   currency: Currency;
-  start_month: string; // YYYY-MM-DD, first of month
+  start_month: string; // YYYY-MM-DD: date of the first payment (its day is the billing day)
   end_month: string | null;
   status: 'verified' | 'estimate';
   notes: string | null;
@@ -93,10 +93,12 @@ export const currentMonthIndex = () => { const d = new Date(); return d.getFullY
 export const toCad = (amount: number, currency: Currency, s: FinanceSettings) =>
   currency === 'USD' ? amount * s.usd_cad : currency === 'EUR' ? amount * s.eur_cad : amount;
 
-/** What this item costs in a given month, in CAD (0 if nothing is paid that month). */
+/** What this item costs in a given month, in CAD (0 if nothing is paid that month).
+ *  In the current month a payment only counts once its billing day has passed. */
 export function chargeIn(c: CostItem, m: number, s: FinanceSettings): number {
   const start = monthIndex(c.start_month);
   if (m < start || (c.end_month && m > monthIndex(c.end_month))) return 0;
+  if (m === currentMonthIndex() && new Date().getDate() < Number(c.start_month.slice(8, 10) || 1)) return 0;
   const cad = toCad(c.amount, c.currency, s);
   if (c.billing === 'one_time') return m === start ? cad : 0;
   if (c.billing === 'yearly') return (m - start) % 12 === 0 ? cad : 0;
