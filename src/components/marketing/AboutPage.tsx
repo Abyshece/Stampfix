@@ -116,7 +116,7 @@ export function AboutPage() {
       <GradientBanner
         title={t('about.bannerTitle', { defaultValue: 'Turn casual walk-ins into lifelong regulars.' })}
         subtitle={t('about.bannerSub', { defaultValue: 'One QR code, a loyalty card they will actually use, and offers that bring them back.' })}
-        buttonLabel={t('about.bannerCta', { defaultValue: 'Start your free trial' })}
+        buttonLabel={t('about.bannerCta', { defaultValue: 'Launch your store for free' })}
       />
     </MarketingLayout>
   );

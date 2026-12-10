@@ -184,7 +184,7 @@ export function ComparePage({ slug }: { slug: string }) {
       <GradientBanner
         title={t('compare.bannerTitle', { defaultValue: 'Try it free with your next customer.' })}
         subtitle={t('compare.bannerSub', { defaultValue: 'Set up your loyalty card in a few minutes. Free for your first 50 customers.' })}
-        buttonLabel={t('compare.bannerCta', { defaultValue: 'Start your free trial' })}
+        buttonLabel={t('compare.bannerCta', { defaultValue: 'Launch your store for free' })}
       />
     </MarketingLayout>
   );

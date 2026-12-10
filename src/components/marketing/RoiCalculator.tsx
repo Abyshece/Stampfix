@@ -109,7 +109,7 @@ export function RoiCalculator() {
                   <span className="text-2xl font-serif-display text-gray-400">/yr</span>
                 </div>
                 <div className="mt-6">
-                  <StartButton label="Start your free trial" className="px-5 py-2.5 text-sm" />
+                  <StartButton label="Launch your store for free" className="px-5 py-2.5 text-sm" />
                 </div>
               </div>
               <style>{`@keyframes sf-grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}`}</style>

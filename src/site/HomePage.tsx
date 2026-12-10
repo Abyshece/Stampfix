@@ -74,7 +74,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
               </h1>
               <p className="lead mt" style={{ maxWidth: 600 }}>{t('hero.sub2', { defaultValue: 'Loyalty cards in Apple and Google Wallet, one QR code for your services, Wi-Fi and reviews, and offers that bring people back. Everything a local business needs, in one place.' })}</p>
               <div className="btns mt">
-                <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}>{t('hero.startFree', { defaultValue: 'Start your free trial' })}</button>
+                <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
                 <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
               </div>
               <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card, debit card or PayPal required. A demo takes just 10 to 12 minutes over Google Meet.' })}</p>

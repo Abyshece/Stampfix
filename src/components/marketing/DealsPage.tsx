@@ -338,7 +338,7 @@ export function DealsPage() {
       <GradientBanner
         title={t('deals.page.bannerTitle', { defaultValue: 'Own a business? List your deals here for free.' })}
         subtitle={t('deals.page.bannerSub', { defaultValue: 'Create a deal in a minute in your Stampfix dashboard. It shows here for people looking for deals in your city.' })}
-        buttonLabel={t('deals.page.bannerCta', { defaultValue: 'Start your free trial' })}
+        buttonLabel={t('deals.page.bannerCta', { defaultValue: 'Launch your store for free' })}
       />
       {open && <DealDetails deal={open} onClose={closeDeal} />}
     </MarketingLayout>
