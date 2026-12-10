@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Loader2, MapPin, Printer } from 'lucide-react';
+import { Check, Download, Loader2, MapPin, Printer, RotateCcw } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import type { PublicBusinessPage } from '../lib/businessPage';
+import { DEFAULT_COUNTER_POSTER, getCounterPosterColors, logMerchantActivity, saveCounterPosterColors, type CounterPosterColors } from '../lib/db';
 import { downloadNodePng } from '../services/posterImage';
-import { PosterSettings } from './PosterSettings';
+import { ProLockOverlay } from './ProLockOverlay';
 import { CounterPoster, COUNTER_POSTER_H, COUNTER_POSTER_W } from './CounterPoster';
 
 /** Downloads at this pixel ratio, so they print sharp at full size. */
@@ -19,10 +20,10 @@ const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] te
  * "Scan to see our page", the QR code and a phone showing the shop's own
  * Business page in its look. Live preview, A4 or US Letter (by the shop's
  * country, switchable), English or German, one per branch. Its QR code opens
- * the Business page (or the sign-up form when there is no page yet). The
- * colour panel underneath is for the other print formats.
+ * the Business page (or the sign-up form when there is no page yet). Pro
+ * shops pick its four colours: background, circle, square and text.
  */
-export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onUpdateCampaign, pageUrl, stampUrl, onDownloaded }: {
+export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded }: {
   campaign: Campaign;
   /** The shop's country: Canada prints on US Letter, everyone else on A4. */
   country: string | null;
@@ -36,10 +37,6 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   canEdit: boolean;
   isPro: boolean;
   onUpgrade: () => void;
-  onUpdateCampaign: (patch: Partial<Campaign>) => unknown;
-  /** For the colour panel's other formats. */
-  pageUrl: string | null;
-  stampUrl: string | null;
   onDownloaded: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -47,6 +44,25 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   const [paper, setPaper] = useState<'a4' | 'letter'>(country === 'CA' ? 'letter' : 'a4');
   const [locId, setLocId] = useState<string | null>(locations[0]?.id ?? null);
   const [busy, setBusy] = useState(false);
+  // The poster's colours: as saved, and as being picked.
+  const [saved, setSaved] = useState<CounterPosterColors>(DEFAULT_COUNTER_POSTER);
+  const [colors, setColors] = useState<CounterPosterColors>(DEFAULT_COUNTER_POSTER);
+  const [saving, setSaving] = useState(false);
+  const [savedTick, setSavedTick] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c); setColors(c); } });
+    return () => { live = false; };
+  }, [campaign.id]);
+  const dirty = (Object.keys(colors) as (keyof CounterPosterColors)[]).some((k) => colors[k] !== saved[k]);
+  const pick = (k: keyof CounterPosterColors, v: string) => { setColors((c) => ({ ...c, [k]: v.toUpperCase() })); setSavedTick(false); setSaveError(false); };
+  const saveColors = async () => {
+    setSaving(true); setSaveError(false);
+    const ok = await saveCounterPosterColors(campaign.id, colors);
+    setSaving(false);
+    if (ok) { setSaved(colors); setSavedTick(true); } else setSaveError(true);
+  };
 
   const loc = locations.find((l) => l.id === locId) ?? locations[0] ?? null;
   const joinUrl = () => {
@@ -86,7 +102,14 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
       t('dash.sticker.pngError', { defaultValue: "Couldn't make the image. Please try again." }), PRINT_RATIO);
     setBusy(false);
     onDownloaded();
+    logMerchantActivity('poster_downloaded', { size: 'counter' });
   };
+  const swatches: [keyof CounterPosterColors, string][] = [
+    ['bg', t('dash.loyaltyPoster.cBg', { defaultValue: 'Background' })],
+    ['circle', t('dash.loyaltyPoster.cCircle', { defaultValue: 'Circle' })],
+    ['square', t('dash.loyaltyPoster.cSquare', { defaultValue: 'Square' })],
+    ['text', t('dash.loyaltyPoster.cText', { defaultValue: 'Text' })],
+  ];
   const seg = (on: boolean) => `px-3 py-1.5 rounded-md text-sm font-medium transition ${on ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`;
 
   return (
@@ -104,15 +127,39 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
           <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
             <div className="absolute left-0 top-0 rounded-md overflow-hidden shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)]" data-loyalty-poster-preview
               style={{ width, height: COUNTER_POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-              <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} />
+              <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} />
             </div>
           </div>
         </div>
         {canEdit && (
-          <div className="min-w-0" data-loyalty-poster-colours>
-            <PosterSettings campaign={campaign} onUpdated={(updated) => onUpdateCampaign({ posterColor: updated.posterColor })}
-              isPro={isPro} onUpgrade={onUpgrade} pageUrl={pageUrl} stampUrl={stampUrl} onDownloaded={onDownloaded} paper={paper} />
-          </div>
+          <ProLockOverlay locked={!isPro} title={t('dash.loyaltyPoster.proTitle', { defaultValue: 'Poster colours are a Pro feature' })} onUpgrade={onUpgrade}>
+            <div className="space-y-3" data-loyalty-poster-colours>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {swatches.map(([k, label]) => (
+                  <label key={k} className="flex items-center gap-2 rounded-lg border notion-border px-2.5 py-2 cursor-pointer hover:bg-[#F7F7F5]" data-poster-colour={k}>
+                    <input type="color" value={colors[k]} onChange={(e) => pick(k, e.target.value)}
+                      className="w-8 h-8 rounded-md border notion-border cursor-pointer p-0 bg-transparent shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">{label}</span>
+                      <span className="block text-[11px] text-gray-400 font-mono">{colors[k]}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-[#37352F] px-1 py-2"
+                  onClick={() => { setColors(DEFAULT_COUNTER_POSTER); setSavedTick(false); setSaveError(false); }} data-poster-colours-reset>
+                  <RotateCcw className="w-3.5 h-3.5" />{t('dash.loyaltyPoster.reset', { defaultValue: 'Stampfix colours' })}
+                </button>
+                <span className="flex-1" />
+                {saveError && <span className="text-xs text-red-600" role="alert">{t('dash.loyaltyPoster.saveError', { defaultValue: "Couldn't save your colours. Try again." })}</span>}
+                {savedTick && !dirty && <span className="inline-flex items-center gap-1 text-xs text-green-700"><Check className="w-3.5 h-3.5" />{t('dash.loyaltyPoster.saved', { defaultValue: 'Saved' })}</span>}
+                <button type="button" className={btnDark} onClick={() => void saveColors()} disabled={!dirty || saving} data-poster-colours-save>
+                  {saving && <Loader2 className="w-4 h-4 animate-spin" />}{t('dash.loyaltyPoster.save', { defaultValue: 'Save colours' })}
+                </button>
+              </div>
+            </div>
+          </ProLockOverlay>
         )}
       </div>
 

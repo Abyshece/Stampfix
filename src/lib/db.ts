@@ -266,6 +266,30 @@ export async function getMerchantApproval(
   return (data as 'pending' | 'approved' | 'rejected') ?? null;
 }
 
+/** The counter poster's colours (Business page > QR code). */
+export interface CounterPosterColors { bg: string; circle: string; square: string; text: string }
+export const DEFAULT_COUNTER_POSTER: CounterPosterColors = { bg: '#FFF3E4', circle: '#FFD447', square: '#A8EFCB', text: '#1A1423' };
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+
+/** Read on its own (not with the campaign), so the app works before the column exists: then the defaults. */
+export async function getCounterPosterColors(campaignId: string): Promise<CounterPosterColors> {
+  const { data, error } = await supabase.from('campaigns').select('counter_poster').eq('id', campaignId).maybeSingle();
+  const raw = !error && data ? (data as { counter_poster: unknown }).counter_poster : null;
+  const out = { ...DEFAULT_COUNTER_POSTER };
+  if (raw && typeof raw === 'object') {
+    for (const k of Object.keys(out) as (keyof CounterPosterColors)[]) {
+      const v = (raw as Record<string, unknown>)[k];
+      if (typeof v === 'string' && HEX6.test(v)) out[k] = v;
+    }
+  }
+  return out;
+}
+
+export async function saveCounterPosterColors(campaignId: string, colors: CounterPosterColors): Promise<boolean> {
+  const { error } = await supabase.from('campaigns').update({ counter_poster: colors }).eq('id', campaignId);
+  return !error;
+}
+
 export async function updateCampaign(id: string, patch: Partial<Campaign>): Promise<Campaign> {
   // Convert camelCase patch to snake_case for the DB
   const dbPatch: Record<string, unknown> = {};

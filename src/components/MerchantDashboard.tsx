@@ -56,8 +56,6 @@ import { SetupTour, SetupTourPill, type TourTarget } from './SetupTour';
 const GuidePanel = lazy(() => import('./GuidePanel').then((m) => ({ default: m.GuidePanel })));
 import { useToast } from './ToastProvider';
 import { supabase } from '../lib/supabase';
-import { buildPosterHtml, type PosterSize } from '../services/posterGenerator';
-import { downloadPosterPng } from '../services/posterImage';
 
 interface MerchantDashboardProps {
   campaign: Campaign;
@@ -625,26 +623,6 @@ export function MerchantDashboard({
     if (confirmAction.type === 'DELETE') onDeleteCustomer(confirmAction.cardId);
     else if (confirmAction.type === 'BLOCK') onBlockCustomer(confirmAction.cardId);
     setConfirmAction(null);
-  };
-
-  /** Download the new-format printable poster for a specific location.
-   *  Size determines the paper format. The HTML template is generated
-   *  by services/posterGenerator and includes the merchant's offer,
-   *  branding color (or gradient from posterColor), icon, business name,
-   *  and a per-location QR code. */
-  const handleDownloadPoster = (location: Location | null, size: PosterSize = 'pamphlet', lang: 'en' | 'de' = 'en') => {
-    // Join posters open the Business page; the counter stamp poster keeps its stamp link.
-    const joinUrlOverride = bizPage && size !== 'selfscan'
-      ? businessPageUrl(bizPage.slug, { locationId: activeLocations.length > 1 ? location?.id ?? null : null })
-      : undefined;
-    const html = buildPosterHtml({ campaign, location, size, lang, joinUrlOverride, paper: country === 'CA' ? 'letter' : 'a4' });
-    void downloadPosterPng(html, size, `stampfix-${size}-poster.png`);
-    // Onboarding: downloading any poster from the Business page counts as
-    // the poster-downloaded milestone. Fire and forget.
-    if (!onboarding.poster_downloaded) {
-      onMarkOnboardingStep({ poster_downloaded: true });
-    }
-    logMerchantActivity('poster_downloaded', { size });
   };
 
   /** Status filter for the Customers tab:
@@ -1662,7 +1640,6 @@ export function MerchantDashboard({
             onUpdateCampaign={onUpdateCampaign}
             onboarding={onboarding}
             onMarkOnboardingStep={onMarkOnboardingStep}
-            onDownloadPoster={handleDownloadPoster}
             joinUrlForLocation={joinUrlForLocation}
             stampUrlForLocation={stampUrlForLocation}
             onOpenSettings={openSettingsSection}
