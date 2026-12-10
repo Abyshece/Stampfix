@@ -38,6 +38,7 @@ import { MyCardPage } from './components/MyCardPage';
 const AdminPanel = lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 import { BrandLoading } from './components/BrandLoading';
 import { captureReferralFromUrl } from './lib/referrals';
+import { isGoogleUser, readGoogleIntent, clearGoogleIntent } from './lib/googleAuth';
 
 // A shop's invite link (stampfix.app/r/CODE or ?ref=CODE): remember the code
 // and open the sign-up form. Runs once, before App reads the address bar.
@@ -125,7 +126,8 @@ export default function App() {
       return () => clearTimeout(t);
     }
     if (params.get('signup') === '1' || params.get('login') === '1') {
-      window.history.replaceState({}, '', window.location.pathname);
+      // Keep the #hash: coming back from Google it carries the sign-in.
+      window.history.replaceState({}, '', window.location.pathname + window.location.hash);
       return;
     }
     const campaign = params.get('campaign');
@@ -160,8 +162,20 @@ export default function App() {
     // straight through without touching the merchants table or signing
     // them out.
     const meta = (user as { user_metadata?: Record<string, unknown> }).user_metadata ?? {};
-    const isCustomer = meta.role === 'customer' || Boolean(campaignFromUrl)
+    const isCustomerPage = Boolean(campaignFromUrl)
       || window.location.pathname === '/my-card' || window.location.pathname.startsWith('/v/');
+    // Back from "Continue with Google" on the shop sign-up or log-in: a new
+    // shop has no merchants row yet and finishes in "One last step".
+    const googleMerchant = !isCustomerPage && isGoogleUser(user) && readGoogleIntent()?.kind === 'merchant';
+    // A guest back from Google on the wrong page (Supabase sends unlisted return
+    // addresses to the home page): take them back to the shop's join page.
+    const intent = readGoogleIntent();
+    if (!isCustomerPage && intent?.kind === 'customer' && isGoogleUser(user)) {
+      const loc = intent.locationId ? `&location=${encodeURIComponent(intent.locationId)}` : '';
+      window.location.replace(`/?campaign=${encodeURIComponent(intent.campaignId)}${loc}`);
+      return;
+    }
+    const isCustomer = !googleMerchant && (meta.role === 'customer' || isCustomerPage);
     if (isCustomer) {
       setHasMerchantRow(false);
       setOrphanCheckDone(true);
@@ -177,7 +191,15 @@ export default function App() {
 
       if (data && data.status !== 'deleted') {
         // Healthy merchant row — proceed.
+        if (googleMerchant) clearGoogleIntent();
         setHasMerchantRow(true);
+        setOrphanCheckDone(true);
+        return;
+      }
+
+      if (googleMerchant && !data) {
+        setHasMerchantRow(false);
+        setView('merchant');
         setOrphanCheckDone(true);
         return;
       }

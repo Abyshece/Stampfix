@@ -28,6 +28,7 @@ import {
 import { redeemStampToken } from '../services/stampToken';
 import { scanErrorMessage, scanSuccessMessage, type ScanOutcome } from '../lib/scanOutcome';
 import { MerchantOnboarding, consumePendingCampaign } from './MerchantOnboarding';
+import { isGoogleUser } from '../lib/googleAuth';
 import { MerchantDashboard } from './MerchantDashboard';
 import { BrandLoading } from './BrandLoading';
 import { markShopBrowser } from '../lib/siteInsights';
@@ -424,8 +425,10 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
   // initializer reads the same flag and renders the THANK_YOU step.
   let justRegistered = false;
   try { justRegistered = sessionStorage.getItem('sf_just_registered') === '1'; } catch { /* ignore */ }
+  // Signed in with Google but no store yet: their sign-up continues at "One last step".
+  const googleEmail = isGoogleUser(user) ? user?.email ?? null : null;
   if (justRegistered) {
-    return <MerchantOnboarding onComplete={loadAll} initialStep="FORM" onBack={onLogout} />;
+    return <MerchantOnboarding onComplete={loadAll} initialStep="FORM" onBack={onLogout} googleEmail={googleEmail} />;
   }
 
   // Auth still resolving (e.g. right after a refresh) — show the loader, not
@@ -464,7 +467,7 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
   }
 
   if (!campaign) {
-    return <MerchantOnboarding onComplete={loadAll} initialStep={startOnLogin ? 'LOGIN' : 'FORM'} onBack={onLogout} />;
+    return <MerchantOnboarding onComplete={loadAll} initialStep={startOnLogin ? 'LOGIN' : 'FORM'} onBack={onLogout} googleEmail={googleEmail} />;
   }
 
   // Show the first-run wizard when the merchant hasn't dismissed it AND

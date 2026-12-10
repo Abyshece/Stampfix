@@ -4,6 +4,8 @@ import { ArrowLeft, CheckCircle, Loader2, Mail, X } from 'lucide-react';
 import { signInMerchant, resetPassword } from '../lib/auth';
 import { PasswordInput } from '../components/PasswordInput';
 import { Logo } from '../components/Logo';
+import { GoogleButton, OrDivider } from '../components/GoogleButton';
+import { startGoogleSignIn, useGoogleEnabled } from '../lib/googleAuth';
 
 type Mode = 'LOGIN' | 'FORGOT_PASSWORD' | 'RESET_SENT';
 
@@ -35,6 +37,20 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const googleOn = useGoogleEnabled();
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  // Shops that signed up with Google log in the same way. A Google account
+  // without a store yet goes on to "One last step" of the sign-up.
+  const loginWithGoogle = async () => {
+    setError(null); setGoogleBusy(true);
+    try {
+      await startGoogleSignIn({ kind: 'merchant' }, '/?signup=1');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not open Google sign-in');
+      setGoogleBusy(false);
+    }
+  };
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +86,12 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
               <h2>{t('login.welcome')}</h2>
               <p>{t('login.welcomeDesc')}</p>
             </div>
+            {googleOn && (
+              <div style={{ display: 'grid', gap: 16, marginTop: 24 }}>
+                <GoogleButton onClick={loginWithGoogle} busy={googleBusy} className="!rounded-full !py-3.5 !text-base" />
+                <OrDivider />
+              </div>
+            )}
             <form onSubmit={login} style={{ display: 'grid', gap: 16, marginTop: 24 }}>
               <div>
                 <label htmlFor="sf-email">{t('login.email')}</label>

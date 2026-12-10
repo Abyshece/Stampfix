@@ -122,6 +122,43 @@ export async function signUpMerchant(
   return { needsEmailConfirmation: !data.session };
 }
 
+/**
+ * Finishes a shop sign-up that started with "Continue with Google": the Google
+ * account exists, so save the same details an email sign-up stores and create
+ * the merchants row (the sign-up trigger only does that for email sign-ups).
+ */
+export async function completeGoogleMerchantSignup(
+  businessName: string,
+  country: string,
+  marketingOptIn: boolean,
+  phone?: string,
+  referralCode?: string | null,
+): Promise<void> {
+  // Saved first: the referral trigger on merchants reads referral_code from here.
+  const { data, error: userErr } = await supabase.auth.updateUser({
+    data: {
+      role: 'merchant',
+      business_name: businessName,
+      country,
+      marketing_opt_in: marketingOptIn,
+      phone: phone?.trim() || null,
+      terms_accepted_at: new Date().toISOString(),
+      accepted_documents: ['terms', 'privacy', 'dpa'],
+      ...(referralCode ? { referral_code: referralCode } : {}),
+    },
+  });
+  if (userErr) throw userErr;
+  const user = data.user;
+  const { error } = await supabase.from('merchants').insert({
+    id: user.id,
+    email: user.email ?? '',
+    business_name: businessName,
+    country,
+  });
+  // 23505: the row is already there (e.g. a second tab finished first).
+  if (error && error.code !== '23505') throw error;
+}
+
 export async function signInMerchant(email: string, password: string): Promise<void> {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
@@ -198,6 +235,7 @@ export async function signUpOrInCustomer(email: string, campaignId: string, phon
     throw new Error(
       'This email is already registered but we couldn\'t sign you in. ' +
       'It may have been created with a different sign-in method. ' +
+      'If you joined with Google, tap "Continue with Google" instead. ' +
       'Please contact support@stampfix.app to recover your card.'
     );
   }
