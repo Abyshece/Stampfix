@@ -13,6 +13,7 @@ import { DEMO_CATEGORIES, EMPTY_FILL, LIBRARY_PREFIX, categoryFill, libraryLabel
 import { sameCity, sameName, sameSite, type InstaShop, type MapsShop, type ShopSite } from '../lib/demoImport';
 import { DemoImport } from './DemoImport';
 import { DemoEmailDialog } from './DemoEmailDialog';
+import { DEMO_PILLS, demoPillUrl } from '../../supabase/functions/outreach-send/render';
 import { demoEmailLog, type DemoEmailLogLine } from '../lib/demoEmail';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
@@ -124,6 +125,17 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
           </p>
         </div>
         {!readOnly && <button type="button" className={btnDark} onClick={() => setEditing('new')} data-demo-new><Plus className="w-4 h-4" />New demo</button>}
+      </div>
+
+      <div className="rounded-xl border notion-border bg-white p-4" data-demo-samples>
+        <div className="text-sm font-semibold text-[#37352F]">Sample pages for each kind of shop</div>
+        <p className="text-xs text-gray-500 mt-0.5">Always on, in the visitor's language. <code>{'{demo_pills}'}</code> in an outreach email links all of them.</p>
+        <div className="flex flex-wrap gap-1.5 mt-3">
+          {DEMO_PILLS.map((p) => (
+            <a key={p.slug} href={demoPillUrl(p.slug).replace('https://stampfix.app', '')} target="_blank" rel="noreferrer"
+              className="rounded-full px-3 py-1 text-xs font-semibold" style={{ background: p.bg, color: p.ink }}>{p.emoji} {p.label}</a>
+          ))}
+        </div>
       </div>
 
       {loadError ? (

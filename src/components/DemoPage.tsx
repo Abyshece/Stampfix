@@ -4,6 +4,7 @@ import { Check, Gift, Loader2, Stamp, Store, Wallet } from 'lucide-react';
 import {
   DEMO_PATH, getDemoPage, trackDemoView, normalizeDemo, demoToPage, demoToMenu, type PublicDemo, type DemoData,
 } from '../lib/demoPages';
+import { CATEGORY_DEMO_PATH, categoryDemo } from '../lib/categoryDemos';
 import { menuMoney, type PublicMenu } from '../lib/ordering';
 import { BusinessPageView, pageTheme, pageAccent } from './BusinessPage';
 import { Shell, MenuView } from './OrderPage';
@@ -15,12 +16,16 @@ import { AppleCard, GoogleCard } from './WalletLivePreview';
 // that shop's photos, card and menu. Joining the card, collecting a stamp and
 // ordering open sheets here instead of creating anything. Search engines are
 // told to stay away; the page switches off after 60 days.
+// stampfix.app/demo/<kind> is the same page for a sample shop of that kind
+// (lib/categoryDemos), built in the visitor's language with nothing to load.
 
 type Accent = { bg: string; ink: string };
 
 export function DemoPage() {
   const { t, i18n } = useTranslation();
   const code = useMemo(() => DEMO_PATH.exec(window.location.pathname)?.[1] ?? '', []);
+  const sample = useMemo(() => CATEGORY_DEMO_PATH.exec(window.location.pathname)?.[1] ?? null, []);
+  const sampleLang = i18n.language?.startsWith('de') ? 'de' : 'en';
   const [demo, setDemo] = useState<PublicDemo | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'limited' | 'error'>('loading');
   const [retry, setRetry] = useState(0);
@@ -41,6 +46,14 @@ export function DemoPage() {
   }, []);
 
   useEffect(() => {
+    if (!sample) return;
+    const d = categoryDemo(sample, sampleLang);
+    setDemo(d);
+    setState(d ? 'ready' : 'missing');
+  }, [sample, sampleLang]);
+
+  useEffect(() => {
+    if (sample) return;
     let live = true;
     setState('loading');
     getDemoPage(code)
@@ -64,7 +77,7 @@ export function DemoPage() {
 
   // One opening per visit (the team's own don't count).
   useEffect(() => {
-    if (!demo) return;
+    if (!demo || sample) return;
     const key = `sf_demo_opened_${demo.code}`;
     try {
       if (sessionStorage.getItem(key)) return;
