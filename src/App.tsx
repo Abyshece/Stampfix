@@ -54,6 +54,13 @@ captureReferralFromUrl();
  */
 type View = 'landing' | 'merchant';
 
+/**
+ * Admin > Website insights shows public pages in a frame for its heatmap
+ * (?heatmap=1). Show them as a signed-out visitor sees them, not the signed-in
+ * owner's dashboard.
+ */
+const HEATMAP_PREVIEW = new URLSearchParams(window.location.search).get('heatmap') === '1' && window.top !== window;
+
 /** Merchant dashboard pages that open the merchant flow on a deep link / refresh. */
 const MERCHANT_PATHS = ['/scan', '/orders', '/business-page', '/addons', '/customers', '/activity', '/insights', '/campaigns', '/offers', '/my-deals', '/payback', '/staff', '/preview-card', '/settings', '/promote', '/help', '/guide'];
 
@@ -82,7 +89,8 @@ const PAGE_TITLES: Record<string, string> = {
 };
 
 export default function App() {
-  const { user, loading: authLoading } = useAuth();
+  const { user: signedInUser, loading: authLoading } = useAuth();
+  const user = HEATMAP_PREVIEW ? null : signedInUser;
   const [campaignFromUrl, setCampaignFromUrl] = useState<string | null>(null);
   const [locationFromUrl, setLocationFromUrl] = useState<string | null>(null);
   const [showConfirmed, setShowConfirmed] = useState(false);
