@@ -142,6 +142,12 @@ select * from (values
    'Max for one month only, 149.99 EUR through the App Store. Apple emailed on 31 Oct that it expires 5 Nov 2026, so it was bought around 5 Oct.', 'https://apps.apple.com/account/subscriptions'),
   (32, 'Claude Pro (Claude Code)', 'Anthropic via Apple', 'AI tools', 'Pro', 'Abhishek', 'monthly', 22.00, 'EUR', date '2026-11-05', null, 'verified',
    'Back on Pro after the Max month ended on 5 Nov 2026, 22.00 EUR a month through the App Store.', 'https://apps.apple.com/account/subscriptions'),
+  (35, 'Higgsfield (October)', 'Higgsfield Inc. (via Link)', 'AI tools', 'Subscription', 'Abhishek', 'one_time', 34.51, 'EUR', date '2026-10-01', null, 'verified',
+   'Higgsfield subscription, 34.51 EUR on 1 Oct 2026 (Link receipt in Gmail).', 'https://higgsfield.ai'),
+  (36, 'Higgsfield (extra, October)', 'Higgsfield Inc. (via Link)', 'AI tools', 'Top-up', 'Abhishek', 'one_time', 14.28, 'EUR', date '2026-10-08', null, 'verified',
+   'Second Higgsfield charge, 14.28 EUR on 8 Oct 2026 (Link receipt in Gmail).', 'https://higgsfield.ai'),
+  (37, 'Higgsfield (November)', 'Higgsfield Inc. (via Link)', 'AI tools', 'Subscription', 'Abhishek', 'one_time', 34.51, 'EUR', date '2026-11-01', null, 'verified',
+   'Higgsfield subscription, 34.51 EUR on 1 Nov 2026 (Link receipt in Gmail). No December receipt found.', 'https://higgsfield.ai'),
   (40, 'BC incorporation', 'BC Registries', 'Company & legal', null, 'Unassigned', 'one_time', 380.00, 'CAD', date '2026-06-01', null, 'estimate',
    'BC company incorporation: CA$350 + CA$30 name approval (BC Registries fee schedule). The incorporation documents were emailed on 8 Jun 2026. Add lawyer or service fees if you used one, and set who paid.', 'https://www.corporateonline.gov.bc.ca/WebHelp/fee_schedule.htm'),
   (50, 'BC annual report', 'BC Registries', 'Company & legal', null, 'Unassigned', 'yearly', 43.39, 'CAD', date '2027-06-01', null, 'verified',
@@ -171,5 +177,6 @@ insert into public.finance_settings (id, data) values (1, jsonb_build_object(
   'usd_cad', 1.4288, 'eur_cad', 1.5536, 'fx_date', '2026-12-09',
   'price', 29.99, 'promo_price', 4.99, 'promo_months', 3,
   'stripe_pct', 2.9, 'stripe_fixed', 0.30,
-  'var_cost', 0.50, 'churn_pct', 4, 'new_per_month', 3, 'promo_share_pct', 100
+  'var_cost', 0.50, 'churn_pct', 4, 'new_per_month', 3, 'promo_share_pct', 100,
+  'revenue_to_date', 55
 )) on conflict (id) do nothing;

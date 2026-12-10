@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Plus, X, ExternalLink, AlertTriangle, CheckCircle2, Trash2, Table2, BarChart3 } from 'lucide-react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Loader2, Plus, X, ExternalLink, AlertTriangle, CheckCircle2, Trash2, Table2, BarChart3, Search } from 'lucide-react';
 import {
   loadFinances, saveCost, deleteCost, saveSettings, DEFAULT_SETTINGS,
   monthIndex, monthLabel, currentMonthIndex, toCad, chargeIn, monthlyEquivalent, spentTo, shareOf,
-  perCustomer, buildPlan, cad,
+  perCustomer, buildPlan,
   type CostItem, type FinanceData, type FinanceSettings, type Payer, type Billing, type Currency,
 } from '../lib/finances';
 
@@ -14,6 +14,26 @@ const WHO: Who[] = ['Abhishek', 'Mohit', 'Company', 'Unassigned'];
 const PAYERS: Payer[] = ['Abhishek', 'Mohit', 'Split', 'Company', 'Unassigned'];
 const BILLING_LABEL: Record<Billing, string> = { monthly: 'Monthly', yearly: 'Yearly', one_time: 'One-off', usage: 'Usage (avg / month)' };
 const CATEGORIES = ['Hosting & database', 'AI tools', 'Company & legal', 'App stores & wallets', 'Domain & email', 'Monitoring', 'Payments', 'Software', 'Hardware', 'Other'];
+
+// Display currency for the whole page. All maths stays in CAD; amounts are
+// converted only when shown.
+type Show = 'CAD' | 'EUR' | 'BOTH';
+const fmt = (n: number, digits: number, sym: string) =>
+  `${n < 0 ? '−' : ''}${sym}${Math.abs(n).toLocaleString('en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+const MoneyCtx = createContext<(n: number, digits?: number) => string>((n, d = 0) => fmt(n, d, 'CA$'));
+/** Formats a CAD amount in the currency picked at the top of the page. */
+const useMoney = () => useContext(MoneyCtx);
+function moneyFormatter(show: Show, eurCad: number) {
+  return (n: number, digits = 0) => {
+    const eur = fmt(n / eurCad, digits, '€');
+    if (show === 'EUR') return eur;
+    if (show === 'BOTH') return `${fmt(n, digits, 'CA$')} · ${eur}`;
+    return fmt(n, digits, 'CA$');
+  };
+}
+
+/** Which tool a row belongs to, for the filter: the first word of its name ("Claude", "Supabase" …). */
+const toolOf = (c: CostItem) => c.name.split(/[\s(]/)[0];
 
 const money = (amount: number, currency: Currency) =>
   `${currency === 'CAD' ? 'CA$' : currency === 'USD' ? 'US$' : '€'}${amount.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -27,6 +47,8 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
   const [err, setErr] = useState<string | null>(null);
   const [openCost, setOpenCost] = useState<Partial<CostItem> | null>(null);
   const [openMonth, setOpenMonth] = useState<number | null>(null);
+  const [show, setShow] = useState<Show>(() => (localStorage.getItem('sf_fin_currency') as Show) || 'CAD');
+  const pickShow = (v: Show) => { setShow(v); try { localStorage.setItem('sf_fin_currency', v); } catch { /* ignore */ } };
 
   const load = useCallback(() => {
     loadFinances().then((d) => { setData(d); setErr(null); })
@@ -49,8 +71,17 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
   if (!data) return <div><Title /><div className="flex items-center gap-2 text-gray-400 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading&hellip;</div></div>;
 
   return (
+    <MoneyCtx.Provider value={moneyFormatter(show, data.settings.eur_cad)}>
     <div>
-      <Title />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Title />
+        <div className="flex rounded-md border notion-border overflow-hidden text-xs" role="group" aria-label="Currency">
+          {([['CAD', 'CA$'], ['EUR', '€'], ['BOTH', 'CA$ + €']] as const).map(([v, label]) => (
+            <button key={v} onClick={() => pickShow(v)}
+              className={`px-3 py-1.5 ${show === v ? 'bg-[#37352F] text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+          ))}
+        </div>
+      </div>
       <Overview data={data} onOpenCost={setOpenCost} onOpenMonth={setOpenMonth} readOnly={readOnly} />
       {openCost && (
         <CostModal item={openCost} s={data.settings} readOnly={readOnly}
@@ -61,6 +92,7 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
           onOpenCost={(c) => { setOpenMonth(null); setOpenCost(c); }} />
       )}
     </div>
+    </MoneyCtx.Provider>
   );
 }
 
@@ -68,7 +100,7 @@ function Title() {
   return (
     <>
       <h1 className="text-3xl font-serif-display font-semibold mb-1">Finances</h1>
-      <p className="text-gray-500 text-sm mb-6">What we’ve spent building Stampfix, who paid, and how many paying shops we need. All amounts in Canadian dollars.</p>
+      <p className="text-gray-500 text-sm mb-6">What we’ve spent building Stampfix, who paid, and how many paying shops we need. Amounts are in Canadian dollars or euros (switch on the right).</p>
     </>
   );
 }
@@ -76,6 +108,7 @@ function Title() {
 function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
   data: FinanceData; onOpenCost: (c: Partial<CostItem>) => void; onOpenMonth: (m: number) => void; readOnly: boolean;
 }) {
+  const cad = useMoney();
   const { costs } = data;
   const [s, setS] = useState<FinanceSettings>(data.settings);
   useEffect(() => setS(data.settings), [data.settings]);
@@ -88,6 +121,28 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
   })), [costs, s, now]);
   const totalSpent = rows.reduce((t, r) => t + r.total, 0);
   const burn = rows.reduce((t, r) => t + r.monthly, 0);
+
+  // Filters for "What we pay for". Picking a founder shows their share: half of a "Split" cost.
+  const [payerF, setPayerF] = useState<Payer | 'all'>('all');
+  const [toolF, setToolF] = useState('all');
+  const [catF, setCatF] = useState('all');
+  const [q, setQ] = useState('');
+  const [hideZero, setHideZero] = useState(false);
+  const tools = useMemo(() => [...new Set(costs.map(toolOf))].sort(), [costs]);
+  const cats = useMemo(() => [...new Set(costs.map((c) => c.category))].sort(), [costs]);
+  const founderF = payerF === 'Abhishek' || payerF === 'Mohit';
+  const shown = rows
+    .filter(({ c }) => payerF === 'all' || c.paid_by === payerF || (founderF && c.paid_by === 'Split'))
+    .filter(({ c }) => toolF === 'all' || toolOf(c) === toolF)
+    .filter(({ c }) => catF === 'all' || c.category === catF)
+    .filter(({ c }) => !q.trim() || `${c.name} ${c.vendor ?? ''} ${c.plan ?? ''} ${c.notes ?? ''}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .map((r) => (founderF && r.c.paid_by === 'Split' ? { ...r, monthly: r.monthly / 2, total: r.total / 2 } : r))
+    .filter((r) => !hideZero || r.total > 0 || r.monthly > 0);
+  const filtered = payerF !== 'all' || toolF !== 'all' || catF !== 'all' || q.trim() !== '' || hideZero;
+  const shownSpent = shown.reduce((t, r) => t + r.total, 0);
+  const shownMonthly = shown.reduce((t, r) => t + r.monthly, 0);
+  const clearFilters = () => { setPayerF('all'); setToolF('all'); setCatF('all'); setQ(''); setHideZero(false); };
+  const sel = 'px-2.5 py-1.5 text-sm border notion-border rounded-md bg-white';
   const estimates = costs.filter((c) => c.status === 'estimate').length;
 
   const byMonth = useMemo(() => months.map((m) => {
@@ -120,10 +175,11 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
       )}
 
       {/* Headline numbers */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
-        <Tile label="Spent so far" value={cad(totalSpent)} sub={`since ${monthLabel(first)}`} />
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-8">
+        <Tile label="Spent so far" value={cad(totalSpent)} sub={`${months.length} months, since ${monthLabel(first)}`} />
+        <Tile label="Received from shops" value={cad(s.revenue_to_date)} sub="money in Stripe so far" />
+        <Tile label="Net spent" value={cad(totalSpent - s.revenue_to_date)} sub="spent minus received" />
         <Tile label="Spending per month now" value={cad(burn)} sub="yearly costs spread over 12 months" />
-        <Tile label="Months spending" value={String(months.length)} sub={`${monthLabel(first)} – ${monthLabel(now)}`} />
         <Tile label="Paying shops now" value={String(data.paying_customers)}
           sub={`${data.all_merchants} shops · ${data.pro_merchants} on Pro`} />
         <Tile label="Break-even" value={Number.isFinite(breakEven) ? `${breakEven} shops` : '—'}
@@ -153,6 +209,39 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
           <Plus className="w-4 h-4" /> Add cost
         </button>
       )}>
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          <label className="relative">
+            <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tools, plans, notes"
+              className={`${sel} pl-8 w-56`} aria-label="Search costs" />
+          </label>
+          <select value={payerF} onChange={(e) => setPayerF(e.target.value as Payer | 'all')} className={sel} aria-label="Paid by">
+            <option value="all">Everyone</option>
+            {PAYERS.map((p) => <option key={p} value={p}>{p === 'Unassigned' ? 'Payer not set' : p === 'Split' ? 'Split 50/50' : `Paid by ${p}`}</option>)}
+          </select>
+          <select value={toolF} onChange={(e) => setToolF(e.target.value)} className={sel} aria-label="Tool">
+            <option value="all">All tools</option>
+            {tools.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+          <select value={catF} onChange={(e) => setCatF(e.target.value)} className={sel} aria-label="Category">
+            <option value="all">All categories</option>
+            {cats.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+          <label className="flex items-center gap-1.5 text-sm text-gray-600">
+            <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} /> Hide free tools
+          </label>
+          {filtered && <button onClick={clearFilters} className="text-xs text-gray-500 underline">Clear filters</button>}
+        </div>
+        {filtered && (
+          <div className="mb-3 rounded-lg bg-[#F7F7F5] border notion-border px-3 py-2 text-sm">
+            <b>{cad(shownSpent, 2)}</b> spent so far on {shown.length} {shown.length === 1 ? 'item' : 'items'}
+            {payerF !== 'all' && <> paid by <b>{payerF === 'Unassigned' ? 'nobody yet' : payerF}</b></>}
+            {toolF !== 'all' && <> for <b>{toolF}</b></>}
+            {catF !== 'all' && <> in <b>{catF}</b></>}
+            {' · '}{cad(shownMonthly, 2)} a month now
+            {founderF && <span className="text-gray-400"> (half of “Split” costs)</span>}
+          </div>
+        )}
         <div className="overflow-x-auto border notion-border rounded-lg bg-white">
           <table className="w-full text-sm">
             <thead className="bg-[#F7F7F5] text-xs text-gray-500">
@@ -167,7 +256,10 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ c, monthly, total }) => (
+              {shown.length === 0 && (
+                <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-400">Nothing matches these filters.</td></tr>
+              )}
+              {shown.map(({ c, monthly, total }) => (
                 <tr key={c.id} onClick={() => onOpenCost(c)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFA]">
                   <td className="px-3 py-2.5">
                     <div className="font-medium">{c.name}</div>
@@ -186,11 +278,11 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
             </tbody>
             <tfoot className="border-t-2 notion-border bg-[#FBFBFA] font-semibold">
               <tr>
-                <td className="px-3 py-2.5">Total</td>
+                <td className="px-3 py-2.5">{filtered ? 'Total (filtered)' : 'Total'}</td>
                 <td className="hidden md:table-cell" /><td className="hidden md:table-cell" />
-                <td className="px-3 py-2.5 text-right tabular-nums">{cad(burn, 2)}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums">{cad(shownMonthly, 2)}</td>
                 <td className="hidden md:table-cell" />
-                <td className="px-3 py-2.5 text-right tabular-nums">{cad(totalSpent, 2)}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums">{cad(shownSpent, 2)}</td>
                 <td className="hidden md:table-cell" />
               </tr>
             </tfoot>
@@ -203,7 +295,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
 
       <UnitEconomics s={s} full={full} promo={promo} burn={burn} totalSpent={totalSpent} breakEven={breakEven} repayIn12={repayIn12} />
 
-      <Plan costs={costs} s={s} setS={setS} payingNow={data.paying_customers} totalSpent={totalSpent} readOnly={readOnly} saved={data.settings} />
+      <Plan costs={costs} s={s} setS={setS} payingNow={data.paying_customers} totalSpent={totalSpent - s.revenue_to_date} readOnly={readOnly} saved={data.settings} />
     </>
   );
 }
@@ -248,6 +340,7 @@ function StatusChip({ status }: { status: CostItem['status'] }) {
 function MonthlyChart({ byMonth, onOpenMonth }: {
   byMonth: { m: number; parts: Record<Who, number>; total: number }[]; onOpenMonth: (m: number) => void;
 }) {
+  const cad = useMoney();
   const [asTable, setAsTable] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...byMonth.map((b) => b.total));
@@ -322,6 +415,7 @@ function UnitEconomics({ s, full, promo, burn, totalSpent, breakEven, repayIn12 
   s: FinanceSettings; full: ReturnType<typeof perCustomer>; promo: ReturnType<typeof perCustomer>;
   burn: number; totalSpent: number; breakEven: number; repayIn12: number;
 }) {
+  const cad = useMoney();
   const life = s.churn_pct > 0 ? 100 / s.churn_pct : Infinity;
   const promoMonths = Math.min(s.promo_months, life);
   const ltv = Number.isFinite(life)
@@ -376,6 +470,7 @@ function UnitEconomics({ s, full, promo, burn, totalSpent, breakEven, repayIn12 
 function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
   costs: CostItem[]; s: FinanceSettings; setS: (s: FinanceSettings) => void; payingNow: number; totalSpent: number; readOnly: boolean; saved: FinanceSettings;
 }) {
+  const cad = useMoney();
   const [horizon, setHorizon] = useState(12);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -413,6 +508,7 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
           {num('stripe_fixed', 'Stripe fee per payment', 0.01, 'CA$')}
           {num('usd_cad', 'US$ → CA$', 0.0001)}
           {num('eur_cad', '€ → CA$', 0.0001)}
+          {num('revenue_to_date', 'Received from shops so far', 1, 'CA$')}
         </div>
         {!readOnly && (
           <div className="flex items-center gap-3 mt-3">
@@ -432,8 +528,8 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
           ? <>we stop losing money each month in <b>{monthLabel(profitable.m, true)}</b>, with about <b>{Math.round(profitable.customers)}</b> paying shops.</>
           : <>we don’t cover our monthly costs within 5 years. Try more shops a month or fewer cancellations.</>}
         {' '}{paidBack
-          ? <>Everything spent so far ({cad(totalSpent)}) is paid back by <b>{monthLabel(paidBack.m, true)}</b>.</>
-          : profitable ? <>What we’ve spent so far ({cad(totalSpent)}) isn’t paid back within 5 years.</> : null}
+          ? <>What we’ve spent so far, minus what shops have paid us ({cad(totalSpent)}), is paid back by <b>{monthLabel(paidBack.m, true)}</b>.</>
+          : profitable ? <>What we’ve spent so far, minus what shops have paid us ({cad(totalSpent)}), isn’t paid back within 5 years.</> : null}
       </div>
 
       <div className="flex gap-2 mb-2">
@@ -474,7 +570,7 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
       </div>
       <p className="text-[11px] text-gray-400 mt-2">
         A forecast, not a promise: it uses today’s cost list as it is (yearly renewals included), no salaries, no marketing, and no tax.
-        “Total since start” begins at minus what has been spent so far.
+        “Total since start” begins at minus what we’ve spent so far, less what shops have already paid us.
       </p>
     </Section>
   );
@@ -504,6 +600,7 @@ function Modal({ title, onClose, children }: { title: React.ReactNode; onClose: 
 function CostModal({ item, s, readOnly, onClose, onSaved }: {
   item: Partial<CostItem>; s: FinanceSettings; readOnly: boolean; onClose: () => void; onSaved: () => void;
 }) {
+  const cad = useMoney();
   const isNew = !item.id;
   const [edit, setEdit] = useState(isNew);
   const [f, setF] = useState<Partial<CostItem>>(item);
@@ -527,7 +624,7 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
           <Def k="Plan" v={c.plan || '—'} />
           <Def k="Paid by" v={<PayerChip p={c.paid_by} />} />
           <Def k="Price" v={`${money(c.amount, c.currency)} · ${BILLING_LABEL[c.billing]}`} />
-          <Def k="In CA$" v={cad(toCad(c.amount, c.currency, s), 2)} />
+          <Def k="Converted" v={cad(toCad(c.amount, c.currency, s), 2)} />
           <Def k="Per month now" v={c.billing === 'one_time' ? 'one-off' : cad(monthlyEquivalent(c, now, s), 2)} />
           <Def k="First payment" v={new Date(c.start_month + 'T00:00:00').toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' })} />
           <Def k="Ended" v={c.end_month ? monthLabel(monthIndex(c.end_month), true) : 'Still paying'} />
@@ -539,7 +636,7 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
         {history.length > 0 && (
           <div className="border notion-border rounded-lg overflow-hidden mb-4">
             <table className="w-full text-sm">
-              <thead className="bg-[#F7F7F5] text-xs text-gray-500"><tr><th className="px-3 py-1.5 text-left">Month</th><th className="px-3 py-1.5 text-right">Paid (CA$)</th></tr></thead>
+              <thead className="bg-[#F7F7F5] text-xs text-gray-500"><tr><th className="px-3 py-1.5 text-left">Month</th><th className="px-3 py-1.5 text-right">Paid</th></tr></thead>
               <tbody>{history.map((h) => <tr key={h.m} className="border-t notion-border"><td className="px-3 py-1.5">{monthLabel(h.m, true)}</td><td className="px-3 py-1.5 text-right tabular-nums">{cad(h.v, 2)}</td></tr>)}</tbody>
             </table>
           </div>
@@ -605,6 +702,7 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
 }
 
 function MonthModal({ m, data, onClose, onOpenCost }: { m: number; data: FinanceData; onClose: () => void; onOpenCost: (c: CostItem) => void }) {
+  const cad = useMoney();
   const s = data.settings;
   const items = data.costs.map((c) => ({ c, v: chargeIn(c, m, s) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const total = items.reduce((t, x) => t + x.v, 0);
@@ -613,7 +711,7 @@ function MonthModal({ m, data, onClose, onOpenCost }: { m: number; data: Finance
       {items.length === 0 ? <p className="text-sm text-gray-400">Nothing paid this month.</p> : (
         <div className="border notion-border rounded-lg overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-[#F7F7F5] text-xs text-gray-500"><tr><th className="px-3 py-2 text-left">Tool</th><th className="px-3 py-2 text-left">Paid by</th><th className="px-3 py-2 text-right">CA$</th></tr></thead>
+            <thead className="bg-[#F7F7F5] text-xs text-gray-500"><tr><th className="px-3 py-2 text-left">Tool</th><th className="px-3 py-2 text-left">Paid by</th><th className="px-3 py-2 text-right">Amount</th></tr></thead>
             <tbody>
               {items.map(({ c, v }) => (
                 <tr key={c.id} onClick={() => onOpenCost(c)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFA]">
