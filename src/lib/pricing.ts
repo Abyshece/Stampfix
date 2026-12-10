@@ -50,7 +50,7 @@ export type BillingInterval = 'month' | 'year';
  * Supabase secrets. While false, the Monthly/Yearly switch is hidden and
  * everyone sees and buys the monthly plan.
  */
-export const YEARLY_ENABLED = false;
+export const YEARLY_ENABLED = true;
 
 const YEARLY_CAD = 239.99;
 const YEARLY_EUR = 159.99;
