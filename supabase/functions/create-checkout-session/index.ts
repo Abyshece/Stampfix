@@ -4,9 +4,9 @@
 // merchant. Embedded mode means the payment form renders inside an
 // iframe on stampfix.app, not a redirect — branding stays consistent.
 //
-// Authoritative price selection lives server-side: the client says
-// nothing about which plan or price to charge. The merchant's country
-// (stored at signup) picks the right price ID. This prevents a
+// Authoritative price selection lives server-side: the client only
+// says monthly or yearly. The merchant's country (stored at signup)
+// picks the right price ID from the ones configured here. This prevents a
 // malicious client from sending `?price=cheap_one` and getting Pro
 // access for less than intended.
 //
@@ -14,9 +14,13 @@
 //   STRIPE_SECRET_KEY      - server-only Stripe key (sk_test_... or sk_live_...)
 //   STRIPE_PRICE_ID_EUR    - price ID for the EUR €19.99/mo plan (tax-inclusive, incl. USt.)
 //   STRIPE_PRICE_ID_CAD    - price ID for the CAD $29.99/mo plan
+//   STRIPE_PRICE_ID_EUR_YEARLY - price ID for the EUR yearly plan (incl. USt.)
+//   STRIPE_PRICE_ID_CAD_YEARLY - price ID for the CAD yearly plan
+//   (yearly amounts must match YEARLY_* in src/lib/pricing.ts)
 //   PUBLIC_APP_ORIGIN      - where to send the user after payment
 //
-// Request: no body required. Reads the merchant from the auth context.
+// Request body (optional): { interval: 'month' | 'year' }, default 'month'.
+// Reads the merchant from the auth context.
 //
 // Response (200):
 //   { clientSecret: string }
@@ -33,6 +37,8 @@ import Stripe from 'https://esm.sh/stripe@17.4.0?target=denonext';
 const STRIPE_SECRET = Deno.env.get('STRIPE_SECRET_KEY');
 const PRICE_EUR = Deno.env.get('STRIPE_PRICE_ID_EUR');
 const PRICE_CAD = Deno.env.get('STRIPE_PRICE_ID_CAD');
+const PRICE_EUR_YEARLY = Deno.env.get('STRIPE_PRICE_ID_EUR_YEARLY');
+const PRICE_CAD_YEARLY = Deno.env.get('STRIPE_PRICE_ID_CAD_YEARLY');
 const APP_ORIGIN = Deno.env.get('PUBLIC_APP_ORIGIN') ?? 'https://stampfix.app';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -116,12 +122,17 @@ Deno.serve(async (req) => {
     return json(400, { error: 'Already on Pro plan' });
   }
 
-  // Pick the right price for the country.
-  const priceId = merchant.country === 'CA' ? PRICE_CAD
-                : merchant.country === 'DE' ? PRICE_EUR
-                : PRICE_EUR; // sensible default — fall back to EUR
+  const body = await req.json().catch(() => ({}));
+  const yearly = body?.interval === 'year';
+
+  // Pick the right price for the country (default falls back to EUR) and interval.
+  const priceId = merchant.country === 'CA'
+    ? (yearly ? PRICE_CAD_YEARLY : PRICE_CAD)
+    : (yearly ? PRICE_EUR_YEARLY : PRICE_EUR);
   if (!priceId) {
-    return json(400, { error: 'No price configured for your country. Please contact support.' });
+    return json(400, { error: yearly
+      ? 'The yearly plan is not available yet. Please choose monthly or contact support.'
+      : 'No price configured for your country. Please contact support.' });
   }
 
   const stripe = new Stripe(STRIPE_SECRET, {

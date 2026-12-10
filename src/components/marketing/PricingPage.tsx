@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { proMonthly, type MerchantCountry } from '../../lib/pricing';
+import { proMonthly, proYearly, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
+import { BillingToggle } from '../BillingToggle';
 import { PlanCompare } from './PlanCompare';
 
 const FREE = [
@@ -71,7 +72,10 @@ export const BENEFITS = [
 
 export function PricingPage() {
   const [country, setCountry] = useState<MerchantCountry>('CA');
+  const [interval, setBillingInterval] = useState<BillingInterval>('year');
   const { amount, symbol } = proMonthly(country);
+  const yearly = proYearly(country);
+  const isYear = interval === 'year';
   const { t } = useTranslation();
   return (
     <MarketingLayout active="/pricing">
@@ -87,7 +91,8 @@ export function PricingPage() {
 
       {/* Plans */}
       <section className="max-w-4xl mx-auto px-6 pb-6">
-        <div className="flex justify-center mb-8">
+        <div className="flex flex-wrap justify-center gap-3 mb-8">
+          <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />
           <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm">
             {(['CA', 'DE'] as const).map((c) => (
               <button
@@ -125,9 +130,14 @@ export function PricingPage() {
             <span className="absolute -top-3 left-8 bg-[#37352F] text-white text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wide">{t('pricing.popular', { defaultValue: 'Most popular' })}</span>
             <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('pricing.proName', { defaultValue: 'Pro' })}</div>
             <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-5xl font-serif-display font-semibold">{symbol}{amount}</span>
-              <span className="text-gray-500 text-sm">{t('pricing.month', { defaultValue: '/month' })}</span>
+              <span className="text-5xl font-serif-display font-semibold">{isYear ? yearly.amount : `${symbol}${amount}`}</span>
+              <span className="text-gray-500 text-sm">{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</span>
             </div>
+            {isYear && (
+              <p className="text-sm text-green-700 font-medium mt-1">
+                {t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })} · {t('pricing.savePct', { pct: yearly.savePct, defaultValue: 'Save {{pct}}%' })}
+              </p>
+            )}
             <p className="text-gray-500 mt-2 text-sm">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}{country === 'DE' ? t('pricing.proVat', { defaultValue: ' Prices include VAT.' }) : ''}</p>
             <ul className="mt-6 space-y-3 flex-1">
               {PRO.map((f, i) => (

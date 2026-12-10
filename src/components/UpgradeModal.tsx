@@ -1,4 +1,5 @@
-import { PRO_FEATURES } from '../lib/pricing';
+import { PRO_FEATURES, proYearly, type BillingInterval } from '../lib/pricing';
+import { BillingToggle } from './BillingToggle';
 import { useEffect, useState } from 'react';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';
@@ -46,18 +47,18 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [interval, setBillingInterval] = useState<BillingInterval>('year');
 
   // Price shown in the currency the merchant is actually billed (see
   // create-checkout-session): CA → CAD, DE → EUR (incl. USt.).
   const pricing = proPrice(country);
-  const price = pricing.amount;
-  const currencyNote = pricing.note;
+  const yearly = proYearly(country);
 
   const handleStartCheckout = async () => {
     setError(null);
     setLoading(true);
     try {
-      const secret = await createCheckoutSession();
+      const secret = await createCheckoutSession(interval);
       setClientSecret(secret);
       setView('checkout');
     } catch (e) {
@@ -96,8 +97,11 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
 
         {view === 'pricing' && (
           <PricingView
-            price={price}
-            currencyNote={currencyNote}
+            interval={interval}
+            onInterval={setBillingInterval}
+            monthlyPrice={pricing.amount}
+            monthlyNote={pricing.note}
+            yearly={yearly}
             loading={loading}
             error={error}
             stripeAvailable={!!stripeKey}
@@ -114,16 +118,20 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
 }
 
 function PricingView({
-  price, currencyNote, loading, error, stripeAvailable, onUpgrade,
+  interval, onInterval, monthlyPrice, monthlyNote, yearly, loading, error, stripeAvailable, onUpgrade,
 }: {
-  price: string;
-  currencyNote: string;
+  interval: BillingInterval;
+  onInterval: (v: BillingInterval) => void;
+  monthlyPrice: string;
+  monthlyNote: string;
+  yearly: ReturnType<typeof proYearly>;
   loading: boolean;
   error: string | null;
   stripeAvailable: boolean;
   onUpgrade: () => void;
 }) {
   const { t } = useTranslation();
+  const isYear = interval === 'year';
   return (
     <div className="overflow-y-auto">
       <div className="bg-gradient-to-br from-[#37352F] to-[#1a1918] text-white px-8 pt-10 pb-12 text-center">
@@ -138,11 +146,19 @@ function PricingView({
 
       <div className="px-8 -mt-6">
         <div className="bg-white border notion-border rounded-xl p-5 shadow-md text-center">
-          <div className="flex items-baseline justify-center gap-1">
-            <span className="text-4xl font-bold">{price}</span>
-            <span className="text-gray-500 text-sm">{t('pricing.month', { defaultValue: '/month' })}</span>
+          <div className="mb-4">
+            <BillingToggle value={interval} onChange={onInterval} savePct={yearly.savePct} />
           </div>
-          <p className="text-xs text-gray-400 mt-1">{currencyNote}</p>
+          <div className="flex items-baseline justify-center gap-1">
+            <span className="text-4xl font-bold">{isYear ? yearly.amount : monthlyPrice}</span>
+            <span className="text-gray-500 text-sm">{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</span>
+          </div>
+          {isYear && (
+            <p className="text-xs text-gray-500 mt-1">
+              {t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })}
+            </p>
+          )}
+          <p className="text-xs text-gray-400 mt-1">{isYear ? yearly.note : monthlyNote}</p>
         </div>
       </div>
 
@@ -180,7 +196,9 @@ function PricingView({
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <>{t('dash.upgrade.upgradeNowPrice', { price, defaultValue: 'Upgrade now — {{price}}/mo' })} <Sparkles className="w-4 h-4" /></>
+              <>{isYear
+                ? t('dash.upgrade.upgradeNowYear', { price: yearly.amount, defaultValue: 'Upgrade now — {{price}}/year' })
+                : t('dash.upgrade.upgradeNowPrice', { price: monthlyPrice, defaultValue: 'Upgrade now — {{price}}/mo' })} <Sparkles className="w-4 h-4" /></>
             )}
           </button>
         )}
