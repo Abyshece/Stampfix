@@ -64,7 +64,7 @@ export function UseCasesPage() {
         <p className="text-center text-gray-400 mt-8 font-serif-display text-xl">{t('usecases.realTag', { defaultValue: 'No paper. No apps. No friction.' })}</p>
       </section>
 
-      <GradientBanner title={t('usecases.bannerTitle', { defaultValue: 'Stop punching paper. Start bringing customers back.' })} buttonLabel={t('usecases.bannerCta', { defaultValue: 'Start your free trial' })} />
+      <GradientBanner title={t('usecases.bannerTitle', { defaultValue: 'Stop punching paper. Start bringing customers back.' })} buttonLabel={t('usecases.bannerCta', { defaultValue: 'Launch your store for free' })} />
     </MarketingLayout>
   );
 }

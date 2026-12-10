@@ -155,7 +155,7 @@ export function FeaturesPage() {
       <GradientBanner
         title={t('features.bannerTitle', { defaultValue: 'We handle the tech. You handle the counter.' })}
         subtitle={t('features.bannerSub', { defaultValue: 'Loyalty, marketing and ordering in one place, for one flat monthly price. No setup fees, no app development.' })}
-        buttonLabel={t('features.bannerCta', { defaultValue: 'Start your free trial' })}
+        buttonLabel={t('features.bannerCta', { defaultValue: 'Launch your store for free' })}
       />
     </MarketingLayout>
   );

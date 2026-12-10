@@ -117,7 +117,7 @@ export function PricingPage() {
                 </li>
               ))}
             </ul>
-            <StartButton label={t('pricing.startFree', { defaultValue: 'Start your free trial' })} className="mt-8 w-full py-3" />
+            <StartButton label={t('pricing.startFree', { defaultValue: 'Launch your store for free' })} className="mt-8 w-full py-3" />
           </div>
 
           {/* Pro */}
@@ -196,7 +196,7 @@ export function PricingPage() {
       <GradientBanner
         title={t('pricing.bannerTitle', { defaultValue: 'Try it free. See the repeat visits.' })}
         subtitle={t('pricing.bannerSub', { defaultValue: 'Set up your loyalty card and business page in minutes. No card details, no commitment.' })}
-        buttonLabel={t('pricing.bannerCta', { defaultValue: 'Start your free trial' })}
+        buttonLabel={t('pricing.bannerCta', { defaultValue: 'Launch your store for free' })}
       />
 
       <style>{`

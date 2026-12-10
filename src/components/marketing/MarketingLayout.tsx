@@ -19,7 +19,7 @@ const NAV_LINKS = [
 
 /** Primary charcoal CTA used across marketing pages. Links home, where signup lives. */
 /** shortLabel: shown on phones instead of label, on one line and without the arrow (the header). */
-export function StartButton({ label = 'Start your free trial', shortLabel, className = '' }: { label?: string; shortLabel?: string; className?: string }) {
+export function StartButton({ label = 'Launch your store for free', shortLabel, className = '' }: { label?: string; shortLabel?: string; className?: string }) {
   return (
     <a
       href="/?signup=1"
@@ -103,7 +103,7 @@ function ClassicMarketingLayout({ children, active }: { children: ReactNode; act
           <div className="flex items-center gap-2">
             <LanguageSwitcher compact />
             <a href="/?login=1" className="text-gray-600 hover:text-[#37352F] px-2 py-2 text-sm transition whitespace-nowrap hidden sm:inline">{t('nav.login', { defaultValue: 'Log in' })}</a>
-            <StartButton label={t('nav.startFree', { defaultValue: 'Start your free trial' })} shortLabel={t('nav.startFreeShort', { defaultValue: 'Free trial' })} className="px-3 sm:px-4 py-2 text-sm" />
+            <StartButton label={t('nav.startFree', { defaultValue: 'Launch your store for free' })} shortLabel={t('nav.startFreeShort', { defaultValue: 'Free trial' })} className="px-3 sm:px-4 py-2 text-sm" />
             <MobileNav
               links={[
                 { href: '/find-card', label: t('nav.myCard', { defaultValue: 'My loyalty card' }) },

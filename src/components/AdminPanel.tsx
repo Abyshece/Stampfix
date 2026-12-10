@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Users, UserCircle, MessageSquare, Mail, Search, Tag, Activity,
   LogOut, Loader2, Shield, ChevronRight, Menu, X,
   Ban, Snowflake, Trash2, RotateCcw, ArrowUpCircle, ArrowDownCircle, AlertCircle, CheckCircle2, Filter, FileText, Bell, Pencil, KeyRound,
-  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent,
+  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus,
 } from 'lucide-react';
 import { useAuth, signOut } from '../lib/auth';
 import { BlogAdmin } from './BlogAdmin';
@@ -39,8 +39,9 @@ import { setMerchantApproval, getMerchantApproval, setRejectionReason, getMercha
 import { fetchExtendedKPIs, type ExtendedKPIs } from '../lib/db';
 import { markAdminBrowser } from '../lib/siteInsights';
 import { SiteInsightsAdmin } from './SiteInsightsAdmin';
+import { SignupDropoffsAdmin } from './SignupDropoffsAdmin';
 
-type AdminTab = 'OVERVIEW' | 'INSIGHTS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
+type AdminTab = 'OVERVIEW' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
 
 export function AdminPanel({ onExit }: { onExit: () => void }) {
   const { user, loading: authLoading } = useAuth();
@@ -137,6 +138,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
           {([
             ['OVERVIEW', LayoutDashboard, 'Overview'],
             ['INSIGHTS', BarChart3, 'Website insights'],
+            ['SIGNUPS', UserPlus, 'Signup drop-offs'],
             ['B2B', Users, 'B2B Clients'],
             ['B2B2C', UserCircle, 'B2B2C Clients'],
             ['B2B_REPORTS', MessageSquare, 'B2B Reports'],
@@ -198,6 +200,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
       <main className="md:ml-60 p-4 md:p-8 max-w-7xl">
         {tab === 'OVERVIEW' && <OverviewTab />}
         {tab === 'INSIGHTS' && <SiteInsightsAdmin />}
+        {tab === 'SIGNUPS' && <SignupDropoffsAdmin />}
         {tab === 'B2B' && <B2BTab readOnly={readOnly} />}
         {tab === 'B2B2C' && <B2B2CTab readOnly={readOnly} />}
         {tab === 'B2B_REPORTS' && <ReportsTab source="merchant" title="B2B Reports" subtitle="Tickets submitted by merchants." />}

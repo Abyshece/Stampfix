@@ -12,6 +12,7 @@ import { storedReferralCode, lookupReferral, forgetReferralCode } from '../lib/r
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage, siteInsightsForm } from '../lib/siteInsights';
 import { SignupFrame } from '../site/SignupFrame';
+import { trackSignup } from '../lib/signupTracking';
 
 const NOTION_COLORS = [
   { name: 'Default', hex: '#37352F' },
@@ -42,9 +43,12 @@ interface OnboardingProps {
 }
 
 /**
- * Merchant signup with two steps:
- *  1) Account & business details (collected in one form)
- *  2) Wait for email confirmation OR proceed directly if confirmations are off
+ * Merchant signup:
+ *  1) FORM: email + password only
+ *  2) DETAILS: "One last step" with the business details, consent and the
+ *     security check; the account is created here
+ *  3) Wait for email confirmation OR proceed directly if confirmations are off
+ * How far each attempt got is recorded for Admin > Signup drop-offs.
  *
  * After signup, we create the campaign. If Supabase is configured to
  * require email confirmation, we ask the user to confirm before campaign
@@ -57,15 +61,15 @@ export function MerchantOnboarding(props: OnboardingProps) {
 }
 
 function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: OnboardingProps) {
-  const { t } = useTranslation();
-  const [step, setStep] = useState<'FORM' | 'CHECK_EMAIL' | 'LOGIN' | 'THANK_YOU' | 'FINISH'>(() => {
+  const { t, i18n } = useTranslation();
+  const [step, setStep] = useState<'FORM' | 'DETAILS' | 'CHECK_EMAIL' | 'LOGIN' | 'THANK_YOU' | 'FINISH'>(() => {
     // Survive the remount caused by signing out right after signup, so the
     // thank-you screen shows instead of bouncing back to the empty form.
     try { if (sessionStorage.getItem('sf_just_registered') === '1') return 'THANK_YOU'; } catch { /* ignore */ }
     return initialStep;
   });
-  // Website statistics: the signup form counts as the page "/signup" while it shows.
-  useSiteInsightsPage(step === 'FORM' ? '/signup' : null);
+  // Website statistics: the two signup screens count as the pages "/signup" and "/signup/details".
+  useSiteInsightsPage(step === 'FORM' ? '/signup' : step === 'DETAILS' ? '/signup/details' : null);
   const clearRegFlags = () => {
     try {
       sessionStorage.removeItem('sf_just_registered');
@@ -141,10 +145,11 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
     });
   };
 
-  const handleSignup = async () => {
+  // Step 1: email + password. Nothing is created yet; the account is made in step 2.
+  const handleContinue = (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
-    if (!busName || !email || !password || !country) return;
-    siteInsightsForm('signup', 'submit');
+    siteInsightsForm('signup-account', 'submit');
     // Genuine email-format check: reject anything that isn't name@domain.tld
     // (missing @, missing domain/TLD, stray spaces, ...) before sign-up.
     const emailTrimmed = email.trim();
@@ -152,7 +157,21 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
       setError(t('dash.signup.errInvalidEmail', { defaultValue: 'Please enter a valid email address.' }));
       return;
     }
+    if (password.length < 6) {
+      setError(t('dash.signup.errPasswordShort', { defaultValue: 'Please choose a password with at least 6 characters.' }));
+      return;
+    }
     if (emailTrimmed !== email) setEmail(emailTrimmed);
+    trackSignup(1, emailTrimmed, null, i18n.language);
+    siteInsightsForm('signup-account', 'done');
+    setStep('DETAILS');
+  };
+
+  const handleSignup = async () => {
+    setError(null);
+    if (!busName || !email || !password || !country) return;
+    siteInsightsForm('signup', 'submit');
+    const emailTrimmed = email.trim();
     if (!legalAccepted) {
       setError(t('dash.signup.errAcceptAll', { defaultValue: 'Please accept the Terms, Privacy Policy, and Data Processing Agreement to continue.' }));
       return;
@@ -168,14 +187,17 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
       // aren't blocked by a Cloudflare outage.
       const ok = await verifyTurnstile(turnstileToken);
       if (!ok) {
+        trackSignup(2, emailTrimmed, 'Security check failed', i18n.language);
         setError(t('dash.signup.errSecurityFailed', { defaultValue: 'Security check failed. Please try again.' }));
         setTurnstileToken(null);
         setLoading(false);
         return;
       }
+      trackSignup(2, emailTrimmed, null, i18n.language);
       const { needsEmailConfirmation } = await signUpMerchant(
         emailTrimmed, password, busName, country, marketingOptIn, phone, refName ? refCode : null,
       );
+      trackSignup(3, emailTrimmed, null, i18n.language);
       if (refName) forgetReferralCode();
       // Consent audit trail — record the three required acceptances.
       logConsent({ subjectType: 'merchant', document: 'terms', version: CONSENT_VERSIONS.terms });
@@ -214,6 +236,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
         setStep('THANK_YOU');
       }
     } catch (err) {
+      trackSignup(2, emailTrimmed, err instanceof Error ? err.message : 'Signup failed', i18n.language);
       setError(err instanceof Error ? err.message : t('dash.signup.errSignup', { defaultValue: 'Signup failed' }));
     } finally {
       setLoading(false);
@@ -356,10 +379,135 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
     );
   }
 
-  // ----- FORM step -----
+  const inputCls = 'w-full bg-[#F7F7F5] border-b notion-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300';
+  const logo = (
+    <>
+      <div className="flex items-center justify-center mb-4 text-[#37352F]">
+        <svg viewBox="0 0 282 90" className="h-11 w-auto" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
+      </div>
+      <div className="h-1.5 w-16 rounded-full mx-auto mb-4" style={{ background: 'linear-gradient(90deg,#75FBFD,#1132F5,#510AF5,#EA33B6,#EA3323,#F0A479,#F7CE46,#75FBFD)' }} />
+    </>
+  );
+  const stepLabel = (n: 1 | 2) => (
+    <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-2">{t('dash.signup.stepOf', { n, defaultValue: 'Step {{n}} of 2' })}</p>
+  );
+
+  // ----- DETAILS step (2 of 2): business details, consent, security check -----
+  if (step === 'DETAILS') {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
+        <div className="max-w-xl w-full">
+          <button
+            onClick={() => { setError(null); setStep('FORM'); }}
+            className="mb-6 text-sm text-gray-500 hover:text-[#37352F] flex items-center gap-1 transition"
+          >
+            <ArrowLeft className="w-4 h-4" /> {t('dash.signup.back', { defaultValue: 'Back' })}
+          </button>
+          <div className="mb-10 text-center">
+            {logo}
+            {stepLabel(2)}
+            <h2 className="text-3xl font-serif-display font-semibold mb-2">{t('dash.signup.lastStepTitle', { defaultValue: 'One last step before you get started' })}</h2>
+            <p className="text-gray-500">{t('dash.signup.lastStepSub', { defaultValue: 'Tell us about your business and your store is ready to go.' })}</p>
+            <p className="mt-3 text-xs text-gray-400">
+              {t('dash.signup.signingUpAs', { defaultValue: 'Signing up as' })} <strong className="text-gray-600">{email}</strong>
+            </p>
+          </div>
+
+          <div className="bg-white rounded-lg p-8 shadow-sm border notion-border space-y-8" data-insight-form="signup">
+            <div className="space-y-4">
+              <h3 className="text-xs font-bold uppercase text-gray-400 tracking-wider border-b notion-border pb-2">{t('dash.signup.businessDetails', { defaultValue: 'Business Details' })}</h3>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">{t('dash.signup.businessName', { defaultValue: 'Business Name' })}</label>
+                <input
+                  value={busName}
+                  maxLength={60}
+                  onChange={(e) => setBusName(e.target.value)}
+                  className={inputCls}
+                  placeholder={t('dash.signup.businessNamePh', { defaultValue: "e.g. Bella's Salon" })}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium flex items-center gap-1.5">
+                  {t('dash.signup.primaryLocation', { defaultValue: 'Primary location' })}
+                  <span className="text-[10px] text-gray-400 font-normal uppercase tracking-wider">{t('dash.signup.optionalUpper', { defaultValue: 'Optional' })}</span>
+                </label>
+                <input
+                  value={primaryLocationName}
+                  onChange={(e) => setPrimaryLocationName(e.target.value)}
+                  className={inputCls}
+                  placeholder={busName || t('dash.signup.locPh', { defaultValue: 'e.g. Downtown branch, or just your shop name' })}
+                />
+                <p className="text-[11px] text-gray-400">{t('dash.signup.locHint', { defaultValue: 'If you have multiple branches with the same name, name this one (e.g. "Downtown"). You can add more locations later in Settings.' })}</p>
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">{t('dash.signup.country', { defaultValue: 'Country' })}</label>
+                <div className="pt-1">
+                  <CountrySelect value={country} onChange={setCountry} />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium">
+                  {t('dash.signup.phoneNumber', { defaultValue: 'Phone Number' })} <span className="text-gray-400 font-normal">{t('dash.signup.optional', { defaultValue: '(optional)' })}</span>
+                </label>
+                <PhoneField onChange={setPhone} />
+                <p className="text-xs text-gray-500">
+                  {t('dash.signup.phoneHint', { defaultValue: "Strongly recommended — it's how we reach you fast for account recovery and any urgent issue affecting your loyalty program." })}
+                </p>
+              </div>
+            </div>
+
+            {/* Loyalty reward is set in the first onboarding step after signup,
+                to keep this form short. */}
+
+            {error && (
+              <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
+            )}
+
+            {/* Consent block — GDPR Article 13 (information) + Article 7
+                (explicit opt-in for marketing). Terms acceptance is required;
+                marketing is genuinely optional. */}
+            <div className="space-y-2.5 pt-2">
+              <span className="block text-[10px] uppercase tracking-widest font-bold text-gray-400">{t('dash.signup.legal', { defaultValue: 'Legal' })}</span>
+              <ConsentCheckbox
+                checked={legalAccepted}
+                onChange={setLegalAccepted}
+                required
+                label={<>{t('dash.signup.legalA', { defaultValue: 'I agree to the' })} <a href="/terms" target="_blank" className="underline">{t('dash.signup.termsLink', { defaultValue: 'Terms of Service' })}</a>{t('dash.signup.legalAnd', { defaultValue: ' and the ' })}<a href="/dpa" target="_blank" className="underline">{t('dash.signup.dpaLink', { defaultValue: 'Data Processing Agreement' })}</a>{t('dash.signup.legalRead', { defaultValue: ', and I have read the ' })}<a href="/privacy" target="_blank" className="underline">{t('dash.signup.privacyLink', { defaultValue: 'Privacy Policy' })}</a>{t('dash.signup.legalEnd', { defaultValue: '.' })}</>}
+              />
+              <ConsentCheckbox
+                checked={marketingOptIn}
+                onChange={setMarketingOptIn}
+                label={<span className="text-black">{t('dash.signup.marketing', { defaultValue: 'Send me product updates and tips by email (optional).' })}</span>}
+              />
+            </div>
+
+            {/* Anti-bot challenge. Renders nothing if no Turnstile site key
+                is configured (dev/preview), in which case the form still
+                works but you're trusting your audience. */}
+            <Turnstile
+              onVerify={setTurnstileToken}
+              onError={() => setTurnstileToken(null)}
+            />
+
+            <button
+              onClick={handleSignup}
+              disabled={!busName || !email || !password || !country || !legalAccepted || !turnstileToken || loading}
+              className="w-full bg-[#37352F] text-white py-3 rounded hover:bg-opacity-90 transition font-medium disabled:opacity-50 shadow-sm flex items-center justify-center gap-2"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
+                <>{t('dash.signup.launchBtn', { defaultValue: 'Launch my store' })} <ArrowRight className="w-4 h-4" /></>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ----- FORM step (1 of 2): email + password -----
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
-      <div className="max-w-xl w-full">
+      <div className="max-w-md w-full">
         {onBack && (
           <button
             onClick={onBack}
@@ -369,12 +517,10 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
           </button>
         )}
         <div className="mb-10 text-center">
-          <div className="flex items-center justify-center mb-4 text-[#37352F]">
-            <svg viewBox="0 0 282 90" className="h-11 w-auto" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
-          </div>
-          <div className="h-1.5 w-16 rounded-full mx-auto mb-4" style={{ background: 'linear-gradient(90deg,#75FBFD,#1132F5,#510AF5,#EA33B6,#EA3323,#F0A479,#F7CE46,#75FBFD)' }} />
-          <h2 className="text-3xl font-serif-display font-semibold mb-2">{t('dash.signup.createWorkspace', { defaultValue: 'Create your workspace' })}</h2>
-          <p className="text-gray-500">{t('dash.signup.createSub', { defaultValue: "Set up your business's loyalty program in under a minute." })}</p>
+          {logo}
+          {stepLabel(1)}
+          <h2 className="text-3xl font-serif-display font-semibold mb-2">{t('dash.signup.launchTitle', { defaultValue: 'Launch your store for free' })}</h2>
+          <p className="text-gray-500">{t('dash.signup.launchSub', { defaultValue: 'Start with your email and a password. No credit card needed.' })}</p>
           {refName && (
             <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white text-sm font-medium px-4 py-1.5 shadow-sm" data-invited-by>
               <Gift className="w-4 h-4 shrink-0" />
@@ -383,137 +529,66 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack }: Onboard
           )}
         </div>
 
-        <div className="bg-white rounded-lg p-8 shadow-sm border notion-border space-y-8" data-insight-form="signup">
-          {/* Account */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase text-gray-400 tracking-wider border-b notion-border pb-2">{t('dash.signup.accountDetails', { defaultValue: 'Account Details' })}</h3>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('dash.signup.emailAddress', { defaultValue: 'Email Address' })}</label>
+        <form onSubmit={handleContinue} className="bg-white rounded-lg p-8 shadow-sm border notion-border space-y-5" data-insight-form="signup-account">
+          <div className="space-y-1">
+            <label className="text-sm font-medium">{t('dash.signup.emailAddress', { defaultValue: 'Email Address' })}</label>
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputCls}
+              placeholder={t('dash.signup.emailPh', { defaultValue: 'merchant@example.com' })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium">{t('dash.signup.password', { defaultValue: 'Password' })}</label>
+            <div className="relative">
               <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-[#F7F7F5] border-b notion-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300"
-                placeholder={t('dash.signup.emailPh', { defaultValue: 'merchant@example.com' })}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`${inputCls} pr-10`}
+                placeholder={t('dash.signup.passwordPh', { defaultValue: 'At least 6 characters' })}
               />
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">
-                {t('dash.signup.phoneNumber', { defaultValue: 'Phone Number' })} <span className="text-gray-400 font-normal">{t('dash.signup.optional', { defaultValue: '(optional)' })}</span>
-              </label>
-              <PhoneField onChange={setPhone} />
-              <p className="text-xs text-gray-500">
-                {t('dash.signup.phoneHint', { defaultValue: "Strongly recommended — it's how we reach you fast for account recovery and any urgent issue affecting your loyalty program." })}
-              </p>
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('dash.signup.password', { defaultValue: 'Password' })}</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-[#F7F7F5] border-b notion-border rounded px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300"
-                  placeholder={t('dash.signup.passwordPh', { defaultValue: 'At least 6 characters' })}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
-                  aria-label={showPassword ? t('dash.signup.hidePassword', { defaultValue: 'Hide password' }) : t('dash.signup.showPassword', { defaultValue: 'Show password' })}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                aria-label={showPassword ? t('dash.signup.hidePassword', { defaultValue: 'Hide password' }) : t('dash.signup.showPassword', { defaultValue: 'Show password' })}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
-
-          {/* Business */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase text-gray-400 tracking-wider border-b notion-border pb-2">{t('dash.signup.businessDetails', { defaultValue: 'Business Details' })}</h3>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('dash.signup.businessName', { defaultValue: 'Business Name' })}</label>
-              <input
-                value={busName}
-                maxLength={60}
-                onChange={(e) => setBusName(e.target.value)}
-                className="w-full bg-[#F7F7F5] border-b notion-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300"
-                placeholder={t('dash.signup.businessNamePh', { defaultValue: "e.g. Bella's Salon" })}
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium flex items-center gap-1.5">
-                {t('dash.signup.primaryLocation', { defaultValue: 'Primary location' })}
-                <span className="text-[10px] text-gray-400 font-normal uppercase tracking-wider">{t('dash.signup.optionalUpper', { defaultValue: 'Optional' })}</span>
-              </label>
-              <input
-                value={primaryLocationName}
-                onChange={(e) => setPrimaryLocationName(e.target.value)}
-                className="w-full bg-[#F7F7F5] border-b notion-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300"
-                placeholder={busName || t('dash.signup.locPh', { defaultValue: 'e.g. Downtown branch, or just your shop name' })}
-              />
-              <p className="text-[11px] text-gray-400">{t('dash.signup.locHint', { defaultValue: 'If you have multiple branches with the same name, name this one (e.g. "Downtown"). You can add more locations later in Settings.' })}</p>
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('dash.signup.country', { defaultValue: 'Country' })}</label>
-              <div className="pt-1">
-                <CountrySelect value={country} onChange={setCountry} />
-              </div>
-            </div>
-          </div>
-
-          {/* Loyalty reward is set in the first onboarding step after signup,
-              to keep this form short. */}
 
           {error && (
             <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
           )}
 
-          {/* Consent block — GDPR Article 13 (information) + Article 7
-              (explicit opt-in for marketing). Terms acceptance is required;
-              marketing is genuinely optional. */}
-          <div className="space-y-2.5 pt-2">
-            <span className="block text-[10px] uppercase tracking-widest font-bold text-gray-400">{t('dash.signup.legal', { defaultValue: 'Legal' })}</span>
-            <ConsentCheckbox
-              checked={legalAccepted}
-              onChange={setLegalAccepted}
-              required
-              label={<>{t('dash.signup.legalA', { defaultValue: 'I agree to the' })} <a href="/terms" target="_blank" className="underline">{t('dash.signup.termsLink', { defaultValue: 'Terms of Service' })}</a>{t('dash.signup.legalAnd', { defaultValue: ' and the ' })}<a href="/dpa" target="_blank" className="underline">{t('dash.signup.dpaLink', { defaultValue: 'Data Processing Agreement' })}</a>{t('dash.signup.legalRead', { defaultValue: ', and I have read the ' })}<a href="/privacy" target="_blank" className="underline">{t('dash.signup.privacyLink', { defaultValue: 'Privacy Policy' })}</a>{t('dash.signup.legalEnd', { defaultValue: '.' })}</>}
-            />
-            <ConsentCheckbox
-              checked={marketingOptIn}
-              onChange={setMarketingOptIn}
-              label={<span className="text-black">{t('dash.signup.marketing', { defaultValue: 'Send me product updates and tips by email (optional).' })}</span>}
-            />
-          </div>
-
-          {/* Anti-bot challenge. Renders nothing if no Turnstile site key
-              is configured (dev/preview), in which case the form still
-              works but you're trusting your audience. */}
-          <Turnstile
-            onVerify={setTurnstileToken}
-            onError={() => setTurnstileToken(null)}
-          />
-
           <button
-            onClick={handleSignup}
-            disabled={!busName || !email || !password || !country || !legalAccepted || !turnstileToken || loading}
+            type="submit"
+            disabled={!email || !password}
             className="w-full bg-[#37352F] text-white py-3 rounded hover:bg-opacity-90 transition font-medium disabled:opacity-50 shadow-sm flex items-center justify-center gap-2"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
-              <>{t('dash.signup.createWorkspaceBtn', { defaultValue: 'Create Workspace' })} <ArrowRight className="w-4 h-4" /></>
-            )}
+            {t('dash.signup.continue', { defaultValue: 'Continue' })} <ArrowRight className="w-4 h-4" />
           </button>
+          <p className="text-[11px] text-gray-400 text-center leading-relaxed">
+            {t('dash.signup.emailKeptNote', { defaultValue: 'We keep your email from this step so we can help if you get stuck signing up.' })}{' '}
+            <a href="/privacy" target="_blank" className="underline">{t('dash.signup.privacyLink', { defaultValue: 'Privacy Policy' })}</a>
+          </p>
 
           <div className="pt-4 border-t notion-border flex justify-center">
             <button
+              type="button"
               onClick={handleSwitchToLogin}
               className="text-sm text-gray-500 hover:text-[#37352F] transition-colors"
             >
               {t('dash.signup.haveAccount', { defaultValue: 'Already have an account?' })} <span className="text-[#37352F] font-medium border-b border-gray-300">{t('dash.signup.signIn', { defaultValue: 'Sign in' })}</span>
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );

@@ -212,7 +212,7 @@ export function BlogPage() {
           <h1 className="text-4xl md:text-5xl font-serif-display font-medium leading-[1.1] tracking-tight mb-8">{post.title}</h1>
           <div className="text-[16px] text-gray-700">{post.body}</div>
         </article>
-        <GradientBanner title={t('blog.bannerTitle', { defaultValue: 'Ready to bring more customers back?' })} buttonLabel={t('blog.bannerCta', { defaultValue: 'Start your free trial' })} />
+        <GradientBanner title={t('blog.bannerTitle', { defaultValue: 'Ready to bring more customers back?' })} buttonLabel={t('blog.bannerCta', { defaultValue: 'Launch your store for free' })} />
       </MarketingLayout>
     );
   }
