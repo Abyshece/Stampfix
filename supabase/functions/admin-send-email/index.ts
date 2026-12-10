@@ -6,6 +6,9 @@
 // Every email is logged; the same subject to the same shop within 10 minutes
 // is refused, and the request's key makes Resend drop an accidental repeat.
 //
+// The body may use the outreach editor's marks (**bold**, [Button](https://...), {demo_pills}...);
+// those go out as HTML with a plain-text part, anything else as plain text as before.
+//
 //   POST { merchant_id, template, lang: 'en'|'de', subject, body, key }
 //
 // Secrets: RESEND_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY
@@ -13,7 +16,8 @@
 // Deploy:  supabase functions deploy admin-send-email
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
-import { withShopFooter, unfilledFields, type EmailLang } from './footer.ts';
+import { withShopFooter, shopFooter, unfilledFields, type EmailLang } from './footer.ts';
+import { outreachEmail } from '../outreach-send/render.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -53,7 +57,9 @@ Deno.serve(async (req) => {
   // The footer saved in Admin > Email shops; the built-in one if none is saved or it can't be read.
   const { data: saved } = await userClient.rpc('admin_shop_email_footer');
   const savedFooter = saved && typeof saved === 'object' ? (saved as Record<string, unknown>)[lang] : null;
-  const full = withShopFooter(body, lang, typeof savedFooter === 'string' ? savedFooter : null);
+  const footer = shopFooter(lang, typeof savedFooter === 'string' ? savedFooter : null);
+  const full = withShopFooter(body, lang, footer);
+  const mail = outreachEmail(full, subject, footer);
   const { data: start, error: startErr } = await userClient.rpc('admin_email_start', {
     p_merchant: merchantId, p_template: String(b.template ?? '').slice(0, 40), p_subject: subject, p_body: full,
   });
@@ -69,7 +75,7 @@ Deno.serve(async (req) => {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `shop-email-${key}` },
-      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, text: full }),
+      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, text: mail.text, ...(mail.html ? { html: mail.html } : {}) }),
     });
     const text = await res.text();
     if (res.ok) { try { resendId = String(JSON.parse(text).id ?? ''); } catch { /* sent anyway */ } }

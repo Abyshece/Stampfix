@@ -22,7 +22,7 @@ export function withShopFooter(body: string, lang: EmailLang, saved?: string | n
   return `${body.replace(/\s+$/, '')}\n\n${shopFooter(lang, saved)}`;
 }
 
-/** Placeholders like {code} still in the text: the email isn't finished. */
+/** Placeholders like {code} still in the text: the email isn't finished. {demo_pills} isn't one: it becomes the demo page pills. */
 export function unfilledFields(text: string): string[] {
-  return [...new Set([...text.matchAll(/\{([a-z_]+)\}/g)].map((m) => m[1]))];
+  return [...new Set([...text.matchAll(/\{([a-z_]+)\}/g)].map((m) => m[1]).filter((k) => k !== 'demo_pills'))];
 }

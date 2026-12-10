@@ -9,7 +9,7 @@ import { Bold, Italic, Underline, Link2, Heading, List, ListOrdered, RectangleHo
 
 const FIELDS = ['{business}', '{demo_pills}', '{first_line}', '{city}', '{category}', '{demo_link}'];
 
-export function EmailFormatBar({ targetId, disabled }: { targetId: string; disabled?: boolean }) {
+export function EmailFormatBar({ targetId, disabled, fields = FIELDS }: { targetId: string; disabled?: boolean; fields?: string[] }) {
   const area = () => document.getElementById(targetId) as HTMLTextAreaElement | null;
 
   /** Replaces the selection (or inserts at the cursor) and selects `select` within the new text. */
@@ -75,7 +75,7 @@ export function EmailFormatBar({ targetId, disabled }: { targetId: string; disab
         <select aria-label="Insert a field" className="bg-transparent text-xs py-1 pr-1 focus:outline-none" value="" disabled={disabled}
           onChange={(e) => { if (e.target.value) put(e.target.value); }}>
           <option value="">Insert field</option>
-          {FIELDS.map((f) => <option key={f} value={f}>{f}</option>)}
+          {fields.map((f) => <option key={f} value={f}>{f}</option>)}
         </select>
       </label>
       {sep}
