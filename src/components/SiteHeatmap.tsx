@@ -130,7 +130,7 @@ export function SiteHeatmap({ pages, from, to, device }: { pages: string[]; from
             <div ref={box} className="rounded-lg border notion-border bg-[#F7F7F5] overflow-y-auto overflow-x-hidden max-h-[640px]" data-heat-box>
               <div className="relative mx-auto" style={{ width: w * scale, height: docH * scale }}>
                 <div className="absolute top-0 left-0 origin-top-left" style={{ width: w, height: docH, transform: `scale(${scale})` }}>
-                  <iframe ref={frame} key={`${path}-${view}`} src={path} title={`Preview of ${path}`} onLoad={onLoad} data-heat-frame
+                  <iframe ref={frame} key={`${path}-${view}`} src={`${path}?heatmap=1`} title={`Preview of ${path}`} onLoad={onLoad} data-heat-frame
                     className="absolute inset-0 bg-white border-0 pointer-events-none" style={{ width: w, height: docH }} tabIndex={-1} />
                   <canvas ref={canvas} className="absolute inset-0 pointer-events-none" style={{ width: w, height: docH }} data-heat-canvas />
                 </div>
