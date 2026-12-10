@@ -9,6 +9,9 @@ import {
 import { DEMO_PILLS } from '../../../supabase/functions/outreach-send/render';
 import { ShopCell, Pill, EMAIL_STATUS, BlockPill, LeadEditDialog, PreviewDialog, FilterChips, errorText } from './common';
 
+/** A click on an email's "Set up my page" button. */
+const SIGNUP_PILL = { slug: 'signup', label: 'Set up my page', emoji: '🚀', bg: '#37352F', ink: '#FFFFFF' };
+
 type View = Extract<LeadView, 'email_ready' | 'email_queued' | 'email_sent' | 'email_followup' | 'email_replied' | 'email_stopped'>;
 const SKIP_REASON: Record<string, string> = {
   no_email: 'no email', not_new: 'already emailed', not_sent: 'not emailed yet', too_soon: 'too soon for a follow-up',
@@ -196,7 +199,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
                   <div className="flex items-center gap-1 flex-wrap mt-1.5" data-pill-clicks>
                     <span className="text-[11px] text-gray-500">Opened:</span>
                     {clicks[l.id].map((c) => {
-                      const p = DEMO_PILLS.find((x) => x.slug === c.page);
+                      const p = c.page === 'signup' ? SIGNUP_PILL : DEMO_PILLS.find((x) => x.slug === c.page);
                       const when = new Date(c.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
                       return (
                         <span key={c.page} title={c.unsure ? `${when}. Opened right after sending, likely a mail filter checking the link.` : when}

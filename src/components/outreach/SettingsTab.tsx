@@ -67,7 +67,7 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
 
       <section className="rounded-xl border notion-border bg-white p-4 sm:p-5 space-y-4">
         <h3 className="font-semibold text-[#37352F]">Email</h3>
-        <p className="text-xs text-gray-500">Fields: <code>{'{business}'}</code> <code>{'{first_line}'}</code> <code>{'{city}'}</code> <code>{'{category}'}</code> <code>{'{demo_link}'}</code> <code>{'{demo_pills}'}</code>. <code>{'{demo_link}'}</code> is the shop's page from Demo pages; shops without one are skipped. <code>{'{demo_pills}'}</code> (on a line of its own) becomes colourful links to the sample page of each kind of shop (stampfix.app/demo/cafe and so on); that email also gets an HTML version. Otherwise plain text works best: short, one link, no images.</p>
+        <p className="text-xs text-gray-500">Fields: <code>{'{business}'}</code> <code>{'{first_line}'}</code> <code>{'{city}'}</code> <code>{'{category}'}</code> <code>{'{demo_link}'}</code> <code>{'{demo_pills}'}</code>. <code>{'{demo_link}'}</code> is the shop's page from Demo pages; shops without one are skipped. <code>{'{demo_pills}'}</code> (on a line of its own) becomes colourful links to the sample page of each kind of shop (stampfix.app/demo/cafe and so on); that email also gets an HTML version, where a line like <code>[Set up my page](https://stampfix.app/?signup=1)</code> on its own becomes a button. Otherwise plain text works best: short, one link, no images.</p>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className={label} htmlFor="os-from">Sender name</label>
