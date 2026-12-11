@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Send, Eye, Pencil, X, AlertTriangle, ChevronDown, Play } from 'lucide-react';
 import { useToast } from '../ToastProvider';
 import { Switch, btnDark, btnLight } from '../addonsUi';
 import {
   listLeads, listPillClicks, queueEmails, cancelQueued, updateLead, saveOutreachSettings, sendNextNow, sendGapMinutes,
-  type Lead, type LeadView, type OutreachState, type PillClick,
+  countryName, type Lead, type LeadView, type OutreachState, type PillClick,
 } from '../../lib/outreach';
 import { DEMO_PILLS } from '../../../supabase/functions/outreach-send/render';
 import { ShopCell, Pill, EMAIL_STATUS, BlockPill, LeadEditDialog, PreviewDialog, FilterChips, errorText } from './common';
@@ -35,10 +35,13 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
   const [editing, setEditing] = useState<Lead | null>(null);
   const [preview, setPreview] = useState<{ lead: Lead; kind: 'first' | 'followup' } | null>(null);
   const [setupOpen, setSetupOpen] = useState(state.sent_total === 0);
+  const [category, setCategory] = useState('');
+  const [country, setCountry] = useState('');
+  const [city, setCity] = useState('');
 
   const load = useCallback(() => {
     setLeads(null);
-    listLeads(view, '', 500).then((l) => { setLeads(l); setPicked(new Set()); }).catch((e) => { toast.error(errorText(e)); setLeads([]); });
+    listLeads(view, '', 1000).then((l) => { setLeads(l); setPicked(new Set()); setCategory(''); setCountry(''); setCity(''); }).catch((e) => { toast.error(errorText(e)); setLeads([]); });
     void listPillClicks().then(setClicks);
   }, [view, toast]);
   useEffect(load, [load]);
@@ -86,7 +89,25 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
   const e = state.email;
   const selectable = view === 'email_ready' || view === 'email_followup' || view === 'email_queued';
   const canPick = (l: Lead) => view === 'email_queued' || !l.blocked;
-  const pickable = (leads ?? []).filter(canPick);
+  // Category, country and city filters: the list, Select all and Queue only cover the shops that match.
+  const catOf = (l: Lead) => l.category_key ?? l.category ?? '';
+  const options = useMemo(() => {
+    const count = (rows: Lead[], key: (l: Lead) => string, label: (l: Lead) => string) => {
+      const m = new Map<string, { label: string; n: number }>();
+      for (const l of rows) { const k = key(l); if (!k) continue; const o = m.get(k) ?? { label: label(l), n: 0 }; o.n++; m.set(k, o); }
+      return [...m].sort((a, b) => a[1].label.localeCompare(b[1].label));
+    };
+    const all = leads ?? [];
+    return {
+      categories: count(all, catOf, (l) => l.category ?? l.category_key ?? ''),
+      countries: count(all, (l) => l.country, (l) => countryName(l.country)),
+      cities: count(all.filter((l) => !country || l.country === country), (l) => l.city ?? '', (l) => l.city ?? ''),
+    };
+  }, [leads, country]);
+  const shown = (leads ?? []).filter((l) => (!category || catOf(l) === category) && (!country || l.country === country) && (!city || l.city === city));
+  const filtered = !!(category || country || city);
+  const setFilter = (f: () => void) => { f(); setPicked(new Set()); };
+  const pickable = shown.filter(canPick);
   const allPicked = pickable.length > 0 && pickable.every((l) => picked.has(l.id));
   const hours = `${String(s.window_start).padStart(2, '0')}:00 to ${String(s.window_end).padStart(2, '0')}:00`;
   // The email that goes out next: the oldest queued one whose shop is inside its sending hours.
@@ -140,7 +161,30 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
         { id: 'email_stopped', label: 'Stopped', count: (e.not_interested ?? 0) + (e.bounced ?? 0) + (e.complained ?? 0) + (e.unsubscribed ?? 0) + (e.skipped ?? 0) },
       ]} />
 
-      {selectable && !readOnly && (leads?.length ?? 0) > 0 && (
+      {(leads?.length ?? 0) > 0 && (
+        <div className="flex items-center gap-2 flex-wrap text-sm" data-email-filters>
+          <select aria-label="Category" value={category} onChange={(ev) => setFilter(() => setCategory(ev.target.value))} className="border notion-border rounded-lg px-2.5 py-1.5 bg-white">
+            <option value="">All categories</option>
+            {options.categories.map(([k, o]) => <option key={k} value={k}>{o.label} ({o.n})</option>)}
+          </select>
+          <select aria-label="Country" value={country} onChange={(ev) => setFilter(() => { setCountry(ev.target.value); setCity(''); })} className="border notion-border rounded-lg px-2.5 py-1.5 bg-white">
+            <option value="">All countries</option>
+            {options.countries.map(([k, o]) => <option key={k} value={k}>{o.label} ({o.n})</option>)}
+          </select>
+          <select aria-label="City" value={city} onChange={(ev) => setFilter(() => setCity(ev.target.value))} className="border notion-border rounded-lg px-2.5 py-1.5 bg-white">
+            <option value="">All cities</option>
+            {options.cities.map(([k, o]) => <option key={k} value={k}>{o.label} ({o.n})</option>)}
+          </select>
+          {filtered && (
+            <>
+              <span className="text-gray-500">{shown.length} of {leads?.length} shops</span>
+              <button type="button" className="text-gray-500 hover:text-[#37352F] underline" onClick={() => setFilter(() => { setCategory(''); setCountry(''); setCity(''); })}>Clear</button>
+            </>
+          )}
+        </div>
+      )}
+
+      {selectable && !readOnly && shown.length > 0 && (
         <div className="flex items-center justify-between gap-3 flex-wrap rounded-lg bg-[#F7F7F5] px-3 py-2">
           <label className="flex items-center gap-2 text-sm text-gray-600">
             <input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(pickable.map((l) => l.id)))} />
@@ -160,16 +204,18 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
 
       {leads === null ? (
         <div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
+      ) : leads.length > 0 && shown.length === 0 ? (
+        <div className="rounded-xl border notion-border bg-white p-8 text-center text-sm text-gray-500">No shops match these filters.</div>
       ) : leads.length === 0 ? (
         <div className="rounded-xl border notion-border bg-white p-8 text-center text-sm text-gray-500">
           {view === 'email_ready' ? 'No shops with an email address waiting. Find shops, then “Check websites” under Shops.' : 'Nothing here.'}
         </div>
       ) : (
         <ul className="rounded-xl border notion-border bg-white divide-y divide-gray-100">
-          {leads.map((l, i) => (
+          {shown.map((l) => (
             <li key={l.id} className="flex items-start gap-3 px-3 sm:px-4 py-3" data-email-row={l.business_name}>
               {view === 'email_queued' && (
-                <span className="mt-0.5 w-8 shrink-0 text-right text-xs font-semibold tabular-nums text-gray-400" data-queue-pos>#{i + 1}</span>
+                <span className="mt-0.5 w-8 shrink-0 text-right text-xs font-semibold tabular-nums text-gray-400" data-queue-pos>#{leads.indexOf(l) + 1}</span>
               )}
               {selectable && !readOnly && (
                 <input type="checkbox" className="mt-1" aria-label={`Select ${l.business_name}`} disabled={!canPick(l)} checked={picked.has(l.id)}
