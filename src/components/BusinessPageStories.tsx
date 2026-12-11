@@ -1,13 +1,15 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Loader2, Play, RefreshCw, Trash2, Volume2, Film, Image as ImageIcon, Camera, Tag, Check,
 } from 'lucide-react';
 import type { Campaign } from '../types';
 import {
-  addPageStory, deletePageStory, getMyPageStories, reorderPageStories, updatePageStory, STORIES_MAX, STORY_LABEL_MAX,
+  addPageStory, deletePageStory, getMyPageStories, getMyStoryDishes, reorderPageStories, updatePageStory, STORIES_MAX, STORY_LABEL_MAX,
   type AddStoryError, type MyPageStory,
 } from '../lib/businessPage';
+import { getOrderingSettings, listMenu, type MenuItem } from '../lib/ordering';
+import { StoryDishPicker } from './StoryDishPicker';
 import { prepareStoryMedia, StoryMediaError, type StoryMediaErrorCode } from '../lib/storyMedia';
 import { ProLockOverlay } from './ProLockOverlay';
 import { StoryViewer } from './PageStories';
@@ -63,6 +65,16 @@ export function StoriesTab({ campaign, stories, loadError, onReload, onChange, i
   // The name for the next story (shown to guests under its bubble).
   const [nextName, setNextName] = useState('');
   const [savedId, setSavedId] = useState<string | null>(null);
+  // Dishes linked to stories, the menu to pick them from, and whether ordering is on.
+  // Stays null on an older database (then the dish fields don't show).
+  const [dishData, setDishData] = useState<{ menu: MenuItem[]; links: Record<string, string[]>; orderingOn: boolean } | null>(null);
+  useEffect(() => {
+    let live = true;
+    Promise.all([listMenu(campaign.id), getMyStoryDishes(campaign.id), getOrderingSettings(campaign.id).catch(() => null)])
+      .then(([m, links, s]) => { if (live) setDishData({ menu: m.items, links, orderingOn: s?.enabled ?? false }); })
+      .catch(() => { /* no dish fields */ });
+    return () => { live = false; };
+  }, [campaign.id]);
   const list = stories ?? [];
   const full = list.length >= STORIES_MAX;
   const canAdd = canEdit && isPro && !full && !job;
@@ -216,6 +228,12 @@ export function StoriesTab({ campaign, stories, loadError, onReload, onChange, i
       ) : list.length === 0 ? (
         isPro && <p className="text-sm text-gray-500" data-stories-empty>{t('dash.stories.empty', { defaultValue: 'No stories yet. Your first one shows at the top of your page.' })}</p>
       ) : (
+        <>
+        {dishData && !dishData.orderingOn && (
+          <p className="text-sm text-gray-600 bg-[#F7F7F5] border notion-border rounded-lg px-4 py-3" data-story-dishes-off>
+            {t('dash.stories.dishesOff', { defaultValue: 'You can link dishes from your menu to each story. Guests see them, and can add them to their order, once ordering is on.' })}
+          </p>
+        )}
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" data-stories-list>
           {list.map((s, i) => (
             <li key={s.id} className={`rounded-xl border notion-border bg-white overflow-hidden ${s.hidden ? 'opacity-60' : ''}`} data-story-item={s.id} data-hidden={s.hidden ? '1' : '0'}>
@@ -243,6 +261,10 @@ export function StoriesTab({ campaign, stories, loadError, onReload, onChange, i
                     placeholder={t('dash.stories.labelPh2', { defaultValue: 'e.g. Our team' })}
                     className="w-full border notion-border rounded-md px-2 py-1.5 text-xs disabled:bg-white" />
                 </label>
+                {dishData && (
+                  <StoryDishPicker storyId={s.id} menu={dishData.menu} linked={dishData.links[s.id] ?? []} canEdit={canEdit}
+                    onSaved={(ids) => setDishData((d) => (d ? { ...d, links: { ...d.links, [s.id]: ids } } : d))} />
+                )}
                 {canEdit && (
                   <div className="flex items-center justify-between">
                     <div className="flex">
@@ -266,6 +288,7 @@ export function StoriesTab({ campaign, stories, loadError, onReload, onChange, i
             </li>
           ))}
         </ul>
+        </>
       )}
 
       {viewing !== null && list.length > 0 && (

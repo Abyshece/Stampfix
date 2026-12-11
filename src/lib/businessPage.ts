@@ -450,6 +450,53 @@ export async function deletePageStory(id: string): Promise<boolean> {
   return true;
 }
 
+// ---- Dishes in stories (shoppable stories) ---------------------------------------------
+
+export const STORY_DISHES_MAX = 5;
+/** A dish a guest can add to the order from a story. */
+export interface StoryDish { id: string; name: string; price: number }
+
+/** The shop's dish links per story (story id -> item ids). Throws when the database isn't set up. */
+export async function getMyStoryDishes(campaignId: string): Promise<Record<string, string[]>> {
+  const { data, error } = await supabase.rpc('my_page_story_items', { p_campaign: campaignId });
+  if (error) throw error;
+  const out: Record<string, string[]> = {};
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
+      if (Array.isArray(v)) out[k] = v.filter((x): x is string => typeof x === 'string');
+    }
+  }
+  return out;
+}
+
+/** Saves a story's dishes, in this order. Returns the saved ids, or null when it failed. */
+export async function setStoryDishes(storyId: string, itemIds: string[]): Promise<string[] | null> {
+  const { data, error } = await supabase.rpc('set_page_story_items', { p_story: storyId, p_items: itemIds.slice(0, STORY_DISHES_MAX) });
+  const d = data as { ok?: boolean; items?: unknown } | null;
+  if (error || !d?.ok || !Array.isArray(d.items)) return null;
+  return d.items.filter((x): x is string => typeof x === 'string');
+}
+
+/** What guests see: dishes per story (empty while ordering is off), and the shop's country for prices. */
+export async function getPageStoryDishes(campaignId: string): Promise<{ country: string | null; stories: Record<string, StoryDish[]> }> {
+  const { data, error } = await supabase.rpc('page_story_dishes', { p_campaign: campaignId });
+  if (error) throw error;
+  const d = (data ?? {}) as { country?: unknown; stories?: unknown };
+  const stories: Record<string, StoryDish[]> = {};
+  if (d.stories && typeof d.stories === 'object' && !Array.isArray(d.stories)) {
+    for (const [k, v] of Object.entries(d.stories as Record<string, unknown>)) {
+      if (!Array.isArray(v)) continue;
+      const list = v.flatMap((x): StoryDish[] => {
+        const o = (x ?? {}) as Record<string, unknown>;
+        const price = Number(o.price);
+        return typeof o.id === 'string' && typeof o.name === 'string' && Number.isFinite(price) ? [{ id: o.id, name: o.name, price }] : [];
+      }).slice(0, STORY_DISHES_MAX);
+      if (list.length) stories[k] = list;
+    }
+  }
+  return { country: typeof d.country === 'string' ? d.country : null, stories };
+}
+
 // ---- Stories, for Stampfix admins (moderation) ----------------------------------------
 
 export interface AdminPageStory extends MyPageStory {
