@@ -6,11 +6,13 @@ import { saveOutreachSettings, sendGapMinutes, type OutreachSettings } from '../
 import { errorText } from './common';
 import { EmailFormatBar } from './EmailFormatBar';
 import { outreachEmail } from '../../../supabase/functions/outreach-send/render';
+import { useHiddenDemoPills } from '../../lib/demoPills';
 
 /** Limits, sending hours and the wording of emails and Instagram messages. */
 export function SettingsTab({ settings, readOnly, onSaved }: { settings: OutreachSettings; readOnly: boolean; onSaved: () => void }) {
   const toast = useRef(useToast()).current;
   const [f, setF] = useState<OutreachSettings>(settings);
+  const hiddenPills = useHiddenDemoPills();
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof OutreachSettings>(k: K, v: OutreachSettings[K]) => setF((o) => ({ ...o, [k]: v }));
   const changed = JSON.stringify(f) !== JSON.stringify(settings);
@@ -36,7 +38,7 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
   const emailArea = (k: 'body_tpl' | 'followup_tpl', subject: string, rows: number) => {
     const sample = (t: string) => t.replace(/\{business\}/g, 'Maple Grounds Coffee').replace(/\{first_line\}/g, f.default_first_line.replace(/\{business\}/g, 'Maple Grounds Coffee').replace(/\{category\}/g, 'cafés').replace(/\{city\}/g, 'Surrey'))
       .replace(/\{city\}/g, 'Surrey').replace(/\{category\}/g, 'cafés').replace(/\{demo_link\}/g, 'https://stampfix.app/4821');
-    const html = outreachEmail(`${sample(f[k])}\n\n${f.footer}`, sample(subject), f.footer).html;
+    const html = outreachEmail(`${sample(f[k])}\n\n${f.footer}`, sample(subject), f.footer, null, hiddenPills).html;
     return (
       <>
         {!readOnly && <EmailFormatBar targetId={`os-${k}`} />}

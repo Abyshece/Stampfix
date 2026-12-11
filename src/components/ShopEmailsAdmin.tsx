@@ -6,6 +6,7 @@ import { Dialog, Switch, inputCls, btnDark, btnLight } from './addonsUi';
 import { Pill, flag } from './outreach/common';
 import { EmailFormatBar } from './outreach/EmailFormatBar';
 import { outreachEmail } from '../../supabase/functions/outreach-send/render';
+import { useHiddenDemoPills } from '../lib/demoPills';
 import {
   SHOP_EMAIL_TEMPLATES, SHOP_EMAIL_FOOTER, autoFields, fillFields, unfilledFields, shopFooter, withShopFooter, langForCountry, fieldLabel, templateWarning,
   getShopInfo, listSentEmails, setShopOptOut, sendShopEmail, shopEmailError, SendError, getShopEmailFooter, saveShopEmailFooter,
@@ -48,6 +49,7 @@ function Section({ n, title, right, children }: { n: number; title: string; righ
  */
 export function ShopEmailsAdmin({ readOnly }: { readOnly: boolean }) {
   const toast = useRef(useToast()).current;
+  const hiddenPills = useHiddenDemoPills();
   const [shop, setShop] = useState<MerchantRow | null>(null);
   const [info, setInfo] = useState<ShopInfo | null>(null);
   const [infoErr, setInfoErr] = useState<string | null>(null);
@@ -113,7 +115,7 @@ export function ShopEmailsAdmin({ readOnly }: { readOnly: boolean }) {
   const missing = unfilledFields(`${outSubject}\n${outBody}`);
   // What the email looks like: HTML when it uses formatting or {demo_pills}, else plain text.
   const footerText = shopFooter(lang, footers?.[lang]);
-  const preview = outBody ? outreachEmail(withShopFooter(outBody, lang, footerText), outSubject, footerText) : null;
+  const preview = outBody ? outreachEmail(withShopFooter(outBody, lang, footerText), outSubject, footerText, null, hiddenPills) : null;
   const blockedMarketing = !!info?.opted_out && tpl?.kind === 'marketing';
   const shopLang = shop ? langForCountry(shop.country) : null;
   const warning = shop && tplId ? templateWarning(tplId, shop) : null;

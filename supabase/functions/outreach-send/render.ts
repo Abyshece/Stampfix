@@ -43,11 +43,14 @@ const FONT = '-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans
 const INK = '#37352F';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const pillsHtml = (ref?: string | null) => DEMO_PILLS.map((p) =>
+/** The pills the email shows: all of them but the kinds switched off in Admin > Demo pages. */
+export const shownPills = (hidden?: readonly string[] | null) => DEMO_PILLS.filter((p) => !hidden?.includes(p.slug));
+
+const pillsHtml = (ref?: string | null, hidden?: readonly string[] | null) => shownPills(hidden).map((p) =>
   `<a href="${esc(demoPillUrl(p.slug, ref))}" style="display:inline-block;background:#F7F6F3;color:#37352F;border:1px solid #E3E2DE;text-decoration:none;font-weight:600;font-size:14px;line-height:20px;padding:7px 14px;border-radius:999px;margin:0 6px 8px 0;white-space:nowrap">${p.emoji}&nbsp;${esc(p.label)}</a>`,
 ).join('');
 
-const pillsText = (ref?: string | null) => DEMO_PILLS.map((p) => `- ${p.label}: ${demoPillUrl(p.slug, ref)}`).join('\n');
+const pillsText = (ref?: string | null, hidden?: readonly string[] | null) => shownPills(hidden).map((p) => `- ${p.label}: ${demoPillUrl(p.slug, ref)}`).join('\n');
 
 const LINK = `color:${INK};text-decoration:underline`;
 
@@ -86,8 +89,8 @@ const buttonUrl = (href: string, ref?: string | null) =>
 const buttonHtml = (label: string, href: string, ref?: string | null) =>
   `<div style="margin:4px 0 18px"><a href="${esc(buttonUrl(href, ref))}" style="display:inline-block;background:${INK};color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:12px 22px;border-radius:10px">${esc(label)}</a></div>`;
 
-const paragraphs = (text: string, style: string, ref?: string | null) => text.trim().split(/\n{2,}/).map((block) => {
-  if (block.trim() === PILLS_FIELD) return `<div style="margin:0 0 10px">${pillsHtml(ref)}</div>`;
+const paragraphs = (text: string, style: string, ref?: string | null, hidden?: readonly string[] | null) => text.trim().split(/\n{2,}/).map((block) => {
+  if (block.trim() === PILLS_FIELD) return `<div style="margin:0 0 10px">${pillsHtml(ref, hidden)}</div>`;
   const button = BUTTON_LINE.exec(block.trim());
   if (button) return buttonHtml(button[1], button[2], ref);
   // Within a paragraph, runs of heading, bullet, numbered and plain lines each get their own tag.
@@ -104,7 +107,7 @@ const paragraphs = (text: string, style: string, ref?: string | null) => text.tr
       const mark = k === 'ul' ? /^[-•] / : /^\d{1,2}\. /;
       return `<${k} style="margin:0 0 14px;padding-left:22px">${lines.map((l) => `<li style="margin:0 0 4px">${lineHtml(l.replace(mark, ''))}</li>`).join('')}</${k}>`;
     }
-    return `<p style="${style}">${lines.map(lineHtml).join('<br>').replace(esc(PILLS_FIELD), pillsHtml(ref))}</p>`;
+    return `<p style="${style}">${lines.map(lineHtml).join('<br>').replace(esc(PILLS_FIELD), pillsHtml(ref, hidden))}</p>`;
   }).join('');
 }).join('');
 
@@ -113,9 +116,10 @@ const paragraphs = (text: string, style: string, ref?: string | null) => text.tr
  * html is null for a body without {demo_pills} or formatting: it goes out as plain text, as before.
  * When the footer is given and ends the body, it is set small and grey in the HTML.
  * ref: the email's click code for the pill links (none in tests and previews).
+ * hiddenPills: the kinds of shop left out of {demo_pills} (Admin > Demo pages).
  */
-export function outreachEmail(body: string, subject: string, footer?: string | null, ref?: string | null): { text: string; html: string | null } {
-  const text = body.replace(/\{demo_pills\}/g, () => pillsText(ref))
+export function outreachEmail(body: string, subject: string, footer?: string | null, ref?: string | null, hiddenPills?: readonly string[] | null): { text: string; html: string | null } {
+  const text = body.replace(/\{demo_pills\}/g, () => pillsText(ref, hiddenPills))
     .replace(BUTTON_LINES, (_m, label: string, href: string) => `${label}: ${buttonUrl(href, ref)}`)
     .split('\n').map(plainLine).join('\n');
   if (!body.includes(PILLS_FIELD) && !HAS_FORMATTING.test(body)) return { text, html: null };
@@ -124,7 +128,7 @@ export function outreachEmail(body: string, subject: string, footer?: string | n
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
     + `<title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:#FFFFFF">`
     + `<div style="max-width:560px;margin:0 auto;padding:24px 20px;font-family:${FONT};font-size:15px;line-height:1.55;color:${INK}">`
-    + paragraphs(main, 'margin:0 0 14px', ref)
+    + paragraphs(main, 'margin:0 0 14px', ref, hiddenPills)
     + (foot ? `<div style="margin-top:28px;padding-top:14px;border-top:1px solid #E9E9E7;font-size:12px;line-height:1.5;color:#787774">${paragraphs(foot, 'margin:0 0 6px')}</div>` : '')
     + '</div></body></html>';
   return { text, html };
