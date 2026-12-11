@@ -59,7 +59,9 @@ Deno.serve(async (req) => {
   const savedFooter = saved && typeof saved === 'object' ? (saved as Record<string, unknown>)[lang] : null;
   const footer = shopFooter(lang, typeof savedFooter === 'string' ? savedFooter : null);
   const full = withShopFooter(body, lang, footer);
-  const mail = outreachEmail(full, subject, footer);
+  // The demo pills switched off in Admin > Demo pages (all pills if it can't be read).
+  const { data: hidden } = await userClient.rpc('admin_demo_pills_hidden');
+  const mail = outreachEmail(full, subject, footer, null, Array.isArray(hidden) ? hidden : null);
   const { data: start, error: startErr } = await userClient.rpc('admin_email_start', {
     p_merchant: merchantId, p_template: String(b.template ?? '').slice(0, 40), p_subject: subject, p_body: full,
   });

@@ -7,6 +7,7 @@ import {
   type Lead, type EmailStatus, type IgStatus, type BlockReason,
 } from '../../lib/outreach';
 import { outreachEmail } from '../../../supabase/functions/outreach-send/render';
+import { useHiddenDemoPills } from '../../lib/demoPills';
 
 // Shared pieces of Admin > Outreach.
 
@@ -180,8 +181,9 @@ export function PreviewDialog({ lead, kind, footer, readOnly, onClose }: { lead:
   const [err, setErr] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   useEffect(() => { previewEmail(lead.id, kind).then(setPv).catch((e) => setErr(errorText(e))); }, [lead.id, kind]);
+  const hiddenPills = useHiddenDemoPills();
   // With {demo_pills} the email has an HTML part: show that, as the shop sees it.
-  const html = pv ? outreachEmail(pv.body, pv.subject, footer).html : null;
+  const html = pv ? outreachEmail(pv.body, pv.subject, footer, null, hiddenPills).html : null;
   const test = async () => {
     setSending(true);
     try {

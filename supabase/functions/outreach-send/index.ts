@@ -41,8 +41,9 @@ type Sent = { ok: true; id: string } | { ok: false; error: string; retry: boolea
 
 async function sendViaResend(p: {
   to: string; subject: string; text: string; fromName: string; messageId?: string; unsubToken?: string; footer?: string | null; clickCode?: string | null;
+  hiddenPills?: string[] | null;
 }): Promise<Sent> {
-  const email = outreachEmail(p.text, p.subject, p.footer, p.clickCode);
+  const email = outreachEmail(p.text, p.subject, p.footer, p.clickCode, p.hiddenPills);
   if (!RESEND_API_KEY) return { ok: false, error: 'RESEND_API_KEY not set', retry: false };
   const headers: Record<string, string> = {};
   if (p.unsubToken) {
@@ -107,6 +108,9 @@ Deno.serve(async (req) => {
     // The footer, so the HTML version can set it apart.
     const { data: st } = await db.from('outreach_settings').select('footer').eq('id', 1).maybeSingle();
     const footer = (st as { footer?: string } | null)?.footer ?? null;
+    // The demo pills switched off in Admin > Demo pages (none before the demo pills SQL is run).
+    const { data: hp } = await db.from('outreach_settings').select('hidden_demo_pills').eq('id', 1).maybeSingle();
+    const hiddenPills = (hp as { hidden_demo_pills?: string[] } | null)?.hidden_demo_pills ?? null;
 
     if (body.mode === 'test') {
       if (fromCron || !userClient) return json({ error: 'Forbidden' }, 403);
@@ -115,7 +119,7 @@ Deno.serve(async (req) => {
       });
       if (error || !pv) return json({ error: error?.message ?? 'not_found' }, 400);
       const p = pv as { subject: string; body: string; from_name: string };
-      const sent = await sendViaResend({ to: TEST_TO, subject: `[Test] ${p.subject}`, text: p.body, fromName: p.from_name, footer });
+      const sent = await sendViaResend({ to: TEST_TO, subject: `[Test] ${p.subject}`, text: p.body, fromName: p.from_name, footer, hiddenPills });
       return sent.ok ? json({ ok: true, to: TEST_TO }) : json({ error: sent.error }, 502);
     }
 
@@ -129,7 +133,7 @@ Deno.serve(async (req) => {
     const clickCode = (cc as { click_code?: string } | null)?.click_code ?? null;
 
     const sent = await sendViaResend({
-      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token, footer, clickCode,
+      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token, footer, clickCode, hiddenPills,
     });
     if (sent.ok) {
       await db.rpc('outreach_mark_sent', { p_id: c.id, p_resend_id: sent.id });

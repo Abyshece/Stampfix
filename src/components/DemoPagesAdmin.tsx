@@ -15,6 +15,7 @@ import { DemoImport } from './DemoImport';
 import { DemoEmailDialog } from './DemoEmailDialog';
 import { DEMO_PILLS, demoPillUrl } from '../../supabase/functions/outreach-send/render';
 import { demoEmailLog, type DemoEmailLogLine } from '../lib/demoEmail';
+import { loadHiddenDemoPills, saveHiddenDemoPills } from '../lib/demoPills';
 import { PAGE_BACKGROUNDS, type PageBackground } from '../lib/businessPage';
 import { preparePagePhoto } from '../lib/pagePhoto';
 import { LookPicker } from '../pageLooks/LookPicker';
@@ -76,6 +77,23 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   const [deleting, setDeleting] = useState<DemoPageRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
+  /** Kinds of shop left out of {demo_pills}; their sample pages stay online. */
+  const [hiddenPills, setHiddenPills] = useState<string[]>([]);
+  const [pillsBusy, setPillsBusy] = useState(false);
+  useEffect(() => { void loadHiddenDemoPills().then(setHiddenPills); }, []);
+  const setPillShown = async (slug: string, shown: boolean) => {
+    const next = shown ? hiddenPills.filter((s) => s !== slug) : [...hiddenPills, slug];
+    if (DEMO_PILLS.every((p) => next.includes(p.slug))) { toast.error('Keep at least one pill in the email.'); return; }
+    setPillsBusy(true);
+    try {
+      setHiddenPills(await saveHiddenDemoPills(next));
+      toast.success(shown ? 'Back in outreach emails' : 'Removed from outreach emails');
+    } catch (e) {
+      const m = e instanceof Error ? e.message : '';
+      toast.error(/admin_set_demo_pills_hidden|does not exist|schema cache/i.test(m) ? 'Run the demo pills SQL in Supabase first.' : errText(e));
+    }
+    setPillsBusy(false);
+  };
 
   const load = () => {
     setLoadError(null);
@@ -129,13 +147,38 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
 
       <div className="rounded-xl border notion-border bg-white p-4" data-demo-samples>
         <div className="text-sm font-semibold text-[#37352F]">Sample pages for each kind of shop</div>
-        <p className="text-xs text-gray-500 mt-0.5">Always on, in the visitor's language. <code>{'{demo_pills}'}</code> in an outreach email links all of them.</p>
+        <p className="text-xs text-gray-500 mt-0.5">
+          Always on, in the visitor's language. <code>{'{demo_pills}'}</code> in an outreach email links the pills below.
+          {!readOnly && ' Remove one with its ×; the page stays online, so links in emails already sent keep working.'}
+        </p>
         <div className="flex flex-wrap gap-1.5 mt-3">
-          {DEMO_PILLS.map((p) => (
-            <a key={p.slug} href={demoPillUrl(p.slug).replace('https://stampfix.app', '')} target="_blank" rel="noreferrer"
-              className="rounded-full px-3 py-1 text-xs font-semibold" style={{ background: p.bg, color: p.ink }}>{p.emoji} {p.label}</a>
+          {DEMO_PILLS.filter((p) => !hiddenPills.includes(p.slug)).map((p) => (
+            <span key={p.slug} className="inline-flex items-center rounded-full text-xs font-semibold" style={{ background: p.bg, color: p.ink }} data-demo-pill={p.slug}>
+              <a href={demoPillUrl(p.slug).replace('https://stampfix.app', '')} target="_blank" rel="noreferrer"
+                className={`py-1 ${readOnly ? 'px-3' : 'pl-3 pr-1'}`}>{p.emoji} {p.label}</a>
+              {!readOnly && (
+                <button type="button" disabled={pillsBusy} onClick={() => void setPillShown(p.slug, false)} data-demo-pill-remove={p.slug}
+                  className="mr-1 rounded-full p-0.5 opacity-70 hover:opacity-100 hover:bg-black/10 disabled:opacity-40"
+                  title={`Remove ${p.label} from outreach emails`} aria-label={`Remove ${p.label} from outreach emails`}>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </span>
           ))}
         </div>
+        {hiddenPills.some((s) => DEMO_PILLS.some((p) => p.slug === s)) && (
+          <div className="mt-3 pt-3 border-t notion-border" data-demo-pills-hidden>
+            <div className="text-xs text-gray-500 mb-1.5">Not in outreach emails{!readOnly && ' (click to add back)'}:</div>
+            <div className="flex flex-wrap gap-1.5">
+              {DEMO_PILLS.filter((p) => hiddenPills.includes(p.slug)).map((p) => (
+                <button key={p.slug} type="button" disabled={readOnly || pillsBusy} onClick={() => void setPillShown(p.slug, true)} data-demo-pill-add={p.slug}
+                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-3 py-1 text-xs font-semibold text-gray-500 hover:border-gray-400 hover:text-[#37352F] disabled:hover:border-gray-300 disabled:hover:text-gray-500 disabled:cursor-default">
+                  {!readOnly && <Plus className="w-3 h-3" />}{p.emoji} {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {loadError ? (
