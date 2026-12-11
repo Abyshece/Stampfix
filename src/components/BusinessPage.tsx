@@ -6,8 +6,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
-import { getPublicBusinessPage, type PageBackground, type PublicBusinessPage } from '../lib/businessPage';
-import { orderUrl, isTableNumber } from '../lib/ordering';
+import { getPageStoryDishes, getPublicBusinessPage, type PageBackground, type PublicBusinessPage, type StoryDish } from '../lib/businessPage';
+import { orderUrl, isTableNumber, menuMoney } from '../lib/ordering';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { StoryRail, StoryViewer, readSeen, writeSeen } from './PageStories';
 import { FeedbackSheet, WifiSheet } from './PageExtras';
@@ -241,6 +241,25 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
       try { window.history.back(); } catch { /* fine */ }
     }
   };
+  // Dishes the shop linked to its stories (only while ordering is on; never on demo pages).
+  const wantDishes = !!order && !demo && !page.priceList && page.stories.length > 0;
+  const [storyDishes, setStoryDishes] = useState<{ country: string | null; stories: Record<string, StoryDish[]> } | null>(null);
+  useEffect(() => {
+    if (!wantDishes) { setStoryDishes(null); return; }
+    let live = true;
+    getPageStoryDishes(page.campaignId)
+      .then((d) => { if (live) setStoryDishes(d); })
+      .catch(() => { /* no dishes: the stories work as before */ });
+    return () => { live = false; };
+  }, [wantDishes, page.campaignId]);
+  const dishMoney = useMemo(() => menuMoney(storyDishes?.country ?? null, i18n.language), [storyDishes?.country, i18n.language]);
+  // Off to the menu with the dish in the order (the menu adds it from ?add=).
+  const addDish = (d: StoryDish) => {
+    if (preview || !order) return;
+    const u = new URL(order, window.location.origin);
+    u.searchParams.set('add', d.id);
+    window.location.assign(`${u.pathname}${u.search}`);
+  };
   const vars = { '--pg-soft': theme.soft } as CSSProperties;
   const cardStyle: CSSProperties = { background: theme.card, borderColor: theme.border };
   const chip = (tint: string): CSSProperties => ({ background: `${tint}${theme.dark ? '2E' : '1A'}`, color: tint });
@@ -292,7 +311,8 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
     <>
       {viewer !== null && page.stories.length > 0 && (
         <StoryViewer stories={page.stories} start={viewer} title={page.businessName} logo={logoNode}
-          onClose={closeStory} onSeen={markSeen} />
+          onClose={closeStory} onSeen={markSeen}
+          dishes={storyDishes?.stories} money={dishMoney} onAddDish={storyDishes ? addDish : undefined} />
       )}
       {sheet === 'wifi' && page.wifi && <WifiSheet wifi={page.wifi} accent={accent} onClose={() => setSheet(null)} />}
       {sheet === 'stamp' && (

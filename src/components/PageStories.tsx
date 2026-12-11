@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Loader2, Play, Store, Volume2, VolumeX, X } from 'lucide-react';
-import type { PageStory } from '../lib/businessPage';
+import { ChevronLeft, ChevronRight, Loader2, Play, Plus, Store, UtensilsCrossed, Volume2, VolumeX, X } from 'lucide-react';
+import type { PageStory, StoryDish } from '../lib/businessPage';
 
 // Stories on the Business page, like Instagram: round bubbles at the top that
 // scroll sideways, and a full-screen viewer. Videos play muted (phones only
@@ -80,6 +80,11 @@ interface ViewerProps {
   logo: ReactNode;
   onClose: () => void;
   onSeen: (id: string) => void;
+  /** Dishes the shop linked to each story (story id -> dishes). Shown only with onAddDish and money. */
+  dishes?: Record<string, StoryDish[]>;
+  money?: (n: number) => string;
+  /** A guest tapped a dish: add it to the order. */
+  onAddDish?: (dish: StoryDish) => void;
 }
 
 function playSafe(v: HTMLVideoElement, on: { mutedFallback: () => void; blocked: () => void }) {
@@ -101,7 +106,7 @@ function playSafe(v: HTMLVideoElement, on: { mutedFallback: () => void; blocked:
 }
 
 /** The full-screen viewer. */
-export function StoryViewer({ stories, start, title, logo, onClose, onSeen }: ViewerProps) {
+export function StoryViewer({ stories, start, title, logo, onClose, onSeen, dishes, money, onAddDish }: ViewerProps) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(() => Math.min(Math.max(0, start), stories.length - 1));
   const [muted, setMuted] = useState(true);
@@ -121,6 +126,7 @@ export function StoryViewer({ stories, start, title, logo, onClose, onSeen }: Vi
   const isFailed = !!failed[story.id];
   const asPhoto = story.kind === 'photo' || isFailed;
   const paused = held || tabHidden;
+  const storyDishes = onAddDish && money ? dishes?.[story.id] ?? [] : [];
 
   // Latest values for the handlers that live outside React's render.
   const latest = useRef({ index, count: stories.length, onClose, onSeen });
@@ -319,6 +325,28 @@ export function StoryViewer({ stories, start, title, logo, onClose, onSeen }: Vi
         <div className="absolute inset-0" style={{ touchAction: 'none' }} data-story-tap
           onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} onPointerLeave={onPointerCancel}
           onContextMenu={(e) => e.preventDefault()} />
+
+        {/* The dishes in this story: a tap adds one to the order. */}
+        {storyDishes.length > 0 && money && onAddDish && (
+          <div className="absolute inset-x-0 bottom-0 pt-12 bg-gradient-to-t from-black/65 to-transparent pointer-events-none" data-story-dishes>
+            <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 pointer-events-auto" style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}>
+              {storyDishes.map((d) => (
+                <button key={d.id} type="button" onClick={() => onAddDish(d)} data-story-dish={d.id}
+                  aria-label={t('cust.page.addDishAria', { name: d.name, defaultValue: 'Add {{name}} to your order' })}
+                  className={`${storyDishes.length === 1 ? 'w-full' : 'w-[80%]'} shrink-0 flex items-center gap-3 rounded-2xl bg-white text-[#1A1A1A] pl-3 pr-2 py-2.5 shadow-lg shadow-black/25 text-left transition active:scale-[0.98]`}>
+                  <span className="w-10 h-10 rounded-xl bg-[#FFF1E6] text-[#EA580C] flex items-center justify-center shrink-0"><UtensilsCrossed className="w-5 h-5" /></span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block text-sm font-semibold truncate" data-story-dish-name>{d.name}</span>
+                    <span className="block text-[13px] text-black/60 tabular-nums mt-0.5">{money(d.price)}</span>
+                  </span>
+                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#1A1A1A] text-white text-[13px] font-semibold pl-2.5 pr-3 py-2">
+                    <Plus className="w-4 h-4" />{t('cust.page.addDish', { defaultValue: 'Add' })}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Top: one bar per story, the shop, sound and close. */}
         <div className="absolute inset-x-0 top-0 pt-2 px-2 pb-8 bg-gradient-to-b from-black/60 to-transparent pointer-events-none">

@@ -139,6 +139,34 @@ export function OrderPage() {
   const [loyaltyHidden, setLoyaltyHidden] = useState(() => { try { return localStorage.getItem(hideKey(campaignId)) === '1'; } catch { return false; } });
   // The coupon the guest picked (from the menu or by code). The server checks it again when the order is sent.
   const [coupon, setCoupon] = useState<PublicCoupon | null>(null);
+  // Dishes a guest tapped in a story (?add=<item id>): added once the menu is here. The address
+  // loses ?add= straight away, so a reload or Back doesn't add them again.
+  const [pendingAdd, setPendingAdd] = useState<string[]>(() => (params.get('add') ?? '').split(',')
+    .map((x) => x.trim()).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 5));
+  useEffect(() => {
+    if (!params.has('add')) return;
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete('add');
+      window.history.replaceState(window.history.state, '', `${u.pathname}${u.search}${u.hash}`);
+    } catch { /* fine */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (token || !menu || !menu.open || pendingAdd.length === 0) return;
+    const ids = pendingAdd.filter((id) => menu.items.some((i) => i.id === id));
+    setPendingAdd([]);
+    if (ids.length === 0) return;
+    setCart((c) => {
+      const next = { ...c };
+      for (const id of ids) next[id] = Math.min(20, (next[id] ?? 0) + 1);
+      return next;
+    });
+    // Show the dish on the menu.
+    window.requestAnimationFrame(() => {
+      document.querySelector(`[data-menu-item="${ids[0]}"]`)?.scrollIntoView({ block: 'center' });
+    });
+  }, [token, menu, pendingAdd]);
 
   const loadMenu = useCallback(() => {
     fetchPublicMenu(campaignId).then((m) => { setMenu(m); setLoadError(false); }).catch(() => setLoadError(true));
