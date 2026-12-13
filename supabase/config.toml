@@ -37,3 +37,8 @@ verify_jwt = false
 # Admin > Demo pages import: checks the caller is a platform admin itself.
 [functions.demo-import]
 verify_jwt = false
+
+# Admin > Social posting: checks callers itself (an admin's token or the cron
+# secret). YouTube, TikTok and Instagram redirect here after "Connect" with no JWT.
+[functions.social-post]
+verify_jwt = false
