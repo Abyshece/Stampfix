@@ -1,4 +1,5 @@
-import { toPng } from 'html-to-image';
+import { toBlob } from 'html-to-image';
+import i18n from 'i18next';
 import { posterInk, expandHex } from './posterInk';
 // Client-side PNG export for the Instagram square and the table QR.
 // Backgrounds honour the poster colour/gradient setting (same value the
@@ -81,7 +82,7 @@ function peekCard(x: CanvasRenderingContext2D, cx: number, cy: number, w: number
 }
 function dl(cv: HTMLCanvasElement, filename: string) {
   cv.toBlob((b) => { if (!b) { alert('Export failed — please try again.'); return; }
-    const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    saveImageBlob(b, filename);
   }, 'image/png');
 }
 
@@ -134,34 +135,92 @@ export async function downloadTableQrPng(c: PC, bg?: string | null, url?: string
   dl(cv, `${slug(f.name)}-table-qr.png`);
 }
 
-/** iOS Safari ignores <a download> (nothing saves): a tab opened NOW, while we
- *  still have the user gesture, shows the finished image so the user can
- *  long-press and pick "Save to Photos". Null elsewhere. */
-function openIosTab(): Window | null {
-  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const iosWin = isIOS ? window.open('', '_blank') : null;
-  if (iosWin) {
-    iosWin.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preparing…</title><body style="margin:0;font:16px -apple-system,system-ui;color:#555;text-align:center"><p style="padding:28px 20px">Preparing your poster…</p></body>');
-  }
-  return iosWin;
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isPhone = () => isIOS() || /Android|Mobi/i.test(navigator.userAgent);
+/** Safari and every iOS browser (all WebKit): html-to-image can miss pictures on
+ *  the first pass there, so we draw twice and keep the second. */
+const isWebKit = () => isIOS() || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent));
+
+function anchorDownload(url: string, filename: string) {
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
 }
-function savePng(dataUrl: string, filename: string, iosWin: Window | null) {
-  if (iosWin) {
-    iosWin.document.open();
-    iosWin.document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + filename + '</title><body style="margin:0;background:#faf9f7;font:15px -apple-system,system-ui;color:#444;text-align:center"><p style="margin:0;padding:12px 16px">Press and hold the image, then tap <b>Save to Photos</b> or <b>Add to Files</b>.</p><img src="' + dataUrl + '" style="display:block;max-width:100%;height:auto;margin:0 auto"></body>');
-    iosWin.document.close();
-  } else {
-    const a = document.createElement('a');
-    a.download = filename;
-    a.href = dataUrl;
-    a.click();
+
+/**
+ * Save a finished PNG. Computers download it straight away. Phones get a sheet
+ * with the picture and a Save button: iOS ignores <a download> and both iOS and
+ * Android refuse the share sheet once the user's tap is a few seconds old (the
+ * poster takes that long to draw), so the save needs a fresh tap.
+ */
+export function saveImageBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  if (!isPhone()) { anchorDownload(url, filename); setTimeout(() => URL.revokeObjectURL(url), 60_000); return; }
+
+  const t = (k: string, d: string) => i18n.t(`dash.saveImage.${k}`, { defaultValue: d });
+  const file = new File([blob], filename, { type: 'image/png' });
+  const canShare = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+  const ios = isIOS();
+
+  const wrap = document.createElement('div');
+  wrap.setAttribute('data-save-image', '');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;';
+  const sheet = document.createElement('div');
+  sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+  sheet.style.cssText = 'background:#fff;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;font:15px/1.4 -apple-system,system-ui,sans-serif;color:#37352F;text-align:center;';
+  const title = document.createElement('p');
+  title.style.cssText = 'margin:0 0 12px;font-weight:600;font-size:17px;';
+  title.textContent = t('title', 'Your image is ready');
+  const img = document.createElement('img');
+  img.src = url; img.alt = filename;
+  img.style.cssText = 'display:block;max-width:100%;max-height:52vh;margin:0 auto 14px;border-radius:8px;box-shadow:0 6px 20px -10px rgba(0,0,0,.4);-webkit-touch-callout:default;';
+  const btn = (label: string, dark: boolean) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.style.cssText = `display:block;width:100%;min-height:48px;margin:0 0 8px;border-radius:10px;border:${dark ? '0' : '1px solid #E3E2E0'};background:${dark ? '#37352F' : '#fff'};color:${dark ? '#fff' : '#37352F'};font:600 16px -apple-system,system-ui,sans-serif;touch-action:manipulation;`;
+    return b;
+  };
+  const close = () => { wrap.remove(); setTimeout(() => URL.revokeObjectURL(url), 60_000); };
+  const share = async () => {
+    try { await navigator.share({ files: [file] }); close(); }
+    catch (err) { if ((err as Error)?.name !== 'AbortError') anchorDownload(url, filename); }
+  };
+
+  // iOS: the share sheet is where "Save Image" (Photos) and "Save to Files" live.
+  // Android: a plain download lands in Downloads; sharing is offered as well.
+  const save = btn(t('save', 'Save image'), true);
+  save.onclick = () => { if (ios && canShare) void share(); else anchorDownload(url, filename); };
+  sheet.append(title, img, save);
+  if (!ios && canShare) {
+    const sh = btn(t('share', 'Share'), false);
+    sh.onclick = () => void share();
+    sheet.append(sh);
   }
+  if (ios) {
+    const hint = document.createElement('p');
+    hint.style.cssText = 'margin:2px 0 10px;font-size:13px;color:#787774;';
+    hint.textContent = t('iosHint', 'Or press and hold the picture, then tap Save to Photos.');
+    sheet.append(hint);
+  }
+  const done = btn(t('close', 'Close'), false);
+  done.onclick = close;
+  sheet.append(done);
+  wrap.onclick = (e) => { if (e.target === wrap) close(); };
+  wrap.append(sheet);
+  document.body.appendChild(wrap);
+}
+
+/** html-to-image to a PNG blob, drawn twice on WebKit (see isWebKit). */
+async function nodeToBlob(el: HTMLElement, opts: Parameters<typeof toBlob>[1]): Promise<Blob> {
+  if (isWebKit()) { try { await toBlob(el, opts); } catch { /* the second pass decides */ } }
+  const b = await toBlob(el, opts);
+  if (!b) throw new Error('empty image');
+  return b;
 }
 
 /** A poster drawn on the page itself (the counter poster) to a PNG, downloaded. */
 export async function downloadNodePng(el: HTMLElement, filename: string, errorMessage?: string, pixelRatio = 2): Promise<void> {
-  const iosWin = openIosTab();
   try {
     const imgs = Array.from(el.querySelectorAll('img'));
     await Promise.all(imgs.map((img) => (img.complete && img.naturalWidth)
@@ -169,10 +228,9 @@ export async function downloadNodePng(el: HTMLElement, filename: string, errorMe
       : new Promise<void>((res) => { img.onload = () => res(); img.onerror = () => res(); })));
     try { await document.fonts.ready; } catch { /* ignore */ }
     // html-to-image paints `backgroundColor` onto the element itself: keep the poster's own colour.
-    const dataUrl = await toPng(el, { pixelRatio, cacheBust: true, backgroundColor: '#ffffff', style: { backgroundColor: getComputedStyle(el).backgroundColor } });
-    savePng(dataUrl, filename, iosWin);
+    const blob = await nodeToBlob(el, { pixelRatio, cacheBust: true, backgroundColor: '#ffffff', style: { backgroundColor: getComputedStyle(el).backgroundColor } });
+    saveImageBlob(blob, filename);
   } catch (err) {
-    if (iosWin) { try { iosWin.close(); } catch { /* ignore */ } }
     console.error('[poster png]', err);
     alert(errorMessage ?? 'Could not generate the poster image. Please try again.');
   }
@@ -184,7 +242,6 @@ export async function downloadNodePng(el: HTMLElement, filename: string, errorMe
  * preview drop-shadow, and captures just the poster element.
  */
 export async function downloadPosterPng(html: string, size: string, filename: string, errorMessage?: string, pixelRatio = 2, fontEmbedCSS?: string): Promise<void> {
-  const iosWin = openIosTab();
   const iframe = document.createElement('iframe');
   iframe.setAttribute('aria-hidden', 'true');
   iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:1600px;height:2400px;border:0;background:#fff;';
@@ -210,10 +267,9 @@ export async function downloadPosterPng(html: string, size: string, filename: st
     // its text stayed white for that colour. Put the poster's own colour back on
     // the element; white stays behind it (rounded corners, gradients).
     const ownBg = doc.defaultView?.getComputedStyle(el).backgroundColor || 'transparent';
-    const dataUrl = await toPng(el, { pixelRatio, cacheBust: true, backgroundColor: '#ffffff', style: { backgroundColor: ownBg }, ...(fontEmbedCSS ? { fontEmbedCSS } : {}) });
-    savePng(dataUrl, filename, iosWin);
+    const blob = await nodeToBlob(el, { pixelRatio, cacheBust: true, backgroundColor: '#ffffff', style: { backgroundColor: ownBg }, ...(fontEmbedCSS ? { fontEmbedCSS } : {}) });
+    saveImageBlob(blob, filename);
   } catch (err) {
-    if (iosWin) { try { iosWin.close(); } catch { /* ignore */ } }
     console.error('[poster png]', err);
     alert(errorMessage ?? 'Could not generate the poster image. Please try again.');
   } finally {
