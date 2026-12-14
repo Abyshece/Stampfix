@@ -92,7 +92,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} data-quick-qr
-        className="inline-flex items-center gap-1.5 rounded-md bg-[#37352F] text-white px-3 py-2 text-xs md:text-sm font-semibold shadow-sm hover:bg-opacity-90 transition active:scale-95 touch-manipulation">
+        className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 rounded-md bg-[#37352F] text-white px-3 py-2 min-h-[40px] md:min-h-0 text-sm font-semibold shadow-sm hover:bg-opacity-90 transition active:scale-95 touch-manipulation">
         <QrCode className="w-4 h-4" />{t('dash.quickQr.button', { defaultValue: 'Table QR' })}
       </button>
 

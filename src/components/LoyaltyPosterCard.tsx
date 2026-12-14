@@ -23,7 +23,7 @@ const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] te
  * the Business page (or the sign-up form when there is no page yet). Pro
  * shops pick its four colours: background, circle, square and text.
  */
-export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded }: {
+export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded, initialLocationId, bare }: {
   campaign: Campaign;
   /** The shop's country: Canada prints on US Letter, everyone else on A4. */
   country: string | null;
@@ -38,11 +38,15 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   isPro: boolean;
   onUpgrade: () => void;
   onDownloaded: () => void;
+  /** The branch picked first (default: the first one). */
+  initialLocationId?: string | null;
+  /** No frame or title: shown inside the scanner page's quick poster dialog. */
+  bare?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [lang, setLang] = useState<'en' | 'de'>(i18n.language?.startsWith('de') ? 'de' : 'en');
   const [paper, setPaper] = useState<'a4' | 'letter'>(country === 'CA' ? 'letter' : 'a4');
-  const [locId, setLocId] = useState<string | null>(locations[0]?.id ?? null);
+  const [locId, setLocId] = useState<string | null>(initialLocationId ?? locations[0]?.id ?? null);
   const [busy, setBusy] = useState(false);
   // The poster's colours: as saved, and as being picked.
   const [saved, setSaved] = useState<CounterPosterColors>(DEFAULT_COUNTER_POSTER);
@@ -113,14 +117,14 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   const seg = (on: boolean) => `px-3 py-1.5 rounded-md text-sm font-medium transition ${on ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`;
 
   return (
-    <div className="rounded-xl border notion-border p-4 sm:p-5 space-y-4" data-loyalty-poster>
-      <div className="flex items-start gap-2">
+    <div className={bare ? 'space-y-4' : 'rounded-xl border notion-border p-4 sm:p-5 space-y-4'} data-loyalty-poster>
+      {!bare && <div className="flex items-start gap-2">
         <Printer className="w-5 h-5 mt-0.5 shrink-0" />
         <div>
           <h3 className="font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Counter poster' })}</h3>
           <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your Business page, in your look, and guests scan the code to open it.' })}</p>
         </div>
-      </div>
+      </div>}
 
       <div className="space-y-4">
         <div className="rounded-xl bg-[#F1EFEC] p-3 sm:p-5" data-theme-keep>
@@ -187,7 +191,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
           </label>
         )}
         <span className="flex-1" />
-        <button type="button" className={btnDark} onClick={() => void download()} disabled={busy} data-loyalty-poster-download>
+        <button type="button" className={`${btnDark} w-full sm:w-auto`} onClick={() => void download()} disabled={busy} data-loyalty-poster-download>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}{t('dash.loyaltyPoster.download', { defaultValue: 'Download poster' })}
         </button>
       </div>

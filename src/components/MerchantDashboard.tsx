@@ -12,6 +12,7 @@ import { useAuth } from '../lib/auth';
 import { NotificationBell } from './NotificationBell';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { QuickTableQr } from './QuickTableQr';
+import { QuickCounterPoster } from './QuickCounterPoster';
 import { SupportModal } from './SupportModal';
 import { markApprovalBannerSeen, logMerchantActivity } from '../lib/db';
 import type { ScanOutcome } from '../lib/scanOutcome';
@@ -1112,7 +1113,9 @@ export function MerchantDashboard({
                 <p className="text-[11px] md:text-xs text-gray-400 truncate">{t('dash.scan.loggedInAs', { defaultValue: 'You are logged in as' })} {user?.email ?? '—'}</p>
               </div>
               <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
-              {/* Table QR: reprint the table sticker from the page everyone opens first. */}
+              {/* Table QR and the counter poster: reprint them from the page everyone opens first.
+                  On phones the two share a full-width row, so both are easy to tap. */}
+              <div className="flex items-center gap-2 w-full md:w-auto" data-quick-prints>
               <QuickTableQr campaign={campaign} page={bizPage} orderingEnabled={orderingEnabled}
                 locations={activeLocations} locationId={activeLocationId ?? null} joinUrlFor={joinUrlForLocation}
                 onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
@@ -1120,6 +1123,13 @@ export function MerchantDashboard({
                   if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true });
                   logMerchantActivity('poster_downloaded', { size: 'quick_table_qr' });
                 }} />
+              <QuickCounterPoster campaign={campaign} page={bizPage} country={country ?? null} isPro={isPro}
+                locations={activeLocations} locationId={activeLocationId ?? null}
+                onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
+                onDownloaded={() => {
+                  if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true });
+                }} />
+              </div>
               <LanguageSwitcher />
               <NotificationBell />
               {staffRoster.length > 0 && (

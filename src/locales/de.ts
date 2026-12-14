@@ -702,6 +702,10 @@ const de = {
       editDesign: 'Design ändern',
       openPage: 'Geschäftsseite öffnen',
     },
+    quickPoster: {
+      button: 'Poster',
+      editColours: 'Farben ändern',
+    },
     tab: { DASHBOARD: 'Scanner', ORDERS: 'Bestellungen', PAGE: 'Geschäftsseite', CUSTOMERS: 'Kunden', ACTIVITY: 'Aktivität', ANALYTICS: 'Einblicke', OFFERS: 'Kampagnen', DEALS: 'Deals', VALUE: 'Ergebnisse', STAFF: 'Mitarbeiter', PREVIEW: 'Kartenvorschau', SHARE: 'Teilen & Bewerben', SETTINGS: 'Einstellungen', HELP: 'Hilfe', GUIDE: 'Anleitung' },
     addons: {
       detailSub: 'Gäste scannen den Code auf ihrem Tisch, bestellen mit dem Handy und bezahlen an der Theke.',
