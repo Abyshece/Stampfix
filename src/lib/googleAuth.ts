@@ -60,10 +60,20 @@ export async function signInWithGoogleCredential(intent: GoogleIntent, idToken: 
   if (error) { clearGoogleIntent(); throw error; }
 }
 
+/** A random nonce for Supabase, and its SHA-256 (hex) for Google. */
+export async function makeNonce(): Promise<{ nonce: string; hashed: string }> {
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce));
+  const hashed = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  return { nonce, hashed };
+}
+
 // Google Identity Services. Loaded only where a Google button is shown.
 interface GoogleIdentity {
   initialize: (config: Record<string, unknown>) => void;
   renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void;
+  prompt: () => void;
+  cancel: () => void;
 }
 let gisPromise: Promise<GoogleIdentity> | null = null;
 export function loadGoogleIdentity(): Promise<GoogleIdentity> {

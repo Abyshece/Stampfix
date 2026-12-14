@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { startGoogleSignIn, signInWithGoogleCredential, loadGoogleIdentity, googleClientId, type GoogleIntent } from '../lib/googleAuth';
+import { startGoogleSignIn, signInWithGoogleCredential, loadGoogleIdentity, googleClientId, makeNonce, type GoogleIntent } from '../lib/googleAuth';
 
 interface GoogleButtonProps {
   /** Which second step to show once signed in (see lib/googleAuth). */
@@ -107,14 +107,6 @@ export function GoogleButton({ intent, returnPath, onError, onSignedIn, classNam
       <span>{t('auth.google', { defaultValue: 'Continue with Google' })}</span>
     </button>
   );
-}
-
-/** A random nonce for Supabase, and its SHA-256 (hex) for Google. */
-async function makeNonce(): Promise<{ nonce: string; hashed: string }> {
-  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce));
-  const hashed = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-  return { nonce, hashed };
 }
 
 /** The thin "or" line between the Google button and the email form. */

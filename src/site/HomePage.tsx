@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import { Loader2 } from 'lucide-react';
+import { GoogleOneTap } from '../components/GoogleOneTap';
 import { SiteShell, BOOK_DEMO_URL, useFitShots, type NavActions } from './SiteShell';
 import { LoginChoice, LoginDialog } from './LoginDialogs';
 import { TrustpilotWidget } from '../components/TrustpilotWidget';
@@ -60,6 +61,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
 
   return (
     <SiteShell band="tomato" button="b-ink" actions={actions} insightsPath="/" xmas>
+      <GoogleOneTap />
       {choice && <LoginChoice onClose={() => setChoice(false)} onMerchant={() => { setChoice(false); setLogin(true); }} />}
       {login && <LoginDialog onClose={() => setLogin(false)} onSignup={onEnterMerchantFlow} />}
 
