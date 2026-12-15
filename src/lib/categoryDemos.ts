@@ -21,7 +21,7 @@ const SAMPLES: Record<string, { category: string; look: LookId; name: Record<Lan
   'ice-cream': { category: 'ice-cream-shops', look: 'candy', name: { en: 'Sweet Scoops', de: 'Eisdiele Sonnenschein' }, cover: 1, avatar: 3 },
   florist: { category: 'florists', look: 'aura', name: { en: 'Flora Flowers', de: 'Blumen Flora' }, cover: 5, avatar: 1 },
   'hair-salon': { category: 'hair-salons', look: 'night', name: { en: 'Cut & Co', de: 'Schnittwerk' }, cover: 1, avatar: 5 },
-  'nail-studio': { category: 'nail-studios', look: 'y2k', name: { en: 'Rosé Nail Studio', de: 'Nagelstudio Rosé' }, cover: 2, avatar: 1 },
+  'nail-studio': { category: 'nail-studios', look: 'jelly', name: { en: 'Rosé Nail Studio', de: 'Nagelstudio Rosé' }, cover: 2, avatar: 1 },
   'dog-groomer': { category: 'dog-groomers', look: 'playful', name: { en: 'Happy Paws', de: 'Pfotenglück' }, cover: 6, avatar: 1 },
 };
 
