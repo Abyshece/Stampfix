@@ -596,7 +596,15 @@ const de = {
       background: 'Hintergrund', headings: 'Überschriften', headClassic: 'Klassisch', headModern: 'Modern', undo: 'Rückgängig',
       bgCream: 'Creme', bgWhite: 'Weiß', bgStone: 'Stein', bgDark: 'Dunkel',
       style: 'Stil', lookClassic: 'Klassisch',
-      styleLookHint: 'Dieses Design hat eigene Farben und Schriften. Logo, Name, Fotos und Schaltflächen bleiben gleich.',
+      styleLookHint2: 'Dieses Design hat eigene Schriften und Farben, und Sie können jede Farbe unten ändern. Logo, Name, Fotos und Schaltflächen bleiben gleich.',
+      lookColours: 'Farben',
+      lookColoursHint: 'Ändern Sie jede Farbe dieses Designs. Der Rest behält die Farben des Designs.',
+      lookColoursResetAll: 'Farben des Designs nutzen',
+      lookColourReset: 'Zurücksetzen',
+      colour: {
+        bg: 'Hintergrund', text: 'Text', name: 'Name', hl: 'Name hervorgehoben', card: 'Stempelkarte', cardtext: 'Text der Stempelkarte',
+        btn: 'Schaltflächen', btntext: 'Text der Schaltflächen', s1: 'Form 1', s2: 'Form 2', s3: 'Form 3',
+      },
       styleClassicHint: 'Wählen Sie ein fertiges Design oder bleiben Sie bei Klassisch und wählen Sie unten eigene Farben.',
       looks: {
         bold: 'Kräftige Farbe', typewriter: 'Schreibmaschine', photo: 'Foto-Hintergrund', night: 'Nacht', candy: 'Bonbon', deep: 'Tiefe Farbe',

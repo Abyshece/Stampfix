@@ -14,7 +14,7 @@ import {
 } from '../lib/businessPage';
 import { preparePagePhoto, PagePhotoPrepFailed } from '../lib/pagePhoto';
 import { BusinessPageView, pageTheme, pageBanner } from './BusinessPage';
-import { ButtonsFields, LookFields, sameColours, sameExtras, sameLook, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
+import { ButtonsFields, LookFields, sameColours, sameExtras, sameLook, sameThemeColours, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
 import { StoriesTab } from './BusinessPageStories';
 import { FeedbackTab } from './BusinessPageFeedback';
 import { LinksSettings, normalizeLink } from './LinksSettings';
@@ -366,17 +366,17 @@ export function BusinessPagePanel(props: Props) {
   const saveLook = async () => {
     if (!page?.look) return;
     setBusy(true);
-    // The classic colours and the ready-made look save separately; each only when it changed.
+    // The classic colours and the ready-made look (with its own colours) save separately; each only when it changed.
     let saved = page.look;
     if (!sameColours(lookDraft, saved)) {
       const r = await savePageLook(campaign.id, { ...lookDraft, theme: saved.theme });
       if (!r.ok) { setBusy(false); fail(LOOK_ERRORS[r.error]); return; }
       saved = r.look;
     }
-    if (lookDraft.theme !== saved.theme) {
-      const r = await savePageTheme(campaign.id, lookDraft.theme);
+    if (lookDraft.theme !== saved.theme || !sameThemeColours(lookDraft.themeColors, saved.themeColors)) {
+      const r = await savePageTheme(campaign.id, lookDraft.theme, lookDraft.themeColors);
       if (!r.ok) { setBusy(false); fail(LOOK_ERRORS[r.error]); return; }
-      saved = { ...saved, theme: r.theme };
+      saved = { ...saved, theme: r.theme, themeColors: r.themeColors };
     }
     setBusy(false);
     onPageSaved({ ...page, look: saved });

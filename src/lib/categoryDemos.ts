@@ -47,7 +47,7 @@ export function categoryDemo(slug: string, lang: Lang): PublicDemo | null {
     folder: '', country, about: fill.about, offerTitle: fill.offer, maxStamps: c.maxStamps,
     cardColor: c.cardColor, cardTextColor: null, logo: null, icon: c.icon,
     cover: poster(s.cover), avatar: poster(s.avatar),
-    look: { accentColor: null, background: c.look.background, headingStyle: c.look.headingStyle, theme: s.look },
+    look: { accentColor: null, background: c.look.background, headingStyle: c.look.headingStyle, theme: s.look, themeColors: null },
     stories,
     links: Object.fromEntries(Object.entries({
       website: 'https://stampfix.app', instagram: 'https://www.instagram.com', facebook: fill.facebook, tiktok: fill.tiktok,

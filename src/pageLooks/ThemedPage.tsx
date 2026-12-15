@@ -6,6 +6,8 @@ import type { PublicBusinessPage } from '../lib/businessPage';
 import { loadLookFonts, type LookId } from './looks';
 import './looks.css';
 import './looks-shops.css';
+import './looks-colours.css';
+import { colourProps } from './lookColours';
 
 /** Looks that show the shop's photo across the top. The others use it as the background or not at all. */
 const NO_COVER = new Set<LookId>(['typewriter', 'photo', 'gingham']);
@@ -114,7 +116,8 @@ export function ThemedPage(p: ThemedPageProps) {
   const menuLabel = page.priceList
     ? t('cust.page.priceList', { defaultValue: 'See services and prices' })
     : t('cust.page.menuOrder', { defaultValue: 'See the menu and order' });
-  const rootStyle = { '--wall': photo ? `url("${photo}")` : 'none' } as CSSProperties;
+  const own = colourProps(page.look?.themeColors);
+  const rootStyle = { '--wall': photo ? `url("${photo}")` : 'none', ...own.style } as CSSProperties;
 
   const orderRow = p.order && (
     <a className={`row r-menu${p.tableLabel ? ' at-table' : ''}`} href={p.order.href} onClick={p.order.onClick} data-page-order>
@@ -125,7 +128,7 @@ export function ThemedPage(p: ThemedPageProps) {
   );
 
   return (
-    <div className={`pl pl-${look}${p.preview ? '' : ' pl-full'}`} style={rootStyle} data-business-page={page.slug} data-page-look={look}>
+    <div className={`pl pl-${look}${p.preview ? '' : ' pl-full'}${own.className ? ` ${own.className}` : ''}`} style={rootStyle} data-business-page={page.slug} data-page-look={look}>
       <div className="pl-in">
         <div className="deco" aria-hidden="true" />
         {showCover && (
