@@ -1991,6 +1991,7 @@ const de = {
       h2: '{{count}} Designs für Ihre Geschäftsseite',
       sub: 'Wählen Sie ein Design, und Ihre ganze Seite bekommt neue Farben, Schriften und Formen. Ihr Logo, Ihre Fotos, Ihre Stempelkarte und Ihre Buttons bleiben gleich. Tippen Sie auf ein Design, um es an einem Beispiel-Café auszuprobieren.',
       note: 'Alle {{count}} Designs sind in Pro enthalten, auch fünf eigene für jede Branche.',
+      all: 'Alle {{count}} Designs ansehen',
       pick: 'Designs für die Geschäftsseite',
       offer: 'einen Kaffee gratis',
       about: 'Spezialitätenkaffee, hausgemachter Kuchen und ein gemütlicher Platz zum Sitzen. Frühstück gibt es den ganzen Vormittag.',
