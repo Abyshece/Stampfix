@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Download, Loader2, MapPin, Printer, RotateCcw } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import type { PublicBusinessPage } from '../lib/businessPage';
-import { DEFAULT_COUNTER_POSTER, getCounterPosterColors, logMerchantActivity, saveCounterPosterColors, type CounterPosterColors } from '../lib/db';
+import { COUNTER_POSTER_DESIGNS, DEFAULT_COUNTER_POSTER, getCounterPosterColors, logMerchantActivity, saveCounterPosterColors, type CounterPosterColors, type CounterPosterDesign } from '../lib/db';
 import { downloadNodePng } from '../services/posterImage';
 import { ProLockOverlay } from './ProLockOverlay';
 import { CounterPoster, COUNTER_POSTER_H, COUNTER_POSTER_W } from './CounterPoster';
@@ -20,8 +20,9 @@ const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] te
  * "Scan to see our page", the QR code and a phone showing the shop's own
  * Business page in its look. Live preview, A4 or US Letter (by the shop's
  * country, switchable), English or German, one per branch. Its QR code opens
- * the Business page (or the sign-up form when there is no page yet). Pro
- * shops pick its four colours: background, circle, square and text.
+ * the Business page (or the sign-up form when there is no page yet). Every
+ * shop picks its design (saved at once); Pro shops pick each design's four
+ * colours: background, circle, square and text.
  */
 export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded, initialLocationId, bare }: {
   campaign: Campaign;
@@ -48,24 +49,35 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   const [paper, setPaper] = useState<'a4' | 'letter'>(country === 'CA' ? 'letter' : 'a4');
   const [locId, setLocId] = useState<string | null>(initialLocationId ?? locations[0]?.id ?? null);
   const [busy, setBusy] = useState(false);
-  // The poster's colours: as saved, and as being picked.
-  const [saved, setSaved] = useState<CounterPosterColors>(DEFAULT_COUNTER_POSTER);
-  const [colors, setColors] = useState<CounterPosterColors>(DEFAULT_COUNTER_POSTER);
+  // Each design keeps its own colours: as saved, and as being picked.
+  const allDefault = Object.fromEntries(COUNTER_POSTER_DESIGNS.map((d) => [d, DEFAULT_COUNTER_POSTER])) as Record<CounterPosterDesign, CounterPosterColors>;
+  const [saved, setSaved] = useState(allDefault);
+  const [draft, setDraft] = useState(allDefault);
   const [saving, setSaving] = useState(false);
   const [savedTick, setSavedTick] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [design, setDesign] = useState<CounterPosterDesign>('page');
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let live = true;
-    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c); setColors(c); } });
+    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c.colors); setDraft(c.colors); setDesign(c.design); setLoaded(true); } });
     return () => { live = false; };
   }, [campaign.id]);
-  const dirty = (Object.keys(colors) as (keyof CounterPosterColors)[]).some((k) => colors[k] !== saved[k]);
-  const pick = (k: keyof CounterPosterColors, v: string) => { setColors((c) => ({ ...c, [k]: v.toUpperCase() })); setSavedTick(false); setSaveError(false); };
+  // A new design is kept for the next time (with the saved colours, not the ones being picked).
+  const pickDesign = (d: CounterPosterDesign) => {
+    setDesign(d); setSavedTick(false); setSaveError(false);
+    if (canEdit && loaded) void saveCounterPosterColors(campaign.id, { colors: saved, design: d });
+  };
+  const colors = draft[design];
+  const dirty = (Object.keys(colors) as (keyof CounterPosterColors)[]).some((k) => colors[k] !== saved[design][k]);
+  const setColors = (c: CounterPosterColors) => { setDraft((all) => ({ ...all, [design]: c })); setSavedTick(false); setSaveError(false); };
+  const pick = (k: keyof CounterPosterColors, v: string) => setColors({ ...colors, [k]: v.toUpperCase() });
   const saveColors = async () => {
     setSaving(true); setSaveError(false);
-    const ok = await saveCounterPosterColors(campaign.id, colors);
+    const next = { ...saved, [design]: colors };
+    const ok = await saveCounterPosterColors(campaign.id, { colors: next, design });
     setSaving(false);
-    if (ok) { setSaved(colors); setSavedTick(true); } else setSaveError(true);
+    if (ok) { setSaved(next); setSavedTick(true); } else setSaveError(true);
   };
 
   const loc = locations.find((l) => l.id === locId) ?? locations[0] ?? null;
@@ -114,6 +126,14 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
     ['square', t('dash.loyaltyPoster.cSquare', { defaultValue: 'Square' })],
     ['text', t('dash.loyaltyPoster.cText', { defaultValue: 'Text' })],
   ];
+  const designNames: Record<CounterPosterDesign, string> = {
+    page: t('dash.loyaltyPoster.dPage', { defaultValue: 'Our page' }),
+    reward: t('dash.loyaltyPoster.dReward', { defaultValue: 'Free reward' }),
+    ticket: t('dash.loyaltyPoster.dTicket', { defaultValue: 'Ticket' }),
+    badge: t('dash.loyaltyPoster.dBadge', { defaultValue: 'Badge' }),
+    hello: t('dash.loyaltyPoster.dHello', { defaultValue: 'Say hi' }),
+    snapshot: t('dash.loyaltyPoster.dSnapshot', { defaultValue: 'Photo' }),
+  };
   const seg = (on: boolean) => `px-3 py-1.5 rounded-md text-sm font-medium transition ${on ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`;
 
   return (
@@ -131,9 +151,17 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
           <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
             <div className="absolute left-0 top-0 rounded-md overflow-hidden shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)]" data-loyalty-poster-preview
               style={{ width, height: COUNTER_POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-              <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} />
+              <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} design={design} />
             </div>
           </div>
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('dash.loyaltyPoster.design', { defaultValue: 'Design' })} data-loyalty-poster-designs>
+          {COUNTER_POSTER_DESIGNS.map((d) => (
+            <button key={d} type="button" onClick={() => pickDesign(d)} aria-pressed={design === d} data-loyalty-poster-design={d}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium border transition ${design === d ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`}>
+              {designNames[d]}
+            </button>
+          ))}
         </div>
         {canEdit && (
           <ProLockOverlay locked={!isPro} title={t('dash.loyaltyPoster.proTitle', { defaultValue: 'Poster colours are a Pro feature' })} onUpgrade={onUpgrade}>
@@ -152,7 +180,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-[#37352F] px-1 py-2"
-                  onClick={() => { setColors(DEFAULT_COUNTER_POSTER); setSavedTick(false); setSaveError(false); }} data-poster-colours-reset>
+                  onClick={() => setColors(DEFAULT_COUNTER_POSTER)} data-poster-colours-reset>
                   <RotateCcw className="w-3.5 h-3.5" />{t('dash.loyaltyPoster.reset', { defaultValue: 'Stampfix colours' })}
                 </button>
                 <span className="flex-1" />
