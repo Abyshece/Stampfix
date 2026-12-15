@@ -21,8 +21,8 @@ const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] te
  * Business page in its look. Live preview, A4 or US Letter (by the shop's
  * country, switchable), English or German, one per branch. Its QR code opens
  * the Business page (or the sign-up form when there is no page yet). Every
- * shop picks its design (saved at once); Pro shops pick its four colours:
- * background, circle, square and text.
+ * shop picks its design (saved at once); Pro shops pick each design's four
+ * colours: background, circle, square and text.
  */
 export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded, initialLocationId, bare }: {
   campaign: Campaign;
@@ -49,9 +49,10 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   const [paper, setPaper] = useState<'a4' | 'letter'>(country === 'CA' ? 'letter' : 'a4');
   const [locId, setLocId] = useState<string | null>(initialLocationId ?? locations[0]?.id ?? null);
   const [busy, setBusy] = useState(false);
-  // The poster's colours: as saved, and as being picked.
-  const [saved, setSaved] = useState<CounterPosterColors>(DEFAULT_COUNTER_POSTER);
-  const [colors, setColors] = useState<CounterPosterColors>(DEFAULT_COUNTER_POSTER);
+  // Each design keeps its own colours: as saved, and as being picked.
+  const allDefault = Object.fromEntries(COUNTER_POSTER_DESIGNS.map((d) => [d, DEFAULT_COUNTER_POSTER])) as Record<CounterPosterDesign, CounterPosterColors>;
+  const [saved, setSaved] = useState(allDefault);
+  const [draft, setDraft] = useState(allDefault);
   const [saving, setSaving] = useState(false);
   const [savedTick, setSavedTick] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -59,21 +60,24 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let live = true;
-    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c.colors); setColors(c.colors); setDesign(c.design); setLoaded(true); } });
+    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c.colors); setDraft(c.colors); setDesign(c.design); setLoaded(true); } });
     return () => { live = false; };
   }, [campaign.id]);
   // A new design is kept for the next time (with the saved colours, not the ones being picked).
   const pickDesign = (d: CounterPosterDesign) => {
-    setDesign(d);
+    setDesign(d); setSavedTick(false); setSaveError(false);
     if (canEdit && loaded) void saveCounterPosterColors(campaign.id, { colors: saved, design: d });
   };
-  const dirty = (Object.keys(colors) as (keyof CounterPosterColors)[]).some((k) => colors[k] !== saved[k]);
-  const pick = (k: keyof CounterPosterColors, v: string) => { setColors((c) => ({ ...c, [k]: v.toUpperCase() })); setSavedTick(false); setSaveError(false); };
+  const colors = draft[design];
+  const dirty = (Object.keys(colors) as (keyof CounterPosterColors)[]).some((k) => colors[k] !== saved[design][k]);
+  const setColors = (c: CounterPosterColors) => { setDraft((all) => ({ ...all, [design]: c })); setSavedTick(false); setSaveError(false); };
+  const pick = (k: keyof CounterPosterColors, v: string) => setColors({ ...colors, [k]: v.toUpperCase() });
   const saveColors = async () => {
     setSaving(true); setSaveError(false);
-    const ok = await saveCounterPosterColors(campaign.id, { colors, design });
+    const next = { ...saved, [design]: colors };
+    const ok = await saveCounterPosterColors(campaign.id, { colors: next, design });
     setSaving(false);
-    if (ok) { setSaved(colors); setSavedTick(true); } else setSaveError(true);
+    if (ok) { setSaved(next); setSavedTick(true); } else setSaveError(true);
   };
 
   const loc = locations.find((l) => l.id === locId) ?? locations[0] ?? null;
@@ -176,7 +180,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-[#37352F] px-1 py-2"
-                  onClick={() => { setColors(DEFAULT_COUNTER_POSTER); setSavedTick(false); setSaveError(false); }} data-poster-colours-reset>
+                  onClick={() => setColors(DEFAULT_COUNTER_POSTER)} data-poster-colours-reset>
                   <RotateCcw className="w-3.5 h-3.5" />{t('dash.loyaltyPoster.reset', { defaultValue: 'Stampfix colours' })}
                 </button>
                 <span className="flex-1" />
