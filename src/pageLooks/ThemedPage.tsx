@@ -5,6 +5,7 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import type { PublicBusinessPage } from '../lib/businessPage';
 import { loadLookFonts, type LookId } from './looks';
 import './looks.css';
+import './looks-shops.css';
 
 /** Looks that show the shop's photo across the top. The others use it as the background or not at all. */
 const NO_COVER = new Set<LookId>(['typewriter', 'photo', 'gingham']);
@@ -50,7 +51,7 @@ function Name({ name }: { name: string }): ReactNode {
   return <>{name.slice(0, i)} <span className="w2">{name.slice(i + 1)}</span></>;
 }
 
-/** A Business page in one of the 24 looks. Same content and buttons as the classic page. */
+/** A Business page in one of the ready-made looks. Same content and buttons as the classic page. */
 export function ThemedPage(p: ThemedPageProps) {
   const { t } = useTranslation();
   const { page, look } = p;

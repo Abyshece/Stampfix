@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { isLookId, type LookId } from '../pageLooks/looks';
+import { toLookId, type LookId } from '../pageLooks/looks';
 
 // The Business page: one page, and one QR code, per shop.
 //   stampfix.app/v/<slug>            the shop's page
@@ -157,7 +157,7 @@ export function parseLook(d: unknown): PageLook | null {
   const o = d as Record<string, unknown>;
   const accent = typeof o.accent_color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(o.accent_color) ? o.accent_color : null;
   const background = PAGE_BACKGROUNDS.includes(o.background as PageBackground) ? o.background as PageBackground : 'cream';
-  return { accentColor: accent, background, headingStyle: o.heading_style === 'sans' ? 'sans' : 'serif', theme: isLookId(o.theme) ? o.theme : null };
+  return { accentColor: accent, background, headingStyle: o.heading_style === 'sans' ? 'sans' : 'serif', theme: toLookId(o.theme) };
 }
 
 /** The public web address of a file in the stories bucket. */
@@ -295,7 +295,7 @@ export async function savePageTheme(campaignId: string, theme: LookId | null):
   if (error) return { ok: false, error: 'network' };
   const d = data as { ok: boolean; error?: SaveLookError; theme?: unknown };
   if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
-  return { ok: true, theme: isLookId(d.theme) ? d.theme : null };
+  return { ok: true, theme: toLookId(d.theme) };
 }
 
 // ---- Wi-Fi, feedback and game switches (every plan) ----------------------------
