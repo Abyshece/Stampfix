@@ -4,7 +4,8 @@ import QRCode from 'react-qr-code';
 import { Download, Loader2, MapPin, Pencil, QrCode, X } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import { businessPageUrl, pageIsOn, pagePhotoUrl, type MyBusinessPage } from '../lib/businessPage';
-import { STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, buildStickerHtml, downloadStickerPng, prefetchStickerFonts } from '../services/tableSticker';
+import { STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, buildStickerHtml, downloadStickerPng, downloadStickerLabelSheet, prefetchStickerFonts } from '../services/tableSticker';
+import { LabelSheetPicker } from './LabelSheetPicker';
 import { downloadTableQrPng } from '../services/posterImage';
 import { useStickerDesign } from './stickerShared';
 
@@ -164,6 +165,10 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
               )}
             </div>
 
+            {stickerOn && (
+              <LabelSheetPicker stickerW={STICKER_W / 5} stickerH={STICKER_H / 5} disabled={busy !== null || !sticker.loaded}
+                onDownload={async (layout, offset) => { await downloadStickerLabelSheet(input, layout, offset, t('dash.labelSheet.error', { defaultValue: "Couldn't make the sheet. Please try again." })); onDownloaded(); }} />
+            )}
             {stickerOn && <p className="text-xs text-gray-400">{t('dash.sticker.printHint', { defaultValue: 'PNG in print quality. Send the sticker to a print shop, or print the A4 sheet on sticker paper at 100% and cut along the lines.' })}</p>}
             {stickerOn && orderingEnabled && (
               <p className="text-xs text-gray-500" data-quick-qr-ordering>{t('dash.quickQr.orderingNote', { defaultValue: 'Taking orders at the table? The numbered table codes are in Business page > Menu.' })}</p>

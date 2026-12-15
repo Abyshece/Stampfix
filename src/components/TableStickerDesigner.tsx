@@ -5,8 +5,9 @@ import type { Campaign, Location } from '../types';
 import { pagePhotoUrl, type MyBusinessPage, type StickerItem } from '../lib/businessPage';
 import {
   STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, stickerItemLabel, stickerItemLook,
-  stickerLogoMode, buildStickerHtml, downloadStickerPng, prefetchStickerFonts,
+  stickerLogoMode, buildStickerHtml, downloadStickerPng, downloadStickerLabelSheet, prefetchStickerFonts,
 } from '../services/tableSticker';
+import { LabelSheetPicker } from './LabelSheetPicker';
 import {
   StickerColourField, StickerBgField, StickerNameField, StickerNfcField, StickerSaveButton, stickerLabel, stickerSeg,
   type StickerState,
@@ -179,6 +180,8 @@ export function TableStickerDesigner({ sticker, campaign, page, orderingEnabled,
           {busy === 'sheet' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}{t('dash.sticker.downloadSheet', { defaultValue: 'A4 sheet (5 stickers)' })}
         </button>
       </div>
+      <LabelSheetPicker stickerW={STICKER_W / 5} stickerH={STICKER_H / 5} disabled={busy !== null}
+        onDownload={async (layout, offset) => { await downloadStickerLabelSheet(input(loc), layout, offset, t('dash.labelSheet.error', { defaultValue: "Couldn't make the sheet. Please try again." })); onDownloaded(); }} />
       {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
       <p className="text-xs text-gray-400">{t('dash.sticker.printHint', { defaultValue: 'PNG in print quality. Send the sticker to a print shop, or print the A4 sheet on sticker paper at 100% and cut along the lines.' })}</p>
     </div>

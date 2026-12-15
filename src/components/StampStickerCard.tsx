@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Loader2, MapPin, Stamp } from 'lucide-react';
 import type { Campaign, Location } from '../types';
-import { STICKER_W, STICKER_H, buildStampStickerHtml, downloadStampStickerPng, prefetchStickerFonts } from '../services/tableSticker';
+import { STICKER_W, STICKER_H, buildStampStickerHtml, downloadStampStickerPng, downloadStampStickerLabelSheet, prefetchStickerFonts } from '../services/tableSticker';
+import { LabelSheetPicker } from './LabelSheetPicker';
 import { StickerColourField, StickerBgField, StickerNameField, StickerNfcField, StickerSaveButton, stickerLabel, type StickerState } from './stickerShared';
 
 const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
@@ -113,6 +114,8 @@ export function StampStickerCard({ sticker, canEdit, campaign, locations, stampU
           {busy === 'sheet' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}{t('dash.sticker.downloadSheet', { defaultValue: 'A4 sheet (5 stickers)' })}
         </button>
       </div>
+      <LabelSheetPicker stickerW={STICKER_W / 5} stickerH={STICKER_H / 5} disabled={busy !== null}
+        onDownload={(layout, offset) => downloadStampStickerLabelSheet(input, layout, offset, t('dash.labelSheet.error', { defaultValue: "Couldn't make the sheet. Please try again." }))} />
       {sticker.error && <p className="text-sm text-red-600" role="alert">{sticker.error}</p>}
     </div>
   );
