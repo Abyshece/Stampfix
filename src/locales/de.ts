@@ -408,6 +408,7 @@ const de = {
       download: 'Poster herunterladen', paper: 'Papierformat', letter: 'US Letter',
       proTitle: 'Posterfarben sind eine Pro-Funktion',
       cBg: 'Hintergrund', cCircle: 'Kreis', cSquare: 'Quadrat', cText: 'Text',
+      design: 'Design', dPage: 'Unsere Seite', dReward: 'Gratis-Prämie', dTicket: 'Ticket', dBadge: 'Stempel', dHello: 'Hallo sagen', dSnapshot: 'Foto',
       reset: 'Stampfix-Farben', save: 'Farben speichern', saved: 'Gespeichert',
       saveError: 'Ihre Farben konnten nicht gespeichert werden. Bitte erneut versuchen.',
     },
