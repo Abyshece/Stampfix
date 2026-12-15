@@ -227,7 +227,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
         </div>
       </section>
 
-      <LooksShowcase />
+      <LooksShowcase onSeeAll={onEnterMerchantFlow} />
 
       {/* Demo QR */}
       <section className="band sky pad" data-home="demo">

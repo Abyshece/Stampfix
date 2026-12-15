@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
-import { isLookId, type LookId } from '../pageLooks/looks';
+import { toLookId, type LookId } from '../pageLooks/looks';
+import { toLookColours, type LookColours } from '../pageLooks/lookColours';
 
 // The Business page: one page, and one QR code, per shop.
 //   stampfix.app/v/<slug>            the shop's page
@@ -19,8 +20,10 @@ export interface PageLook {
   headingStyle: PageHeading;
   /** One of the ready-made looks, or null for the classic page (which uses the three fields above). */
   theme: LookId | null;
+  /** The shop's own colours on top of the ready-made look; null keeps the look's colours. */
+  themeColors: LookColours | null;
 }
-export const DEFAULT_LOOK: PageLook = { accentColor: null, background: 'cream', headingStyle: 'serif', theme: null };
+export const DEFAULT_LOOK: PageLook = { accentColor: null, background: 'cream', headingStyle: 'serif', theme: null, themeColors: null };
 
 /** A story as guests get it: ready-to-use web addresses for the files. */
 export interface PageStory {
@@ -157,7 +160,8 @@ export function parseLook(d: unknown): PageLook | null {
   const o = d as Record<string, unknown>;
   const accent = typeof o.accent_color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(o.accent_color) ? o.accent_color : null;
   const background = PAGE_BACKGROUNDS.includes(o.background as PageBackground) ? o.background as PageBackground : 'cream';
-  return { accentColor: accent, background, headingStyle: o.heading_style === 'sans' ? 'sans' : 'serif', theme: isLookId(o.theme) ? o.theme : null };
+  return { accentColor: accent, background, headingStyle: o.heading_style === 'sans' ? 'sans' : 'serif', theme: toLookId(o.theme),
+    themeColors: toLookColours(o.theme_colors) };
 }
 
 /** The public web address of a file in the stories bucket. */
@@ -285,17 +289,17 @@ export async function savePageLook(campaignId: string, look: PageLook):
   const d = data as { ok: boolean; error?: SaveLookError } & Record<string, unknown>;
   if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
   // This call saves the colours only; the ready-made look is saved by savePageTheme.
-  return { ok: true, look: { ...(parseLook(d) ?? DEFAULT_LOOK), theme: look.theme } };
+  return { ok: true, look: { ...(parseLook(d) ?? DEFAULT_LOOK), theme: look.theme, themeColors: look.themeColors } };
 }
 
-/** Picks one of the ready-made looks, or null for the classic page (Pro). */
-export async function savePageTheme(campaignId: string, theme: LookId | null):
-  Promise<{ ok: true; theme: LookId | null } | { ok: false; error: SaveLookError }> {
-  const { data, error } = await supabase.rpc('save_page_theme', { p_campaign: campaignId, p_theme: theme });
+/** Picks one of the ready-made looks, or null for the classic page, with the shop's own colours for it (Pro). */
+export async function savePageTheme(campaignId: string, theme: LookId | null, colours: LookColours | null):
+  Promise<{ ok: true; theme: LookId | null; themeColors: LookColours | null } | { ok: false; error: SaveLookError }> {
+  const { data, error } = await supabase.rpc('save_page_theme', { p_campaign: campaignId, p_theme: theme, p_colors: theme ? colours : null });
   if (error) return { ok: false, error: 'network' };
-  const d = data as { ok: boolean; error?: SaveLookError; theme?: unknown };
+  const d = data as { ok: boolean; error?: SaveLookError; theme?: unknown; theme_colors?: unknown };
   if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
-  return { ok: true, theme: isLookId(d.theme) ? d.theme : null };
+  return { ok: true, theme: toLookId(d.theme), themeColors: toLookColours(d.theme_colors) };
 }
 
 // ---- Wi-Fi, feedback and game switches (every plan) ----------------------------
