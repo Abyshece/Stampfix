@@ -42,6 +42,7 @@
     "@vercel/edge": "^1.2.1",
     "html-to-image": "^1.11.13",
     "i18next": "^26.4.0",
+    "jspdf": "^3.0.4",
     "jsqr": "^1.4.0",
     "jszip": "3.10.1",
     "lucide-react": "^0.556.0",

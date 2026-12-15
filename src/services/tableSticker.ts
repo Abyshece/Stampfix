@@ -4,7 +4,8 @@ import QRCode from 'react-qr-code';
 import { UtensilsCrossed, Gift, Wifi, Star, MessageSquare, Bike, ShoppingBag, Globe, Instagram, Gamepad2, Stamp, type LucideIcon } from 'lucide-react';
 import type { StickerDesign, StickerItem } from '../lib/businessPage';
 import { STICKER_ITEMS } from '../lib/businessPage';
-import { downloadPosterPng } from './posterImage';
+import { downloadPosterPng, renderPosterBlob } from './posterImage';
+import { downloadLabelSheetPdf, type LabelLayout } from './labelSheet';
 
 /**
  * The table sticker: a small (125 x 50 mm) sticker with the Business page QR
@@ -284,5 +285,26 @@ export async function downloadStampStickerPng(s: StampStickerInput, kind: 'one' 
     await downloadPosterPng(buildStampStickerSheetHtml(s, fonts), 'stickersheet', `${base}-stamp-stickers-a4-${s.lang}.png`, errorMessage, PIXEL_RATIO, fonts || undefined);
   } else {
     await downloadPosterPng(buildStampStickerHtml(s, fonts), 'tablesticker', `${base}-stamp-sticker-${s.lang}.png`, errorMessage, PIXEL_RATIO, fonts || undefined);
+  }
+}
+
+/** The sticker's printed size, mm (5 px per mm). */
+const STICKER_MM = { w: STICKER_W / 5, h: STICKER_H / 5 };
+
+/** Every label of a pre-cut sheet filled with the sticker, as a PDF. */
+export async function downloadStickerLabelSheet(s: StickerInput, layout: LabelLayout, offset: { x: number; y: number }, errorMessage?: string): Promise<void> {
+  await labelSheet(buildStickerHtml, s, layout, offset, `${fileSlug(s.design.name || s.businessName)}-table-stickers-${layout.cols * layout.rows}-per-sheet-${s.lang}.pdf`, errorMessage);
+}
+export async function downloadStampStickerLabelSheet(s: StampStickerInput, layout: LabelLayout, offset: { x: number; y: number }, errorMessage?: string): Promise<void> {
+  await labelSheet(buildStampStickerHtml, s, layout, offset, `${fileSlug(s.design.name || s.businessName)}-stamp-stickers-${layout.cols * layout.rows}-per-sheet-${s.lang}.pdf`, errorMessage);
+}
+async function labelSheet<T>(build: (s: T, fonts?: string) => string, s: T, layout: LabelLayout, offset: { x: number; y: number }, filename: string, errorMessage?: string): Promise<void> {
+  try {
+    const fonts = fontsReady ?? await embeddedFonts();
+    const png = await renderPosterBlob(build(s, fonts), 'tablesticker', PIXEL_RATIO, fonts || undefined);
+    await downloadLabelSheetPdf(png, layout, STICKER_MM.w, STICKER_MM.h, filename, offset);
+  } catch (err) {
+    console.error('[label sheet]', err);
+    alert(errorMessage ?? 'Could not make the sheet. Please try again.');
   }
 }
