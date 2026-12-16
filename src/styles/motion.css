@@ -1,0 +1,172 @@
+/* Stampfix motion kit: small hand-made micro-interactions used across the site, the dashboard,
+   the customer card and admin. Helpers that drive these classes live in src/lib/motion.tsx.
+   Every effect is switched off for people who ask their device to reduce motion (bottom). */
+
+:root {
+  --mo-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --mo-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* 1. 3D tilt: useTilt() writes --mo-rx / --mo-ry / --mo-gx / --mo-gy. */
+.mo-tilt { transform: perspective(900px) rotateX(var(--mo-rx, 0deg)) rotateY(var(--mo-ry, 0deg)); transition: transform .5s var(--mo-out); will-change: transform; }
+.mo-tilt.mo-tilting { transition: transform .08s linear; }
+.mo-tilt-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at var(--mo-gx, 50%) var(--mo-gy, 50%), rgba(255,255,255,.35), transparent 55%); }
+.mo-tilting .mo-tilt-glare { opacity: 1; }
+
+/* 2. Number pop-in: each digit rises in, a little after the one before it. */
+.mo-num { display: inline-flex; font-variant-numeric: tabular-nums; }
+.mo-num > span { display: inline-block; animation: mo-digit .55s var(--mo-spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+/* Waiting to scroll into view. */
+.mo-num.wait > span { opacity: 0; animation: none; }
+@keyframes mo-digit { from { transform: translateY(.55em) scale(.6); opacity: 0; filter: blur(3px); } }
+
+/* 3. Text state swap: the new label slides up out of a blur. */
+.mo-swap { display: inline-block; animation: mo-swap .38s var(--mo-out) both; }
+@keyframes mo-swap { from { transform: translateY(55%); opacity: 0; filter: blur(4px); } }
+
+/* 4. Confetti burst: particles made by burst() in motion.tsx. */
+.mo-burst { position: fixed; pointer-events: none; z-index: 9999; width: 8px; height: 8px; border-radius: 2px;
+  animation: mo-burst var(--d, 800ms) cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes mo-burst {
+  0% { transform: translate(-50%, -50%) rotate(0) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(.4); opacity: 0; }
+}
+
+/* 5. Gooey plus: the + turns into an x with a squash, and its panel unrolls below it. */
+.mo-plus { display: inline-block; transition: transform .45s var(--mo-spring); }
+.mo-plus.on { transform: rotate(135deg); }
+.mo-plus-btn:active .mo-plus { transform: scale(.75); }
+.mo-plus-btn:active .mo-plus.on { transform: rotate(135deg) scale(.75); }
+.mo-unroll { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--mo-out); }
+.mo-unroll > * { overflow: hidden; min-height: 0; }
+.mo-unroll.on { grid-template-rows: 1fr; }
+.mo-unroll.on > * { animation: mo-goo .55s var(--mo-spring) both; }
+@keyframes mo-goo { 0% { border-radius: 40px; transform: scale(.92, .7); opacity: 0; } 60% { transform: scale(1.02, 1.03); opacity: 1; } 100% { transform: none; } }
+
+/* 6. Icon swap: two icons share a slot; the outgoing one spins and blurs away. */
+.mo-iswap { position: relative; display: inline-grid; place-items: center; }
+.mo-iswap > * { grid-area: 1 / 1; transition: transform .35s var(--mo-spring), opacity .2s, filter .25s; }
+.mo-iswap > .off { transform: rotate(-90deg) scale(.4); opacity: 0; filter: blur(3px); }
+
+/* 7. Success check: a circle and a tick that draw themselves. */
+.mo-check circle { stroke-dasharray: 76; stroke-dashoffset: 76; animation: mo-draw .5s var(--mo-out) forwards; }
+.mo-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: mo-draw .35s .38s var(--mo-out) forwards; }
+.mo-check { animation: mo-pop .5s .5s var(--mo-spring); }
+@keyframes mo-draw { to { stroke-dashoffset: 0; } }
+@keyframes mo-pop { 50% { transform: scale(1.15); } }
+
+/* 8. Avatar group: overlapping circles that spread apart and lift on hover. */
+.mo-avatars { display: inline-flex; }
+.mo-avatars > * { margin-left: -10px; transition: margin .35s var(--mo-spring), transform .35s var(--mo-spring); box-shadow: 0 0 0 2px #fff; border-radius: 999px; }
+.mo-avatars > *:first-child { margin-left: 0; }
+.mo-avatars:hover > * { margin-left: 4px; }
+.mo-avatars:hover > *:first-child { margin-left: 0; }
+.mo-avatars > *:hover { transform: translateY(-4px) scale(1.12); z-index: 1; }
+
+/* 9. Card stack: the cards behind fan out on hover. Children get --i from 0. */
+.mo-stack { position: relative; }
+/* --rest is a card's resting transform; --fan / --fan-r set how far the cards spread. */
+.mo-stack > .mo-card { transform: var(--rest, none); transition: transform .5s var(--mo-spring); transform-origin: 50% 100%; }
+.mo-stack:hover > .mo-card { transform: translateX(calc((var(--i, 0) - (var(--n, 3) - 1) / 2) * var(--fan, 18px))) rotate(calc((var(--i, 0) - (var(--n, 3) - 1) / 2) * var(--fan-r, 5deg))); }
+
+/* 10. Error shake. shake() in motion.tsx restarts it. */
+.mo-shake { animation: mo-shake .42s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes mo-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+.mo-err-flash { animation: mo-err-flash .9s ease-out; }
+@keyframes mo-err-flash { 0%, 30% { box-shadow: 0 0 0 3px rgba(229, 62, 62, .45); } 100% { box-shadow: 0 0 0 0 rgba(229, 62, 62, 0); } }
+
+/* 11. Input clear with dissolve: letters float up and blur away one by one. */
+.mo-dissolve { position: absolute; pointer-events: none; white-space: pre; overflow: hidden; display: flex; align-items: center; }
+.mo-dissolve > span { display: inline-block; animation: mo-dissolve .5s ease-in forwards; animation-delay: calc(var(--i) * 18ms); }
+@keyframes mo-dissolve { to { opacity: 0; filter: blur(4px); transform: translate(var(--dx, 0), -10px) scale(1.3); } }
+
+/* 12. Skeleton loader and reveal. */
+.mo-skel { position: relative; overflow: hidden; background: rgba(120, 110, 125, .12); border-radius: 10px; }
+.mo-skel::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: mo-skel 1.4s ease-in-out infinite; }
+@keyframes mo-skel { to { transform: translateX(100%); } }
+.mo-reveal { animation: mo-reveal .5s var(--mo-out) both; }
+.mo-reveal-list > * { animation: mo-reveal .5s var(--mo-out) both; animation-delay: calc(min(var(--i, 0), 12) * 35ms); }
+@keyframes mo-reveal { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
+
+/* 13. Text reveal: words rise out of a mask when the heading scrolls in. */
+.mo-words .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.mo-words .w > span { display: inline-block; transform: translateY(105%); transition: transform .8s var(--mo-out); transition-delay: calc(var(--i) * 55ms); }
+.mo-words.in .w > span { transform: none; }
+
+/* 14. Shimmer text: a light sweep across the letters every few seconds. */
+.mo-shimmer { background: linear-gradient(100deg, currentColor 40%, rgba(255,255,255,.95) 50%, currentColor 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: mo-shimmer 3.2s ease-in-out infinite; }
+@keyframes mo-shimmer { 0%, 35% { background-position: 100% 0; } 100% { background-position: -50% 0; } }
+
+/* 15. Organic shimmer: soft colour blobs drifting slowly behind a card. */
+.mo-organic { position: relative; isolation: isolate; overflow: hidden; }
+.mo-organic::before, .mo-organic::after { content: ''; position: absolute; z-index: -1; width: 70%; aspect-ratio: 1; border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  filter: blur(40px); opacity: .55; pointer-events: none; }
+.mo-organic::before { background: var(--mo-blob1, #FFD447); left: -20%; top: -30%; animation: mo-blob 14s ease-in-out infinite alternate; }
+.mo-organic::after { background: var(--mo-blob2, #FFB3C7); right: -25%; bottom: -35%; animation: mo-blob 17s ease-in-out infinite alternate-reverse; }
+@keyframes mo-blob { 0% { transform: translate(0, 0) rotate(0) scale(1); } 50% { transform: translate(18%, 12%) rotate(120deg) scale(1.15); } 100% { transform: translate(-6%, 22%) rotate(240deg) scale(.95); } }
+
+/* 16. Dropdown morph: the menu grows out of its button instead of popping in. */
+.mo-menu { transform-origin: var(--mo-origin, top right); animation: mo-menu .32s var(--mo-spring) both; }
+.mo-menu > * { animation: mo-reveal .3s var(--mo-out) both; animation-delay: calc(60ms + var(--i, 0) * 30ms); }
+@keyframes mo-menu { from { opacity: 0; transform: scale(.6, .3); clip-path: inset(0 0 100% 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+.mo-drawer { animation: mo-drawer .42s var(--mo-out) both; }
+.mo-drawer nav > * { animation: mo-reveal .35s var(--mo-out) both; animation-delay: calc(80ms + var(--i, 0) * 35ms); }
+@keyframes mo-drawer { from { transform: translateX(100%); } }
+
+/* 17. Toast open / close. */
+.mo-toast { animation: mo-toast-in .5s var(--mo-spring) both; }
+.mo-toast.out { animation: mo-toast-out .3s var(--mo-out) forwards; }
+.mo-toast-err { animation: mo-toast-in .5s var(--mo-spring) both, mo-shake .42s .35s cubic-bezier(.36, .07, .19, .97); }
+.mo-unroll.mo-toast-gone { grid-template-rows: 0fr; transition-delay: .15s; }
+@keyframes mo-toast-in { from { opacity: 0; transform: translateY(-14px) scale(.9); filter: blur(4px); } }
+@keyframes mo-toast-out { to { opacity: 0; transform: translateX(40px) scale(.95); filter: blur(3px); } }
+
+/* 18. Like / star tap: a squash and a ring. */
+.mo-like { position: relative; transition: transform .2s; }
+.mo-like:active { transform: scale(.82); }
+.mo-like.pop { animation: mo-like .55s var(--mo-spring); }
+.mo-like.pop::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid currentColor; animation: mo-ring .5s ease-out forwards; pointer-events: none; }
+@keyframes mo-like { 0% { transform: scale(.7); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes mo-ring { from { transform: scale(.4); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
+
+/* 19. Learn more hover: the underline draws in and the arrow nudges forward. */
+.mo-more { position: relative; display: inline-flex; align-items: center; gap: .35em; text-decoration: none; }
+.mo-more::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 2px; width: calc(100% - 1.35em); background: currentColor;
+  transform: scaleX(0); transform-origin: right; transition: transform .4s var(--mo-out); }
+.mo-more:hover::after { transform: scaleX(1); transform-origin: left; }
+.mo-more .arr { display: inline-block; transition: transform .35s var(--mo-spring); }
+.mo-more:hover .arr { transform: translateX(4px); }
+/* Every lucide arrow inside a link or button nudges forward on hover, site and dashboard alike. */
+a .lucide-arrow-right, button .lucide-arrow-right, a .lucide-chevron-right, button .lucide-chevron-right { transition: transform .35s var(--mo-spring); }
+a:hover .lucide-arrow-right, button:hover .lucide-arrow-right, a:hover .lucide-chevron-right, button:hover .lucide-chevron-right { transform: translateX(3px); }
+.btn .arr, .mo-arrow-host .arr { display: inline-block; transition: transform .35s var(--mo-spring); }
+.btn:hover .arr, .mo-arrow-host:hover .arr { transform: translateX(4px); }
+
+/* 20. Checkbox check: the tick draws itself from left to right. */
+input[type='checkbox'].mo-cb { appearance: none; -webkit-appearance: none; flex: none; width: 1.15em; height: 1.15em; border-radius: .32em; cursor: pointer;
+  border: 1.5px solid #C9C4CC; background: #fff; display: inline-grid; place-items: center; vertical-align: -.2em;
+  transition: background .2s, border-color .2s, transform .15s; }
+input[type='checkbox'].mo-cb::before { content: ''; width: 70%; height: 70%; clip-path: inset(0 100% 0 0); background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: clip-path .3s var(--mo-out) .05s; }
+input[type='checkbox'].mo-cb:checked { background: var(--mo-cb, #1A1423); border-color: var(--mo-cb, #1A1423); }
+input[type='checkbox'].mo-cb:checked::before { clip-path: inset(0 0 0 0); }
+input[type='checkbox'].mo-cb:active { transform: scale(.88); }
+input[type='checkbox'].mo-cb:focus-visible { outline: 2px solid var(--mo-cb, #1A1423); outline-offset: 2px; }
+input[type='checkbox'].mo-cb:disabled { opacity: .5; cursor: default; }
+
+/* Respect "reduce motion": keep the end state, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .mo-tilt { transform: none !important; }
+  .mo-num > span, .mo-swap, .mo-check, .mo-check circle, .mo-check path, .mo-shake, .mo-reveal, .mo-reveal-list > *, .mo-menu, .mo-menu > *,
+  .mo-drawer, .mo-drawer nav > *, .mo-toast, .mo-like.pop, .mo-unroll.on > *, .mo-shimmer, .mo-organic::before, .mo-organic::after, .mo-skel::after { animation: none !important; }
+  .mo-check circle, .mo-check path { stroke-dashoffset: 0; }
+  .mo-toast.out { opacity: 0; }
+  .mo-words .w > span { transform: none; transition: none; }
+  .mo-shimmer { -webkit-text-fill-color: currentColor; background: none; }
+  .mo-stack:hover > .mo-card, .mo-avatars > *, .mo-more .arr, .btn .arr { transition: none; }
+}

@@ -107,7 +107,7 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 /** Footer: the last call to action, then the site map. */
 export function SiteFooter({ actions }: { actions?: NavActions }) {
   const { t } = useTranslation();
-  const startLabel = t('hero.startFree', { defaultValue: 'Launch your store for free' });
+  const startLabel = <span className="mo-shimmer">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</span>;
   return (
     <footer className="site">
       <div className="wrap">

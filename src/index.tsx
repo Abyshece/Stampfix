@@ -13,6 +13,7 @@ import { ToastProvider } from './components/ToastProvider';
 import { CookieBanner } from './components/CookieBanner';
 import { getCookieConsent } from './lib/cookieConsent';
 import './i18n';
+import './styles/motion.css';
 
 // --- DOM-mutation guard (browser translation / extensions) -----------------
 // Google Translate / in-browser "Translate this page" and some extensions

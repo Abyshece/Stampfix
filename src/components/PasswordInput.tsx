@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { IconSwap } from '../lib/motion';
 
 /**
  * Password input with a click-to-reveal eye icon, matching common
@@ -57,7 +58,7 @@ export function PasswordInput({
         aria-label={visible ? t('form.password.hide', { defaultValue: 'Hide password' }) : t('form.password.show', { defaultValue: 'Show password' })}
         className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#37352F] p-1 transition"
       >
-        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        <IconSwap on={visible} off={<Eye className="w-4 h-4" />} onIcon={<EyeOff className="w-4 h-4" />} />
       </button>
     </div>
   );

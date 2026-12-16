@@ -54,7 +54,7 @@ export function CookieBanner() {
         {customize && (
           <div className="mt-4 space-y-3 border-t notion-border pt-4">
             <label className="flex items-start gap-3 opacity-70">
-              <input type="checkbox" checked disabled className="mt-0.5" />
+              <input type="checkbox" checked disabled className="mo-cb mt-0.5" />
               <span className="text-sm text-gray-600">
                 <b className="text-[#37352F]">{t('cust.cookie.necessaryB', { defaultValue: 'Strictly necessary' })}</b>: {t('cust.cookie.necessaryRest', { defaultValue: 'required for sign-in, payments and security. Always on.' })}
               </span>
@@ -64,7 +64,7 @@ export function CookieBanner() {
                 type="checkbox"
                 checked={functional}
                 onChange={(e) => setFunctional(e.target.checked)}
-                className="mt-0.5 accent-[#37352F]"
+                className="mo-cb mt-0.5"
               />
               <span className="text-sm text-gray-600">
                 <b className="text-[#37352F]">{t('cust.cookie.errorMonB', { defaultValue: 'Error monitoring' })}</b>: {t('cust.cookie.errorMonRest', { defaultValue: 'helps us find and fix bugs (Sentry). No advertising, and your IP is removed.' })}
@@ -75,7 +75,7 @@ export function CookieBanner() {
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="mt-0.5 accent-[#37352F]"
+                className="mo-cb mt-0.5"
                 data-consent-analytics
               />
               <span className="text-sm text-gray-600">

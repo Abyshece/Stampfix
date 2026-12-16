@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { DrawCheck, shake } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CheckCircle, Loader2, Mail, X } from 'lucide-react';
+import { ArrowLeft, Loader2, Mail, X } from 'lucide-react';
 import { signInMerchant, resetPassword } from '../lib/auth';
 import { PasswordInput } from '../components/PasswordInput';
 import { Logo } from '../components/Logo';
@@ -38,6 +39,7 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const googleOn = useGoogleEnabled();
+  const boxRef = useRef<HTMLDivElement>(null);
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,6 +50,7 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
       onClose(); // the auth listener in App takes the owner to the dashboard
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
+      shake(boxRef.current?.querySelector('form'));
     } finally { setBusy(false); }
   };
   const reset = async (e: React.FormEvent) => {
@@ -59,12 +62,13 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
       setMode('RESET_SENT');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send reset email');
+      shake(boxRef.current?.querySelector('form'));
     } finally { setBusy(false); }
   };
 
   return (
     <div className="sf-dialog" onClick={onClose} data-login-dialog>
-      <div className="box" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div ref={boxRef} className="box" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <button type="button" className="x" onClick={onClose} aria-label={t('login.cancel', { defaultValue: 'Cancel' })}><X size={20} /></button>
         {mode === 'LOGIN' && (
           <>
@@ -126,7 +130,7 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
         )}
         {mode === 'RESET_SENT' && (
           <div style={{ textAlign: 'center' }}>
-            <div className="mark" style={{ background: 'var(--mint)', color: 'var(--ink)' }}><CheckCircle size={28} /></div>
+            <div className="mark" style={{ background: 'var(--mint)', color: 'var(--ink)' }}><DrawCheck size={30} /></div>
             <h2>{t('login.checkInbox')}</h2>
             <p>{t('login.resetSent')}<br /><b>{email}</b></p>
             <button type="button" className="go" style={{ marginTop: 24 }} onClick={() => setMode('LOGIN')}>{t('login.back')}</button>
