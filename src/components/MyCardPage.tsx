@@ -1,3 +1,4 @@
+import { SwapText } from '../lib/motion';
 import { useEffect, useState, useRef} from 'react';
 import { Mail, Loader2, ArrowLeft, Smartphone, LogOut, Bookmark } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -637,7 +638,7 @@ function EditProfileRow({ card, onRefresh }: { card: UserCard; onRefresh: () => 
           disabled={busy}
           className="text-[11px] px-3 py-1 rounded bg-[#37352F] text-white hover:bg-opacity-90 disabled:opacity-50"
         >
-          {busy ? t('cust.mycard.saving', { defaultValue: 'Saving...' }) : t('cust.mycard.save', { defaultValue: 'Save' })}
+          <SwapText>{busy ? t('cust.mycard.saving', { defaultValue: 'Saving...' }) : t('cust.mycard.save', { defaultValue: 'Save' })}</SwapText>
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { PanelSkeleton } from '../lib/motion';
 import { useEffect, useState } from 'react';
 import { Loader2, Plus, Megaphone, Trash2, Eye, EyeOff, Edit2 } from 'lucide-react';
 import {
@@ -75,7 +76,7 @@ export function MerchantBannersTab({ readOnly }: { readOnly: boolean }) {
       {loadErr ? (
         <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3">{loadErr}</div>
       ) : loading ? (
-        <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>
+        <PanelSkeleton />
       ) : banners.length === 0 ? (
         <div className="text-sm text-gray-500 bg-white border notion-border rounded-lg p-8 text-center">No banners yet. Click “New banner” to announce something to your merchants.</div>
       ) : (
@@ -354,7 +355,7 @@ function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
           </div>
 
           <label className="flex gap-2.5 cursor-pointer items-start pt-2 border-t notion-border">
-            <input type="checkbox" checked={form.is_active} onChange={(e) => set('is_active', e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#37352F]" />
+            <input type="checkbox" checked={form.is_active} onChange={(e) => set('is_active', e.target.checked)} className="mo-cb mt-0.5" />
             <span className="text-sm text-gray-700">
               Active — show this banner on merchant dashboards
               <span className="block text-[11px] text-gray-400 mt-0.5">If dates are set, it only shows between them. The newest active banner is shown first; when a merchant closes it, the next one appears.</span>

@@ -1,3 +1,4 @@
+import { SwapText } from '../lib/motion';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Clock, MapPin, Copy, Check, ArrowRight, Ticket, X, Navigation, Share2, Info } from 'lucide-react';
@@ -126,7 +127,7 @@ export function DealDetails({ deal, onClose }: { deal: Deal; onClose: () => void
                   <Ticket className="w-4 h-4" /> {t('deals.card.showCode', { defaultValue: 'Show code' })}
                 </button>
               )}
-              {copied === 'code' && <span className="ml-3 text-xs text-green-700" role="status">{t('deals.details.copied', { defaultValue: 'Copied' })}</span>}
+              {copied === 'code' && <span className="mo-swap ml-3 text-xs text-green-700" role="status">{t('deals.details.copied', { defaultValue: 'Copied' })}</span>}
             </div>
           )}
 
@@ -152,7 +153,7 @@ export function DealDetails({ deal, onClose }: { deal: Deal; onClose: () => void
             <button type="button" onClick={() => void share()} data-deal-share
               className="inline-flex items-center justify-center gap-2 rounded-lg border notion-border bg-white px-4 py-2.5 text-sm font-medium text-[#37352F] hover:border-[#37352F] transition">
               {copied === 'link' ? <Check className="w-4 h-4 text-green-600" /> : <Share2 className="w-4 h-4" />}
-              {copied === 'link' ? t('deals.details.linkCopied', { defaultValue: 'Link copied' }) : t('deals.details.share', { defaultValue: 'Share' })}
+              <SwapText>{copied === 'link' ? t('deals.details.linkCopied', { defaultValue: 'Link copied' }) : t('deals.details.share', { defaultValue: 'Share' })}</SwapText>
             </button>
             <a href={deal.business.link} data-deal-details-visit
               className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-[#37352F] hover:bg-[#F7F7F5] transition">

@@ -1,3 +1,4 @@
+import { IconSwap, SwapText } from '../lib/motion';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gift, ChevronRight, X, Copy, Check, Mail, Share2 } from 'lucide-react';
@@ -126,8 +127,8 @@ function InviteSheet({ referral, isPro, canInvite, onUpgrade, onClose }: {
             <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label={t('dash.referral.yourLink', { defaultValue: 'Your link' })}
               className="flex-1 min-w-0 border notion-border rounded-lg px-3 py-2 text-sm bg-[#F7F7F5] text-[#37352F]" data-referral-link />
             <button type="button" className={btnDark} onClick={copy}>
-              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {copied ? t('dash.referral.copied', { defaultValue: 'Copied' }) : t('dash.referral.copy', { defaultValue: 'Copy' })}
+              <IconSwap on={copied} off={<Copy className="w-4 h-4" />} onIcon={<Check className="w-4 h-4" />} />
+              <SwapText>{copied ? t('dash.referral.copied', { defaultValue: 'Copied' }) : t('dash.referral.copy', { defaultValue: 'Copy' })}</SwapText>
             </button>
           </div>
           <div className="flex flex-wrap gap-2 mt-2">

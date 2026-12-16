@@ -1,3 +1,4 @@
+import { PanelSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList, Loader2, Check, X, ChefHat, BellRing, ChevronDown, UtensilsCrossed, Ticket } from 'lucide-react';
@@ -189,7 +190,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
         </div>
       )}
 
-      {orders === null && !failed && <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>}
+      {orders === null && !failed && <PanelSkeleton />}
       {failed && orders === null && <p className="text-sm text-red-600">{t('dash.orders.loadErr', { defaultValue: "Couldn't load orders. Retrying…" })}</p>}
 
       {orders !== null && (

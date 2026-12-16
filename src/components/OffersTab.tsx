@@ -1,3 +1,4 @@
+import { PanelSkeleton } from '../lib/motion';
 import { useEffect, useState } from 'react';
 import { Loader2, Plus, Tag, Trash2, Eye, EyeOff, Edit2 } from 'lucide-react';
 import {
@@ -298,7 +299,7 @@ function BannerEditor({
 
           <label className="flex gap-2.5 cursor-pointer items-start pt-2 border-t notion-border">
             <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-              className="mt-0.5 w-4 h-4 accent-[#37352F]" />
+              className="mo-cb mt-0.5" />
             <span className="text-sm text-gray-700">
               Active — show this banner on the landing page
               <span className="block text-[11px] text-gray-400 mt-0.5">If date window is set, banner only shows within that window.</span>
@@ -329,5 +330,5 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-function Loader() { return <div className="flex items-center justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>; }
+function Loader() { return <PanelSkeleton />; }
 function Empty({ msg }: { msg: string }) { return <div className="text-sm text-gray-500 bg-white border notion-border rounded-lg p-8 text-center">{msg}</div>; }

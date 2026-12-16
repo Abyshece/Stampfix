@@ -3,6 +3,8 @@
  * Every helper is a no-op (or shows the end state) when the device asks for reduced motion.
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -184,4 +186,48 @@ export function CelebrateCheck({ size = 32, className = '' }: { size?: number; c
     return () => clearTimeout(id);
   }, []);
   return <span ref={ref} className={`inline-flex ${className}`}><DrawCheck size={size} /></span>;
+}
+
+/** 3 + 7. Contents of a save button: the label, then a spinner and "Saving…", then a drawn tick and
+ *  "Saved" for a moment after a save that did not fail. Put it inside a flex button with a gap. */
+export function SaveLabel({ saving, label, failed = false, savingText, savedText }: {
+  saving: boolean; label: string; failed?: boolean; savingText?: string; savedText?: string;
+}) {
+  const { t } = useTranslation();
+  const [saved, setSaved] = useState(false);
+  const was = useRef(saving);
+  useEffect(() => {
+    const finished = was.current && !saving && !failed;
+    was.current = saving;
+    if (!finished) return;
+    setSaved(true);
+    const id = setTimeout(() => setSaved(false), 1600);
+    return () => clearTimeout(id);
+  }, [saving, failed]);
+  const text = saving ? (savingText ?? t('motion.saving', { defaultValue: 'Saving…' }))
+    : saved ? (savedText ?? t('motion.saved', { defaultValue: 'Saved' })) : label;
+  return (
+    <>
+      {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <DrawCheck size={16} /> : null}
+      <SwapText>{text}</SwapText>
+    </>
+  );
+}
+
+/** 12. Placeholder for a panel that is still loading: a heading bar and a few soft rows with a moving sheen. */
+export function PanelSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="space-y-3 py-4" aria-busy="true" aria-label="Loading">
+      <Skeleton style={{ height: 22, width: '38%' }} />
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-xl border border-black/5 p-4" style={{ opacity: 1 - i * 0.22 }}>
+          <Skeleton style={{ width: 40, height: 40, borderRadius: 12, flex: 'none' }} />
+          <div className="flex-1 space-y-2">
+            <Skeleton style={{ height: 12, width: `${70 - i * 12}%` }} />
+            <Skeleton style={{ height: 10, width: `${45 - i * 6}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }

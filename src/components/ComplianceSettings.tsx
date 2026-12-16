@@ -1,3 +1,4 @@
+import { SaveLabel } from '../lib/motion';
 import { useState, useEffect } from 'react';
 import { FileText, Loader2, Check } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -181,8 +182,7 @@ export function ComplianceSettings({ merchantId }: { merchantId: string }) {
           disabled={saving}
           className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2"
         >
-          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          {t('dash.compliance.saveChanges', { defaultValue: 'Save changes' })}
+          <SaveLabel saving={saving} label={t('dash.compliance.saveChanges', { defaultValue: 'Save changes' })} />
         </button>
       </div>
     </div>

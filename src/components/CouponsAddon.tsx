@@ -1,3 +1,4 @@
+import { PanelSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -126,7 +127,7 @@ export function CouponsAddon({ campaignId, country, onOpenMenu }: {
     return <div><p className="text-sm text-red-600">{t('dash.coupons.loadErr', { defaultValue: "Couldn't load your coupons. Please refresh the page." })}</p></div>;
   }
   if (!coupons) {
-    return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>;
+    return <PanelSkeleton />;
   }
 
   const templates: Array<{ key: string; name: string; hint: string; draft: Partial<CouponInput> }> = [

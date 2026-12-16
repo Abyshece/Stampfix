@@ -44,6 +44,12 @@
 .mo-unroll.on > * { animation: mo-goo .55s var(--mo-spring) both; }
 @keyframes mo-goo { 0% { border-radius: 40px; transform: scale(.92, .7); opacity: 0; } 60% { transform: scale(1.02, 1.03); opacity: 1; } 100% { transform: none; } }
 
+/* Every "+" in a button spins a quarter turn on hover and squashes when pressed; the panel it opens blobs in (mo-goo-in). */
+button .lucide-plus { transition: transform .45s var(--mo-spring); }
+button:hover .lucide-plus { transform: rotate(90deg); }
+button:active .lucide-plus { transform: rotate(90deg) scale(.7); }
+.mo-goo-in { animation: mo-goo .55s var(--mo-spring) both; transform-origin: top center; }
+
 /* 6. Icon swap: two icons share a slot; the outgoing one spins and blurs away. */
 .mo-iswap { position: relative; display: inline-grid; place-items: center; }
 .mo-iswap > * { grid-area: 1 / 1; transition: transform .35s var(--mo-spring), opacity .2s, filter .25s; }
@@ -88,6 +94,7 @@
 @keyframes mo-skel { to { transform: translateX(100%); } }
 .mo-reveal { animation: mo-reveal .5s var(--mo-out) both; }
 .mo-reveal-list > * { animation: mo-reveal .5s var(--mo-out) both; animation-delay: calc(min(var(--i, 0), 12) * 35ms); }
+.mo-tab-in { animation: mo-reveal .45s var(--mo-out) backwards; }
 @keyframes mo-reveal { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
 
 /* 13. Text reveal: words rise out of a mask when the heading scrolls in. */
@@ -162,8 +169,8 @@ input[type='checkbox'].mo-cb:disabled { opacity: .5; cursor: default; }
 /* Respect "reduce motion": keep the end state, drop the movement. */
 @media (prefers-reduced-motion: reduce) {
   .mo-tilt { transform: none !important; }
-  .mo-num > span, .mo-swap, .mo-check, .mo-check circle, .mo-check path, .mo-shake, .mo-reveal, .mo-reveal-list > *, .mo-menu, .mo-menu > *,
-  .mo-drawer, .mo-drawer nav > *, .mo-toast, .mo-like.pop, .mo-unroll.on > *, .mo-shimmer, .mo-organic::before, .mo-organic::after, .mo-skel::after { animation: none !important; }
+  .mo-num > span, .mo-swap, .mo-check, .mo-check circle, .mo-check path, .mo-shake, .mo-reveal, .mo-reveal-list > *, .mo-tab-in, .mo-menu, .mo-menu > *,
+  .mo-drawer, .mo-drawer nav > *, .mo-goo-in, .mo-toast, .mo-like.pop, .mo-unroll.on > *, .mo-shimmer, .mo-organic::before, .mo-organic::after, .mo-skel::after { animation: none !important; }
   .mo-check circle, .mo-check path { stroke-dashoffset: 0; }
   .mo-toast.out { opacity: 0; }
   .mo-words .w > span { transform: none; transition: none; }
