@@ -1,5 +1,6 @@
+import { TableSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Loader2, BarChart3, Info, ArrowUp, ArrowDown, MousePointerClick, PlayCircle, FileText, Frown, Ban, Search, Globe2, Monitor, Tablet, Smartphone } from 'lucide-react';
+import { BarChart3, Info, ArrowUp, ArrowDown, MousePointerClick, PlayCircle, FileText, Frown, Ban, Search, Globe2, Monitor, Tablet, Smartphone } from 'lucide-react';
 import { Switch } from './addonsUi';
 import { getSiteInsights, fmtMs, type Device, type SiteInsights, type Summary } from '../lib/siteInsightsAdmin';
 import { countingThisBrowser, setCountingThisBrowser } from '../lib/siteInsights';
@@ -98,7 +99,7 @@ export function SiteInsightsAdmin() {
             : `Couldn’t load the numbers: ${error}`}
         </div>
       ) : !data ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+        <TableSkeleton />
       ) : data.summary.sessions === 0 ? (
         <>
           <div className="rounded-xl border notion-border bg-white p-8 text-center" data-insights-empty>

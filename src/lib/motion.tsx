@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -229,5 +229,51 @@ export function PanelSkeleton({ rows = 3 }: { rows?: number }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** 12. Placeholder for a table that is still loading: a header bar and fading rows of cells. */
+export function TableSkeleton({ rows = 6, cols = 4 }: { rows?: number; cols?: number }) {
+  return (
+    <div className="rounded-lg border border-black/5 bg-white p-4 space-y-3" aria-busy="true" aria-label="Loading">
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="flex items-center gap-4" style={{ opacity: r === 0 ? 1 : 1 - r * (0.7 / rows) }}>
+          {Array.from({ length: cols }, (_, c) => (
+            <Skeleton key={c} style={{ height: r === 0 ? 10 : 14, flex: c === 0 ? 2 : 1, borderRadius: 6 }} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** 11. A small x inside a search box (its parent must be position: relative) that dissolves the text away. */
+export function DissolveClear({ value, onClear }: { value: string; onClear: () => void }) {
+  if (!value) return null;
+  return (
+    <button type="button" aria-label="Clear search" className="mo-clear"
+      onClick={(e) => dissolveClear(e.currentTarget.parentElement?.querySelector('input') ?? null, onClear)}>
+      <X className="w-3.5 h-3.5" />
+    </button>
+  );
+}
+
+/** 8. Overlapping initials that spread apart on hover; each shows its full name as a tooltip. */
+export function AvatarGroup({ names, max = 6, size = 30 }: { names: string[]; max?: number; size?: number }) {
+  const shown = names.slice(0, max);
+  const hues = [12, 45, 150, 200, 265, 330];
+  return (
+    <span className="mo-avatars" role="list">
+      {shown.map((n, i) => (
+        <span key={`${n}-${i}`} role="listitem" title={n}
+          style={{ width: size, height: size, fontSize: size * 0.38, background: `hsl(${hues[i % hues.length]} 85% 88%)`, color: `hsl(${hues[i % hues.length]} 55% 28%)` }}
+          className="inline-flex items-center justify-center font-semibold select-none cursor-default">
+          {n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?'}
+        </span>
+      ))}
+      {names.length > max && (
+        <span style={{ width: size, height: size, fontSize: size * 0.34 }} className="inline-flex items-center justify-center font-semibold bg-gray-100 text-gray-500">+{names.length - max}</span>
+      )}
+    </span>
   );
 }

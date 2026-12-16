@@ -1,3 +1,4 @@
+import { TableSkeleton } from '../lib/motion';
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Check, ExternalLink, FileText, Loader2, RefreshCw, Utensils, Mail, Sparkles } from 'lucide-react';
 import {
@@ -74,7 +75,7 @@ export function MenuUploadsAdmin({ readOnly, onNewCount }: { readOnly: boolean; 
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       {rows === null ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+        <TableSkeleton />
       ) : shown.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed notion-border py-14 text-center text-sm text-gray-400">
           <Utensils className="w-7 h-7 mx-auto mb-2 text-gray-300" />

@@ -1,3 +1,4 @@
+import { TableSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gift, Loader2, ArrowRight, Plus, RefreshCw } from 'lucide-react';
 import { useToast } from './ToastProvider';
@@ -93,7 +94,7 @@ export function ReferralsAdmin({ readOnly }: { readOnly: boolean }) {
       </div>
     );
   }
-  if (!rows) return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>;
+  if (!rows) return <TableSkeleton />;
 
   const rewards = rows.flatMap((r) => r.rewards);
   const credited = rewards.filter((w) => w.status === 'credited');

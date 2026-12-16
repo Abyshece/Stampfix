@@ -1,3 +1,4 @@
+import { DissolveClear, TableSkeleton } from '../lib/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import {
@@ -187,7 +188,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
           <button type="button" className="ml-2 underline" onClick={load}>Try again</button>
         </div>
       ) : rows === null ? (
-        <div className="py-16 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+        <TableSkeleton />
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
@@ -198,6 +199,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
             {rows.length > 5 && (
               <div className="relative ml-auto w-full sm:w-64">
                 <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+<DissolveClear value={q} onClear={() => setQ('')} />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className={`${inputCls} pl-9`} />
               </div>
             )}

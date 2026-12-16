@@ -1,3 +1,4 @@
+import { DissolveClear } from '../../lib/motion';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Search, ChevronDown, Check, Mail, Instagram, MessageCircle, Globe2, Plus, RotateCcw, ArrowRight, Clock } from 'lucide-react';
@@ -215,6 +216,7 @@ function AllCities({ country, reachedKeys, onSearchCity }: { country: string; re
         <div className="relative">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input value={q} onChange={(e) => setQ(e.target.value)} className={`${inputCls} pl-9`} placeholder={`Search ${open.length} cities`} aria-label="Search a city" data-cities-search />
+          <DissolveClear value={q} onClear={() => setQ('')} />
         </div>
         {open.length > 0 && onSearchCity && !needle && <p className="px-1 text-[11px] text-gray-500">Biggest first. Click one to find shops there.</p>}
         {matches.length === 0 ? (
