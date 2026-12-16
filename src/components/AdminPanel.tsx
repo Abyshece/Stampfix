@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, UserCircle, MessageSquare, Mail, Search, Tag, Activity,
   LogOut, Loader2, Shield, ChevronRight, Menu, X,
   Ban, Snowflake, Trash2, RotateCcw, ArrowUpCircle, ArrowDownCircle, AlertCircle, CheckCircle2, Filter, FileText, Bell, Pencil, KeyRound,
-  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus, Wallet,
+  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus, Wallet, Share2,
 } from 'lucide-react';
 import { useAuth, signOut } from '../lib/auth';
 import { BlogAdmin } from './BlogAdmin';
@@ -42,13 +42,15 @@ import { markAdminBrowser } from '../lib/siteInsights';
 import { SiteInsightsAdmin } from './SiteInsightsAdmin';
 import { SignupDropoffsAdmin } from './SignupDropoffsAdmin';
 import { FinancesAdmin } from './FinancesAdmin';
+import { SocialPostingAdmin } from './SocialPostingAdmin';
 
-type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
+type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY' | 'SOCIAL';
 
 export function AdminPanel({ onExit }: { onExit: () => void }) {
   const { user, loading: authLoading } = useAuth();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<AdminTab>('OVERVIEW');
+  // Back from connecting a social account: open Social posting.
+  const [tab, setTab] = useState<AdminTab>(() => /[?&]social_(connected|error)=/.test(window.location.search) ? 'SOCIAL' : 'OVERVIEW');
   // Mobile drawer state. Declared up here (before any early-returns)
   // so hook order is stable on every render — React error #310 fires
   // if a hook moves from "called" to "not called" across renders.
@@ -159,6 +161,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
             ['LOGS', Activity, 'Logs'],
             ['FUNNEL', Filter, 'Funnel'],
             ['BLOG', FileText, 'Blog'],
+            ['SOCIAL', Share2, 'Social posting'],
             ['NOTIFY', Bell, 'Notifications'],
           ] as const).map(([id, Icon, label]) => (
             <button
@@ -223,6 +226,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
         {tab === 'MERCHANT_BANNERS' && <MerchantBannersTab readOnly={readOnly} />}
         {tab === 'BLOG' && <BlogAdmin />}
         {tab === 'NOTIFY' && <NotificationsAdmin />}
+        {tab === 'SOCIAL' && <SocialPostingAdmin readOnly={readOnly} />}
       </main>
     </div>
   );
