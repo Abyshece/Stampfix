@@ -1,5 +1,6 @@
+import { SaveLabel } from '../lib/motion';
 import { useState } from 'react';
-import { Shield, Loader2, Check } from 'lucide-react';
+import { Shield, Check } from 'lucide-react';
 import type { Campaign } from '../types';
 import { updateCampaign } from '../lib/db';
 import { useToast } from './ToastProvider';
@@ -85,8 +86,7 @@ export function CustomerPrivacyNoticePanel({ campaign, onUpdated }: CustomerPriv
           disabled={saving}
           className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2"
         >
-          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          {t('dash.privacyNotice.save', { defaultValue: 'Save' })}
+          <SaveLabel saving={saving} label={t('dash.privacyNotice.save', { defaultValue: 'Save' })} />
         </button>
       </div>
     </div>

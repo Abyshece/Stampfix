@@ -187,7 +187,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
       {selectable && !readOnly && shown.length > 0 && (
         <div className="flex items-center justify-between gap-3 flex-wrap rounded-lg bg-[#F7F7F5] px-3 py-2">
           <label className="flex items-center gap-2 text-sm text-gray-600">
-            <input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(pickable.map((l) => l.id)))} />
+            <input type="checkbox" className="mo-cb" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(pickable.map((l) => l.id)))} />
             Select all ({pickable.length})
           </label>
           {view === 'email_ready' && <button type="button" className={btnDark} disabled={busy || picked.size === 0} onClick={() => void queue('first')}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}Queue {picked.size} email{picked.size === 1 ? '' : 's'}</button>}
@@ -218,7 +218,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
                 <span className="mt-0.5 w-8 shrink-0 text-right text-xs font-semibold tabular-nums text-gray-400" data-queue-pos>#{leads.indexOf(l) + 1}</span>
               )}
               {selectable && !readOnly && (
-                <input type="checkbox" className="mt-1" aria-label={`Select ${l.business_name}`} disabled={!canPick(l)} checked={picked.has(l.id)}
+                <input type="checkbox" className="mo-cb mt-1" aria-label={`Select ${l.business_name}`} disabled={!canPick(l)} checked={picked.has(l.id)}
                   onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(l.id)) n.delete(l.id); else n.add(l.id); return n; })} />
               )}
               <div className="min-w-0 flex-1">

@@ -1,3 +1,4 @@
+import { DissolveClear } from '../../lib/motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Search, Upload, Pencil, ScanSearch, Square } from 'lucide-react';
 import { useToast } from '../ToastProvider';
@@ -67,6 +68,7 @@ export function ShopsTab({ state, readOnly, autoScan, onAutoScanStarted, onChang
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+<DissolveClear value={search} onClear={() => setSearch('')} />
           <input value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputCls} pl-9`} placeholder="Search name, city, email or Instagram" />
         </div>
         <select value={view} onChange={(e) => setView(e.target.value as 'all' | 'unchecked')} className="border notion-border rounded-lg px-2.5 py-2 text-sm bg-white">

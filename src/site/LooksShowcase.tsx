@@ -31,7 +31,7 @@ export function LooksShowcase({ onSeeAll }: { onSeeAll: () => void }) {
             </button>
           ))}
           <button type="button" className="btn b-butter looks-all" onClick={onSeeAll} data-home-looks-all>
-            {t('site.looks.all', { count: LOOK_IDS.length, defaultValue: 'See all {{count}} looks' })}
+            {t('site.looks.all', { count: LOOK_IDS.length, defaultValue: 'See all {{count}} looks' })} <span className="arr" aria-hidden="true">→</span>
           </button>
         </div>
         <div className="looks-ph">

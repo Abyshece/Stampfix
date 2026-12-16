@@ -1,3 +1,4 @@
+import { CelebrateCheck, IconSwap, SwapText, burst, popLike } from '../lib/motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, Loader2, MessageSquareHeart, Star, Wifi, X } from 'lucide-react';
@@ -77,7 +78,7 @@ function CopyRow({ label, value, mono, testId }: { label: string; value: string;
       <button type="button" data-copy-wifi={testId}
         onClick={async () => { const ok = await copyText(value); setState(ok ? 'done' : 'failed'); setTimeout(() => setState('idle'), 2000); }}
         className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold border ${state === 'done' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-white border-black/10'}`}>
-        {state === 'done' ? <><Check className="w-4 h-4" />{t('cust.page.copied', { defaultValue: 'Copied' })}</> : <><Copy className="w-4 h-4" />{t('cust.page.copy', { defaultValue: 'Copy' })}</>}
+        <IconSwap on={state === 'done'} off={<Copy className="w-4 h-4" />} onIcon={<Check className="w-4 h-4" />} /><SwapText>{state === 'done' ? t('cust.page.copied', { defaultValue: 'Copied' }) : t('cust.page.copy', { defaultValue: 'Copy' })}</SwapText>
       </button>
     </div>
   );
@@ -148,7 +149,7 @@ export function FeedbackSheet({ campaignId, businessName, accent, preview, demo,
     <Sheet label={t('cust.page.fbTitle', { defaultValue: 'How was your visit?' })} onClose={onClose} testId="feedback">
       {sent ? (
         <div className="text-center py-4" data-feedback-sent>
-          <span className="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: accent.bg, color: accent.ink }}><Check className="w-7 h-7" /></span>
+          <span className="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: accent.bg, color: accent.ink }}><CelebrateCheck size={30} /></span>
           <h2 className="text-xl font-semibold mb-1">{t('cust.page.fbThanks', { defaultValue: 'Thank you!' })}</h2>
           <p className="text-sm text-[#5B544D]">{t('cust.page.fbThanksSub', { name: businessName, defaultValue: 'Your feedback went straight to {{name}}.' })}</p>
           <button type="button" onClick={onClose} className="mt-6 w-full rounded-xl py-3.5 font-semibold" style={{ background: accent.bg, color: accent.ink }}>
@@ -166,8 +167,8 @@ export function FeedbackSheet({ campaignId, businessName, accent, preview, demo,
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={rating === n} data-star={n}
                 aria-label={t('cust.page.fbStarN', { count: n, defaultValue: n === 1 ? '1 star' : '{{count}} stars' })}
-                onClick={() => { setRating(n); setError(null); }}
-                className="w-12 h-12 rounded-xl flex items-center justify-center hover:bg-[#F4F1EC] transition">
+                onClick={(e) => { setRating(n); setError(null); popStars(e.currentTarget, n); }}
+                className="mo-like w-12 h-12 rounded-xl flex items-center justify-center hover:bg-[#F4F1EC] transition" style={{ color: '#F2B33D' }}>
                 <Star className="w-9 h-9 transition" strokeWidth={1.6}
                   style={n <= rating ? { fill: '#F2B33D', color: '#E0A020' } : { color: '#CFC8BF' }} />
               </button>
@@ -181,7 +182,7 @@ export function FeedbackSheet({ campaignId, businessName, accent, preview, demo,
               className="mt-1.5 w-full rounded-xl border border-black/10 bg-[#FAF7F2] px-3.5 py-3 text-[15px] resize-none focus:outline-none focus:ring-2 focus:ring-black/10" />
             <span className="block text-right text-xs text-[#8A8178]">{message.length}/{FEEDBACK_MAX}</span>
           </label>
-          {error && <p className="text-sm text-red-600 mt-1" data-feedback-error>{error}</p>}
+          {error && <p key={error} className="mo-shake text-sm text-red-600 mt-1" data-feedback-error>{error}</p>}
           {preview && <p className="text-xs text-[#8A8178] mt-1">{t('cust.page.fbPreview', { defaultValue: 'This is a preview, so nothing is sent.' })}</p>}
           <button type="button" onClick={() => void send()} disabled={busy || preview || rating < 1} data-feedback-send
             className="mt-4 w-full rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
@@ -192,4 +193,12 @@ export function FeedbackSheet({ campaignId, businessName, accent, preview, demo,
       )}
     </Sheet>
   );
+}
+
+/** Tapping a star pops every star up to it, one after another; five stars ends in a little golden burst. */
+function popStars(btn: HTMLElement, n: number) {
+  const row = btn.parentElement;
+  if (!row) return;
+  Array.from(row.children).slice(0, n).forEach((el, i) => setTimeout(() => popLike(el), i * 60));
+  if (n === 5) setTimeout(() => burst(btn, { count: 18, spread: 70, colours: ['#F2B33D', '#FFD447', '#E0A020'] }), 5 * 60);
 }

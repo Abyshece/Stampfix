@@ -1,3 +1,4 @@
+import { TableSkeleton } from '../lib/motion';
 import { useEffect, useState } from 'react';
 import { CircleDot, ExternalLink, Film, Image as ImageIcon, Loader2, Play, RefreshCw, Trash2, Volume2 } from 'lucide-react';
 import { adminListPageStories, deletePageStory, type AdminPageStory } from '../lib/businessPage';
@@ -42,7 +43,7 @@ export function PageStoriesAdmin({ readOnly }: { readOnly: boolean }) {
       </header>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {rows === null ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+        <TableSkeleton />
       ) : rows.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed notion-border py-14 text-center text-sm text-gray-400">
           <CircleDot className="w-7 h-7 mx-auto mb-2 text-gray-300" />No stories yet.

@@ -1,3 +1,4 @@
+import { IconSwap, SwapText } from '../lib/motion';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
@@ -78,7 +79,7 @@ function CopyButton({ text, label, testId, small }: { text: string; label: strin
         try { await navigator.clipboard.writeText(text); } catch { /* clipboard may be blocked */ }
         setDone(true); setTimeout(() => setDone(false), 2000);
       }}>
-      {done ? <><Check className="w-4 h-4" />{t('dash.page.copied', { defaultValue: 'Copied' })}</> : <><Copy className="w-4 h-4" />{label}</>}
+      <IconSwap on={done} off={<Copy className="w-4 h-4" />} onIcon={<Check className="w-4 h-4" />} /><SwapText>{done ? t('dash.page.copied', { defaultValue: 'Copied' }) : label}</SwapText>
     </button>
   );
 }

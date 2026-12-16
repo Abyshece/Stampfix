@@ -1,5 +1,6 @@
 import { PhoneField } from './PhoneField';
 import { useEffect, useRef, useState } from 'react';
+import { CelebrateCheck } from '../lib/motion';
 import { ArrowRight, Mail, Loader2, ArrowLeft, Smile, Check, Eye, EyeOff, Info, Gift } from 'lucide-react';
 import { signUpMerchant, signInMerchant, completeGoogleMerchantSignup } from '../lib/auth';
 import { clearGoogleIntent, useGoogleEnabled } from '../lib/googleAuth';
@@ -326,8 +327,8 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
     return (
       <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
         <div className="max-w-md w-full text-center space-y-6">
-          <div className="w-16 h-16 bg-blue-50 rounded-full mx-auto flex items-center justify-center text-blue-600 border border-blue-100">
-            <Info className="w-8 h-8" />
+          <div className="w-16 h-16 bg-green-50 rounded-full mx-auto flex items-center justify-center text-green-600 border border-green-100">
+            <CelebrateCheck size={34} />
           </div>
           <h1 className="text-3xl font-serif-display font-semibold">{t('dash.signup.thankYou', { defaultValue: 'Thank you for registering!' })}</h1>
           <p className="text-gray-500 leading-relaxed">
@@ -431,7 +432,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
               </div>
             </div>
             {error && (
-              <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-2 rounded">{error}</div>
+              <div key={error} className="mo-shake mo-err-flash text-xs text-red-600 bg-red-50 border border-red-100 p-2 rounded">{error}</div>
             )}
             <button
               type="submit"
@@ -533,7 +534,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
                 to keep this form short. */}
 
             {error && (
-              <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
+              <div key={error} className="mo-shake mo-err-flash text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
             )}
 
             {/* Consent block — GDPR Article 13 (information) + Article 7
@@ -647,7 +648,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
           </div>
 
           {error && (
-            <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
+            <div key={error} className="mo-shake mo-err-flash text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
           )}
 
           <button
@@ -726,7 +727,7 @@ function ConsentCheckbox({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#37352F] focus:ring-1 focus:ring-gray-300 cursor-pointer flex-shrink-0"
+        className="mo-cb mt-0.5"
       />
       <span className="text-xs text-gray-600 leading-relaxed">
         {label}

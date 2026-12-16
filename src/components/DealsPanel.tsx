@@ -1,3 +1,4 @@
+import { PanelSkeleton, SaveLabel } from '../lib/motion';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Ticket, Pencil, Pause, Play, Trash2, ExternalLink, Loader2, ArrowLeft, AlertTriangle, EyeOff, ChevronDown, ChevronRight } from 'lucide-react';
@@ -186,7 +187,7 @@ export function DealsPanel({ campaign, country, locations }: { campaign: Campaig
       {loadError && <p role="alert" className="text-sm bg-red-50 text-red-700 border border-red-200 rounded-lg px-3 py-2">{t('deals.err.load', { defaultValue: 'Could not load your deals.' })} <button type="button" className="underline" onClick={() => void load()}>{t('deals.retry', { defaultValue: 'Try again' })}</button></p>}
 
       {deals === null ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
+        <PanelSkeleton />
       ) : deals.length === 0 ? (
         <div className="rounded-2xl border notion-border bg-white p-8 md:p-12 text-center" data-deals-empty>
           <div className="w-12 h-12 rounded-2xl bg-[#F7F7F5] mx-auto flex items-center justify-center mb-4"><Ticket className="w-6 h-6 text-[#37352F]" /></div>
@@ -361,7 +362,7 @@ function DealForm({ draft, setDraft, campaign, country, locations, saving, error
             </Field>
             <div>
               <label className="inline-flex items-center gap-2 text-sm text-[#37352F]">
-                <input type="checkbox" checked={draft.hours} onChange={(e) => set('hours', e.target.checked)} data-deal-hours />
+                <input type="checkbox" className="mo-cb" checked={draft.hours} onChange={(e) => set('hours', e.target.checked)} data-deal-hours />
                 {t('deals.form.hours', { defaultValue: 'Only at certain hours (for example a happy hour)' })}
               </label>
               {draft.hours && (
@@ -408,14 +409,14 @@ function DealForm({ draft, setDraft, campaign, country, locations, saving, error
 
           <section className="rounded-xl border notion-border bg-white p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap">
             <label className="inline-flex items-start gap-2 text-sm text-[#37352F]">
-              <input type="checkbox" className="mt-0.5" checked={draft.status === 'active'} onChange={(e) => set('status', e.target.checked ? 'active' : 'paused')} data-deal-publish />
+              <input type="checkbox" className="mo-cb mt-0.5" checked={draft.status === 'active'} onChange={(e) => set('status', e.target.checked ? 'active' : 'paused')} data-deal-publish />
               <span><span className="font-medium">{t('deals.form.publish', { defaultValue: 'Show on the deals page' })}</span>
                 <span className="block text-xs text-gray-500">{t('deals.form.publishHint', { defaultValue: 'Untick to save it paused, and switch it on later.' })}</span></span>
             </label>
             <div className="flex items-center gap-2 ml-auto">
               <button type="button" className={btnLight} onClick={onCancel} disabled={saving}>{t('deals.cancel', { defaultValue: 'Cancel' })}</button>
               <button type="button" className={btnDark} onClick={onSave} disabled={saving} data-deal-save>
-                {saving && <Loader2 className="w-4 h-4 animate-spin" />} {draft.id ? t('deals.form.save', { defaultValue: 'Save deal' }) : t('deals.form.create', { defaultValue: 'Create deal' })}
+                <SaveLabel saving={saving} failed={!!error} label={draft.id ? t('deals.form.save', { defaultValue: 'Save deal' }) : t('deals.form.create', { defaultValue: 'Create deal' })} />
               </button>
             </div>
             {error && <p role="alert" className="w-full text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2" data-deal-error>{error}</p>}

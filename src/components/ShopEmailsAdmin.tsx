@@ -1,3 +1,4 @@
+import { DissolveClear, TableSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Mail, Search, Loader2, Send, AlertTriangle, ChevronDown, ChevronRight, RotateCcw, Eye, Settings2 } from 'lucide-react';
 import { listMerchants, type MerchantRow } from '../services/admin';
@@ -401,10 +402,11 @@ function ShopPicker({ onPick }: { onPick: (m: MerchantRow) => void }) {
     <div>
       <div className="relative">
         <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+<DissolveClear value={q} onClear={() => setQ('')} />
         <input className={`${inputCls} pl-9`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by shop name, email or code" aria-label="Search shops" />
       </div>
       {err && <p className="text-sm text-red-600 mt-2">{err}</p>}
-      {!rows && !err && <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>}
+      {!rows && !err && <TableSkeleton />}
       {rows && rows.length === 0 && <p className="text-sm text-gray-500 mt-3">No shops found.</p>}
       {rows && rows.length > 0 && (
         <ul className="mt-2 max-h-80 overflow-y-auto divide-y notion-border border notion-border rounded-lg">
@@ -504,7 +506,7 @@ function SentEmails({ shop, tick }: { shop: MerchantRow | null; tick: number }) 
         )}
       </div>
       {err && <p className="text-sm text-red-600 px-5 py-4">{err}</p>}
-      {!rows && !err && <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>}
+      {!rows && !err && <TableSkeleton />}
       {rows && rows.length === 0 && <p className="text-sm text-gray-500 px-5 py-6">No emails sent yet.</p>}
       {rows && rows.length > 0 && (
         <ul className="divide-y notion-border">

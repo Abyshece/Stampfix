@@ -212,7 +212,7 @@ export function LocationsPanel({ locations, activeLocationId, onAdd, onUpdate, i
       </div>
 
       {isAdding && (
-        <div className="bg-[#F7F7F5] rounded-md p-4 space-y-3 border notion-border">
+        <div className="mo-goo-in bg-[#F7F7F5] rounded-md p-4 space-y-3 border notion-border">
           <input
             value={addingName}
             onChange={(e) => setAddingName(e.target.value)}

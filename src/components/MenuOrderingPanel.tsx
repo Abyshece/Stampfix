@@ -1,3 +1,4 @@
+import { PanelSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
@@ -88,7 +89,7 @@ export function MenuOrderingPanel({ campaignId, businessName, country, locations
     return <div><p className="text-sm text-red-600">{t('dash.addons.loadErr', { defaultValue: "Couldn't load your menu. Please refresh the page." })}</p></div>;
   }
   if (!settings || !menu) {
-    return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>;
+    return <PanelSkeleton />;
   }
 
   const active = locations.filter((l) => !l.archived);

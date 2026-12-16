@@ -93,7 +93,7 @@ export function ActionMenu({ label, actions }: {
         <MoreHorizontal className="w-4 h-4" />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full mt-1 z-30 min-w-[11rem] rounded-lg border notion-border bg-white shadow-lg py-1">
+        <div role="menu" className="mo-menu absolute right-0 top-full mt-1 z-30 min-w-[11rem] rounded-lg border notion-border bg-white shadow-lg py-1">
           {actions.map((a) => (
             <button key={a.label} type="button" role="menuitem" disabled={a.disabled}
               onClick={() => { setOpen(false); a.onClick(); }}

@@ -1,3 +1,4 @@
+import { IconSwap } from '../lib/motion';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Clock, MapPin, Copy, Check, ArrowRight, Ticket, Navigation } from 'lucide-react';
@@ -93,7 +94,7 @@ export function DealCard({ deal, preview = false, sample = false, onOpen, notch 
             <button type="button" onClick={() => void copy()} disabled={preview}
               className="inline-flex items-center gap-2 rounded-full border-2 border-dashed bg-white px-3.5 py-1.5 font-mono text-sm font-semibold tracking-wider text-[#2B2A27]"
               style={{ borderColor: accent }} data-deal-code>
-              {deal.code}{!preview && (copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5 text-gray-400" />)}
+              {deal.code}{!preview && <IconSwap on={copied} off={<Copy className="w-3.5 h-3.5 text-gray-400" />} onIcon={<Check className="w-3.5 h-3.5 text-green-600" />} />}
             </button>
           ) : (
             <button type="button" onClick={() => setShowCode(true)}

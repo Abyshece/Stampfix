@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
 import { BillingToggle } from '../BillingToggle';
 import { PlanCompare } from './PlanCompare';
+import { PopNumber, SwapText, useTilt } from '../../lib/motion';
 
 const FREE = [
   'Up to 50 customer cards',
@@ -77,6 +78,8 @@ export function PricingPage() {
   const yearly = proYearly(country);
   const isYear = interval === 'year';
   const { t } = useTranslation();
+  const freeTilt = useTilt<HTMLDivElement>(4);
+  const proTilt = useTilt<HTMLDivElement>(4);
   return (
     <MarketingLayout active="/pricing">
       <section className="max-w-3xl mx-auto px-6 pt-20 pb-8 text-center">
@@ -107,10 +110,10 @@ export function PricingPage() {
         </div>
         <div className="grid md:grid-cols-2 gap-6 items-stretch">
           {/* Free */}
-          <div className="border notion-border rounded-2xl p-8 flex flex-col bg-white">
+          <div ref={freeTilt} className="mo-tilt border notion-border rounded-2xl p-8 flex flex-col bg-white">
             <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('pricing.freeName', { defaultValue: 'Free' })}</div>
             <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-5xl font-serif-display font-semibold">{symbol}0</span>
+              <span className="text-5xl font-serif-display font-semibold"><PopNumber value={`${symbol}0`} /></span>
               <span className="text-gray-500 text-sm">{t('pricing.month', { defaultValue: '/month' })}</span>
             </div>
             <p className="text-gray-500 mt-2 text-sm">{t('pricing.freeDesc', { defaultValue: 'Everything you need to launch your loyalty card, your business page and QR ordering.' })}</p>
@@ -126,12 +129,13 @@ export function PricingPage() {
           </div>
 
           {/* Pro */}
-          <div className="relative border-2 border-[#37352F] rounded-2xl p-8 flex flex-col bg-white shadow-lg">
+          <div ref={proTilt} className="mo-tilt relative isolate border-2 border-[#37352F] rounded-2xl p-8 flex flex-col bg-white shadow-lg">
+            <div className="mo-organic absolute inset-0 rounded-2xl pointer-events-none" style={{ zIndex: -1, ['--mo-blob1' as string]: 'rgba(255,212,71,.45)', ['--mo-blob2' as string]: 'rgba(255,179,199,.45)' }} aria-hidden="true" />
             <span className="absolute -top-3 left-8 bg-[#37352F] text-white text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wide">{t('pricing.popular', { defaultValue: 'Most popular' })}</span>
             <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('pricing.proName', { defaultValue: 'Pro' })}</div>
             <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-5xl font-serif-display font-semibold">{isYear ? yearly.amount : `${symbol}${amount}`}</span>
-              <span className="text-gray-500 text-sm">{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</span>
+              <span className="text-5xl font-serif-display font-semibold"><PopNumber value={isYear ? yearly.amount : `${symbol}${amount}`} /></span>
+              <span className="text-gray-500 text-sm"><SwapText>{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</SwapText></span>
             </div>
             {isYear && (
               <p className="text-sm text-green-700 font-medium mt-1">

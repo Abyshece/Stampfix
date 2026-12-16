@@ -50,10 +50,11 @@ export function LanguageSwitcher({ className = '', compact = false }: { classNam
         <ChevronDown className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''} ${compact ? 'hidden sm:block' : ''}`} />
       </button>
       {open && (
-        <div className={`absolute ${alignRight ? 'right-0' : 'left-0'} mt-1 w-36 max-w-[calc(100vw-1.5rem)] bg-white border notion-border rounded-lg shadow-lg py-1 z-50`}>
-          {(['en', 'de'] as const).map((l) => (
+        <div style={{ ['--mo-origin' as string]: alignRight ? 'top right' : 'top left' }} className={`mo-menu absolute ${alignRight ? 'right-0' : 'left-0'} mt-1 w-36 max-w-[calc(100vw-1.5rem)] bg-white border notion-border rounded-lg shadow-lg py-1 z-50`}>
+          {(['en', 'de'] as const).map((l, i) => (
             <button
               key={l}
+              style={{ ['--i' as string]: i }}
               onClick={() => set(l)}
               className={`w-full text-left px-3 py-2 text-sm hover:bg-[#F7F7F5] transition ${lang === l ? 'font-semibold text-[#37352F]' : 'text-gray-600'}`}
             >

@@ -134,7 +134,7 @@ export function FindTab({ readOnly, onAdded, initialPlace = null }: {
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm text-gray-600">
-            <input type="checkbox" checked={chains} onChange={(e) => setChains(e.target.checked)} />
+            <input type="checkbox" className="mo-cb" checked={chains} onChange={(e) => setChains(e.target.checked)} />
             Include chains (Starbucks and the like)
           </label>
           <button type="button" className={`${btnDark} ml-auto`} disabled={!place || !category || finding} onClick={() => void search()}>
@@ -167,7 +167,7 @@ export function FindTab({ readOnly, onAdded, initialPlace = null }: {
                 <thead className="text-xs text-gray-500 bg-[#FBFBFA]">
                   <tr>
                     <th className="w-10 px-3 py-2 text-left">
-                      <input type="checkbox" aria-label="Select all" checked={allPicked}
+                      <input type="checkbox" className="mo-cb" aria-label="Select all" checked={allPicked}
                         onChange={() => setPicked(allPicked ? new Set() : new Set(found.shops.map((s) => s.osm_ref)))} />
                     </th>
                     <th className="px-3 py-2 text-left font-medium">Shop</th>
@@ -179,7 +179,7 @@ export function FindTab({ readOnly, onAdded, initialPlace = null }: {
                   {found.shops.map((s) => (
                     <tr key={s.osm_ref} className={picked.has(s.osm_ref) ? '' : 'opacity-60'} data-found={s.osm_ref}>
                       <td className="px-3 py-2 align-top">
-                        <input type="checkbox" aria-label={`Select ${s.business_name}`} checked={picked.has(s.osm_ref)}
+                        <input type="checkbox" className="mo-cb" aria-label={`Select ${s.business_name}`} checked={picked.has(s.osm_ref)}
                           onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(s.osm_ref)) n.delete(s.osm_ref); else n.add(s.osm_ref); return n; })} />
                       </td>
                       <td className="px-3 py-2 align-top min-w-[180px]">

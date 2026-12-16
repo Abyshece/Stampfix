@@ -1,3 +1,4 @@
+import { PopNumber } from '../lib/motion';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -254,7 +255,7 @@ export function RepeatVisitsCard({ r }: { r: ProgramResults }) {
       </div>
       <div className="flex items-baseline justify-between">
         <div>
-          <div className="text-3xl font-bold" data-insights-repeat-share>{share}%</div>
+          <div className="text-3xl font-bold" data-insights-repeat-share><PopNumber value={`${share}%`} /></div>
           <div className="text-xs text-gray-500">{t('dash.insights.repeatShare', { defaultValue: 'of visits were repeat visits' })}</div>
         </div>
         <div className="text-xs text-gray-400 text-right">{r.repeatVisits.toLocaleString()} {t('dash.insights.of', { defaultValue: 'of' })} {r.visits.toLocaleString()}</div>
@@ -419,7 +420,7 @@ export function PageSection({ data, from, to, pageOn, branchNote, onOpenPage }: 
                 <div className="text-xs text-gray-500">{t('dash.insights.joinRate', { defaultValue: 'of visits tapped your loyalty card' })}</div>
               </div>
               <div className="border-t notion-border pt-4">
-                <div className="text-3xl font-bold">{tapTotal.toLocaleString()}</div>
+                <div className="text-3xl font-bold"><PopNumber value={tapTotal.toLocaleString()} /></div>
                 <div className="text-xs text-gray-500">{t('dash.insights.tapsTotal', { defaultValue: 'button taps' })}</div>
               </div>
             </div>

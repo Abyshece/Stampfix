@@ -1,3 +1,4 @@
+import { PanelSkeleton } from '../lib/motion';
 import { useState, useEffect, useCallback, useMemo, useRef, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -301,7 +302,7 @@ function DeliveryReport({ campaign, onClose }: { campaign: MarketingCampaign; on
         <p className="text-sm text-gray-500 break-words">“{campaign.message}”</p>
 
         {rows === null && !failed && (
-          <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+          <PanelSkeleton rows={2} />
         )}
         {failed && rows === null && (
           <p className="text-sm text-red-600 py-6">{t('dash.campaigns.dl.loadErr', { defaultValue: "Couldn't load the delivery report. Please try again." })}</p>
@@ -693,7 +694,7 @@ export function CampaignsPanel({ campaignId, businessName, locations, showIntro 
       )}
 
       {items === null ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+        <PanelSkeleton />
       ) : items.length === 0 ? (
         <div className="border notion-border rounded-xl py-14 px-6 text-center">
           <Megaphone className="w-10 h-10 text-gray-300 mx-auto mb-3" />
