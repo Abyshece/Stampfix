@@ -12,6 +12,7 @@ import { Turnstile } from './Turnstile';
 import { verifyTurnstile } from '../services/turnstile';
 import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
 import { storedReferralCode, lookupReferral, forgetReferralCode } from '../lib/referrals';
+import { storedPartnerCode, forgetPartnerCode } from '../lib/partners';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage, siteInsightsForm } from '../lib/siteInsights';
 import { SignupFrame } from '../site/SignupFrame';
@@ -126,6 +127,8 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   // Invited through another shop's link (stampfix.app/r/CODE)?
   const [refCode] = useState<string | null>(() => storedReferralCode());
+  // Brought by a partner (stampfix.app/p/CODE)? The server checks the code.
+  const [partnerCode] = useState<string | null>(() => storedPartnerCode());
   const [refName, setRefName] = useState<string | null>(null);
   useEffect(() => {
     if (!refCode) return;
@@ -220,10 +223,11 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
           sessionStorage.setItem('sf_registered_business', busName);
           sessionStorage.setItem('sf_registered_via', 'google');
         } catch { /* ignore */ }
-        await completeGoogleMerchantSignup(busName, country, marketingOptIn, phone, refName ? refCode : null);
+        await completeGoogleMerchantSignup(busName, country, marketingOptIn, phone, refName ? refCode : null, partnerCode);
         await createCampaignForCurrentUser();
         trackSignup(3, emailTrimmed, null, i18n.language);
         if (refName) forgetReferralCode();
+        if (partnerCode) forgetPartnerCode();
         logConsent({ subjectType: 'merchant', document: 'terms', version: CONSENT_VERSIONS.terms });
         logConsent({ subjectType: 'merchant', document: 'privacy', version: CONSENT_VERSIONS.privacy });
         logConsent({ subjectType: 'merchant', document: 'dpa', version: CONSENT_VERSIONS.dpa });
@@ -253,10 +257,11 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
       }
       trackSignup(2, emailTrimmed, null, i18n.language);
       const { needsEmailConfirmation } = await signUpMerchant(
-        emailTrimmed, password, busName, country, marketingOptIn, phone, refName ? refCode : null,
+        emailTrimmed, password, busName, country, marketingOptIn, phone, refName ? refCode : null, partnerCode,
       );
       trackSignup(3, emailTrimmed, null, i18n.language);
       if (refName) forgetReferralCode();
+      if (partnerCode) forgetPartnerCode();
       // Consent audit trail — record the three required acceptances.
       logConsent({ subjectType: 'merchant', document: 'terms', version: CONSENT_VERSIONS.terms });
       logConsent({ subjectType: 'merchant', document: 'privacy', version: CONSENT_VERSIONS.privacy });

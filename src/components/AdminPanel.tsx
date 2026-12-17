@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, UserCircle, MessageSquare, Mail, Search, Tag, Activity,
   LogOut, Loader2, Shield, ChevronRight, Menu, X,
   Ban, Snowflake, Trash2, RotateCcw, ArrowUpCircle, ArrowDownCircle, AlertCircle, CheckCircle2, Filter, FileText, Bell, Pencil, KeyRound,
-  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus, Wallet,
+  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus, Wallet, Handshake,
 } from 'lucide-react';
 import { useAuth, signOut } from '../lib/auth';
 import { BlogAdmin } from './BlogAdmin';
@@ -35,6 +35,7 @@ import { OutreachAdmin } from './outreach/OutreachAdmin';
 import { DemoPagesAdmin } from './DemoPagesAdmin';
 import { ShopEmailsAdmin } from './ShopEmailsAdmin';
 import { ReferralsAdmin } from './ReferralsAdmin';
+import { PartnersAdmin } from './PartnersAdmin';
 import { adminListMenuUploads } from '../lib/ordering';
 import { setMerchantApproval, getMerchantApproval, setRejectionReason, getMerchantRejectionReason, getMerchantActivity, type MerchantActivityRow } from '../lib/db';
 import { fetchExtendedKPIs, type ExtendedKPIs } from '../lib/db';
@@ -43,7 +44,7 @@ import { SiteInsightsAdmin } from './SiteInsightsAdmin';
 import { SignupDropoffsAdmin } from './SignupDropoffsAdmin';
 import { FinancesAdmin } from './FinancesAdmin';
 
-type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
+type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'PARTNERS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
 
 export function AdminPanel({ onExit }: { onExit: () => void }) {
   const { user, loading: authLoading } = useAuth();
@@ -154,6 +155,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
             ['DEMOS', MonitorSmartphone, 'Demo pages'],
             ['SHOP_EMAILS', MailPlus, 'Email shops'],
             ['REFERRALS', Gift, 'Referrals'],
+            ['PARTNERS', Handshake, 'Partners'],
             ['OFFERS', Tag, 'Offers'],
             ['MERCHANT_BANNERS', Megaphone, 'Merchant Banners'],
             ['LOGS', Activity, 'Logs'],
@@ -217,6 +219,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
         {tab === 'DEMOS' && <DemoPagesAdmin readOnly={readOnly} />}
         {tab === 'SHOP_EMAILS' && <ShopEmailsAdmin readOnly={readOnly} />}
         {tab === 'REFERRALS' && <ReferralsAdmin readOnly={readOnly} />}
+        {tab === 'PARTNERS' && <PartnersAdmin readOnly={readOnly} />}
         {tab === 'LOGS' && <LogsTab readOnly={readOnly} />}
         {tab === 'FUNNEL' && <FunnelTab />}
         {tab === 'OFFERS' && <OffersTab />}
