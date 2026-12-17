@@ -153,6 +153,7 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
             ['/about', t('nav.about', { defaultValue: 'About' })],
             ['/blog', t('footer.blog', { defaultValue: 'Blog' })],
             ['/creator-rewards', t('nav.creatorRewards', { defaultValue: 'Creator rewards' })],
+            ['/partners', t('footer.partners', { defaultValue: 'Partner program' })],
           ]} />
           <Col title={t('footer.compare', { defaultValue: 'Compare' })} links={[
             ['/compare/paper-punch-cards', t('footer.vsPaper', { defaultValue: 'vs paper punch cards' })],

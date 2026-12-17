@@ -403,3 +403,17 @@
   .sf .cr-tiers .card:last-child { grid-column: span 2; }
   .sf .cr-amt { font-size: 48px; }
 }
+
+/* Partner program page (/partners) */
+.sf .pt-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.sf .pt-calc { display: block; color: var(--ink); font-weight: 700; margin-bottom: 6px; }
+.sf .pt-calc input { width: 100%; margin-top: 10px; accent-color: var(--tomato); }
+.sf .pt-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.sf .pt-form select.input { appearance: auto; }
+.sf .pt-wide { grid-column: 1 / -1; }
+.sf .pt-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.sf .pt-error { color: #B3261E; font-weight: 700; margin-bottom: 12px; }
+.sf .pt-small { font-size: 14px; color: var(--muted); margin-top: 14px; }
+.sf .pt-small a { text-decoration: underline; color: inherit; }
+@media (max-width: 1100px) { .sf .pt-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .sf .pt-steps, .sf .pt-form { grid-template-columns: minmax(0, 1fr); } }
