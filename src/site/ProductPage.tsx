@@ -34,7 +34,7 @@ const PAGES: Record<string, Product> = {
     sub: 'Your loyalty card sits in Apple Wallet or Google Wallet, next to the bank cards. Customers scan one QR code and start collecting.',
     hero: { screen: 'wallet-settings', over: 'wallet-card', kind: 'card' },
     rows: [
-      { h: 'Customers join in seconds', p: 'They scan your QR code, enter their email and name, and add the card. There is no app to download.',
+      { h: 'Customers join in seconds', p: 'They scan your QR code, sign up with Google or their email, and add the card. There is no app to download.',
         ticks: ['Works on iPhone and Android', 'One QR code for the counter, the table or the window', 'Lost phone? They can get their card back'], shot: { phones: ['join'] } },
       { h: 'Give a stamp with one scan', p: 'Scan the customer’s card with the phone or tablet you already have. The card in their wallet updates by itself.',
         ticks: ['No extra hardware', 'Or let guests stamp themselves with a code on your counter', 'A daily limit per customer stops fake stamps'], shot: { panel: 'stamp' } },
