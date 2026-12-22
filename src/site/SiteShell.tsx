@@ -210,6 +210,7 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
             ['/compare/paper-punch-cards', t('footer.vsPaper', { defaultValue: 'vs paper punch cards' })],
             ['/compare/loopy-loyalty', t('footer.vsLoopy', { defaultValue: 'vs Loopy Loyalty' })],
             ['/compare/boomerangme', t('footer.vsBoomerangme', { defaultValue: 'vs Boomerangme' })],
+            ['/compare/candour', t('footer.vsCandour', { defaultValue: 'vs Candour' })],
           ]} />
           <Col title={t('footer.legal', { defaultValue: 'Legal' })} links={[
             ['/privacy', t('footer.privacy', { defaultValue: 'Privacy' })],

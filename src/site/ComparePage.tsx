@@ -11,6 +11,8 @@ import { MarketingLayout, Eyebrow, GradientBanner } from '../components/marketin
  *   15-day trial, 1/3/10 locations, data export only on Ultimate).
  * - Boomerangme: G2 and SpotSaaS listings ($69/$99/$129 a month, location-based pushes, API,
  *   white label, agency plan). Its trial length is not stated consistently; 14 days is a guess.
+ * - Candour (Sullivan Applications Ltd, UK): candour.app, its terms page and its App Store and
+ *   Google Play listings (quote-only pricing, one month free, ordering is a link to another service).
  * Re-check these before each big update, prices change.
  */
 
@@ -105,6 +107,29 @@ const COMPARISONS: Record<string, Comparison> = {
     },
     fit: 'You are an agency reselling loyalty cards to many clients, or you need an API, webhooks and white-label branding.',
     note: 'Boomerangme prices from public software listings (G2, SpotSaaS), checked December 2026.',
+  },
+  candour: {
+    key: 'candour',
+    name: 'Candour',
+    sub: 'Both put your menu, Wi-Fi, reviews and a wallet stamp card behind one QR code. Stampfix adds a free plan for your first 50 customers, open prices and its own ordering.',
+    points: [
+      'A free plan for your first 50 customers, with no time limit',
+      'Prices on the website, with no quote to wait for',
+      'Customers order straight from your menu, on every plan',
+    ],
+    rows: {
+      price: 'Not published. You ask for a quote, based on your size and number of locations.',
+      freePlan: 'Some features are free. The full product is free for one month after you go live.',
+      wallet: 'Yes',
+      app: 'Nothing to download',
+      hardware: 'A phone with the Candour app, or their web dashboard',
+      insights: 'Customer list, visits and who keeps coming back',
+      campaigns: 'Yes, one-off or repeating, plus birthday and win-back rewards',
+      page: 'Menu, Wi-Fi, feedback and Google reviews. Online ordering is a link to the service you already use.',
+      locations: 'Several locations, priced by quote',
+    },
+    fit: 'You run a café, pub or restaurant in the UK, you already have an ordering service you like, and you want someone to set up your page and move your existing stamps over for you.',
+    note: 'Candour details from candour.app and its App Store and Google Play listings, checked December 2026.',
   },
 };
 
