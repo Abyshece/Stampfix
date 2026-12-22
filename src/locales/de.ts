@@ -1,6 +1,6 @@
 const de = {
   motion: { saving: 'Wird gespeichert…', saved: 'Gespeichert' },
-  nav: { products: 'Produkte', features: 'Funktionen', pricing: 'Preise', about: 'Über uns', lostCard: 'Stempelkarte verloren?', lostCardMobile: 'Stempelkarte verloren? Hier herunterladen', dashboard: 'Zum Dashboard', login: 'Anmelden', myCard: 'Meine Treuekarte', startFree: 'Kostenlos testen', startFreeShort: 'Gratis testen', deals: 'Deals', creators: 'Creators', creatorsPill: '100 €', creatorRewards: 'Creator-Prämien', creatorRewardsMobile: 'Creator-Prämien: bis zu 100 €' },
+  nav: { products: 'Unsere Produkte', allFeatures: 'Alle Funktionen ansehen', features: 'Funktionen', pricing: 'Preise', about: 'Über uns', lostCard: 'Stempelkarte verloren?', lostCardMobile: 'Stempelkarte verloren? Hier herunterladen', dashboard: 'Zum Dashboard', login: 'Anmelden', myCard: 'Meine Treuekarte', startFree: 'Kostenlos testen', startFreeShort: 'Gratis testen', deals: 'Deals', creators: 'Creators', creatorsPill: '100 €', creatorRewards: 'Creator-Prämien', creatorRewardsMobile: 'Creator-Prämien: bis zu 100 €' },
   login: {
     title: 'Anmelden', which: 'Welche Art von Konto?',
     merchant: 'Händler-Login', merchantDesc: 'Verwalten Sie Ihr Treueprogramm und Ihr Dashboard.',
