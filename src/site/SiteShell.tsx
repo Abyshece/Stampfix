@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Instagram, Linkedin } from 'lucide-react';
+import { ArrowRight, ChevronDown, Instagram, Linkedin } from 'lucide-react';
 import { LiveLogo } from './LiveLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { MobileNav } from '../components/MobileNav';
@@ -45,11 +45,9 @@ export function SiteBar() {
 }
 
 const NAV = [
-  { href: '/features', key: 'nav.features', en: 'Features' },
   { href: '/pricing', key: 'nav.pricing', en: 'Pricing' },
   { href: '/use-cases', key: 'footer.useCases', en: 'Use cases' },
   { href: '/deals', key: 'nav.deals', en: 'Deals' },
-  { href: '/about', key: 'nav.about', en: 'About' },
 ];
 
 /** "Our products" in the nav: opens on hover with a mouse, and on click, tap or Enter. */
@@ -93,6 +91,7 @@ function ProductsMenu({ active }: { active: boolean }) {
               <span><b>{t(`products.${p.key}.name`, { defaultValue: p.name })}</b>{t(`products.${p.key}.line`, { defaultValue: p.line })}</span>
             </a>
           ))}
+          <a className="all" href="/features">{t('nav.allFeatures', { defaultValue: 'See all features' })} <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
       )}
     </div>
@@ -109,7 +108,7 @@ export function SiteNav({ active, actions, xmas }: { active?: string; actions?: 
         <span className="mark"><LiveLogo hat={xmas && <SantaHat className="xmas-hat" />} /></span><span className="word">stampfix</span>
       </a>
       <div className="links nav-wide">
-        <ProductsMenu active={active === '/products'} />
+        <ProductsMenu active={active === '/products' || active === '/features'} />
         {NAV.map((l) => (
           <a key={l.href} href={l.href} className={active === l.href ? 'on' : ''}>{t(l.key, { defaultValue: l.en })}</a>
         ))}
