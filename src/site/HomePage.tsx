@@ -172,7 +172,11 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
       {/* Loyalty card */}
       <section className="band cream pad" data-home="loyalty">
         <div className="wrap split">
-          <div className="h-panel h-panel-cards" aria-hidden="true"><CardSlider /></div>
+          <div className="h-panel h-panel-cards" aria-hidden="true">
+            <img src={`${P}/friends-phone.webp`} alt="" />
+            <span className="haze" />
+            <CardSlider />
+          </div>
           <div>
             <h2 className="display h2"><RevealText text={t('landing.ret.loy.h2', { defaultValue: 'A digital loyalty card your customers actually keep.' })} /></h2>
             <p className="lead mt">{t('landing.ret.loy.sub', { defaultValue: 'Once they are on your page for the menu or the Wi-Fi, joining your loyalty card is one more tap. No app to download, just a name and an email and they are in. Their stamp card goes straight to Apple Wallet or Google Wallet.' })}</p>
