@@ -8,11 +8,14 @@ import type { BillingInterval } from '../lib/pricing';
  * Throws on any failure so the caller can surface a clear error in the
  * UI — silent failures here are worse than a noisy one (the merchant
  * thinks they're paying but nothing happens).
+ *
+ * `founding` asks for the first-50-businesses price; the server refuses
+ * once the spots are gone.
  */
-export async function createCheckoutSession(interval: BillingInterval = 'month'): Promise<string> {
+export async function createCheckoutSession(interval: BillingInterval = 'month', founding = false): Promise<string> {
   const { data, error } = await supabase.functions.invoke<{ clientSecret: string }>(
     'create-checkout-session',
-    { body: { interval } },
+    { body: { interval, founding } },
   );
   if (error) {
     // Try to extract the server's error message from the response body

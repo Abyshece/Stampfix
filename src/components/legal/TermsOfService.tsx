@@ -48,7 +48,8 @@ export function TermsOfService() {
         The Service is offered free of charge up to 50 Cardholders per Merchant. Beyond that limit, a
         paid subscription is required: EUR 19.99 per month for Merchants in Germany or CA$29.99 per
         month for Merchants in Canada, billed monthly through our payment provider, Stripe, and
-        cancellable at any time from your dashboard.
+        cancellable at any time from your dashboard. Where a special offer is shown at checkout, the
+        price shown there applies.
       </p>
       <p>
         <strong>Taxes.</strong> Prices shown to EU Merchants are inclusive of any applicable VAT

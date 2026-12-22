@@ -37,6 +37,21 @@ export function proMonthly(country: MerchantCountry): {
   return { amount: 29.99, symbol: 'CA$', vat: false };
 }
 
+/**
+ * Founding offer: the monthly Pro price for the first 50 businesses (see
+ * lib/foundingOffer). Must match PRICE_*_FOUNDING in
+ * supabase/functions/create-checkout-session. Like checkout, everyone outside Canada
+ * pays in euros.
+ */
+export function foundingPrice(country: MerchantCountry): {
+  amount: string;    // e.g. '€9.99'
+  regular: string;   // the regular price it replaces, e.g. '€19.99'
+  perMonth: string;  // e.g. '€9.99/mo incl. USt.'
+} {
+  if (country === 'CA') return { amount: 'CA$9.99', regular: 'CA$29.99', perMonth: 'CA$9.99/mo' };
+  return { amount: '€9.99', regular: '€19.99', perMonth: '€9.99/mo incl. USt.' };
+}
+
 export type BillingInterval = 'month' | 'year';
 
 /**

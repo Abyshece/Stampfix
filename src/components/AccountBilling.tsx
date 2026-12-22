@@ -7,7 +7,8 @@ import { UpgradeModal } from './UpgradeModal';
 import { openBillingPortal } from '../services/billing';
 import { useTranslation } from 'react-i18next';
 
-import { proPrice } from '../lib/pricing';
+import { foundingPrice, proPrice } from '../lib/pricing';
+import { useFoundingOffer } from '../lib/foundingOffer';
 
 interface AccountBillingProps {
   billing: MerchantBilling;
@@ -23,6 +24,7 @@ interface AccountBillingProps {
  */
 export function AccountBilling({ billing, country, cards }: AccountBillingProps) {
   const { t } = useTranslation();
+  const offer = useFoundingOffer();
   const [showModal, setShowModal] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export function AccountBilling({ billing, country, cards }: AccountBillingProps)
   const isPro = billing.plan === 'pro';
   const used = cards.length;
   const pct = Math.min(100, (used / FREE_TIER_CARD_LIMIT) * 100);
-  const price = proPrice(country).perMonth;
+  const price = (offer ? foundingPrice(country) : proPrice(country)).perMonth;
 
   return (
     <div className="bg-white rounded-lg border notion-border p-6 space-y-5">

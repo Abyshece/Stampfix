@@ -1,13 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
-import { PRO_PLAN, proMonthly, proYearly, YEARLY_ENABLED } from '../lib/pricing';
+import { PRO_PLAN, foundingPrice, proMonthly, proYearly, YEARLY_ENABLED } from '../lib/pricing';
+import { useFoundingOffer } from '../lib/foundingOffer';
+import { FoundingNote } from '../components/FoundingNote';
 
 /** The Pro plan beside the sign-up form. For information only: everyone starts on Free and upgrades
  *  in the dashboard. The country isn't known yet at this step, so both prices are shown. */
 export function SignupProCard() {
   const { t } = useTranslation();
+  const offer = useFoundingOffer();
   const price = (c: 'CA' | 'DE') => {
     const { symbol, amount } = proMonthly(c);
+    if (offer) return <><s className="opacity-70 mr-1.5">{symbol}{amount}</s><strong className="text-lg">{foundingPrice(c).amount}</strong>{t('pricing.month', { defaultValue: '/month' })}</>;
     return <><strong className="text-lg">{symbol}{amount}</strong>{t('pricing.month', { defaultValue: '/month' })}</>;
   };
   return (
@@ -25,7 +29,8 @@ export function SignupProCard() {
         <div className="flex items-baseline justify-between gap-4"><dt>{t('dash.signup.proCanada', { defaultValue: 'Pro in Canada' })}</dt><dd>{price('CA')}</dd></div>
         <div className="flex items-baseline justify-between gap-4"><dt>{t('dash.signup.proGermany', { defaultValue: 'Pro in Germany, incl. VAT' })}</dt><dd>{price('DE')}</dd></div>
       </dl>
-      {YEARLY_ENABLED && <p>{t('dash.signup.proYearly', { pct: proYearly('CA').savePct, defaultValue: 'Or save {{pct}}% when you pay yearly. Cancel anytime.' })}</p>}
+      {offer && <FoundingNote offer={offer} />}
+      {YEARLY_ENABLED && !offer && <p>{t('dash.signup.proYearly', { pct: proYearly('CA').savePct, defaultValue: 'Or save {{pct}}% when you pay yearly. Cancel anytime.' })}</p>}
       <a href="/pricing" target="_blank" className="inline-block font-semibold underline underline-offset-4">{t('dash.signup.proAll', { defaultValue: 'See all plans' })}</a>
     </aside>
   );

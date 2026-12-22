@@ -13,7 +13,7 @@
 //   STRIPE_WEBHOOK_SECRET   - signing secret from Stripe webhook setup
 //
 // Events handled:
-//   checkout.session.completed     - subscription just started -> set pro
+//   checkout.session.completed     - subscription just started -> set pro, and count a founding-offer spot
 //   customer.subscription.updated  - status changes -> pro while active/trialing, else free
 //   customer.subscription.deleted  - cancellation finalised -> set free
 //   invoice.payment_failed         - recurring charge failed -> log only (Stripe retries)
@@ -126,6 +126,12 @@ Deno.serve(async (req) => {
         const { error } = await admin.from('merchants').update(update).eq('id', merchantId);
         if (error) console.error(`[webhook] failed to upgrade merchant ${merchantId}:`, error);
         else console.log(`[webhook] merchant ${merchantId} upgraded to pro`);
+        // Founding offer: this business took one of the 50 spots.
+        if (session.metadata?.founding === '1') {
+          const { error: fErr } = await admin.from('founding_claims')
+            .upsert({ merchant_id: merchantId }, { onConflict: 'merchant_id', ignoreDuplicates: true });
+          if (fErr) console.error(`[webhook] founding claim failed for ${merchantId}:`, fErr);
+        }
         // Referral months waiting for this shop's Stripe customer can go on now.
         if (!error) {
           try {
