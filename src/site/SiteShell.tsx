@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronDown, Instagram, Linkedin } from 'lucide-react';
 import { LiveLogo } from './LiveLogo';
+import { SpotsLeft } from '../components/FoundingNote';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
@@ -38,11 +39,12 @@ export function SiteBar() {
   return (
     <>
       <PromoBannerBar />
-      <div className="bar">
+      <div className={offer ? 'bar deal' : 'bar'}>
         {offer ? (
           <>
             {t('site.bar.founding', { spots: offer.spots, defaultValue: 'First {{spots}} businesses: Pro for CA$9.99 or €9.99 a month.' })}{' '}
-            <a href="/pricing"><b>{t('pricing.founding.left', { count: offer.left, defaultValue_one: '{{count}} spot left.', defaultValue_other: '{{count}} spots left.' })}</b></a>
+            <SpotsLeft offer={offer} />
+            <a href="/?signup=1">{t('site.bar.grab', { defaultValue: 'Grab the deal today' })} <span aria-hidden="true">→</span></a>
           </>
         ) : (
           <>

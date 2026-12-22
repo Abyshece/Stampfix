@@ -61,7 +61,7 @@ const de = {
     proCta: 'Kostenlos starten, jederzeit upgraden',
     compareAll: 'Alle Funktionen vergleichen',
     founding: {
-      first: 'Für die ersten {{spots}} Geschäfte.', left_one: 'Noch {{count}} Platz frei.', left_other: 'Noch {{count}} Plätze frei.',
+      first: 'Für die ersten {{spots}} Geschäfte.', left_one: 'Nur noch {{count}} Platz frei', left_other: 'Nur noch {{count}} Plätze frei',
       keep: 'Sie behalten diesen Preis, solange Sie Pro nutzen.',
     },
     cmp: {
@@ -1988,7 +1988,7 @@ const de = {
     phone: { code: 'Code', searchPh: 'Land suchen …', noMatches: 'Keine Treffer', ariaCode: 'Ländervorwahl', ariaPhone: 'Telefonnummer' },
   },
   site: {
-    bar: { a: 'Kostenlos, bis Sie Ihre ersten 50 Kunden haben.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.', founding: 'Die ersten {{spots}} Geschäfte: Pro für 9,99 € oder 9,99 CA$ im Monat.' },
+    bar: { a: 'Kostenlos, bis Sie Ihre ersten 50 Kunden haben.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.', founding: 'Die ersten {{spots}} Geschäfte: Pro für 9,99 €/CA$ im Monat.', grab: 'Angebot sichern' },
     close: { a: 'Ein QR-Code.', b: 'Jeder Grund, wiederzukommen.' },
     soon: 'Bald',
     home: {

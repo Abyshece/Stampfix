@@ -51,7 +51,8 @@
 /* Announcement bar, nav, footer */
 .sf .bar { text-align: center; font-weight: 500; background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); font-size: 14px; padding: 10px 16px; }
 .sf .bar b { color: var(--ink); }
-.sf .bar a { text-decoration: underline; text-underline-offset: 3px; }
+.sf .bar.deal { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; background: var(--lime); border-bottom-color: transparent; }
+.sf .bar.deal a { padding: 6px 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; white-space: nowrap; }
 .sf nav.top { display: flex; align-items: center; gap: 34px; padding-block: 24px; position: relative; z-index: 20; }
 .sf .logo { display: flex; align-items: center; gap: 12px; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.04em; }
 .sf .logo svg { height: 22px; width: auto; }
