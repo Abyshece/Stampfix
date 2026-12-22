@@ -1987,14 +1987,13 @@ const de = {
     close: { a: 'Ein QR-Code.', b: 'Jeder Grund, wiederzukommen.' },
     soon: 'Bald',
     home: {
-      eyebrow: 'Für Cafés, Bäckereien, Salons und jedes Geschäft mit Theke',
       h1: 'Das Tool für Marketing und Kundenbindung in Ihrem Geschäft.',
       pill: {
         stamps: 'Digitale Stempelkarten', page: 'Geschäftsseite', menu: 'Online-Speisekarte', order: 'Bestellen am Tisch', reviews: 'Google-Bewertungen',
         winback: 'Rückgewinnungs-Angebote', stories: 'Foto- und Video-Stories', feedback: 'Privates Feedback', wifi: 'Gäste-WLAN',
       },
-      note: 'Keine Kreditkarte, Debitkarte oder PayPal nötig. Eine Demo dauert nur 10 bis 12 Minuten über Google Meet.',
-      tagCounter: 'Gemacht für die Theke', altPage: 'Die Geschäftsseite eines Cafés auf dem Handy', altPage2: 'Die Geschäftsseite eines Blumenladens auf dem Handy',
+      sub: 'Stempelkarten, Angebote und Bewertungen, alles über einen QR-Code.', note: 'Keine Kreditkarte nötig.',
+      altPage: 'Die Geschäftsseite eines Cafés auf dem Handy', altPage2: 'Die Geschäftsseite eines Blumenladens auf dem Handy',
       scanStamp: 'Scannen und Stempel sammeln', plusOne: '+1', stamp: 'Stempel',
       tRestaurants: 'Restaurants', tKitchens: 'Küchen', tCafes: 'Cafés', tFlorists: 'Blumenläden', tBakeries: 'Bäckereien',
       stamps: 'Stempel', passReward: '8 Stempel = ein Kaffee gratis',

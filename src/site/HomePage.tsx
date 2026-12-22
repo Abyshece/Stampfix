@@ -37,7 +37,7 @@ const SHOPS = [
   ['tFlorists', 'Florists', 'bouquet', '50% 50%'], ['tBakeries', 'Bakeries', 'baker-oven', '50% 50%'],
 ] as const;
 
-/** What Stampfix does, as pills under the headline. */
+/** What Stampfix does, as pills under the hero's phone. */
 const FEATURE_PILLS = [
   ['stamps', Stamp, 'Digital stamp cards'], ['page', Store, 'Business page'], ['menu', UtensilsCrossed, 'Online menu'],
   ['order', ShoppingBag, 'Table ordering'], ['reviews', Star, 'Google reviews'], ['winback', CalendarHeart, 'Win-back offers'],
@@ -84,24 +84,19 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
       {/* Hero */}
       <section className="band cream h-hero" data-home="hero">
         <div className="wrap center">
-          <span className="eyebrow">{t('site.home.eyebrow', { defaultValue: 'For cafés, bakeries, salons and every shop with a counter' })}</span>
           <h1 className="display hero-h1"><RevealText text={t('site.home.h1', { defaultValue: 'The marketing and retention tool for your business.' })} /></h1>
-          <p className="lead mt">{t('hero.sub2', { defaultValue: 'Loyalty cards in Apple and Google Wallet, one QR code for your services, Wi-Fi and reviews, and offers that bring people back. Everything a local business needs, in one place.' })}</p>
+          <p className="lead">{t('site.home.sub', { defaultValue: 'Stamp cards, offers and reviews, all from one QR code.' })}</p>
           <div className="btns mt">
             <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}><span className="mo-shimmer">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</span></button>
-            <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
+            <a className="h-demo" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })} <span aria-hidden="true">→</span></a>
           </div>
-          <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card, debit card or PayPal required. A demo takes just 10 to 12 minutes over Google Meet.' })}</p>
-          <ul className="h-pills">
-            {FEATURE_PILLS.map(([k, Icon, en]) => <li key={k}><Icon size={17} aria-hidden="true" />{t(`site.home.pill.${k}`, { defaultValue: en })}</li>)}
-          </ul>
+          <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card needed.' })}</p>
         </div>
         {/* The logo's square, circle and cross, each holding one part of the product. */}
         <div className="wrap">
           <div className="h-stage">
             <div className="h-sq">
               <img src={`${P}/owner-serving.webp`} alt="" />
-              <span className="h-tag">{t('site.home.tagCounter', { defaultValue: 'Made for the counter' })}</span>
             </div>
             <div className="h-ci">
               <div ref={heroPhone} className="look-phone mo-tilt" role="group" aria-label={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })}>
@@ -121,6 +116,9 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
               </div>
             </div>
           </div>
+          <ul className="h-pills">
+            {FEATURE_PILLS.map(([k, Icon, en]) => <li key={k}><Icon size={17} aria-hidden="true" />{t(`site.home.pill.${k}`, { defaultValue: en })}</li>)}
+          </ul>
         </div>
       </section>
 
