@@ -209,7 +209,7 @@ export function LoyaltyCardSection() {
         <Phone className="relative">
           <div className="h-full bg-[#F2F2F7] pt-12 px-3 flex flex-col items-center">
             <div className="scale-[0.95] origin-top">
-              <WalletPass spec={{ bg: '#1F5C4A', mark: '#FFFFFF', text: '#FFFFFF', name: 'Café Luna', reward: t('landing.ret.loy.reward', { defaultValue: 'A free coffee' }), stamps: 4 }} />
+              <WalletPass spec={{ bg: '#1F5C4A', mark: '#FFFFFF', text: '#FFFFFF', name: 'Koko Cafe', reward: t('landing.ret.loy.reward', { defaultValue: 'A free coffee' }), stamps: 4 }} />
             </div>
           </div>
         </Phone>

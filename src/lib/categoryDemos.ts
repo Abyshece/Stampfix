@@ -13,7 +13,7 @@ type Lang = 'de' | 'en';
 
 /** Per kind: its category in Demo pages, the look that suits it and the sample shop's name. */
 const SAMPLES: Record<string, { category: string; look: LookId; name: Record<Lang, string>; cover: number; avatar: number }> = {
-  cafe: { category: 'cafes', look: 'chalkboard', name: { en: 'Luna Coffee', de: 'Café Luna' }, cover: 3, avatar: 1 },
+  cafe: { category: 'cafes', look: 'chalkboard', name: { en: 'Koko Cafe', de: 'Koko Cafe' }, cover: 3, avatar: 1 },
   bakery: { category: 'bakeries', look: 'typewriter', name: { en: 'Golden Crust Bakery', de: 'Bäckerei Korn' }, cover: 1, avatar: 6 },
   pizzeria: { category: 'pizzerias', look: 'gingham', name: { en: 'Stone Oven Pizza', de: 'Pizzahaus am Markt' }, cover: 4, avatar: 6 },
   restaurant: { category: 'restaurants', look: 'editorial', name: { en: 'The Garden Table', de: 'Gasthaus zur Linde' }, cover: 6, avatar: 1 },

@@ -329,8 +329,8 @@ function QrDialog({ row, onClose, onEmail }: { row: DemoPageRow; onClose: () => 
 // ---- The editor ------------------------------------------------------------------------------
 
 const LINK_FIELDS: Array<[string, string, string]> = [
-  ['website', 'Website', 'https://cafe-luna.de'],
-  ['instagram', 'Instagram', '@cafeluna or a link'],
+  ['website', 'Website', 'https://koko-cafe.de'],
+  ['instagram', 'Instagram', '@kokocafe or a link'],
   ['googleReview', 'Google review link', 'https://g.page/r/...'],
   ['facebook', 'Facebook', 'https://facebook.com/...'],
   ['tiktok', 'TikTok', 'https://tiktok.com/@...'],
@@ -629,7 +629,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
             <div className="grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4">
               <div>
                 <label className={label} htmlFor="demo-name">Business name</label>
-                <input id="demo-name" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); refill({ name: e.target.value }); }} className={inputCls} placeholder="Café Luna" data-demo-name />
+                <input id="demo-name" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); refill({ name: e.target.value }); }} className={inputCls} placeholder="Koko Cafe" data-demo-name />
               </div>
               <div>
                 <label className={label} htmlFor="demo-lang">Page language</label>
@@ -750,7 +750,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className={label} htmlFor="demo-ssid">Wi-Fi name (empty: no Wi-Fi button)</label>
-                <input id="demo-ssid" value={d.wifi?.ssid ?? ''} maxLength={32} className={inputCls} placeholder="CafeLuna-Guests"
+                <input id="demo-ssid" value={d.wifi?.ssid ?? ''} maxLength={32} className={inputCls} placeholder="KokoCafe-Guests"
                   onChange={(e) => set('wifi', e.target.value ? { ssid: e.target.value, password: d.wifi?.password ?? null } : null)} />
               </div>
               <div>

@@ -10,7 +10,7 @@ const CARDS = [
   { bg: '#1F6B3A', text: '#FFFFFF', stamps: 5, en: ['Flora Flowers', 'A free bouquet'], de: ['Blumen Flora', 'Ein Strauß gratis'] },
   { bg: '#FFB3CF', text: '#111827', stamps: 2, en: ['Sweet Scoops', 'A free scoop'], de: ['Eisdiele Sonnenschein', 'Eine Kugel gratis'] },
   { bg: '#1565C0', text: '#FFFFFF', stamps: 4, en: ['Happy Paws', 'A free bath'], de: ['Pfotenglück', 'Ein Hundebad gratis'] },
-  { bg: '#6F4E37', text: '#FFFFFF', stamps: 5, en: ['Luna Coffee', 'A free coffee'], de: ['Café Luna', 'Ein Kaffee gratis'] },
+  { bg: '#6F4E37', text: '#FFFFFF', stamps: 5, en: ['Koko Cafe', 'A free coffee'], de: ['Koko Cafe', 'Ein Kaffee gratis'] },
   { bg: '#CDB8FF', text: '#111827', stamps: 3, en: ['Rosé Nail Studio', 'Free nail art'], de: ['Nagelstudio Rosé', 'Ein Nageldesign gratis'] },
   { bg: '#111827', text: '#FFFFFF', stamps: 4, en: ['Cut & Co', 'A free treatment'], de: ['Schnittwerk', 'Eine Haarkur gratis'] },
 ] as const;
