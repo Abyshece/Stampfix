@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
-import { CalendarHeart, Coffee, Images, Loader2, MessageSquareHeart, ShoppingBag, Star, Store, Stamp, UtensilsCrossed, Wifi } from 'lucide-react';
+import { CalendarHeart, Images, Loader2, MessageSquareHeart, ShoppingBag, Star, Store, Stamp, UtensilsCrossed, Wifi } from 'lucide-react';
 import { GoogleOneTap } from '../components/GoogleOneTap';
 import { SiteShell, BOOK_DEMO_URL, type NavActions } from './SiteShell';
 import { LoginChoice, LoginDialog } from './LoginDialogs';
@@ -10,6 +10,7 @@ import { TrustpilotWidget } from '../components/TrustpilotWidget';
 import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
+import { CardSlider } from './CardSlider';
 import { LooksShowcase } from './LooksShowcase';
 import { PhoneScreen } from './PhoneScreen';
 import { HomePricing } from './HomePricing';
@@ -55,6 +56,18 @@ const FAQ = [
   ['q20', 'a20', 'Can Stampfix bring back customers who stopped coming?', 'Yes. Stampfix shows you which customers have not been back for a while and prepares a “we miss you” offer for them that you can send in one tap. Your results show how many came back afterwards.'],
 ] as const;
 
+/** Google's "G", for the example Google reviews. */
+function GoogleG() {
+  return (
+    <svg viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+    </svg>
+  );
+}
+
 interface Props {
   onEnterMerchantFlow: () => void;
   isAuthenticated?: boolean;
@@ -71,7 +84,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
   // Christmas decorations (20 Nov to 6 Jan); see ChristmasDecor.
   const xmas = christmasOn();
   const heroPhone = useTilt<HTMLDivElement>(9);
-  const passTilt = useTilt<HTMLDivElement>(7);
 
   const actions: NavActions = isAuthenticated && onResumeMerchant
     ? { onDashboard: onResumeMerchant, onStart: onEnterMerchantFlow }
@@ -160,15 +172,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
       {/* Loyalty card */}
       <section className="band cream pad" data-home="loyalty">
         <div className="wrap split">
-          <div className="h-panel h-panel-photo" aria-hidden="true">
-            <img className="h-fill" src={`${P}/friends-phone.webp`} alt="" />
-            <div ref={passTilt} className="pass mo-tilt">
-              <span className="mo-tilt-glare" />
-              <div className="top"><span className="lg"><Coffee size={24} /></span><b>Café Luna</b><small>{t('site.home.stamps', { defaultValue: 'Stamps' })}<strong>6/8</strong></small></div>
-              <div className="stamps">{Array.from({ length: 8 }, (_, i) => <i key={i} className={i < 6 ? 'on' : ''}>{i < 6 ? '✓' : ''}</i>)}</div>
-              <div className="reward"><span>{t('site.home.passReward', { defaultValue: '8 stamps = a free coffee' })}</span><span className="q"><QRCode value={HOMEPAGE_DEMO_URL} size={42} style={{ width: '100%', height: '100%' }} fgColor="#373942" bgColor="#FBFBFD" /></span></div>
-            </div>
-          </div>
+          <div className="h-panel h-panel-cards" aria-hidden="true"><CardSlider /></div>
           <div>
             <h2 className="display h2"><RevealText text={t('landing.ret.loy.h2', { defaultValue: 'A digital loyalty card your customers actually keep.' })} /></h2>
             <p className="lead mt">{t('landing.ret.loy.sub', { defaultValue: 'Once they are on your page for the menu or the Wi-Fi, joining your loyalty card is one more tap. No app to download, just a name and an email and they are in. Their stamp card goes straight to Apple Wallet or Google Wallet.' })}</p>
@@ -198,8 +202,16 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           <div className="h-panel h-panel-photo" aria-hidden="true">
             <img className="h-fill" src={`${P}/woman-pizza.webp`} alt="" />
             <div className="fb">
+              <span className="ex">{t('site.home.examples', { defaultValue: 'Examples' })}</span>
               {[1, 2, 3].map((n) => (
-                <div key={n} className="m"><div className="top"><span className="stars">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={s > [5, 4, 5][n - 1] ? 'off' : undefined} />)}</span><small>{t(`landing.ret.fb.i${n}When`, { defaultValue: ['Today, 12:40', 'Yesterday, 19:12', 'Monday, 09:05'][n - 1] })}</small></div><p>{t(`landing.ret.fb.i${n}`, { defaultValue: ['Excellent service, we will be back soon!', 'The burger was great. The wait was a little long though.', 'Best cappuccino in town and lovely staff.'][n - 1] })}</p></div>
+                <div key={n} className="m">
+                  <div className="top">
+                    <span className="src">{n === 2 ? <><MessageSquareHeart />{t('site.home.anonFeedback', { defaultValue: 'Anonymous feedback' })}</> : <><GoogleG />{t('site.home.googleReview', { defaultValue: 'Google review' })}</>}</span>
+                    <small>{t(`landing.ret.fb.i${n}When`, { defaultValue: ['Today, 12:40', 'Yesterday, 19:12', 'Monday, 09:05'][n - 1] })}</small>
+                  </div>
+                  <span className="stars">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={s > [5, 4, 5][n - 1] ? 'off' : undefined} />)}</span>
+                  <p>{t(`landing.ret.fb.i${n}`, { defaultValue: ['Excellent service, we will be back soon!', 'The burger was great. The wait was a little long though.', 'Best cappuccino in town and lovely staff.'][n - 1] })}</p>
+                </div>
               ))}
             </div>
           </div>

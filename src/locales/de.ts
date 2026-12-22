@@ -1996,7 +1996,7 @@ const de = {
       altPage: 'Die Geschäftsseite eines Cafés auf dem Handy', altPage2: 'Die Geschäftsseite eines Blumenladens auf dem Handy',
       scanStamp: 'Scannen und Stempel sammeln', plusOne: '+1', stamp: 'Stempel',
       tRestaurants: 'Restaurants', tKitchens: 'Küchen', tCafes: 'Cafés', tFlorists: 'Blumenläden', tBakeries: 'Bäckereien',
-      stamps: 'Stempel', passReward: '8 Stempel = ein Kaffee gratis',
+      googleReview: 'Google-Bewertung', anonFeedback: 'Anonymes Feedback', examples: 'Beispiele',
       try1: 'Jetzt', try2: 'testen', allFaq: 'Alle Fragen',
     },
     looks: {
