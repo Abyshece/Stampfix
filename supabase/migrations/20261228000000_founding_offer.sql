@@ -9,8 +9,8 @@
 --                          business does not free its spot.
 --   founding_offer_status  what the site shows and checkout enforces
 --
--- The offer starts OFF. Turn it on once the two Stripe prices are set as
--- secrets and the functions are deployed:
+-- The offer starts OFF. Turn it on once create-checkout-session and
+-- stripe-webhook are deployed:
 --   update public.founding_offer set active = true;
 --
 -- Safe to run more than once.

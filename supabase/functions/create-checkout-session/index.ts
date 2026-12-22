@@ -16,8 +16,6 @@
 //   STRIPE_PRICE_ID_CAD    - price ID for the CAD $29.99/mo plan
 //   STRIPE_PRICE_ID_EUR_YEARLY - price ID for the EUR yearly plan (incl. USt.)
 //   STRIPE_PRICE_ID_CAD_YEARLY - price ID for the CAD yearly plan
-//   STRIPE_PRICE_ID_EUR_FOUNDING - price ID for the EUR €9.99/mo founding offer (incl. USt.)
-//   STRIPE_PRICE_ID_CAD_FOUNDING - price ID for the CAD $9.99/mo founding offer
 //   (yearly amounts must match YEARLY_* in src/lib/pricing.ts)
 //   PUBLIC_APP_ORIGIN      - where to send the user after payment
 //
@@ -44,8 +42,9 @@ const PRICE_EUR = Deno.env.get('STRIPE_PRICE_ID_EUR');
 const PRICE_CAD = Deno.env.get('STRIPE_PRICE_ID_CAD');
 const PRICE_EUR_YEARLY = Deno.env.get('STRIPE_PRICE_ID_EUR_YEARLY');
 const PRICE_CAD_YEARLY = Deno.env.get('STRIPE_PRICE_ID_CAD_YEARLY');
-const PRICE_EUR_FOUNDING = Deno.env.get('STRIPE_PRICE_ID_EUR_FOUNDING');
-const PRICE_CAD_FOUNDING = Deno.env.get('STRIPE_PRICE_ID_CAD_FOUNDING');
+// Founding offer, 9.99 a month. Price IDs are not secret.
+const PRICE_EUR_FOUNDING = 'price_1UpZxJ6Ls3MjVJOAZT2uZWct';
+const PRICE_CAD_FOUNDING = 'price_1UpZvN6Ls3MjVJOAuzTINh3i';
 const APP_ORIGIN = Deno.env.get('PUBLIC_APP_ORIGIN') ?? 'https://stampfix.app';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -161,7 +160,7 @@ Deno.serve(async (req) => {
       ui_mode: 'embedded',
       mode: 'subscription',
       line_items: [{ price: priceId, quantity: 1 }],
-      // The founding price may be one Stripe price with both currencies on it.
+      // Stripe refuses the checkout if the founding price is in another currency than the one shown.
       ...(founding ? { currency: merchant.country === 'CA' ? 'cad' : 'eur' } : {}),
       // Reuse Stripe customer if we already have one for this merchant,
       // otherwise create a new one tied to their email.

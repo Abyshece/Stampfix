@@ -39,8 +39,8 @@ export function proMonthly(country: MerchantCountry): {
 
 /**
  * Founding offer: the monthly Pro price for the first 50 businesses (see
- * lib/foundingOffer). Must match STRIPE_PRICE_ID_CAD_FOUNDING /
- * STRIPE_PRICE_ID_EUR_FOUNDING. Like checkout, everyone outside Canada
+ * lib/foundingOffer). Must match PRICE_*_FOUNDING in
+ * supabase/functions/create-checkout-session. Like checkout, everyone outside Canada
  * pays in euros.
  */
 export function foundingPrice(country: MerchantCountry): {
