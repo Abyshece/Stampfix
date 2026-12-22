@@ -33,7 +33,6 @@
 .sf .b-ink { background: var(--ink); color: var(--paper); } .sf .b-lime { background: var(--lime); color: var(--ink); }
 .sf .b-line { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px var(--line); }
 .sf .note-s { font-size: 14px; font-weight: 600; opacity: .85; margin-top: 12px; }
-.sf .soon { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--lime); color: var(--ink); vertical-align: 3px; margin-left: 6px; font-weight: 700; }
 
 /* Backgrounds (text colour follows). Lime never carries light text, and is never a text colour on paper. */
 .sf .cream { background: var(--paper); color: var(--ink); } .sf .ink { background: var(--ink); color: var(--paper); }
@@ -96,8 +95,6 @@
 .sf .ticks { list-style: none; display: grid; padding: 0; gap: 14px; }
 .sf .ticks li { position: relative; line-height: 1.45; font-weight: 400; font-size: 16.5px; padding-left: 26px; }
 .sf .ticks li::before { content: ''; position: absolute; left: 0; top: 7px; width: 12px; height: 12px; border-radius: 3px; background: var(--blue); opacity: 1; }
-.sf .stat .n { font-family: 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -0.05em; line-height: .9; font-size: 76px; font-weight: 700; color: var(--ink); }
-.sf .stat .l { margin-top: 10px; text-transform: none; letter-spacing: 0; font-size: 17px; font-weight: 500; opacity: 1; color: var(--muted); }
 .sf .pill { display: inline-flex; align-items: center; gap: 10px; background: var(--paper); color: var(--ink); border-radius: 999px; padding: 12px 18px 12px 12px; font-weight: 700; font-size: 17px; box-shadow: 0 16px 30px -14px rgba(55,57,66,.4); white-space: nowrap; }
 
 /* Product pieces */
@@ -137,10 +134,9 @@
 .sf .fb .m small { color: var(--muted); font-size: 13px; font-weight: 500; }
 .sf .fb .m p { font-weight: 600; font-size: 16px; margin-top: 2px; }
 .sf .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.sf .chips span { border: 1.5px solid var(--line); border-radius: 999px; font-weight: 500; font-size: 15px; padding: 8px 15px; }
+.sf .chips > * { border: 1.5px solid var(--line); border-radius: 999px; font-weight: 500; font-size: 15px; padding: 8px 15px; }
 .sf .qrbig { width: 300px; height: 300px; border-radius: 34px; padding: 26px; background: var(--paper); box-shadow: none; }
 .sf .qrbig svg { width: 100%; height: 100%; }
-.sf .tp-box { margin-inline: auto; max-width: 420px; border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 18px; }
 .sf .interest { display: flex; flex-wrap: wrap; gap: 8px; }
 .sf .interest button { border: 0; border-radius: 999px; padding: 10px 16px; font: 700 14px Inter, sans-serif; background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; }
 .sf .interest button.on { background: var(--ink); color: var(--paper); box-shadow: none; }
@@ -240,8 +236,7 @@
   .sf .split > *, .sf .grid2 > *, .sf .grid3 > * { min-width: 0; }
   .sf .foot a.logo { font-size: 23px; }
   .sf .grid2, .sf .grid3 { grid-template-columns: minmax(0, 1fr); }
-  .sf .stat .n { font-size: 60px; }
-  .sf .card { padding: 24px; border-radius: 24px; }
+    .sf .card { padding: 24px; border-radius: 24px; }
   .sf .qa summary { font-size: 16px; } .sf .qa details { padding: 18px 20px; }
   .sf .foot { grid-template-columns: 1fr 1fr; padding: 44px 0 32px; }
   .sf .foot > :first-child { grid-column: span 2; }
@@ -258,8 +253,6 @@
 @media (min-width: 761px) { .sf .show-s { display: none !important; } }
 
 /* Trustpilot's widget sits in an outlined pill */
-.sf .sf-tp section { padding: 0 !important; background: transparent !important; border: 0 !important; }
-.sf .sf-tp section > div { padding: 0 !important; }
 
 /* Sign up and sign in: same form, new brand */
 .sf-signup { background: var(--paper); }
@@ -440,9 +433,6 @@
 .sf .h-qr { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 190px; background: var(--paper); border-radius: 22px; padding: 20px 20px 16px; text-align: center; box-shadow: 0 20px 40px -20px rgba(55,57,66,.45); }
 .sf .h-qr b { display: block; margin-top: 12px; font: 700 17px/1.1 'Bricolage Grotesque', Inter, sans-serif; }
 
-/* Numbers */
-.sf [data-home="trust"] { padding-block: 24px 56px; }
-
 /* Picture panels beside the text */
 .sf .h-panel { position: relative; height: 540px; border-radius: 32px; overflow: hidden; display: grid; place-items: center; }
 .sf .h-panel-blue { background: var(--blue); }
@@ -463,11 +453,19 @@
 .sf .ticks.two { grid-template-columns: 1fr 1fr; gap: 14px 28px; }
 .sf .ticks li:nth-child(even)::before { border-radius: 50%; }
 
-/* Everything you need: the one blue moment */
+/* Win back: the one blue moment */
 .sf .h-blue { background: var(--blue); color: var(--paper); border-radius: 32px; padding: 72px 64px; max-width: 1176px; }
 .sf .h-blue .display { color: var(--paper); }
-.sf .h-blue .split { align-items: end; }
-.sf .h-blue .lead { color: var(--paper); font-size: 21px; font-weight: 700; }
+.sf .h-blue .lead { color: var(--paper); }
+.sf .h-blue .ticks li { font-weight: 500; } .sf .h-blue .ticks li::before { background: var(--lime); }
+.sf .h-small { font-size: 14px; line-height: 1.45; }
+.sf .h-lock { display: block; width: 290px; height: auto; margin-inline: auto; border-radius: 48px; box-shadow: 0 30px 60px -20px rgba(55,57,66,.7); }
+
+/* How to start: the logo's square, circle and square again, numbered */
+.sf .h-steps { list-style: none; padding: 0; gap: 40px; }
+.sf .h-steps i { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 22px; border-radius: 20px; background: var(--lime); font: 700 32px/1 'Bricolage Grotesque', Inter, sans-serif; }
+.sf .h-steps li:nth-child(2) i { border-radius: 50%; background: var(--ink); color: var(--paper); }
+.sf .h-steps b { font-size: 21px; } .sf .h-steps p { margin: 8px auto 0; max-width: 310px; color: var(--muted); line-height: 1.5; }
 
 /* Shops */
 .sf .h-shops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
@@ -514,7 +512,7 @@
   .sf .h-panel-blue .phone { width: 180px; height: 390px; border-radius: 34px; padding: 7px; } .sf .h-panel-blue .phone img { border-radius: 28px; }
   .sf .h-panel-lime .h-plus { right: 20px; top: 16px; width: 84px; height: 84px; font-size: 17px; }
   .sf .fb { left: 14px; right: 14px; bottom: 14px; } .sf .fb .m { padding: 10px 14px; } .sf .fb .m p { font-size: 15px; line-height: 1.35; } .sf .fb .stars { margin-top: 4px; } .sf .fb .stars svg { width: 16px; height: 16px; }
-  .sf .h-blue { margin-inline: 18px; padding: 40px 26px; border-radius: 24px; } .sf .h-blue .split { gap: 18px; } .sf .h-blue .lead { font-size: 19px; }
+  .sf .h-blue { margin-inline: 18px; padding: 40px 26px; border-radius: 24px; } .sf .h-lock { width: 220px; border-radius: 38px; }
   .sf .h-shops { display: flex; overflow-x: auto; margin-inline: -18px; padding-inline: 18px; scrollbar-width: none; } .sf .h-shops figure { flex: 0 0 44%; }
   .sf .looks-pick { grid-template-columns: none; }
   .sf .looks-pick button.looks-all { grid-column: auto; align-self: start; width: 92px; height: 123px; margin: 0; padding: 8px; border-radius: 14px; font-size: 14px; flex-direction: column; }
@@ -522,7 +520,6 @@
   .sf footer.site .pre .h3 { font-size: 34px; }
 }
 
-.sf .sf-tp { text-align: center; }
 
 /* "Our products" in the nav, and where the nav folds into the menu button */
 .sf nav.top .links { align-items: center; }
