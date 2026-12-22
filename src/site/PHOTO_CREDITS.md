@@ -11,6 +11,7 @@ All photos are CC0 (public domain), found through Openverse with its CC0 filter.
 | bouquet.webp | Woman Holding, Kelly Ishmael | https://stocksnap.io/photo/woman-holding-RFP4F66IW9 | CC0 1.0, confirmed on Openverse |
 | waiters.webp | The 4 waiters, Mussi Katz (Flickr) | https://www.flickr.com/photos/52775988@N00/52186648040 | CC0 per Openverse search; re-check |
 | friends-phone.webp | People Men, Brodie Vissers | https://stocksnap.io/photo/people-men-XO53SBWVMF | CC0 per Openverse search; re-check |
+| cafe-customer.webp | Top part of public/cafe-hero.jpg | Already in the repo (used by the old landing page, added in PR 84) | Source not recorded; confirm with the owner |
 | phone-cream.webp | Woman Smartphone, Icons8 team | https://stocksnap.io/photo/woman-smartphone-MLEPUKHYUU | CC0 per Openverse search; re-check |
 | woman-pizza.webp | Woman Pizza, Bruce Mars | https://stocksnap.io/photo/woman-pizza-FSYENT8IIW | CC0 per Openverse search; re-check |
 | women-team.webp | Women Working, Direct Media | https://stocksnap.io/photo/women-working-K8V1WEIS2D | CC0 per Openverse search; re-check |
