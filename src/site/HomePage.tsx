@@ -101,7 +101,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             </div>
             <div className="h-ci">
               <div ref={heroPhone} className="phone mo-tilt">
-                <img src="/brand/pages/cafes.webp" alt={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })} />
+                <img src="/brand/pages/cafe-bold.webp" alt={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })} />
                 <span className="mo-tilt-glare" />
               </div>
               <div className="h-plus">{t('site.home.plusOne', { defaultValue: '+1' })}<br />{t('site.home.stamp', { defaultValue: 'stamp' })}</div>
@@ -133,7 +133,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
         <div className="wrap split">
           <div className="h-panel h-panel-blue h-panel-duo">
             <img className="h-person" src={`${P}/phone-cream.webp`} alt="" />
-            <div className="phone"><img src="/brand/pages/florists.webp" alt={t('site.home.altPage2', { defaultValue: 'A florist Business page on a phone' })} /></div>
+            <div className="phone"><img src="/brand/pages/florist-bold.webp" alt={t('site.home.altPage2', { defaultValue: 'A florist Business page on a phone' })} /></div>
           </div>
           <div>
             <h2 className="display h2"><RevealText text={t('landing.qr.h2', { defaultValue: 'One QR code. Everything your customers need.' })} /></h2>
@@ -187,7 +187,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             <img className="h-fill" src={`${P}/woman-pizza.webp`} alt="" />
             <div className="fb">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="m"><small>{t(`landing.ret.fb.i${n}When`, { defaultValue: ['Today, 12:40', 'Yesterday, 19:12', 'Monday, 09:05'][n - 1] })}</small><p>{t(`landing.ret.fb.i${n}`, { defaultValue: ['Excellent service, we will be back soon!', 'The burger was great. The wait was a little long though.', 'Best cappuccino in town and lovely staff.'][n - 1] })}</p></div>
+                <div key={n} className="m"><div className="top"><span className="stars">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={s > [5, 4, 5][n - 1] ? 'off' : undefined} />)}</span><small>{t(`landing.ret.fb.i${n}When`, { defaultValue: ['Today, 12:40', 'Yesterday, 19:12', 'Monday, 09:05'][n - 1] })}</small></div><p>{t(`landing.ret.fb.i${n}`, { defaultValue: ['Excellent service, we will be back soon!', 'The burger was great. The wait was a little long though.', 'Best cappuccino in town and lovely staff.'][n - 1] })}</p></div>
               ))}
             </div>
           </div>
