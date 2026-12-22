@@ -17,43 +17,45 @@ type Act = { seconds: number; pose: (t: number, hat: boolean) => Pose[] };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => { const c = clamp(v); return c * c * c * (c * (6 * c - 15) + 10); };
+const easeOut = (v: number) => 1 - (1 - clamp(v)) ** 3;
 /** 0 up to 1 and back to 0. */
 const bump = (v: number) => Math.sin(Math.PI * clamp(v)) ** 2;
-/** What an impact leaves behind: a wobble that dies out. */
-const wobble = (t: number) => (t <= 0 ? 0 : Math.exp(-8 * t) * Math.sin(21 * t));
+/** What a landing leaves behind: a soft give that settles. */
+const settle = (t: number) => (t <= 0 ? 0 : Math.exp(-9 * t) * Math.sin(13 * t));
 
 const still = (): Pose[] => CENTRES.map(() => ({ x: 0, y: 0, turn: 0, squash: 0 }));
 
-const CROUCH = 0.2, AIR = 0.56;
-/** Crouch, jump `slots` places along with a turn in the air, land with a squash. */
+const CROUCH = 0.14, AIR = 0.52;
+/** Dip, jump `slots` places along with a turn in the air, land softly. Every part starts and ends at
+ *  a standstill, so there is no jerk at take-off or landing. */
 function jump(p: Pose, t: number, slots: number, turn: number, height: number) {
   const u = clamp((t - CROUCH) / AIR);
-  p.x += slots * SLOT * (0.35 * u + 0.65 * smooth(u));
-  p.y -= height * (1 - Math.abs(2 * u - 1) ** 2.3);
+  p.x += slots * SLOT * smooth(u);
+  p.y -= height * Math.sin(Math.PI * u) ** 1.5;
   p.turn += turn * smooth(u);
-  p.squash += -0.2 * bump(t / (CROUCH * 1.5)) + 0.1 * Math.sin(2 * Math.PI * u) ** 2 - 0.36 * wobble(t - CROUCH - AIR);
+  p.squash += -0.13 * bump(t / (CROUCH * 2)) + 0.07 * Math.sin(2 * Math.PI * u) ** 2 - 0.3 * settle(t - CROUCH - AIR + 0.03);
 }
-/** Duck and scoot `slots` places along while someone passes overhead, then feel them land. */
+/** Duck and glide `slots` places along while someone passes overhead. */
 function scoot(p: Pose, t: number, slots: number, turn: number) {
-  const u = (t - CROUCH - 0.1) / 0.38;
+  const u = (t - CROUCH - 0.06) / 0.4;
   p.x += slots * SLOT * smooth(u);
   p.turn += turn * smooth(u);
-  p.squash -= 0.14 * bump((t - CROUCH) / AIR);
-  p.y -= 9 * bump((t - CROUCH - AIR - 0.02) / 0.2);
+  p.squash -= 0.12 * bump((t - CROUCH) / AIR);
 }
 
 const SQUARE = 0, CIRCLE = 1, CROSS = 2;
 
-/** Whoever is first jumps over the other two, until all three have had a turn. When the square wears
- *  its hat, it keeps its head up and the others jump high enough to clear it. */
+/** Whoever is first jumps over the other two, until all three have had a turn. Each one takes off as
+ *  the last one lands. When the square wears its hat, it keeps its head up and the others jump high
+ *  enough to clear it. */
 const leapfrog: Act = {
-  seconds: 3.3,
+  seconds: 2.3,
   pose: (t, hat) => {
     const p = still();
-    const beat = 0.92;
+    const beat = 0.54;
     [[SQUARE, CIRCLE, CROSS], [CIRCLE, CROSS, SQUARE], [CROSS, SQUARE, CIRCLE]].forEach(([jumper, near, far], i) => {
       const at = t - i * beat;
-      jump(p[jumper], at, 2, jumper === CROSS ? 270 : hat ? 0 : 360, hat && jumper !== SQUARE ? 138 : 92);
+      jump(p[jumper], at, 2, jumper === CROSS ? 270 : hat ? 0 : 360, hat && jumper !== SQUARE ? 140 : 100);
       scoot(p[near], at, -1, near === CROSS ? -90 : 0);
       scoot(p[far], at, -1, far === CROSS ? -90 : 0);
     });
@@ -61,53 +63,51 @@ const leapfrog: Act = {
   },
 };
 
-/** The square takes a run-up into the circle, the circle rolls into the cross, the cross is knocked into the air. */
+/** The square leans back and glides into the circle, the circle rolls into the cross, the cross is tossed into the air. */
 const shove: Act = {
-  seconds: 2.4,
+  seconds: 1.7,
   pose: (t) => {
     const p = still();
-    const hit = 0.62, hit2 = 0.74, back = 1.15;
+    const hit = 0.44, hit2 = 0.53, back = 0.72, air = 0.62;
     const [square, circle, cross] = p;
-    square.x = -14 * smooth(t / 0.4) + 45 * clamp((t - 0.42) / (hit - 0.42)) ** 2 - 31 * smooth((t - back) / 0.55);
-    square.turn = -9 * smooth(t / 0.4) + 17 * smooth((t - 0.42) / 0.2) - 8 * smooth((t - hit) / 0.25);
-    square.squash = 0.4 * wobble(t - hit);
-    circle.x = 25 * clamp((t - hit) / (hit2 - hit)) - 25 * smooth((t - back + 0.08) / 0.55);
-    circle.squash = 0.3 * wobble(t - hit) + 0.3 * wobble(t - hit2);
-    const u = clamp((t - hit2) / 0.72);
-    cross.y = -4 * 74 * u * (1 - u);
-    cross.x = 10 * bump(u);
-    cross.turn = 360 * (1 - (1 - u) ** 2);
-    cross.squash = -0.34 * wobble(t - hit2 - 0.72);
+    const home = smooth((t - back) / 0.6);
+    // Up to speed until the hit, then the push passes on and each one glides to a stop.
+    square.x = -14 * smooth(t / 0.28) + 45 * clamp((t - 0.22) / (hit - 0.22)) ** 2 + 6 * easeOut((t - hit) / 0.25) - 37 * home;
+    square.turn = -8 * smooth(t / 0.28) + 13 * smooth((t - 0.22) / 0.26) - 5 * smooth((t - hit) / 0.35);
+    square.squash = 0.2 * settle(t - hit);
+    circle.x = 28 * easeOut((t - hit) / 0.22) - 28 * home;
+    circle.squash = 0.22 * settle(t - hit);
+    const u = clamp((t - hit2) / air);
+    cross.y = -78 * Math.sin(Math.PI * u) ** 1.3;
+    cross.x = 11 * bump(u);
+    cross.turn = 360 * smooth(u * 0.85 + 0.15 * u * u);
+    cross.squash = -0.26 * settle(t - hit2 - air + 0.03);
     return p;
   },
 };
 
-/** The cross cartwheels over the circle and takes its place; the circle bounces over it to get it back. */
+/** The cross cartwheels over the circle and takes its place; the circle hops over it to get it back. */
 const swap: Act = {
-  seconds: 2.4,
+  seconds: 1.75,
   pose: (t) => {
     const p = still();
-    jump(p[CROSS], t, -1, -180, 92);
+    const beat = 0.56;
+    jump(p[CROSS], t, -1, -180, 100);
     scoot(p[CIRCLE], t, 1, 0);
-    jump(p[CIRCLE], t - 1.05, -1, 0, 92);
-    scoot(p[CROSS], t - 1.05, 1, 90);
-    // The square looks on, and hops along with each landing.
-    for (const land of [CROUCH + AIR, 1.05 + CROUCH + AIR]) {
-      p[SQUARE].y -= 13 * bump((t - land) / 0.24);
-      p[SQUARE].squash -= 0.18 * wobble(t - land - 0.24);
-    }
+    jump(p[CIRCLE], t - beat, -1, 0, 100);
+    scoot(p[CROSS], t - beat, 1, 90);
+    // The square looks on and bobs along.
+    p[SQUARE].squash -= 0.1 * bump((t - CROUCH) / AIR) + 0.1 * bump((t - beat - CROUCH) / AIR);
     return p;
   },
 };
 
 const ACTS = [leapfrog, shove, swap];
-const FIRST_WAIT = 1200, REST = 2600;
-/** Above 1 plays every act slower. */
-const PACE = 1.15;
+const FIRST_WAIT = 1200, REST = 2200;
 
 /** One list of keyframes per shape. */
 function keyframes({ seconds, pose }: Act, hat: boolean): Keyframe[][] {
-  const frames = Math.round(seconds * 60);
+  const frames = Math.round(seconds * 120);
   const out: Keyframe[][] = CENTRES.map(() => []);
   for (let f = 0; f <= frames; f++) {
     pose((f / frames) * seconds, hat).forEach(({ x, y, turn, squash }, i) => {
@@ -145,7 +145,7 @@ export function LiveLogo({ hat }: { hat?: ReactNode }) {
       clearTimeout(timer);
       const act = ACTS[next++ % ACTS.length];
       const tracks = keyframes(act, wearsHat);
-      running = shapes.map((s, i) => s.animate(tracks[i], { duration: act.seconds * 1000 * PACE }));
+      running = shapes.map((s, i) => s.animate(tracks[i], { duration: act.seconds * 1000 }));
       running[0].onfinish = () => { running = []; wait(REST); };
     };
     // Only while the logo is on screen.
