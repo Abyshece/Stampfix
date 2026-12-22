@@ -444,13 +444,13 @@
 .sf .h-panel { position: relative; height: 540px; border-radius: 32px; overflow: hidden; display: grid; place-items: center; }
 .sf .h-panel-blue { background: var(--blue); }
 .sf .h-panel-lime { background: var(--lime); height: 460px; }
-.sf .h-panel-cards { height: 640px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
-/* A happy customer at the top, melting into a soft white blur that the cards stand on. */
-.sf .h-panel-cards img { position: absolute; inset: 0 0 auto; width: 100%; height: 76%; object-fit: cover; object-position: 50% 0; }
-.sf .h-panel-cards .haze { position: absolute; inset: 26% 0 0; background: linear-gradient(rgba(251,251,253,0), rgba(251,251,253,.72) 38%, var(--paper) 66%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
-.sf .card-slider { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 32px; cursor: grab; touch-action: pan-y; user-select: none; }
+.sf .h-panel-cards { width: 100%; max-width: 430px; margin-inline: auto; height: 720px; background: var(--paper); }
+/* A happy customer, melting into a soft white blur that the cards stand on. */
+.sf .h-panel-cards img { position: absolute; inset: 0 0 auto; width: 100%; }
+.sf .h-panel-cards .haze { position: absolute; inset: 50% 0 0; background: linear-gradient(rgba(251,251,253,0), rgba(251,251,253,.8) 40%, var(--paper) 72%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(transparent, #000 36%); mask-image: linear-gradient(transparent, #000 36%); }
+.sf .card-slider { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 28px; cursor: grab; touch-action: pan-y; user-select: none; }
 .sf .card-slider:active { cursor: grabbing; }
-.sf .card-slide { grid-area: 1 / 1; zoom: .92; will-change: transform; }
+.sf .card-slide { grid-area: 1 / 1; zoom: .76; will-change: transform; }
 .sf .card-slide > div { box-shadow: 0 14px 24px -14px rgba(55,57,66,.5); }
 .sf .card-slide .truncate { line-height: 1.3; } /* room for letters like p and g */
 .sf .h-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -506,7 +506,7 @@
   .sf .h-stage { display: flow-root; margin-top: 0; } .sf .h-sq, .sf .h-cr { display: none; } /* on a phone, just the phone */
   .sf .h-ci { --w: min(100vw - 36px, 360px); width: var(--w); margin: 0 auto; margin-block: calc((448px - var(--w)) / 2 + 26px); }
   .sf .split > .h-panel { order: 2; }
-  .sf .h-panel.h-panel-cards { height: 540px; } .sf .card-slider { padding-bottom: 22px; } .sf .card-slide { zoom: .84; }
+  .sf .h-panel.h-panel-cards { height: 660px; } .sf .h-panel-cards img { position: absolute; inset: 0 0 auto; width: 100%; }
   .sf .h-panel { height: 440px; border-radius: 24px; } .sf .h-panel-lime { height: 340px; }
   .sf .h-panel-blue .phone { width: 180px; height: 390px; border-radius: 34px; padding: 7px; } .sf .h-panel-blue .phone img { border-radius: 28px; }
   .sf .h-panel-lime .h-plus { right: 20px; top: 16px; width: 84px; height: 84px; font-size: 17px; }

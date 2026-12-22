@@ -173,7 +173,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
       <section className="band cream pad" data-home="loyalty">
         <div className="wrap split">
           <div className="h-panel h-panel-cards" aria-hidden="true">
-            <img src={`${P}/friends-phone.webp`} alt="" />
+            <img src={`${P}/cafe-customer.webp`} alt="" />
             <span className="haze" />
             <CardSlider />
           </div>
