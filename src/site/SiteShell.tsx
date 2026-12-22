@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Instagram, Linkedin } from 'lucide-react';
-import { Logo } from '../components/Logo';
+import { LiveLogo } from './LiveLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
@@ -59,7 +59,7 @@ export function SiteNav({ active, actions, xmas }: { active?: string; actions?: 
   return (
     <nav className="top">
       <a className="logo" href="/" aria-label="Stampfix home">
-        <span className="mark"><Logo className="" />{xmas && <SantaHat className="xmas-hat" />}</span><span className="word">stampfix</span>
+        <span className="mark"><LiveLogo hat={xmas && <SantaHat className="xmas-hat" />} /></span><span className="word">stampfix</span>
       </a>
       <div className="links hide-s">
         {NAV.map((l) => (
@@ -130,7 +130,7 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
         </div>
         <div className="foot">
           <div>
-            <a className="logo" href="/"><Logo className="" />stampfix</a>
+            <a className="logo" href="/"><LiveLogo />stampfix</a>
             <p className="tag">{t('footer.tagline', { defaultValue: 'The all-in-one marketing and retention platform for local businesses. Turn first-time customers into regulars.' })}</p>
             {actions?.onStart
               ? <button type="button" className="btn b-ink sm" onClick={actions.onStart}>{t('nav.startFree', { defaultValue: 'Start free' })}</button>

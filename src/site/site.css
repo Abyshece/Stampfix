@@ -54,6 +54,10 @@
 .sf nav.top { display: flex; align-items: center; gap: 34px; padding-block: 24px; position: relative; z-index: 20; }
 .sf .logo { display: flex; align-items: center; gap: 12px; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.04em; }
 .sf .logo svg { height: 22px; width: auto; }
+/* The three shapes that jump about (LiveLogo): one drawing each, stacked in the logo's box. */
+.sf .live-logo { display: inline-grid; flex: none; }
+.sf .live-logo > span { grid-area: 1 / 1; position: relative; }
+.sf .live-logo svg { display: block; overflow: visible; }
 .sf nav.top .links { display: flex; gap: 26px; font-weight: 500; font-size: 15px; }
 .sf nav.top .links a.on { box-shadow: inset 0 -3px 0 currentColor; padding-bottom: 4px; }
 /* Nav and footer links: the underline draws in from the left and leaves to the right. */
