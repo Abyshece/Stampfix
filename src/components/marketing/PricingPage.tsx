@@ -6,8 +6,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FREE_PLAN, PRO_PLAN, proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
+import { FREE_PLAN, PRO_PLAN, foundingPrice, proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
+import { useFoundingOffer } from '../../lib/foundingOffer';
 import { BillingToggle } from '../BillingToggle';
+import { FoundingNote } from '../FoundingNote';
 import { PlanCompare } from './PlanCompare';
 import { PopNumber, SwapText, useTilt } from '../../lib/motion';
 
@@ -54,7 +56,10 @@ export function PricingPage() {
   const [interval, setBillingInterval] = useState<BillingInterval>('month');
   const { amount, symbol } = proMonthly(country);
   const yearly = proYearly(country);
-  const isYear = interval === 'year';
+  // The founding price is monthly and lower than the yearly plan, so the yearly switch waits until it is over.
+  const offer = useFoundingOffer();
+  const isYear = !offer && interval === 'year';
+  const proAmount = offer ? foundingPrice(country).amount : `${symbol}${amount}`;
   const { t } = useTranslation();
   const freeTilt = useTilt<HTMLDivElement>(4);
   const proTilt = useTilt<HTMLDivElement>(4);
@@ -73,7 +78,7 @@ export function PricingPage() {
       {/* Plans */}
       <section className="max-w-4xl mx-auto px-6 pb-6">
         <div className="flex flex-wrap justify-center gap-3 mb-8">
-          {YEARLY_ENABLED && <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />}
+          {YEARLY_ENABLED && !offer && <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />}
           <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm">
             {(['CA', 'DE'] as const).map((c) => (
               <button
@@ -110,15 +115,17 @@ export function PricingPage() {
           <div ref={proTilt} className="mo-tilt relative rounded-2xl p-8 flex flex-col bg-[#B7F535]">
             <span className="absolute -top-3 left-8 bg-[#37352F] text-white text-[11px] font-semibold px-3 py-1 rounded-full uppercase tracking-wide">{t('pricing.popular', { defaultValue: 'Most popular' })}</span>
             <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('pricing.proName', { defaultValue: 'Pro' })}</div>
-            <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-5xl font-serif-display font-semibold"><PopNumber value={isYear ? yearly.amount : `${symbol}${amount}`} /></span>
+            <div className="mt-3 flex flex-wrap items-baseline gap-1">
+              <span className="text-5xl font-serif-display font-semibold"><PopNumber value={isYear ? yearly.amount : proAmount} /></span>
               <span className="text-gray-500 text-sm"><SwapText>{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</SwapText></span>
+              {offer && <s className="text-gray-500 text-lg">{foundingPrice(country).regular}</s>}
             </div>
             {isYear && (
               <p className="text-sm text-green-700 font-medium mt-1">
                 {t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })} · {t('pricing.savePct', { pct: yearly.savePct, defaultValue: 'Save {{pct}}%' })}
               </p>
             )}
+            {offer && <FoundingNote offer={offer} className="text-sm mt-2" />}
             <p className="text-gray-500 mt-2 text-sm">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}{country === 'DE' ? t('pricing.proVat', { defaultValue: ' Prices include VAT.' }) : ''}</p>
             <ul className="mt-6 space-y-3 flex-1">
               {PRO_PLAN.map((f, i) => (
@@ -137,7 +144,7 @@ export function PricingPage() {
       </section>
 
       {/* Free and Pro side by side, by area */}
-      <PlanCompare symbol={symbol} amount={amount} />
+      <PlanCompare symbol={symbol} proPrice={proAmount} />
 
       {/* Enterprise */}
       <section className="max-w-4xl mx-auto px-6 pb-4">

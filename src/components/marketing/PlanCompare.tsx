@@ -70,7 +70,7 @@ const COLS = 'grid grid-cols-[minmax(0,1fr)_72px_72px] sm:grid-cols-[minmax(0,1f
  * prices, areas on the left (desktop), and a tick or cross per feature. Each
  * feature opens to a one-line explanation.
  */
-export function PlanCompare({ symbol, amount }: { symbol: string; amount: string | number }) {
+export function PlanCompare({ symbol, proPrice }: { symbol: string; proPrice: string }) {
   const { t } = useTranslation();
   const [active, setActive] = useState(GROUPS[0].key);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -149,7 +149,7 @@ export function PlanCompare({ symbol, amount }: { symbol: string; amount: string
                 {t('pricing.popular', { defaultValue: 'Most popular' })}
               </span>
               <div className="font-semibold text-sm sm:text-xl">{t('pricing.proName', { defaultValue: 'Pro' })}</div>
-              <div className="text-sm sm:text-2xl font-bold">{symbol}{amount}<span className="hidden sm:inline text-sm font-medium opacity-80">{t('pricing.month', { defaultValue: '/month' })}</span></div>
+              <div className="text-sm sm:text-2xl font-bold">{proPrice}<span className="hidden sm:inline text-sm font-medium opacity-80">{t('pricing.month', { defaultValue: '/month' })}</span></div>
               <a href="/?signup=1" className="hidden sm:inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] lg:whitespace-nowrap font-bold hover:opacity-90 transition" style={{ background: '#B7F535', color: INK }} data-cmp-cta="pro">
                 {t('pricing.cmp.tryPro', { defaultValue: 'Start free, upgrade anytime' })}
               </a>

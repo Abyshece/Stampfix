@@ -51,6 +51,7 @@
 /* Announcement bar, nav, footer */
 .sf .bar { text-align: center; font-weight: 500; background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); font-size: 14px; padding: 10px 16px; }
 .sf .bar b { color: var(--ink); }
+.sf .bar a { text-decoration: underline; text-underline-offset: 3px; }
 .sf nav.top { display: flex; align-items: center; gap: 34px; padding-block: 24px; position: relative; z-index: 20; }
 .sf .logo { display: flex; align-items: center; gap: 12px; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.04em; }
 .sf .logo svg { height: 22px; width: auto; }
@@ -394,9 +395,11 @@
 .sf .hp-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 980px; margin-inline: auto; }
 .sf .hp-plan { display: flex; flex-direction: column; border-radius: 30px; padding: 40px; background: var(--paper); box-shadow: inset 0 0 0 1.5px rgba(55,57,66,.1); }
 .sf .hp-plan.pro { background: var(--lime); box-shadow: none; }
-.sf .hp-price { display: flex; align-items: baseline; gap: 6px; margin-top: 18px; font-weight: 600; }
+.sf .hp-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-top: 18px; font-weight: 600; }
 .sf .hp-price b { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 700; font-size: 60px; letter-spacing: -0.04em; line-height: 1; }
 .sf .hp-save { font-weight: 700; font-size: 15px; margin-top: 6px; }
+.sf .hp-price s { font-size: 22px; opacity: .7; }
+.sf .hp-founding { font-size: 15px; line-height: 1.5; margin-top: 10px; }
 .sf .hp-desc { font-size: 16px; line-height: 1.5; margin-top: 12px; }
 .sf .hp-plan .ticks { flex: 1; align-content: start; margin-block: 26px 32px; }
 .sf .hp-plan .ticks li { font-size: 16px; }

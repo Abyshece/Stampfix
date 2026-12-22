@@ -7,6 +7,7 @@ import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
 import { christmasOn, Snowfall, StringLights, SantaHat } from '../components/ChristmasDecor';
 import { reopenCookieBanner } from '../lib/cookieConsent';
+import { useFoundingOffer } from '../lib/foundingOffer';
 import { useSiteInsightsPage } from '../lib/siteInsights';
 import { PRODUCTS } from './products';
 import './site.css';
@@ -33,12 +34,22 @@ export interface NavActions {
 
 export function SiteBar() {
   const { t } = useTranslation();
+  const offer = useFoundingOffer();
   return (
     <>
       <PromoBannerBar />
       <div className="bar">
-        {t('site.bar.a', { defaultValue: 'Free until you have your first 50 customers.' })}{' '}
-        <b>{t('site.bar.b', { defaultValue: 'No app. No hardware. Just one QR code.' })}</b>
+        {offer ? (
+          <>
+            {t('site.bar.founding', { spots: offer.spots, defaultValue: 'First {{spots}} businesses: Pro for CA$9.99 or €9.99 a month.' })}{' '}
+            <a href="/pricing"><b>{t('pricing.founding.left', { count: offer.left, defaultValue_one: '{{count}} spot left.', defaultValue_other: '{{count}} spots left.' })}</b></a>
+          </>
+        ) : (
+          <>
+            {t('site.bar.a', { defaultValue: 'Free until you have your first 50 customers.' })}{' '}
+            <b>{t('site.bar.b', { defaultValue: 'No app. No hardware. Just one QR code.' })}</b>
+          </>
+        )}
       </div>
     </>
   );

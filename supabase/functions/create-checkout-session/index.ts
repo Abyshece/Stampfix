@@ -16,10 +16,14 @@
 //   STRIPE_PRICE_ID_CAD    - price ID for the CAD $29.99/mo plan
 //   STRIPE_PRICE_ID_EUR_YEARLY - price ID for the EUR yearly plan (incl. USt.)
 //   STRIPE_PRICE_ID_CAD_YEARLY - price ID for the CAD yearly plan
+//   STRIPE_PRICE_ID_EUR_FOUNDING - price ID for the EUR €9.99/mo founding offer (incl. USt.)
+//   STRIPE_PRICE_ID_CAD_FOUNDING - price ID for the CAD $9.99/mo founding offer
 //   (yearly amounts must match YEARLY_* in src/lib/pricing.ts)
 //   PUBLIC_APP_ORIGIN      - where to send the user after payment
 //
-// Request body (optional): { interval: 'month' | 'year' }, default 'month'.
+// Request body (optional): { interval: 'month' | 'year', founding: boolean },
+// default 'month' and false. `founding` asks for the first-50-businesses
+// price; it is refused once founding_offer_status() says the offer is over.
 // Reads the merchant from the auth context.
 //
 // Response (200):
@@ -29,6 +33,7 @@
 //   401 - not authenticated
 //   404 - merchant record not found (shouldn't happen for a real user)
 //   400 - no price configured for merchant's country
+//   409 - founding price asked for, but the offer is over
 //   500 - Stripe call failed
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
@@ -39,6 +44,8 @@ const PRICE_EUR = Deno.env.get('STRIPE_PRICE_ID_EUR');
 const PRICE_CAD = Deno.env.get('STRIPE_PRICE_ID_CAD');
 const PRICE_EUR_YEARLY = Deno.env.get('STRIPE_PRICE_ID_EUR_YEARLY');
 const PRICE_CAD_YEARLY = Deno.env.get('STRIPE_PRICE_ID_CAD_YEARLY');
+const PRICE_EUR_FOUNDING = Deno.env.get('STRIPE_PRICE_ID_EUR_FOUNDING');
+const PRICE_CAD_FOUNDING = Deno.env.get('STRIPE_PRICE_ID_CAD_FOUNDING');
 const APP_ORIGIN = Deno.env.get('PUBLIC_APP_ORIGIN') ?? 'https://stampfix.app';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -123,12 +130,21 @@ Deno.serve(async (req) => {
   }
 
   const body = await req.json().catch(() => ({}));
-  const yearly = body?.interval === 'year';
+  const founding = body?.founding === true;
+  const yearly = !founding && body?.interval === 'year';
+
+  if (founding) {
+    const { data: offer, error: oErr } = await admin.rpc('founding_offer_status');
+    if (oErr) console.error('[checkout] founding_offer_status failed:', oErr);
+    if (!offer?.open) {
+      return json(409, { error: 'All spots at this price are taken. Please reload the page to see the current plans.' });
+    }
+  }
 
   // Pick the right price for the country (default falls back to EUR) and interval.
   const priceId = merchant.country === 'CA'
-    ? (yearly ? PRICE_CAD_YEARLY : PRICE_CAD)
-    : (yearly ? PRICE_EUR_YEARLY : PRICE_EUR);
+    ? (founding ? PRICE_CAD_FOUNDING : yearly ? PRICE_CAD_YEARLY : PRICE_CAD)
+    : (founding ? PRICE_EUR_FOUNDING : yearly ? PRICE_EUR_YEARLY : PRICE_EUR);
   if (!priceId) {
     return json(400, { error: yearly
       ? 'The yearly plan is not available yet. Please choose monthly or contact support.'
@@ -145,6 +161,8 @@ Deno.serve(async (req) => {
       ui_mode: 'embedded',
       mode: 'subscription',
       line_items: [{ price: priceId, quantity: 1 }],
+      // The founding price may be one Stripe price with both currencies on it.
+      ...(founding ? { currency: merchant.country === 'CA' ? 'cad' : 'eur' } : {}),
       // Reuse Stripe customer if we already have one for this merchant,
       // otherwise create a new one tied to their email.
       ...(merchant.stripe_customer_id
@@ -153,7 +171,8 @@ Deno.serve(async (req) => {
       // Merchant ID embedded as Stripe metadata. The webhook reads this
       // back to know which merchant just paid. Both at session AND
       // subscription level so events that reference either still work.
-      metadata: { merchant_id: merchant.id },
+      // `founding` tells it to count one of the 50 spots as taken.
+      metadata: { merchant_id: merchant.id, ...(founding ? { founding: '1' } : {}) },
       subscription_data: {
         metadata: { merchant_id: merchant.id },
       },
@@ -163,8 +182,9 @@ Deno.serve(async (req) => {
       // Don't auto-charge tax for now — we'll add Stripe Tax later when
       // the BC entity is registered and tax IDs are configured.
       automatic_tax: { enabled: false },
-      // Allow promotion codes for early-customer discounts.
-      allow_promotion_codes: true,
+      // Allow promotion codes for early-customer discounts, but not on top of
+      // the founding price: they were sized for the regular one.
+      allow_promotion_codes: !founding,
     });
 
     return json(200, { clientSecret: session.client_secret });

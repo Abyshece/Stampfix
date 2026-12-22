@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FREE_PLAN, PRO_PLAN, proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval } from '../lib/pricing';
+import { FREE_PLAN, PRO_PLAN, foundingPrice, proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval } from '../lib/pricing';
+import { useFoundingOffer } from '../lib/foundingOffer';
 import { BillingToggle } from '../components/BillingToggle';
+import { FoundingNote } from '../components/FoundingNote';
 import { RevealText } from '../lib/motion';
 
 /** Home page: the Free and Pro plans, with the same prices and wording as /pricing. */
@@ -13,7 +15,9 @@ export function HomePricing({ onStart }: { onStart: () => void }) {
   const [interval, setBillingInterval] = useState<BillingInterval>('month');
   const { amount, symbol } = proMonthly(country);
   const yearly = proYearly(country);
-  const isYear = interval === 'year';
+  // The founding price is monthly and lower than the yearly plan, so the yearly switch waits until it is over.
+  const offer = useFoundingOffer();
+  const isYear = !offer && interval === 'year';
   const month = t('pricing.month', { defaultValue: '/month' });
 
   return (
@@ -24,7 +28,7 @@ export function HomePricing({ onStart }: { onStart: () => void }) {
           <p className="lead mt" style={{ maxWidth: 680, marginInline: 'auto' }}>{t('pricing.sub', { defaultValue: 'Loyalty, marketing and QR ordering in one platform. No per-customer fees, no contracts, cancel anytime.' })}</p>
         </div>
         <div className="hp-switches mt-l">
-          {YEARLY_ENABLED && <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />}
+          {YEARLY_ENABLED && !offer && <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />}
           <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm">
             {(['CA', 'DE'] as const).map((c) => (
               <button key={c} type="button" onClick={() => setPicked(c)} aria-pressed={country === c}
@@ -44,8 +48,9 @@ export function HomePricing({ onStart }: { onStart: () => void }) {
           </div>
           <div className="hp-plan pro">
             <h3 className="h4">{t('pricing.proName', { defaultValue: 'Pro' })}</h3>
-            <div className="hp-price"><b>{isYear ? yearly.amount : `${symbol}${amount}`}</b>{isYear ? t('pricing.year', { defaultValue: '/year' }) : month}</div>
+            <div className="hp-price"><b>{offer ? foundingPrice(country).amount : isYear ? yearly.amount : `${symbol}${amount}`}</b>{isYear ? t('pricing.year', { defaultValue: '/year' }) : month}{offer && <s>{foundingPrice(country).regular}</s>}</div>
             {isYear && <p className="hp-save">{t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })} · {t('pricing.savePct', { pct: yearly.savePct, defaultValue: 'Save {{pct}}%' })}</p>}
+            {offer && <FoundingNote offer={offer} className="hp-founding" />}
             <p className="hp-desc">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}{country === 'DE' ? t('pricing.proVat', { defaultValue: ' Prices include VAT.' }) : ''}</p>
             <ul className="ticks">{PRO_PLAN.map((f, i) => <li key={f}>{t(`pricing.pro.${i}`, { defaultValue: f })}</li>)}</ul>
             <button type="button" className="btn b-ink" onClick={onStart}>{t('pricing.proCta', { defaultValue: 'Start free, upgrade anytime' })}</button>

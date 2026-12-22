@@ -60,6 +60,10 @@ const de = {
     proDesc: 'Alles aus Kostenlos, plus das komplette Toolkit.', proVat: ' Preise inkl. MwSt.',
     proCta: 'Kostenlos starten, jederzeit upgraden',
     compareAll: 'Alle Funktionen vergleichen',
+    founding: {
+      first: 'Für die ersten {{spots}} Geschäfte.', left_one: 'Noch {{count}} Platz frei.', left_other: 'Noch {{count}} Plätze frei.',
+      keep: 'Sie behalten diesen Preis, solange Sie Pro nutzen.',
+    },
     cmp: {
       title: 'Tarife vergleichen', sub: 'Alles aus Kostenlos, und was Pro dazu bringt. Tippen Sie auf eine Funktion, um zu sehen, was sie macht.',
       areas: 'Bereiche', features: 'Funktionen', yes: 'Enthalten', no: 'Nicht enthalten',
@@ -1310,6 +1314,7 @@ const de = {
       dropLineB: 'und wir richten Sie noch heute persönlich mit dem Pro-Tarif ein.',
       upgradeNowPrice: 'Jetzt upgraden — {{price}}/Monat',
       upgradeNowYear: 'Jetzt upgraden — {{price}}/Jahr',
+      haveCode: 'Sie haben einen Rabattcode? Für den regulären Preis einlösen',
       securePayment: 'Sichere Zahlung über Stripe. Jederzeit in den Einstellungen kündbar.',
       backToPlans: 'Zurück zu den Tarifen',
       complete: 'Upgrade abschließen',
@@ -1983,7 +1988,7 @@ const de = {
     phone: { code: 'Code', searchPh: 'Land suchen …', noMatches: 'Keine Treffer', ariaCode: 'Ländervorwahl', ariaPhone: 'Telefonnummer' },
   },
   site: {
-    bar: { a: 'Kostenlos, bis Sie Ihre ersten 50 Kunden haben.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.' },
+    bar: { a: 'Kostenlos, bis Sie Ihre ersten 50 Kunden haben.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.', founding: 'Die ersten {{spots}} Geschäfte: Pro für 9,99 € oder 9,99 CA$ im Monat.' },
     close: { a: 'Ein QR-Code.', b: 'Jeder Grund, wiederzukommen.' },
     soon: 'Bald',
     home: {
