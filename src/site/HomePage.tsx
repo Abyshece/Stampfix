@@ -100,7 +100,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             </div>
             <div className="h-ci">
               <div ref={heroPhone} className="look-phone mo-tilt" role="group" aria-label={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })}>
-                <PhoneScreen>
+                <PhoneScreen autoScroll>
                   <Suspense fallback={<img src="/brand/pages/cafe-bold.webp" alt="" className="ph-wait" />}>
                     <LookPhone look="bold" colours={HERO_COLOURS} />
                   </Suspense>
