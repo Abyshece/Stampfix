@@ -48,7 +48,7 @@ export const BENEFITS = [
 
 export function PricingPage() {
   const [country, setCountry] = useState<MerchantCountry>('CA');
-  const [interval, setBillingInterval] = useState<BillingInterval>(YEARLY_ENABLED ? 'year' : 'month');
+  const [interval, setBillingInterval] = useState<BillingInterval>('month');
   const { amount, symbol } = proMonthly(country);
   const yearly = proYearly(country);
   const isYear = interval === 'year';
