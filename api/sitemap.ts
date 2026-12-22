@@ -16,6 +16,8 @@ export default async function handler(): Promise<Response> {
     '/blog/end-of-paper-punch-card', '/blog/hidden-cost-of-paper-punch-cards',
     '/blog/why-nobody-downloads-your-app', '/blog/apple-wallet-vs-native-apps',
     '/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme', '/creator-rewards', '/partners',
+    '/products/stamp-cards', '/products/campaigns', '/products/business-page', '/products/deals',
+    '/products/insights', '/products/table-ordering',
     '/privacy', '/terms', '/impressum', '/dpa', '/subprocessors', '/cookies', '/cardholder-privacy', '/accessibility',
   ];
   const staticUrls = pages.map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('');

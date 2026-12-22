@@ -13,6 +13,12 @@ no app to download — and collect stamps toward a reward.
 ## Key pages
 - https://stampfix.app/ — Home
 - https://stampfix.app/features — Features
+- https://stampfix.app/products/stamp-cards — Stamp cards
+- https://stampfix.app/products/campaigns — Campaigns
+- https://stampfix.app/products/business-page — Business page
+- https://stampfix.app/products/deals — Deals
+- https://stampfix.app/products/insights — Insights
+- https://stampfix.app/products/table-ordering — Table ordering
 - https://stampfix.app/pricing — Pricing
 - https://stampfix.app/use-cases — Use cases
 - https://stampfix.app/faq — FAQ
