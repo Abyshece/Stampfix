@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SiteShell } from './SiteShell';
+import { SNOW_PAGES } from '../components/ChristmasDecor';
 import { GoogleOneTap } from '../components/GoogleOneTap';
 
 /** Marketing pages (features, pricing, about...): their own content in the site frame. */
 export function MarketingFrame({ active, children }: { active?: string; children: ReactNode }) {
   return (
-    <SiteShell active={active}>
+    <SiteShell active={active} xmas={!!active && SNOW_PAGES.has(active)}>
       <GoogleOneTap />
       <div className="sf-content" data-sf-page={active}>
         {children}
