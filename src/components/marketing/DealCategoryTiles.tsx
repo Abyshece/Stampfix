@@ -1,37 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown } from 'lucide-react';
+import {
+  Bath, Beef, Brush, Car, Coffee, Croissant, CupSoda, Dog, Dumbbell, Eye, Flower2, Hand,
+  IceCreamCone, Martini, PenTool, PersonStanding, Pizza, Sandwich, Scissors, Shirt, ShoppingBag, Store, Truck, UtensilsCrossed,
+  Check, ChevronDown, type LucideIcon,
+} from 'lucide-react';
 import { DEAL_CATEGORIES, type DealCategory } from '../../lib/deals';
 
 // "Browse by business type" on stampfix.app/deals: one tile per business type,
-// each with a soft coloured glow shining from behind it. Tapping a tile filters
-// the deals to that type; tapping it again shows all of them.
+// each with its icon. Tapping a tile filters the deals to that type; tapping it
+// again shows all of them.
 
-const LOOK: Record<DealCategory, { emoji: string; a: string; b: string }> = {
-  cafe: { emoji: '☕', a: '#F59E0B', b: '#EA580C' },
-  restaurant: { emoji: '🍽️', a: '#F43F5E', b: '#F97316' },
-  bakery: { emoji: '🥐', a: '#FBBF24', b: '#D97706' },
-  iceCream: { emoji: '🍦', a: '#F472B6', b: '#38BDF8' },
-  snackBar: { emoji: '🌭', a: '#FB923C', b: '#EF4444' },
-  pizzeria: { emoji: '🍕', a: '#EF4444', b: '#F59E0B' },
-  bar: { emoji: '🍸', a: '#8B5CF6', b: '#D946EF' },
-  florist: { emoji: '💐', a: '#EC4899', b: '#F43F5E' },
-  nailStudio: { emoji: '💅', a: '#D946EF', b: '#EC4899' },
-  hairdresser: { emoji: '💇', a: '#A855F7', b: '#EC4899' },
-  barbershop: { emoji: '💈', a: '#3B82F6', b: '#EF4444' },
-  tattoo: { emoji: '🖋️', a: '#475569', b: '#8B5CF6' },
-  gym: { emoji: '🏋️', a: '#84CC16', b: '#10B981' },
-  retail: { emoji: '🛍️', a: '#0EA5E9', b: '#6366F1' },
-  doner: { emoji: '🥙', a: '#F97316', b: '#EAB308' },
-  bubbleTea: { emoji: '🧋', a: '#14B8A6', b: '#F472B6' },
-  foodTruck: { emoji: '🚚', a: '#F59E0B', b: '#EF4444' },
-  lashBrow: { emoji: '👁️', a: '#F43F5E', b: '#A855F7' },
-  spa: { emoji: '🧖', a: '#14B8A6', b: '#06B6D4' },
-  carWash: { emoji: '🚗', a: '#0EA5E9', b: '#2563EB' },
-  dogGrooming: { emoji: '🐕', a: '#F59E0B', b: '#84CC16' },
-  dryCleaner: { emoji: '👔', a: '#06B6D4', b: '#6366F1' },
-  yoga: { emoji: '🧘', a: '#10B981', b: '#14B8A6' },
-  other: { emoji: '✨', a: '#94A3B8', b: '#6366F1' },
+const ICON: Record<DealCategory, LucideIcon> = {
+  cafe: Coffee, restaurant: UtensilsCrossed, bakery: Croissant, iceCream: IceCreamCone, snackBar: Sandwich, pizzeria: Pizza,
+  bar: Martini, florist: Flower2, nailStudio: Hand, hairdresser: Scissors, barbershop: Brush, tattoo: PenTool,
+  gym: Dumbbell, retail: ShoppingBag, doner: Beef, bubbleTea: CupSoda, foodTruck: Truck, lashBrow: Eye,
+  spa: Bath, carWash: Car, dogGrooming: Dog, dryCleaner: Shirt, yoga: PersonStanding, other: Store,
 };
 
 /** The order before any deals exist: the business types most guests look for. */
@@ -74,7 +58,7 @@ export function DealCategoryTiles({ counts, active, onPick }: {
       </div>
       <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
         {shown.map((key, i) => {
-          const look = LOOK[key];
+          const Icon = ICON[key];
           const n = counts.get(key) ?? 0;
           const on = active === key;
           const label = t(`industries.${key}`, { defaultValue: key === 'other' ? 'Other' : key });
@@ -82,13 +66,8 @@ export function DealCategoryTiles({ counts, active, onPick }: {
             <li key={key} className={!all && i >= FIRST_PHONE && !on ? 'hidden sm:block' : undefined}>
               <button type="button" onClick={() => onPick(on ? '' : key)} aria-pressed={on} data-deal-tile={key}
                 className="group relative isolate block w-full h-full text-left focus:outline-none">
-                {/* The glow behind the tile. */}
-                <span aria-hidden="true"
-                  className={`absolute -inset-2 -z-10 rounded-[28px] blur-xl transition-opacity duration-300 ${on ? 'opacity-100' : 'opacity-60 group-hover:opacity-95 group-focus-visible:opacity-95'}`}
-                  style={{ background: `radial-gradient(60% 70% at 25% 30%, ${look.a}, transparent 70%), radial-gradient(60% 70% at 80% 75%, ${look.b}, transparent 70%)` }} />
-                <span className={`relative flex flex-col items-center justify-center gap-2 h-full rounded-2xl border bg-white/85 backdrop-blur-sm px-2 py-4 text-center shadow-sm transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md ${on ? 'border-[#37352F] ring-2 ring-[#37352F]/10' : 'border-white/70'}`}>
-                  <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-[26px] leading-none"
-                    style={{ background: `linear-gradient(135deg, ${look.a}26, ${look.b}33)` }} aria-hidden="true">{look.emoji}</span>
+                <span className={`relative flex flex-col items-center justify-center gap-2 h-full rounded-2xl border bg-white/85 backdrop-blur-sm px-2 py-4 text-center shadow-sm transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md ${on ? 'border-[#37352F] ring-2 ring-[#37352F]/10' : 'notion-border'}`}>
+                  <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#637BEC] text-[#FBFBFD]" aria-hidden="true"><Icon className="w-6 h-6" /></span>
                   <span className="text-[13px] sm:text-sm font-medium text-[#37352F] leading-tight break-words">{label}</span>
                   <span className="text-[11px] text-gray-500 leading-none min-h-[11px]">
                     {n > 0 ? (n === 1 ? t('deals.page.countOne', { defaultValue: '1 deal' }) : t('deals.page.count', { defaultValue: '{{n}} deals', n })) : ''}

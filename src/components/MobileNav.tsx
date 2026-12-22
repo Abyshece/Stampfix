@@ -32,7 +32,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
       />
       <div className="mo-drawer absolute right-0 top-0 bottom-0 w-72 max-w-[82%] bg-white shadow-xl flex flex-col">
         <div className="flex items-center justify-between px-5 h-16 border-b notion-border shrink-0">
-          <span className="font-semibold text-[#37352F]">{t('dash.mobilenav.menu', { defaultValue: 'Menu' })}</span>
+          <span className="font-semibold text-[#373942]">{t('dash.mobilenav.menu', { defaultValue: 'Menu' })}</span>
           <button
             type="button"
             onClick={close}
@@ -50,7 +50,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
               style={{ ['--i' as string]: i }}
               onClick={close}
               className={`px-3 py-3.5 rounded-lg text-[15px] transition hover:bg-[#F7F7F5] ${
-                i === 0 ? 'font-medium text-[#37352F]' : 'text-gray-700'
+                i === 0 ? 'font-medium text-[#373942]' : 'text-gray-700'
               }`}
             >
               {l.label}
@@ -67,7 +67,7 @@ export function MobileNav({ links }: { links: NavLink[] }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t('dash.mobilenav.open', { defaultValue: 'Open menu' })}
-        className="p-2 -mr-1 text-[#37352F] hover:bg-gray-100 rounded-md transition"
+        className="p-2 -mr-1 text-[#373942] hover:bg-gray-100 rounded-md transition"
       >
         <IconSwap on={open} off={<Menu className="w-6 h-6" />} onIcon={<X className="w-6 h-6" />} />
       </button>

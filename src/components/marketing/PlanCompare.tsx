@@ -61,8 +61,8 @@ const GROUPS: Group[] = [
   ] },
 ];
 
-const PLUM = 'var(--plum, #3B1259)';
-const PLUM_TINT = '#F4EEF8';
+const INK = '#373942';
+const PRO_TINT = 'rgba(183,245,53,.22)';
 const COLS = 'grid grid-cols-[minmax(0,1fr)_72px_72px] sm:grid-cols-[minmax(0,1fr)_150px_150px] lg:grid-cols-[minmax(0,1fr)_200px_230px]';
 
 /**
@@ -104,9 +104,9 @@ export function PlanCompare({ symbol, amount }: { symbol: string; amount: string
     return next;
   });
   const cell = (c: Cell, pro: boolean) => {
-    if (c === true) return <Check className="w-5 h-5" strokeWidth={2.5} style={{ color: pro ? PLUM : '#1A1423' }} aria-label={t('pricing.cmp.yes', { defaultValue: 'Included' })} />;
+    if (c === true) return <Check className="w-5 h-5" strokeWidth={2.5} style={{ color: INK }} aria-label={t('pricing.cmp.yes', { defaultValue: 'Included' })} />;
     if (c === false) return <X className="w-5 h-5 text-gray-300" strokeWidth={2} aria-label={t('pricing.cmp.no', { defaultValue: 'Not included' })} />;
-    return <span className="text-sm font-semibold text-center" style={{ color: pro ? PLUM : '#1A1423' }}>{t(`pricing.cmp.${c.key}`, { defaultValue: c.en })}</span>;
+    return <span className="text-sm font-semibold text-center" style={{ color: INK }}>{t(`pricing.cmp.${c.key}`, { defaultValue: c.en })}</span>;
   };
 
   return (
@@ -124,7 +124,7 @@ export function PlanCompare({ symbol, amount }: { symbol: string; amount: string
               <li key={g.key}>
                 <button type="button" onClick={() => jump(g.key)} aria-current={active === g.key ? 'true' : undefined} data-cmp-nav-item={g.key}
                   className={`w-full text-left rounded-full px-5 py-3 text-[15px] font-semibold transition ${active === g.key ? 'text-white shadow-sm' : 'text-[#37352F] hover:bg-black/5'}`}
-                  style={active === g.key ? { background: PLUM } : undefined}>
+                  style={active === g.key ? { background: INK } : undefined}>
                   {t(`pricing.cmp.g.${g.key}`, { defaultValue: g.en })}
                 </button>
               </li>
@@ -134,23 +134,23 @@ export function PlanCompare({ symbol, amount }: { symbol: string; amount: string
 
         <div className="min-w-0">
           {/* Plans */}
-          <div ref={head} className={`${COLS} sticky top-0 z-10 pt-3`} style={{ background: 'var(--cream, #FFFFFF)' }} data-cmp-head>
+          <div ref={head} className={`${COLS} sticky top-0 z-10 pt-3`} style={{ background: 'var(--paper, #FBFBFD)' }} data-cmp-head>
             <div className="hidden sm:flex items-end pb-4 pr-4 text-sm font-semibold text-gray-500">{t('pricing.cmp.features', { defaultValue: 'Features' })}</div>
             <div className="sm:hidden" />
             <div className="flex flex-col items-center gap-2 px-1 sm:px-3 pb-4 pt-5 text-center">
               <div className="font-semibold text-sm sm:text-xl">{t('pricing.freeName', { defaultValue: 'Free' })}</div>
               <div className="text-sm sm:text-2xl font-bold">{symbol}0<span className="hidden sm:inline text-sm font-medium text-gray-500">{t('pricing.month', { defaultValue: '/month' })}</span></div>
-              <a href="/?signup=1" className="hidden sm:inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-bold border-2 border-[#1A1423] text-[#1A1423] hover:bg-black/5 transition" data-cmp-cta="free">
+              <a href="/?signup=1" className="hidden sm:inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-bold border-2 border-[#373942] text-[#373942] hover:bg-black/5 transition" data-cmp-cta="free">
                 {t('pricing.cmp.startFree', { defaultValue: 'Start free' })}
               </a>
             </div>
-            <div className="relative flex flex-col items-center gap-2 px-1 sm:px-3 pb-4 pt-5 text-center rounded-t-2xl text-white" style={{ background: PLUM }}>
-              <span className="hidden sm:inline-block absolute -top-3 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide" style={{ background: 'var(--butter, #FFD447)', color: '#1A1423' }}>
+            <div className="relative flex flex-col items-center gap-2 px-1 sm:px-3 pb-4 pt-5 text-center rounded-t-2xl text-white" style={{ background: INK }}>
+              <span className="hidden sm:inline-block absolute -top-3 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide" style={{ background: '#B7F535', color: '#373942' }}>
                 {t('pricing.popular', { defaultValue: 'Most popular' })}
               </span>
               <div className="font-semibold text-sm sm:text-xl">{t('pricing.proName', { defaultValue: 'Pro' })}</div>
               <div className="text-sm sm:text-2xl font-bold">{symbol}{amount}<span className="hidden sm:inline text-sm font-medium opacity-80">{t('pricing.month', { defaultValue: '/month' })}</span></div>
-              <a href="/?signup=1" className="hidden sm:inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] lg:whitespace-nowrap font-bold text-white hover:opacity-90 transition" style={{ background: 'var(--tomato, #FF5533)' }} data-cmp-cta="pro">
+              <a href="/?signup=1" className="hidden sm:inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] lg:whitespace-nowrap font-bold hover:opacity-90 transition" style={{ background: '#B7F535', color: INK }} data-cmp-cta="pro">
                 {t('pricing.cmp.tryPro', { defaultValue: 'Start free, upgrade anytime' })}
               </a>
             </div>
@@ -162,7 +162,7 @@ export function PlanCompare({ symbol, amount }: { symbol: string; amount: string
               <div className={COLS}>
                 <h3 className="pt-7 pb-2 text-lg font-bold">{t(`pricing.cmp.g.${g.key}`, { defaultValue: g.en })}</h3>
                 <div />
-                <div style={{ background: PLUM_TINT }} />
+                <div style={{ background: PRO_TINT }} />
               </div>
               {g.rows.map((r) => {
                 const isOpen = open.has(r.key);
@@ -176,13 +176,13 @@ export function PlanCompare({ symbol, amount }: { symbol: string; amount: string
                       </span>
                     </button>
                     <div className="flex items-start justify-center py-4">{cell(r.free, false)}</div>
-                    <div className="flex items-start justify-center py-4" style={{ background: PLUM_TINT }}>{cell(r.pro, true)}</div>
+                    <div className="flex items-start justify-center py-4" style={{ background: PRO_TINT }}>{cell(r.pro, true)}</div>
                   </div>
                 );
               })}
             </div>
           ))}
-          <div className={COLS}><div /><div /><div className="h-4 rounded-b-2xl" style={{ background: PLUM_TINT }} /></div>
+          <div className={COLS}><div /><div /><div className="h-4 rounded-b-2xl" style={{ background: PRO_TINT }} /></div>
         </div>
       </div>
     </section>

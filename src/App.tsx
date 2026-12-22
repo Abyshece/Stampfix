@@ -301,7 +301,7 @@ export default function App() {
   if (path === '/partners') return <Suspense fallback={<BrandLoading />}><PartnersPage /></Suspense>;
   if (path === '/creator-rewards') return <Suspense fallback={<BrandLoading />}><CreatorRewardsPage /></Suspense>;
   if (path === '/savings') return <Suspense fallback={<BrandLoading />}><PaybackCalculatorPage /></Suspense>;
-  if (path === '/find-card') return <Suspense fallback={<BrandLoading />}>{NEW_SITE ? <PlainFrame band="sky"><CardRecovery /></PlainFrame> : <CardRecovery />}</Suspense>;
+  if (path === '/find-card') return <Suspense fallback={<BrandLoading />}>{NEW_SITE ? <PlainFrame><CardRecovery /></PlainFrame> : <CardRecovery />}</Suspense>;
   if (path.startsWith('/order/')) return <Suspense fallback={<BrandLoading />}><OrderPage /></Suspense>;
   // A shop's Business page (its one QR code): stampfix.app/v/<address>.
   if (path.startsWith('/v/') && path.length > 3) return <Suspense fallback={<BrandLoading />}><BusinessPage /></Suspense>;
@@ -384,7 +384,7 @@ export default function App() {
     );
   }
 
-  if (path !== '/' && !MERCHANT_PATHS.includes(path)) return NEW_SITE ? <PlainFrame band="pink"><NotFound /></PlainFrame> : <NotFound />;
+  if (path !== '/' && !MERCHANT_PATHS.includes(path)) return NEW_SITE ? <PlainFrame><NotFound /></PlainFrame> : <NotFound />;
 
   // 4) Landing.
   return (
