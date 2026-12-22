@@ -71,13 +71,13 @@ export function CreatorRewardsPage() {
   };
 
   return (
-    <SiteShell active="/creator-rewards" band="tomato" button="b-ink">
+    <SiteShell active="/creator-rewards">
       {/* Hero */}
-      <section className="band tomato">
+      <section className="band cream">
         <div className="wrap cr-hero">
           <div>
             <span className="eyebrow">{k('eyebrow', 'Creator rewards')}</span>
-            <h1 className="display h1">{k('h1a', 'Film Stampfix.')}<br /><span className="c-cream">{k('h1b', 'Your views set the pay.')}</span></h1>
+            <h1 className="display h1">{k('h1a', 'Film Stampfix.')}<br /><span className="c-blue">{k('h1b', 'Your views set the pay.')}</span></h1>
             <p className="lead mt" style={{ maxWidth: 600 }}>
               {k('sub', 'Post a Reel, TikTok or Short that shows how easy one Stampfix QR code makes it to order, review and connect at a local business. The more people watch it, the more you earn, up to {{max}} a video. No application, no follower minimum.', { max: eur(TIERS[TIERS.length - 1].reward) })}
             </p>
@@ -104,13 +104,13 @@ export function CreatorRewardsPage() {
       </section>
 
       {/* Tiers */}
-      <section className="band butter pad" id="tiers">
+      <section className="band cream pad" id="tiers">
         <div className="wrap">
           <h2 className="display h2">{k('tiersH2', 'What a video earns')}</h2>
           <p className="lead mt-s" style={{ maxWidth: 720 }}>{k('tiersSub', 'Each video is paid once, at the highest tier its real views reach. Post as many videos as you like.')}</p>
           <div className="cr-tiers mt-l">
             {TIERS.map((tier, i) => (
-              <div key={tier.views} className={`card ${i === TIERS.length - 1 ? 'ink' : 'white'}`}>
+              <div key={tier.views} className={`card ${i === TIERS.length - 1 ? 'ink' : 'line'}`}>
                 <div className="cr-amt display">{eur(tier.reward)}</div>
                 <p><b>{k('viewsPlus', '{{n}}+ views', { n: num(tier.views) })}</b></p>
               </div>
@@ -120,27 +120,27 @@ export function CreatorRewardsPage() {
       </section>
 
       {/* What works */}
-      <section className="band plum pad">
+      <section className="band cream pad">
         <div className="wrap">
-          <h2 className="display h2 c-butter">{k('ideasH2', 'A video that works')}</h2>
-          <p className="lead mt-s" style={{ maxWidth: 760, opacity: 0.9 }}>{k('ideasSub', 'Show how easy it is for a business to have a digital Business page behind one QR code. Short, real, in a real place. The story we want, in six beats:')}</p>
+          <h2 className="display h2">{k('ideasH2', 'A video that works')}</h2>
+          <p className="lead mt-s" style={{ maxWidth: 760 }}>{k('ideasSub', 'Show how easy it is for a business to have a digital Business page behind one QR code. Short, real, in a real place. The story we want, in six beats:')}</p>
           <div className="grid3 mt-l">
             {IDEAS.map(([key, h, p], i) => (
-              <div key={key} className="card cr-idea">
+              <div key={key} className="card line">
                 <span className="cr-n">{i + 1}</span>
                 <div className="h4">{k(`ideas.${key}h`, h)}</div>
                 <p>{k(`ideas.${key}p`, p)}</p>
               </div>
             ))}
           </div>
-          <p className="mt" style={{ opacity: 0.9, fontWeight: 500, maxWidth: 820 }}>
+          <p className="mt" style={{ fontWeight: 500, maxWidth: 820 }}>
             {k('more', 'Show any other part of the page too: the loyalty card in Apple or Google Wallet, prices and services, links and socials, private feedback, or the game guests play while they wait.')}
           </p>
-          <p className="h4 mt-l c-butter">{k('formatsH', 'Other formats that count')}</p>
+          <p className="h4 mt-l">{k('formatsH', 'Other formats that count')}</p>
           <div className="chips mt" style={{ justifyContent: 'flex-start' }}>
             {FORMATS.map(([key, en]) => <span key={key}>{k(`formats.${key}`, en)}</span>)}
           </div>
-          <p className="mt" style={{ opacity: 0.85, fontWeight: 500 }}>
+          <p className="mt" style={{ fontWeight: 500 }}>
             {k('footage', 'Film your own footage, or use clips from our Instagram, @stampfix.app.')}
           </p>
         </div>
@@ -153,7 +153,7 @@ export function CreatorRewardsPage() {
           <p className="lead mt-s" style={{ maxWidth: 720 }}>{k('rulesSub', 'We only check the post itself. The idea, the hook and the edit are up to you.')}</p>
           <div className="grid3 mt-l">
             {RULES.map(([key, h, p], i) => (
-              <div key={key} className={`card ${['mint', 'pink', 'sky'][i % 3]}`}>
+              <div key={key} className="card line">
                 <div className="h4">{k(`rules.${key}h`, h)}</div>
                 <p>{k(`rules.${key}p`, p)}</p>
               </div>
@@ -163,7 +163,7 @@ export function CreatorRewardsPage() {
       </section>
 
       {/* Claim */}
-      <section className="band mint pad" id="claim">
+      <section className="band cream pad" id="claim">
         <div className="wrap narrow">
           <h2 className="display h2">{k('claimH2', 'Claim it with one email')}</h2>
           <p className="lead mt-s">{k('claimSub', 'Once your video reaches a tier, email us. We check the numbers on the post and pay the highest tier it reached.')}</p>
@@ -181,9 +181,9 @@ export function CreatorRewardsPage() {
       </section>
 
       {/* FAQ */}
-      <section className="band plum pad">
+      <section className="band cream pad">
         <div className="wrap narrow">
-          <h2 className="display h2 c-butter center" style={{ marginBottom: 48 }}>{k('faqH2', 'Questions')}</h2>
+          <h2 className="display h2 center" style={{ marginBottom: 40 }}>{k('faqH2', 'Questions')}</h2>
           <div className="qa">
             {FAQ.map(([key, q, a]) => (
               <details key={key}>
@@ -192,7 +192,7 @@ export function CreatorRewardsPage() {
               </details>
             ))}
           </div>
-          <p className="center mt" style={{ opacity: 0.85 }}>
+          <p className="center mt">
             {k('faqMore', 'Anything else? Write to')} <a href={`mailto:${CREATOR_EMAIL}`} style={{ textDecoration: 'underline', color: 'inherit' }}>{CREATOR_EMAIL}</a>
           </p>
         </div>

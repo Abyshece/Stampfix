@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Instagram, Linkedin } from 'lucide-react';
 import { Logo } from '../components/Logo';
@@ -7,7 +7,6 @@ import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
 import { reopenCookieBanner } from '../lib/cookieConsent';
 import { useSiteInsightsPage } from '../lib/siteInsights';
-import { christmasOn, Snowfall, StringLights, SantaHat } from '../components/ChristmasDecor';
 import './site.css';
 
 export const BOOK_DEMO_URL = 'https://calendar.app.google/WCPgkaPjeoUbkQJq7';
@@ -51,15 +50,15 @@ const NAV = [
   { href: '/about', key: 'nav.about', en: 'About' },
 ];
 
-/** The top nav. `button` is the colour class of the Start button, which changes with the band behind it. */
-export function SiteNav({ active, button = 'b-ink', actions, xmas }: { active?: string; button?: string; actions?: NavActions; xmas?: boolean }) {
+/** The top nav. */
+export function SiteNav({ active, actions }: { active?: string; actions?: NavActions }) {
   const { t } = useTranslation();
   const startText = t('nav.startFree', { defaultValue: 'Start free' });
   const start = <><span className="hide-s">{startText}</span><span className="show-s">{t('nav.startFreeShort', { defaultValue: 'Start free' })}</span></>;
   return (
     <nav className="top">
       <a className="logo" href="/" aria-label="Stampfix home">
-        <span className="mark"><Logo className="" />{xmas && <SantaHat className="xmas-hat" />}</span><span className="word">stampfix</span>
+        <span className="mark"><Logo className="" /></span><span className="word">stampfix</span>
       </a>
       <div className="links hide-s">
         {NAV.map((l) => (
@@ -70,15 +69,15 @@ export function SiteNav({ active, button = 'b-ink', actions, xmas }: { active?: 
       <div className="right">
         <span className="sf-lang"><LanguageSwitcher compact /></span>
         {actions?.onDashboard ? (
-          <button type="button" className={`btn ${button}`} onClick={actions.onDashboard}>{t('nav.dashboard', { defaultValue: 'Go to dashboard' })}</button>
+          <button type="button" className="btn b-ink" onClick={actions.onDashboard}>{t('nav.dashboard', { defaultValue: 'Go to dashboard' })}</button>
         ) : (
           <>
             {actions?.onLogin
               ? <button type="button" className="login hide-s" onClick={actions.onLogin}>{t('nav.login', { defaultValue: 'Log in' })}</button>
               : <a className="hide-s" href="/?login=1">{t('nav.login', { defaultValue: 'Log in' })}</a>}
             {actions?.onStart
-              ? <button type="button" className={`btn ${button}`} onClick={actions.onStart}>{start}</button>
-              : <a className={`btn ${button}`} href="/?signup=1">{start}</a>}
+              ? <button type="button" className="btn b-ink" onClick={actions.onStart}>{start}</button>
+              : <a className="btn b-ink" href="/?signup=1">{start}</a>}
           </>
         )}
         <span className="show-s">
@@ -115,16 +114,16 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
           <div>
             <h2 className="display h3">
               {t('site.close.a', { defaultValue: 'One QR code.' })}<br />
-              <span className="c-butter">{t('site.close.b', { defaultValue: 'Every reason to come back.' })}</span>
+              <span className="c-lime">{t('site.close.b', { defaultValue: 'Every reason to come back.' })}</span>
             </h2>
-            <p className="lead mt-s" style={{ opacity: 0.85, maxWidth: 620 }}>
+            <p className="lead mt-s" style={{ maxWidth: 620 }}>
               {t('landing.close.sub', { defaultValue: 'Set up your loyalty card and business page in a few minutes. Free to start, no card needed.' })}
             </p>
           </div>
           <div className="btns">
             {actions?.onStart
-              ? <button type="button" className="btn b-butter" onClick={actions.onStart}>{startLabel}</button>
-              : <a className="btn b-butter" href="/?signup=1">{startLabel}</a>}
+              ? <button type="button" className="btn b-lime" onClick={actions.onStart}>{startLabel}</button>
+              : <a className="btn b-lime" href="/?signup=1">{startLabel}</a>}
             <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
           </div>
         </div>
@@ -133,8 +132,8 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
             <a className="logo" href="/"><Logo className="" />stampfix</a>
             <p className="tag">{t('footer.tagline', { defaultValue: 'The all-in-one marketing and retention platform for local businesses. Turn first-time customers into regulars.' })}</p>
             {actions?.onStart
-              ? <button type="button" className="btn b-tomato sm" onClick={actions.onStart}>{t('nav.startFree', { defaultValue: 'Start free' })}</button>
-              : <a className="btn b-tomato sm" href="/?signup=1">{t('nav.startFree', { defaultValue: 'Start free' })}</a>}
+              ? <button type="button" className="btn b-ink sm" onClick={actions.onStart}>{t('nav.startFree', { defaultValue: 'Start free' })}</button>
+              : <a className="btn b-ink sm" href="/?signup=1">{t('nav.startFree', { defaultValue: 'Start free' })}</a>}
           </div>
           <Col title={t('footer.product', { defaultValue: 'Product' })} links={[
             ['/features', t('nav.features', { defaultValue: 'Features' })],
@@ -183,59 +182,15 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
   );
 }
 
-/**
- * On a phone, shrink a photo composition that is wider than its column so nothing runs off the
- * screen. Compositions are marked with .shot or data-fit; ones inside .scale-s scale with CSS.
- */
-export function useFitShots(deps: unknown[] = []) {
-  useEffect(() => {
-    const fit = () => {
-      document.querySelectorAll<HTMLElement>('.sf [data-fit], .sf .shot').forEach((el) => {
-        el.style.transform = ''; el.style.width = ''; el.style.marginBottom = ''; el.style.justifySelf = ''; el.style.marginLeft = '';
-      });
-      if (window.innerWidth > 760) return;
-      document.querySelectorAll<HTMLElement>('.sf [data-fit], .sf .shot').forEach((el) => {
-        if (el.closest('.scale-s') || el.parentElement?.closest('[data-fit]')) return;
-        const parent = el.parentElement; if (!parent) return;
-        const cs = getComputedStyle(parent);
-        const avail = parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        const box = el.getBoundingClientRect();
-        let right = box.right;
-        el.querySelectorAll('*').forEach((c) => { if (!c.classList.contains('back')) right = Math.max(right, c.getBoundingClientRect().right); });
-        const natural = right - box.left;
-        if (natural <= avail + 1) return;
-        const k = avail / natural;
-        Object.assign(el.style, { width: `${natural}px`, justifySelf: 'start', marginLeft: '0', transformOrigin: 'top left', transform: `scale(${k})`, marginBottom: `${el.offsetHeight * (k - 1)}px` });
-      });
-    };
-    const run = () => requestAnimationFrame(fit);
-    run();
-    window.addEventListener('resize', run);
-    window.addEventListener('load', run);
-    return () => { window.removeEventListener('resize', run); window.removeEventListener('load', run); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-}
-
-/**
- * The frame around every page of the new site: announcement bar, nav, the page, footer.
- * `band` is the colour class of the page's first band, which the nav sits on.
- */
-export function SiteShell({ active, band = 'cream', button = 'b-ink', children, actions, insightsPath, xmas }: {
-  active?: string; band?: string; button?: string; children: ReactNode; actions?: NavActions; insightsPath?: string | null;
-  /** This page gets the Christmas snow, lights and Santa hat (only from 20 Nov to 6 Jan). */
-  xmas?: boolean;
+/** The frame around every page of the site: announcement bar, nav, the page, footer. */
+export function SiteShell({ active, children, actions, insightsPath }: {
+  active?: string; children: ReactNode; actions?: NavActions; insightsPath?: string | null;
 }) {
   useSiteInsightsPage(insightsPath);
-  const festive = !!xmas && christmasOn();
   return (
     <div className="sf">
-      {festive && <Snowfall />}
       <SiteBar />
-      <div className={`band ${band}`} style={{ overflow: 'visible' }}>
-        <div className="wrap"><SiteNav active={active} button={button} actions={actions} xmas={festive} /></div>
-        {festive && <div className="xmas-lights"><StringLights /></div>}
-      </div>
+      <div className="wrap"><SiteNav active={active} actions={actions} /></div>
       {children}
       <SiteFooter actions={actions} />
     </div>

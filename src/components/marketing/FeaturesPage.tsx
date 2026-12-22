@@ -24,9 +24,9 @@ function useInView<T extends HTMLElement>(threshold = 0.2) {
 
 // Colours pulled from the wallet-card palette.
 const STEPS = [
-  { n: '1', c: '#75FBFD', title: 'Customers scan one QR code', body: 'Your business page opens in the browser with your loyalty card, services, Wi-Fi, reviews and more. Nothing to install.' },
-  { n: '2', c: '#510AF5', title: 'They join and collect', body: 'One tap saves your loyalty card to Apple or Google Wallet. You stamp with your phone, and every stamp is checked, so it can\u2019t be faked.' },
-  { n: '3', c: '#EA3323', title: 'You bring them back', body: 'Offers, nearby reminders and \u201cwe miss you\u201d messages land on their lock screen, and you see who came back.' },
+  { n: '1', title: 'Customers scan one QR code', body: 'Your business page opens in the browser with your loyalty card, services, Wi-Fi, reviews and more. Nothing to install.' },
+  { n: '2', title: 'They join and collect', body: 'One tap saves your loyalty card to Apple or Google Wallet. You stamp with your phone, and every stamp is checked, so it can\u2019t be faked.' },
+  { n: '3', title: 'You bring them back', body: 'Offers, nearby reminders and \u201cwe miss you\u201d messages land on their lock screen, and you see who came back.' },
 ];
 
 const FEATURES = [
@@ -49,8 +49,7 @@ function StepBox({ s, i }: { s: (typeof STEPS)[number]; i: number }) {
       className="relative border notion-border rounded-2xl p-7 overflow-hidden transition-all duration-500 ease-out hover:shadow-md hover:-translate-y-1"
       style={{ opacity: seen ? 1 : 0, transform: seen ? 'translateY(0)' : 'translateY(18px)', transitionDelay: `${i * 110}ms` }}
     >
-      <span className="absolute top-0 left-0 h-1 w-full" style={{ background: s.c }} />
-      <div className="text-5xl font-serif-display font-semibold leading-none mb-3" style={{ color: s.c }}>{s.n}</div>
+      <div className="text-5xl font-serif-display font-semibold leading-none mb-3" style={{ color: '#637BEC' }}>{s.n}</div>
       <h3 className="text-lg font-semibold mb-2">{s.title}</h3>
       <p className="text-sm text-gray-600 leading-relaxed">{s.body}</p>
     </div>
@@ -133,10 +132,10 @@ export function FeaturesPage() {
       <section className="max-w-4xl mx-auto px-6 py-8">
         <div
           className="border notion-border rounded-3xl p-8 md:p-10"
-          style={{ background: 'linear-gradient(135deg, #ECFEFF 0%, #F5F3FF 45%, #FFF7ED 100%)' }}
+          style={{ background: '#B7F535', borderColor: 'transparent' }}
         >
           <h2 className="text-2xl font-serif-display font-semibold mb-3">{t('features.walletH2', { defaultValue: 'The secret weapon: native wallets' })}</h2>
-          <p className="text-gray-600 leading-relaxed">
+          <p className="leading-relaxed">
             {t('features.walletBody', { defaultValue: 'This is where Stampfix goes from a cool web tool to a retention strategy. The moment a customer saves your card to Apple Wallet or Google Wallet, your brand lives on their phone for good. It sits front and center, can’t get lost, and quietly reminds them to come back.' })}
           </p>
         </div>

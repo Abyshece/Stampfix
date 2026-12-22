@@ -15,10 +15,10 @@ export function LooksShowcase({ onSeeAll }: { onSeeAll: () => void }) {
   const name = (id: LookId) => t(`dash.page.looks.${id}`, { defaultValue: LOOK_NAMES[id] });
 
   return (
-    <section className="band ink pad" id="looks" data-home="looks">
+    <section className="band cream pad" id="looks" data-home="looks">
       <div className="wrap looks">
         <div className="looks-copy">
-          <h2 className="display h2 c-butter">{t('site.looks.h2', { count: LOOK_IDS.length, defaultValue: '{{count}} looks for your Business page' })}</h2>
+          <h2 className="display h2">{t('site.looks.h2', { count: LOOK_IDS.length, defaultValue: '{{count}} looks for your Business page' })}</h2>
           <p className="lead mt-s">{t('site.looks.sub', { defaultValue: 'Pick a look and your whole page changes its colours, fonts and shapes. Your logo, photos, stamp card and buttons stay the same. Tap a look to try it on a sample café.' })}</p>
           <p className="looks-note mt-s">{t('site.looks.note', { count: LOOK_IDS.length, defaultValue: 'All {{count}} looks are included in Pro, with five of their own for every kind of shop.' })}</p>
         </div>
@@ -30,7 +30,7 @@ export function LooksShowcase({ onSeeAll }: { onSeeAll: () => void }) {
               <span className="nm">{name(id)}</span>
             </button>
           ))}
-          <button type="button" className="btn b-butter looks-all" onClick={onSeeAll} data-home-looks-all>
+          <button type="button" className="btn b-ink looks-all" onClick={onSeeAll} data-home-looks-all>
             {t('site.looks.all', { count: LOOK_IDS.length, defaultValue: 'See all {{count}} looks' })} <span className="arr" aria-hidden="true">→</span>
           </button>
         </div>

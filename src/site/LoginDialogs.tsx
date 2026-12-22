@@ -109,7 +109,7 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
           <>
             <button type="button" className="x back" onClick={() => { setMode('LOGIN'); setError(null); }} aria-label={t('login.back', { defaultValue: 'Back' })}><ArrowLeft size={20} /></button>
             <div style={{ textAlign: 'center' }}>
-              <div className="mark" style={{ background: 'var(--butter)', color: 'var(--ink)' }}><Mail size={26} /></div>
+              <div className="mark"><Mail size={26} /></div>
               <h2>{t('login.resetTitle')}</h2>
               <p>{t('login.resetDesc')}</p>
             </div>
@@ -130,7 +130,7 @@ export function LoginDialog({ onClose, onSignup }: { onClose: () => void; onSign
         )}
         {mode === 'RESET_SENT' && (
           <div style={{ textAlign: 'center' }}>
-            <div className="mark" style={{ background: 'var(--mint)', color: 'var(--ink)' }}><DrawCheck size={30} /></div>
+            <div className="mark"><DrawCheck size={30} /></div>
             <h2>{t('login.checkInbox')}</h2>
             <p>{t('login.resetSent')}<br /><b>{email}</b></p>
             <button type="button" className="go" style={{ marginTop: 24 }} onClick={() => setMode('LOGIN')}>{t('login.back')}</button>

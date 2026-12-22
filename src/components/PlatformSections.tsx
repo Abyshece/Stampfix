@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   Wallet, QrCode, BellRing, UtensilsCrossed, BarChart3, Store, Check, ChevronDown, BadgePercent,
-  Star, Wifi, Gamepad2, MessageSquare, Link2, Play, CreditCard, ArrowRight,
+  Star, Wifi, Gamepad2, MessageSquare, Link2, Play, CreditCard, ArrowRight, Scissors,
 } from 'lucide-react';
 
 // Landing page: what Stampfix is now (a marketing and retention platform),
@@ -9,27 +9,27 @@ import {
 
 // Every feature, in six groups (only what the product really does).
 const GROUPS = [
-  { key: 'loyalty', icon: Wallet, color: '#16A34A', title: 'Loyalty cards',
+  { key: 'loyalty', icon: Wallet, title: 'Loyalty cards',
     desc: 'A stamp card your customers actually keep. It sits in Apple Wallet or Google Wallet next to their bank cards, you stamp it with the phone in your pocket, and nobody loses it in a coat pocket again.', items: [
     'Stamp cards in Apple and Google Wallet', 'No app to download, no paper to lose', 'Your phone is the scanner, no hardware',
     'Your logo, colours and stamp icons', 'Stamp limits that stop cheating', 'Lost cards found again in seconds'] },
-  { key: 'page', icon: QrCode, color: '#7C3AED', title: 'Business page',
+  { key: 'page', icon: QrCode, title: 'Business page',
     desc: 'One page for your whole shop, behind one QR code on your counter and tables. Guests see your services and prices, connect to your Wi-Fi, leave a Google review, follow your socials and send you private feedback. You can change it all without reprinting.', items: [
     'One QR code for everything', 'Services, prices, Wi-Fi and Google reviews', 'Website, online shop, delivery apps and socials',
     'Stories with your photos and videos', 'Private feedback and a quick game', 'Change it any time, no reprinting'] },
-  { key: 'marketing', icon: BellRing, color: '#F59E0B', title: 'Marketing and win-back',
+  { key: 'marketing', icon: BellRing, title: 'Marketing and win-back',
     desc: 'Bring people back without extra work. Offers land on their lock screen, reminders pop up when they walk past, and a ready-made “we miss you” offer for guests who stopped coming goes out in one tap.', items: [
     'Offers on the lock screen', 'Reminders when customers are nearby', 'Ready-made “we miss you” offers',
     'See who has stopped coming', 'Coupons for orders', 'Marketing consent collected for you'] },
-  { key: 'deals', icon: BadgePercent, color: '#0EA5E9', title: 'Deals marketplace',
+  { key: 'deals', icon: BadgePercent, title: 'Deals marketplace',
     desc: 'Reach people who don’t know you yet. List an offer in a minute and choose when it runs. It shows on the Stampfix deals page, where locals browse by city and type of business.', items: [
     'List a deal in a minute', 'Percent off, amount off, free item or 2 for 1', 'Set the dates, days and hours',
     'Shown on the Stampfix deals page', 'Found by city and business type', 'Free on every plan'] },
-  { key: 'insights', icon: BarChart3, color: '#2563EB', title: 'Insights and results',
+  { key: 'insights', icon: BarChart3, title: 'Insights and results',
     desc: 'See what your loyalty card brings in. Know your regulars by name, how often they come and what they spend, and which campaigns brought people back.', items: [
     'Know who your regulars are', 'Visits, rewards and retention', 'Average spend and campaign returns',
     'Customer list and activity log', 'Export your data any time'] },
-  { key: 'shop', icon: Store, color: '#E11D48', title: 'Built for your shop',
+  { key: 'shop', icon: Store, title: 'Built for your shop',
     desc: 'Made for the way a small shop runs. Give your team their own logins, add branches as you grow, print posters and QR codes, and use it all in English or German, with GDPR handled for you.', items: [
     'Staff accounts you control', 'Multiple locations', 'Print-ready posters and QR codes',
     'Live in a few minutes', 'GDPR handled for you', 'English and German'] },
@@ -50,17 +50,17 @@ export function PlatformGrid() {
         </p>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {GROUPS.map(({ key, icon: Icon, color, title, desc, items }) => (
+        {GROUPS.map(({ key, icon: Icon, title, desc, items }) => (
           <div key={key} className="rounded-2xl border notion-border bg-white p-6 hover:shadow-md transition" data-feature-group={key}>
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}14`, color }}><Icon className="w-5 h-5" /></div>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#637BEC', color: '#FBFBFD' }}><Icon className="w-5 h-5" /></div>
               <h3 className="font-semibold text-lg text-[#37352F]">{t(`landing.platform.${key}.t`, { defaultValue: title })}</h3>
             </div>
             <p className="text-[15px] text-gray-700 leading-relaxed mb-4">{t(`landing.platform.${key}.d`, { defaultValue: desc })}</p>
             <ul className="space-y-2">
               {items.map((it, i) => (
                 <li key={it} className="flex items-start gap-2 text-[15px] text-gray-600">
-                  <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color }} />{t(`landing.platform.${key}.i${i}`, { defaultValue: it })}
+                  <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: '#637BEC' }} />{t(`landing.platform.${key}.i${i}`, { defaultValue: it })}
                 </li>
               ))}
             </ul>
@@ -160,7 +160,7 @@ const QR_ITEMS = [
 export function OneQrSection() {
   const { t } = useTranslation();
   return (
-    <section className="border-y notion-border bg-[#F7F7F5]/60" data-one-qr>
+    <section data-one-qr>
       <div className="max-w-6xl mx-auto px-6 py-20 md:py-24 grid md:grid-cols-[1.15fr_1fr] gap-12 md:gap-16 items-center">
         <div>
           <span className="inline-flex items-center gap-1.5 bg-white border notion-border rounded-full px-3 py-1 text-xs font-medium text-gray-600">
@@ -190,27 +190,26 @@ export function OneQrSection() {
 /** A drawn phone showing a sample business page (illustration only). */
 function PagePhone() {
   const { t } = useTranslation();
-  const tiles: { key: string; icon: typeof Star; label: string; tint: string }[] = [
-    { key: 'services', icon: CreditCard, label: 'Services', tint: '#0EA5E9' },
-    { key: 'review', icon: Star, label: 'Google review', tint: '#F59E0B' },
-    { key: 'wifi', icon: Wifi, label: 'Wi-Fi', tint: '#16A34A' },
-    { key: 'links', icon: Link2, label: 'Links', tint: '#E11D48' },
-    { key: 'game', icon: Gamepad2, label: 'Play a game', tint: '#7C3AED' },
-    { key: 'feedback', icon: MessageSquare, label: 'Feedback', tint: '#2563EB' },
+  const tiles: { key: string; icon: typeof Star; label: string }[] = [
+    { key: 'services', icon: CreditCard, label: 'Services' },
+    { key: 'review', icon: Star, label: 'Google review' },
+    { key: 'wifi', icon: Wifi, label: 'Wi-Fi' },
+    { key: 'links', icon: Link2, label: 'Links' },
+    { key: 'game', icon: Gamepad2, label: 'Play a game' },
+    { key: 'feedback', icon: MessageSquare, label: 'Feedback' },
   ];
-  const stories = ['#F59E0B', '#E11D48', '#7C3AED', '#0EA5E9', '#16A34A'];
   return (
-    <div aria-hidden className="relative w-[270px] h-[560px] rounded-[44px] border-[10px] border-[#1F1F1F] bg-white shadow-2xl overflow-hidden">
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 rounded-full bg-[#1F1F1F] z-10" />
-      <div className="h-28 bg-gradient-to-br from-[#831843] via-[#BE185D] to-[#F472B6]" />
+    <div aria-hidden className="relative w-[270px] h-[560px] rounded-[44px] border-[10px] border-[#373942] bg-white shadow-2xl overflow-hidden">
+      <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 rounded-full bg-[#373942] z-10" />
+      <div className="h-28 bg-[#637BEC]" />
       <div className="px-4 -mt-8">
-        <div className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center text-2xl">💇</div>
+        <div className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center text-[#373942]"><Scissors className="w-7 h-7" /></div>
         <div className="mt-2 font-semibold text-[#37352F]">Glow Studio</div>
         <div className="text-[11px] text-gray-500">{t('landing.qr.phone.sub', { defaultValue: 'Hair & beauty · Open until 7 pm' })}</div>
         <div className="flex gap-2 mt-3">
-          {stories.map((c, i) => (
-            <div key={c} className="w-10 h-10 rounded-full p-[2px]" style={{ background: `linear-gradient(135deg, ${c}, #F472B6)` }}>
-              <div className="w-full h-full rounded-full bg-white p-[2px]"><div className="w-full h-full rounded-full" style={{ background: `${c}33` }}>{i === 0 && <Play className="w-3 h-3 m-auto mt-[11px] text-gray-500" />}</div></div>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="w-10 h-10 rounded-full p-[2px] bg-[#637BEC]">
+              <div className="w-full h-full rounded-full bg-white p-[2px]"><div className="w-full h-full rounded-full" style={{ background: 'rgba(99,123,236,.2)' }}>{i === 0 && <Play className="w-3 h-3 m-auto mt-[11px] text-gray-500" />}</div></div>
             </div>
           ))}
         </div>
@@ -218,9 +217,9 @@ function PagePhone() {
           <CreditCard className="w-4 h-4" /> {t('landing.qr.phone.join', { defaultValue: 'Get your loyalty card' })} <ArrowRight className="w-3.5 h-3.5" />
         </div>
         <div className="grid grid-cols-2 gap-2 mt-2.5">
-          {tiles.map(({ key, icon: Icon, label, tint }) => (
+          {tiles.map(({ key, icon: Icon, label }) => (
             <div key={key} className="rounded-xl border notion-border px-2.5 py-2.5 flex items-center gap-2 text-[12px] font-medium text-[#37352F]">
-              <span className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${tint}18`, color: tint }}><Icon className="w-3.5 h-3.5" /></span>
+              <span className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(99,123,236,.12)', color: '#637BEC' }}><Icon className="w-3.5 h-3.5" /></span>
               {t(`landing.qr.phone.${key}`, { defaultValue: label })}
             </div>
           ))}

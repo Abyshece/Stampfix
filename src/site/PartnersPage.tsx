@@ -83,13 +83,13 @@ export function PartnersPage() {
   };
 
   return (
-    <SiteShell active="/partners" band="sky" button="b-ink">
+    <SiteShell active="/partners">
       {/* Hero */}
-      <section className="band sky">
+      <section className="band cream">
         <div className="wrap cr-hero">
           <div>
             <span className="eyebrow">{k('eyebrow', 'Partner program')}</span>
-            <h1 className="display h1">{k('h1a', 'Bring shops to Stampfix.')}<br /><span className="c-tomato">{k('h1b', 'Earn {{pct}}% for life.', { pct: PARTNER_PCT })}</span></h1>
+            <h1 className="display h1">{k('h1a', 'Bring shops to Stampfix.')}<br /><span className="c-blue">{k('h1b', 'Earn {{pct}}% for life.', { pct: PARTNER_PCT })}</span></h1>
             <p className="lead mt" style={{ maxWidth: 600 }}>
               {k('sub', 'You already visit cafés, restaurants, salons and shops. Tell them about Stampfix, and earn {{pct}}% of what each one pays us, every month, for as long as it stays.', { pct: PARTNER_PCT })}
             </p>
@@ -115,13 +115,13 @@ export function PartnersPage() {
       </section>
 
       {/* Who */}
-      <section className="band butter pad">
+      <section className="band cream pad">
         <div className="wrap">
           <h2 className="display h2">{k('whoH2', 'Made for people who already know the shops')}</h2>
           <p className="lead mt-s" style={{ maxWidth: 720 }}>{k('whoSub', 'If local businesses trust you, you can help them keep their customers coming back.')}</p>
           <div className="grid3 mt-l">
             {WHO.map(([key, h, p], i) => (
-              <div key={key} className={`card ${['white', 'mint', 'pink'][i % 3]}`}>
+              <div key={key} className="card line">
                 <div className="h4">{k(`who.${key}h`, h)}</div>
                 <p>{k(`who.${key}p`, p)}</p>
               </div>
@@ -131,12 +131,12 @@ export function PartnersPage() {
       </section>
 
       {/* How */}
-      <section className="band plum pad" id="how">
+      <section className="band cream pad" id="how">
         <div className="wrap">
-          <h2 className="display h2 c-butter">{k('howH2', 'How it works')}</h2>
+          <h2 className="display h2">{k('howH2', 'How it works')}</h2>
           <div className="pt-steps mt-l">
             {STEPS.map(([key, h, p], i) => (
-              <div key={key} className="card cr-idea">
+              <div key={key} className="card line">
                 <span className="cr-n">{i + 1}</span>
                 <div className="h4">{k(`steps.${key}h`, h)}</div>
                 <p>{k(`steps.${key}p`, p)}</p>
@@ -152,8 +152,8 @@ export function PartnersPage() {
           <h2 className="display h2">{k('termsH2', 'The deal')}</h2>
           <div className="pt-steps mt-l">
             {TERMS.map(([key, h, p], i) => (
-              <div key={key} className={`card ${i === 0 ? 'ink' : ['sky', 'mint', 'pink'][(i - 1) % 3]}`}>
-                <div className={`h4${i === 0 ? ' c-butter' : ''}`}>{k(`terms.${key}h`, h, { pct: PARTNER_PCT })}</div>
+              <div key={key} className={`card ${i === 0 ? 'ink' : 'line'}`}>
+                <div className={`h4${i === 0 ? ' c-lime' : ''}`}>{k(`terms.${key}h`, h, { pct: PARTNER_PCT })}</div>
                 <p>{k(`terms.${key}p`, p)}</p>
               </div>
             ))}
@@ -162,11 +162,11 @@ export function PartnersPage() {
       </section>
 
       {/* Apply */}
-      <section className="band mint pad" id="apply">
+      <section className="band cream pad" id="apply">
         <div className="wrap narrow">
           <h2 className="display h2">{k('applyH2', 'Apply to be a partner')}</h2>
           {state === 'sent' ? (
-            <div className="card white mt-l" role="status">
+            <div className="card line mt-l" role="status">
               <div className="h4">{k('form.sentH', 'Thanks, we have your application.')}</div>
               <p>{k('form.sentP', 'We reply within two working days with your link, or with a question. Check your inbox, and your spam folder just in case.')}</p>
             </div>
@@ -202,9 +202,9 @@ export function PartnersPage() {
       </section>
 
       {/* FAQ */}
-      <section className="band plum pad">
+      <section className="band cream pad">
         <div className="wrap narrow">
-          <h2 className="display h2 c-butter center" style={{ marginBottom: 48 }}>{k('faqH2', 'Questions')}</h2>
+          <h2 className="display h2 center" style={{ marginBottom: 40 }}>{k('faqH2', 'Questions')}</h2>
           <div className="qa">
             {FAQ.map(([key, q, a]) => (
               <details key={key}>
@@ -213,7 +213,7 @@ export function PartnersPage() {
               </details>
             ))}
           </div>
-          <p className="center mt" style={{ opacity: 0.85 }}>
+          <p className="center mt">
             {k('faqMore', 'Anything else? Write to')} <a href={`mailto:${EMAIL}`} style={{ textDecoration: 'underline', color: 'inherit' }}>{EMAIL}</a>
           </p>
         </div>
