@@ -2303,7 +2303,7 @@ const de = {
       name: 'Stempelkarten', line: 'Eine Treuekarte in Apple und Google Wallet',
       h1: 'Die Stempelkarte, die nie verloren geht',
       sub: 'Ihre Treuekarte liegt in Apple Wallet oder Google Wallet, direkt neben den Bankkarten. Kunden scannen einen QR-Code und sammeln los.',
-      r0h: 'In Sekunden dabei', r0p: 'Kunden scannen Ihren QR-Code, geben E-Mail und Namen ein und fügen die Karte hinzu. Eine App brauchen sie nicht.',
+      r0h: 'In Sekunden dabei', r0p: 'Kunden scannen Ihren QR-Code, melden sich mit Google oder E-Mail an und fügen die Karte hinzu. Eine App brauchen sie nicht.',
       r0t0: 'Für iPhone und Android', r0t1: 'Ein QR-Code für Theke, Tisch oder Schaufenster', r0t2: 'Handy verloren? Die Karte lässt sich wiederherstellen',
       r1h: 'Ein Scan, ein Stempel', r1p: 'Scannen Sie die Karte mit dem Handy oder Tablet, das Sie schon haben. Die Karte in der Wallet aktualisiert sich von selbst.',
       r1t0: 'Keine zusätzliche Hardware', r1t1: 'Oder Gäste stempeln selbst mit einem Code an der Theke', r1t2: 'Ein Tageslimit pro Kunde verhindert falsche Stempel',
