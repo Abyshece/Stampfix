@@ -78,6 +78,32 @@ export function proYearly(country: MerchantCountry): {
   };
 }
 
+/** What each plan includes, in short: the pricing page, the home page and sign-up. Order matches pricing.free / pricing.pro in the locales. */
+export const FREE_PLAN = [
+  'Up to 50 customer cards',
+  '1 location',
+  'Apple Wallet & Google Wallet passes',
+  'Your phone or tablet as the scanner',
+  'Stamps, rewards & a QR signup poster',
+  'Your business page with one QR code',
+  'QR ordering with your menu or price list',
+  'Your deals on the Stampfix deals page',
+];
+
+export const PRO_PLAN = [
+  'Unlimited customer cards',
+  'Unlimited locations',
+  'Custom card branding + live preview',
+  'Analytics per location and per offer',
+  'Staff PINs, activity & permissions',
+  'Custom links on your cards',
+  'CSV export',
+  'Per-customer stamp limits',
+  'Custom-branded posters (3 sizes)',
+  'Customer segments & animated stamps',
+  'Your own page colours, stories and Google review button',
+];
+
 /** Canonical Pro feature list — used in Pricing, Account & Billing, and the upgrade modal. */
 export const PRO_FEATURES: string[] = [
   'Unlimited customer cards — Apple & Google Wallet',

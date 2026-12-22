@@ -6,35 +6,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
+import { FREE_PLAN, PRO_PLAN, proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
 import { BillingToggle } from '../BillingToggle';
 import { PlanCompare } from './PlanCompare';
 import { PopNumber, SwapText, useTilt } from '../../lib/motion';
-
-const FREE = [
-  'Up to 50 customer cards',
-  '1 location',
-  'Apple Wallet & Google Wallet passes',
-  'Your phone or tablet as the scanner',
-  'Stamps, rewards & a QR signup poster',
-  'Your business page with one QR code',
-  'QR ordering with your menu or price list',
-  'Your deals on the Stampfix deals page',
-];
-
-const PRO = [
-  'Unlimited customer cards',
-  'Unlimited locations',
-  'Custom card branding + live preview',
-  'Analytics per location and per offer',
-  'Staff PINs, activity & permissions',
-  'Custom links on your cards',
-  'CSV export',
-  'Per-customer stamp limits',
-  'Custom-branded posters (3 sizes)',
-  'Customer segments & animated stamps',
-  'Your own page colours, stories and Google review button',
-];
 
 /**
  * Each Pro capability with a plain-language reason it matters to a small
@@ -73,7 +48,7 @@ export const BENEFITS = [
 
 export function PricingPage() {
   const [country, setCountry] = useState<MerchantCountry>('CA');
-  const [interval, setBillingInterval] = useState<BillingInterval>(YEARLY_ENABLED ? 'year' : 'month');
+  const [interval, setBillingInterval] = useState<BillingInterval>('month');
   const { amount, symbol } = proMonthly(country);
   const yearly = proYearly(country);
   const isYear = interval === 'year';
@@ -118,7 +93,7 @@ export function PricingPage() {
             </div>
             <p className="text-gray-500 mt-2 text-sm">{t('pricing.freeDesc', { defaultValue: 'Everything you need to launch your loyalty card, your business page and QR ordering.' })}</p>
             <ul className="mt-6 space-y-3 flex-1">
-              {FREE.map((f, i) => (
+              {FREE_PLAN.map((f, i) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-[#37352F]">
                   <Check className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" strokeWidth={3} />
                   <span>{t(`pricing.free.${i}`, { defaultValue: f })}</span>
@@ -144,7 +119,7 @@ export function PricingPage() {
             )}
             <p className="text-gray-500 mt-2 text-sm">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}{country === 'DE' ? t('pricing.proVat', { defaultValue: ' Prices include VAT.' }) : ''}</p>
             <ul className="mt-6 space-y-3 flex-1">
-              {PRO.map((f, i) => (
+              {PRO_PLAN.map((f, i) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-[#37352F]">
                   <Check className="w-4 h-4 text-[#37352F] flex-shrink-0 mt-0.5" strokeWidth={3} />
                   <span>{t(`pricing.pro.${i}`, { defaultValue: f })}</span>

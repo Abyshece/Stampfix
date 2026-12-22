@@ -11,6 +11,7 @@ import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
 import { christmasOn, SantaHat, Holly, SnowGround } from '../components/ChristmasDecor';
 import { LooksShowcase } from './LooksShowcase';
+import { HomePricing } from './HomePricing';
 import { DrawCheck, PopNumber, RevealText, burst, shake, useTilt } from '../lib/motion';
 
 const P = '/brand/photos';
@@ -257,6 +258,8 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           </div>
         </div>
       </section>
+
+      <HomePricing onStart={onEnterMerchantFlow} />
 
       {/* Common questions */}
       <section className="band plum pad" data-home="faq">

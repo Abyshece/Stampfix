@@ -16,6 +16,7 @@ import { storedPartnerCode, forgetPartnerCode } from '../lib/partners';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage, siteInsightsForm } from '../lib/siteInsights';
 import { SignupFrame } from '../site/SignupFrame';
+import { SignupProCard } from '../site/SignupProCard';
 import { trackSignup } from '../lib/signupTracking';
 
 const NOTION_COLORS = [
@@ -588,7 +589,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
   // ----- FORM step (1 of 2): email + password -----
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
-      <div className="max-w-md w-full">
+      <div className="max-w-md lg:max-w-4xl w-full">
         {onBack && (
           <button
             onClick={onBack}
@@ -612,6 +613,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
           )}
         </div>
 
+        <div className="grid lg:grid-cols-2 gap-6 items-start">
         <form onSubmit={handleContinue} className="bg-white rounded-lg p-8 shadow-sm border notion-border space-y-5" data-insight-form="signup-account">
           {googleOn && (
             <>
@@ -678,6 +680,8 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
             </button>
           </div>
         </form>
+        <SignupProCard />
+        </div>
       </div>
     </div>
   );
