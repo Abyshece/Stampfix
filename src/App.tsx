@@ -98,6 +98,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/compare/paper-punch-cards': 'Stampfix vs paper punch cards | Stampfix',
   '/compare/loopy-loyalty': 'Stampfix vs Loopy Loyalty | Stampfix',
   '/compare/boomerangme': 'Stampfix vs Boomerangme | Stampfix',
+  '/compare/candour': 'Stampfix vs Candour | Stampfix',
   '/creator-rewards': 'Creator rewards: get paid for videos about Stampfix | Stampfix',
   '/partners': 'Partner program: earn 30% for every shop you bring | Stampfix',
   '/find-card': 'Find my card | Stampfix',
@@ -297,7 +298,7 @@ export default function App() {
   if (path === '/stamp') return <Suspense fallback={<BrandLoading />}><StampPage /></Suspense>;
   if (path === '/use-cases') return <Suspense fallback={<BrandLoading />}><UseCasesPage /></Suspense>;
   if (path === '/blog' || path.startsWith('/blog/')) return <Suspense fallback={<BrandLoading />}><BlogPage /></Suspense>;
-  if (['/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme'].includes(path)) return <Suspense fallback={<BrandLoading />}><ComparePage slug={path.slice('/compare/'.length)} /></Suspense>;
+  if (['/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme', '/compare/candour'].includes(path)) return <Suspense fallback={<BrandLoading />}><ComparePage slug={path.slice('/compare/'.length)} /></Suspense>;
   if (path === '/partners') return <Suspense fallback={<BrandLoading />}><PartnersPage /></Suspense>;
   if (path === '/creator-rewards') return <Suspense fallback={<BrandLoading />}><CreatorRewardsPage /></Suspense>;
   if (path === '/savings') return <Suspense fallback={<BrandLoading />}><PaybackCalculatorPage /></Suspense>;
