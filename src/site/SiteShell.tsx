@@ -5,6 +5,7 @@ import { Logo } from '../components/Logo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
+import { christmasOn, Snowfall, StringLights, SantaHat } from '../components/ChristmasDecor';
 import { reopenCookieBanner } from '../lib/cookieConsent';
 import { useSiteInsightsPage } from '../lib/siteInsights';
 import './site.css';
@@ -51,14 +52,14 @@ const NAV = [
 ];
 
 /** The top nav. */
-export function SiteNav({ active, actions }: { active?: string; actions?: NavActions }) {
+export function SiteNav({ active, actions, xmas }: { active?: string; actions?: NavActions; xmas?: boolean }) {
   const { t } = useTranslation();
   const startText = t('nav.startFree', { defaultValue: 'Start free' });
   const start = <><span className="hide-s">{startText}</span><span className="show-s">{t('nav.startFreeShort', { defaultValue: 'Start free' })}</span></>;
   return (
     <nav className="top">
       <a className="logo" href="/" aria-label="Stampfix home">
-        <span className="mark"><Logo className="" /></span><span className="word">stampfix</span>
+        <span className="mark"><Logo className="" />{xmas && <SantaHat className="xmas-hat" />}</span><span className="word">stampfix</span>
       </a>
       <div className="links hide-s">
         {NAV.map((l) => (
@@ -183,14 +184,21 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
 }
 
 /** The frame around every page of the site: announcement bar, nav, the page, footer. */
-export function SiteShell({ active, children, actions, insightsPath }: {
+export function SiteShell({ active, children, actions, insightsPath, xmas }: {
   active?: string; children: ReactNode; actions?: NavActions; insightsPath?: string | null;
+  /** This page gets the Christmas snow, lights and Santa hat (only from 20 Nov to 6 Jan). */
+  xmas?: boolean;
 }) {
   useSiteInsightsPage(insightsPath);
+  const festive = !!xmas && christmasOn();
   return (
     <div className="sf">
+      {festive && <Snowfall />}
       <SiteBar />
-      <div className="wrap"><SiteNav active={active} actions={actions} /></div>
+      <div className="nav-row">
+        <div className="wrap"><SiteNav active={active} actions={actions} xmas={festive} /></div>
+        {festive && <div className="xmas-lights"><StringLights /></div>}
+      </div>
       {children}
       <SiteFooter actions={actions} />
     </div>

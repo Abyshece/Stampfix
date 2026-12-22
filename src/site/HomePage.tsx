@@ -5,6 +5,7 @@ import { CalendarHeart, Coffee, Images, Loader2, MessageSquareHeart, ShoppingBag
 import { GoogleOneTap } from '../components/GoogleOneTap';
 import { SiteShell, BOOK_DEMO_URL, type NavActions } from './SiteShell';
 import { LoginChoice, LoginDialog } from './LoginDialogs';
+import { christmasOn, Holly, SantaHat, SnowGround } from '../components/ChristmasDecor';
 import { TrustpilotWidget } from '../components/TrustpilotWidget';
 import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
@@ -67,6 +68,8 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
   const [choice, setChoice] = useState(false);
   const [login, setLogin] = useState(false);
   useEffect(() => { if (autoOpenLoginChoice) setChoice(true); }, [autoOpenLoginChoice]);
+  // Christmas decorations (20 Nov to 6 Jan); see ChristmasDecor.
+  const xmas = christmasOn();
   const heroPhone = useTilt<HTMLDivElement>(9);
   const passTilt = useTilt<HTMLDivElement>(7);
 
@@ -76,7 +79,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
   const soon = <span className="soon">{t('site.soon', { defaultValue: 'Soon' })}</span>;
 
   return (
-    <SiteShell actions={actions} insightsPath="/">
+    <SiteShell actions={actions} insightsPath="/" xmas>
       <GoogleOneTap />
       {choice && <LoginChoice onClose={() => setChoice(false)} onMerchant={() => { setChoice(false); setLogin(true); }} />}
       {login && <LoginDialog onClose={() => setLogin(false)} onSignup={onEnterMerchantFlow} />}
@@ -100,12 +103,14 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             </div>
             <div className="h-ci">
               <div ref={heroPhone} className="look-phone mo-tilt" role="group" aria-label={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })}>
-                <PhoneScreen>
+                <PhoneScreen autoScroll>
                   <Suspense fallback={<img src="/brand/pages/cafe-bold.webp" alt="" className="ph-wait" />}>
                     <LookPhone look="bold" colours={HERO_COLOURS} />
                   </Suspense>
                 </PhoneScreen>
                 <span className="island" aria-hidden="true" />
+                {xmas && <SantaHat className="xmas-phone-hat" />}
+                {xmas && <Holly className="xmas-holly" />}
               </div>
               <div className="h-plus">{t('site.home.plusOne', { defaultValue: '+1' })}<br />{t('site.home.stamp', { defaultValue: 'stamp' })}</div>
             </div>
@@ -120,6 +125,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             {FEATURE_PILLS.map(([k, Icon, en]) => <li key={k}><Icon size={17} aria-hidden="true" />{t(`site.home.pill.${k}`, { defaultValue: en })}</li>)}
           </ul>
         </div>
+        {xmas && <SnowGround className="xmas-ground" />}
       </section>
 
       {/* Trust and numbers */}

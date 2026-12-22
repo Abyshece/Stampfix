@@ -299,7 +299,18 @@
 
 /* Christmas (20 Nov to 6 Jan, see ChristmasDecor): string lights under the nav, a Santa hat on the logo. */
 .sf .logo .mark { position: relative; display: inline-flex; }
-/* Room under the home hero for the snowy ground's gifts and candy canes on phones. */
+.sf .logo .xmas-hat { position: absolute; width: 25px; height: 22px; left: -8px; top: -14px; transform: rotate(-18deg); }
+.sf .xmas-lights { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; pointer-events: none; }
+.sf .xmas-phone-hat { position: absolute; left: -34px; top: -44px; width: 84px; height: 74px; transform: rotate(-22deg); pointer-events: none; }
+.sf .xmas-holly { position: absolute; left: -22px; bottom: 14px; width: 60px; height: 40px; transform: rotate(-14deg); pointer-events: none; }
+@media (max-width: 760px) {
+  .sf .logo .xmas-hat { width: 19px; height: 17px; left: -6px; top: -11px; }
+  .sf .xmas-phone-hat { left: -26px; top: -28px; width: 62px; height: 55px; }
+  .sf .xmas-lights [data-xmas-lights] > div svg:nth-child(n+15) { display: none; } /* fewer lights */
+  .sf .nav-row:has(.xmas-lights) { margin-bottom: 14px; }
+}
+.sf .nav-row { position: relative; }
+.sf .xmas-ground { position: relative; height: 112px; margin: 24px 0 -72px; }
 
 /* Home: the 24 Business page looks, with a live sample page in a phone */
 .sf .looks { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: 'copy phone' 'pick phone'; column-gap: 72px; row-gap: 36px; align-items: start; }
@@ -487,7 +498,7 @@
 }
 @media (max-width: 760px) {
   .sf .bar { font-size: 13px; }
-  .sf .h-hero { padding-block: 28px 40px; }
+  .sf .h-hero { padding-block: 28px 40px; } .sf .xmas-ground { margin-bottom: -40px; }
   .sf .h-hero .lead { font-size: 18px; margin-top: 16px; } .sf .h-hero .btns { margin-top: 24px; flex-direction: column; gap: 6px; } .sf .h-hero .btns .btn { width: 100%; } .sf .h-hero .note-s { margin-top: 4px; }
   .sf .h-pills { gap: 8px; margin: 0 -18px; padding: 0 18px; max-width: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } .sf .h-pills::-webkit-scrollbar { display: none; } .sf .h-pills li { flex: none; font-size: 14px; padding: 8px 13px 8px 11px; gap: 7px; }
   .sf .h-stage { display: flow-root; margin-top: 0; } .sf .h-sq, .sf .h-cr { display: none; } /* on a phone, just the phone */
