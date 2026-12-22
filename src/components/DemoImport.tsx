@@ -147,7 +147,7 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
         <div className="flex gap-2">
           <div className="relative flex-1 min-w-0">
             <AtSign className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input id="demo-ig" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="cafeluna or a link to their profile"
+            <input id="demo-ig" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="kokocafe or a link to their profile"
               className={`${inputCls} pl-9`} data-demo-ig onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void fromInstagram(); } }} />
           </div>
           <button type="button" className={`${btnLight} shrink-0`} onClick={() => void fromInstagram()} disabled={!handle.trim() || !!busy} data-demo-ig-go>

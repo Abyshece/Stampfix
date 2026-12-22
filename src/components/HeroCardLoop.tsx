@@ -36,7 +36,7 @@ const PHONE_H = 562;
 
 /** One business page per kind of shop; the screenshot is public/hero-pages/<lang>/<id>.webp. */
 const PAGES = [
-  { id: 'cafes', de: 'Café Luna', en: 'Luna Coffee' },
+  { id: 'cafes', de: 'Koko Cafe', en: 'Koko Cafe' },
   { id: 'pizzerias', de: 'Pizzahaus am Markt', en: 'Stone Oven Pizza' },
   { id: 'florists', de: 'Blumen Flora', en: 'Flora Flowers' },
   { id: 'dog-groomers', de: 'Pfotenglück', en: 'Happy Paws' },
