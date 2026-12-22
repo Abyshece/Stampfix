@@ -1,6 +1,6 @@
-import { type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Instagram, Linkedin } from 'lucide-react';
+import { ChevronDown, Instagram, Linkedin } from 'lucide-react';
 import { LiveLogo } from './LiveLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { MobileNav } from '../components/MobileNav';
@@ -8,6 +8,7 @@ import { PromoBannerBar } from '../components/PromoBannerBar';
 import { christmasOn, Snowfall, StringLights, SantaHat } from '../components/ChristmasDecor';
 import { reopenCookieBanner } from '../lib/cookieConsent';
 import { useSiteInsightsPage } from '../lib/siteInsights';
+import { PRODUCTS } from './products';
 import './site.css';
 
 export const BOOK_DEMO_URL = 'https://calendar.app.google/WCPgkaPjeoUbkQJq7';
@@ -51,17 +52,64 @@ const NAV = [
   { href: '/about', key: 'nav.about', en: 'About' },
 ];
 
+/** "Our products" in the nav: opens on hover with a mouse, and on click, tap or Enter. */
+function ProductsMenu({ active }: { active: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const hovered = useRef(false); // opened by hovering: the click that often follows must not close it
+  const timer = useRef(0);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (box.current?.contains(document.activeElement)) box.current.querySelector('button')?.focus();
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return (
+    <div
+      ref={box}
+      className="products"
+      onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; clearTimeout(timer.current); if (!open) { hovered.current = true; setOpen(true); } }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') timer.current = window.setTimeout(() => setOpen(false), 180); }}
+      onBlur={(e) => { if (e.relatedTarget && !box.current?.contains(e.relatedTarget as Node)) setOpen(false); }}
+    >
+      <button type="button" className={active ? 'on' : ''} aria-expanded={open} onClick={() => { setOpen(hovered.current || !open); hovered.current = false; }}>
+        {t('nav.products', { defaultValue: 'Our products' })} <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="products-panel">
+          {PRODUCTS.map((p) => (
+            <a key={p.slug} href={`/products/${p.slug}`}>
+              <i><p.icon size={20} aria-hidden="true" /></i>
+              <span><b>{t(`products.${p.key}.name`, { defaultValue: p.name })}</b>{t(`products.${p.key}.line`, { defaultValue: p.line })}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** The top nav. */
 export function SiteNav({ active, actions, xmas }: { active?: string; actions?: NavActions; xmas?: boolean }) {
   const { t } = useTranslation();
-  const startText = t('nav.startFree', { defaultValue: 'Start free' });
-  const start = <><span className="hide-s">{startText}</span><span className="show-s">{t('nav.startFreeShort', { defaultValue: 'Start free' })}</span></>;
+  const start = t('nav.startFreeShort', { defaultValue: 'Start free' });
   return (
     <nav className="top">
       <a className="logo" href="/" aria-label="Stampfix home">
         <span className="mark"><LiveLogo hat={xmas && <SantaHat className="xmas-hat" />} /></span><span className="word">stampfix</span>
       </a>
-      <div className="links hide-s">
+      <div className="links nav-wide">
+        <ProductsMenu active={active === '/products'} />
         {NAV.map((l) => (
           <a key={l.href} href={l.href} className={active === l.href ? 'on' : ''}>{t(l.key, { defaultValue: l.en })}</a>
         ))}
@@ -74,17 +122,19 @@ export function SiteNav({ active, actions, xmas }: { active?: string; actions?: 
         ) : (
           <>
             {actions?.onLogin
-              ? <button type="button" className="login hide-s" onClick={actions.onLogin}>{t('nav.login', { defaultValue: 'Log in' })}</button>
-              : <a className="hide-s" href="/?login=1">{t('nav.login', { defaultValue: 'Log in' })}</a>}
+              ? <button type="button" className="login nav-wide" onClick={actions.onLogin}>{t('nav.login', { defaultValue: 'Log in' })}</button>
+              : <a className="nav-wide" href="/?login=1">{t('nav.login', { defaultValue: 'Log in' })}</a>}
             {actions?.onStart
               ? <button type="button" className="btn b-ink" onClick={actions.onStart}>{start}</button>
               : <a className="btn b-ink" href="/?signup=1">{start}</a>}
           </>
         )}
-        <span className="show-s">
+        <span className="nav-burger">
           <MobileNav
+            hideFrom="min-[1201px]:hidden"
             links={[
               { href: '/find-card', label: t('nav.myCard', { defaultValue: 'My loyalty card' }) },
+              ...PRODUCTS.map((p) => ({ href: `/products/${p.slug}`, label: t(`products.${p.key}.name`, { defaultValue: p.name }), group: t('nav.products', { defaultValue: 'Our products' }) })),
               { href: '/creator-rewards', label: t('nav.creatorRewardsMobile', { defaultValue: 'Creator rewards: up to €100' }) },
               { href: '/features', label: t('nav.features', { defaultValue: 'Features' }) },
               { href: '/pricing', label: t('nav.pricing', { defaultValue: 'Pricing' }) },
@@ -136,7 +186,8 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
               ? <button type="button" className="btn b-ink sm" onClick={actions.onStart}>{t('nav.startFree', { defaultValue: 'Start free' })}</button>
               : <a className="btn b-ink sm" href="/?signup=1">{t('nav.startFree', { defaultValue: 'Start free' })}</a>}
           </div>
-          <Col title={t('footer.product', { defaultValue: 'Product' })} links={[
+          <Col title={t('nav.products', { defaultValue: 'Our products' })} links={PRODUCTS.map((p) => [`/products/${p.slug}`, t(`products.${p.key}.name`, { defaultValue: p.name })])} />
+          <Col title={t('footer.explore', { defaultValue: 'Explore' })} links={[
             ['/features', t('nav.features', { defaultValue: 'Features' })],
             ['/deals', t('nav.deals', { defaultValue: 'Deals' })],
             ['/pricing', t('nav.pricing', { defaultValue: 'Pricing' })],
