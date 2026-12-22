@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PhoneScreen } from './PhoneScreen';
 import { LOOK_IDS, LOOK_NAMES, lookThumb, type LookId } from '../pageLooks/looks';
 
 // The live sample page (and the looks' styles) load only with this section.
@@ -36,11 +37,11 @@ export function LooksShowcase({ onSeeAll }: { onSeeAll: () => void }) {
         </div>
         <div className="looks-ph">
           <div className="look-phone">
-            <div className="screen" key={look} data-home-look-preview={look}>
+            <PhoneScreen key={look} data-home-look-preview={look}>
               <Suspense fallback={<img src={lookThumb(look)} alt="" className="ph-wait" />}>
                 <LookPhone look={look} />
               </Suspense>
-            </div>
+            </PhoneScreen>
           </div>
           <p className="looks-now">{name(look)}</p>
         </div>

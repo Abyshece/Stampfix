@@ -315,23 +315,24 @@
 .sf .looks-pick .nm { display: block; margin-top: 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 1; font-weight: 500; }
 .sf .looks-pick button.on .nm { font-weight: 700; }
 .sf .looks-pick button.looks-all { grid-column: 1 / -1; justify-self: start; margin-top: 12px; padding: 16px 28px; border-radius: 999px; text-align: center; background: var(--ink); color: var(--paper); font-weight: 600; }
-.sf .look-phone { width: 360px; height: 740px; border-radius: 48px; padding: 10px; background: var(--ink); box-shadow: 0 24px 48px -20px rgba(55,57,66,.5); }
-.sf .look-phone .screen { width: 100%; height: 100%; border-radius: 38px; overflow-y: auto; overflow-x: hidden; background: var(--paper); scrollbar-width: none; overscroll-behavior: contain; }
-.sf .look-phone .screen::-webkit-scrollbar { display: none; }
+.sf .look-phone { width: 360px; height: 757px; border-radius: 48px; padding: 10px; background: var(--ink); box-shadow: 0 24px 48px -20px rgba(55,57,66,.5); }
+.sf .look-phone .screen { width: 100%; height: 100%; border-radius: 38px; overflow: hidden; isolation: isolate; background: var(--paper); }
+.sf .look-phone .scroll { transform-origin: 0 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.sf .look-phone .scroll::-webkit-scrollbar { display: none; }
 .sf .look-phone .ph-wait { width: 100%; display: block; }
 .sf .looks-now { text-align: center; margin-top: 16px; font-weight: 700; font-size: 18px; }
 /* The sample page sits inside the site: undo the site's own .logo and .pass styles there (the looks set their own). */
 .sf .pl :where(.logo) { gap: 0; font: inherit; letter-spacing: normal; }
-.sf .pl :where(.pass) { width: auto; color: inherit; box-shadow: none; }
+.sf .pl :where(.pass) { width: auto; max-width: none; margin-bottom: 0; color: inherit; box-shadow: none; }
 @media (max-width: 1100px) {
   .sf .looks { grid-template-columns: minmax(0, 1fr) 330px; column-gap: 40px; }
   .sf .looks-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .sf .look-phone { width: 330px; height: 680px; }
+  .sf .look-phone { width: 330px; height: 692px; }
 }
 @media (max-width: 760px) {
   .sf .looks { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'pick' 'phone'; row-gap: 28px; }
   .sf .looks-ph { position: static; display: flex; flex-direction: column; align-items: center; }
-  .sf .look-phone { width: min(330px, 100%); height: 640px; }
+  .sf .look-phone { width: min(330px, 100%); height: 692px; }
   .sf .looks-pick { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; margin-inline: -18px; padding: 0 18px 6px; scrollbar-width: none; }
   .sf .looks-pick::-webkit-scrollbar { display: none; }
 }
@@ -417,8 +418,16 @@
 .sf .h-sq > img { width: 100%; height: 100%; object-fit: cover; object-position: 25% 50%; border-radius: 24px; display: block; }
 .sf .h-tag { position: absolute; left: 18px; bottom: 18px; background: var(--paper); border-radius: 999px; padding: 9px 15px; font-weight: 600; font-size: 14px; }
 .sf .h-ci { background: var(--blue); border-radius: 50%; }
-.sf .h-ci .phone { position: absolute; left: 50%; top: 50%; width: 208px; height: 448px; margin: -224px 0 0 -104px; border-radius: 38px; padding: 7px; }
-.sf .h-ci .phone img { border-radius: 31px; }
+.sf .h-ci .look-phone { position: absolute; left: 50%; top: 50%; width: 208px; height: 448px; margin: -224px 0 0 -104px; border-radius: 38px; padding: 7px; }
+.sf .h-ci .screen { border-radius: 31px; }
+.sf .h-ci .scroll { overscroll-behavior: auto; } /* at the end of the sample page, the website scrolls on */
+.sf .h-ci .island { position: absolute; left: 50%; top: 13px; width: 58px; height: 17px; margin-left: -29px; border-radius: 99px; background: #000; pointer-events: none; }
+.sf .h-ci .h-plus { box-shadow: 0 0 0 5px var(--paper); pointer-events: none; }
+/* The hero's sample page: the look's small orange and yellow parts in the brand colours */
+.sf .h-ci .pl-bold .cover { height: 290px; } .sf .h-ci .pl-bold .cover img { object-position: 55% 0; }
+.sf .h-ci .pl-bold .logo { background: var(--blue); box-shadow: 0 0 0 5px var(--lime); }
+.sf .h-ci .pl-bold .pass { box-shadow: 5px 5px 0 var(--blue); }
+.sf .h-ci .pl-bold .pi { background: var(--lime); } .sf .h-ci .pl-bold .pa { background: var(--blue); } .sf .h-ci .pl-bold .dots i { color: var(--lime); }
 .sf .h-plus { position: absolute; right: 10px; top: 34px; width: 92px; height: 92px; border-radius: 50%; background: var(--lime); color: var(--ink); display: grid; place-content: center; text-align: center; font: 700 18px/1.05 'Bricolage Grotesque', Inter, sans-serif; }
 .sf .h-cr::before, .sf .h-cr::after { content: ''; position: absolute; left: -9%; top: 37%; width: 118%; height: 26%; border-radius: 999px; background: var(--lime); transform: rotate(45deg); }
 .sf .h-cr::after { transform: rotate(-45deg); }
@@ -473,7 +482,7 @@
 
 @media (max-width: 1080px) and (min-width: 761px) {
   .sf .hero-h1 { font-size: 64px; } .sf .h2 { font-size: 42px; } .sf .split { gap: 44px; }
-  .sf .h-ci .phone { width: 150px; height: 324px; margin: -162px 0 0 -75px; border-radius: 28px; } .sf .h-ci .phone img { border-radius: 22px; }
+  .sf .h-ci .look-phone { width: 150px; height: 324px; margin: -162px 0 0 -75px; border-radius: 28px; } .sf .h-ci .screen { border-radius: 22px; } .sf .h-ci .island { top: 11px; width: 42px; height: 12px; margin-left: -21px; }
   .sf .h-qr { width: 140px; padding: 14px; } .sf .h-plus { width: 72px; height: 72px; font-size: 15px; }
   .sf .h-faq { grid-template-columns: 240px 1fr; column-gap: 44px; } .sf .ticks.two { grid-template-columns: 1fr; }
 }

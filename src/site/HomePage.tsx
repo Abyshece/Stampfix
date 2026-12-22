@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import { CalendarHeart, Coffee, Images, Loader2, MessageSquareHeart, ShoppingBag, Star, Store, Stamp, UtensilsCrossed, Wifi } from 'lucide-react';
@@ -10,8 +10,12 @@ import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
 import { LooksShowcase } from './LooksShowcase';
+import { PhoneScreen } from './PhoneScreen';
 import { HomePricing } from './HomePricing';
 import { DrawCheck, PopNumber, RevealText, burst, shake, useTilt } from '../lib/motion';
+
+const LookPhone = lazy(() => import('./LookPhone'));
+const HERO_COLOURS = { bg: '#B7F535' };
 
 const P = '/brand/photos';
 type Css = CSSProperties & Record<string, string | number>;
@@ -100,9 +104,13 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
               <span className="h-tag">{t('site.home.tagCounter', { defaultValue: 'Made for the counter' })}</span>
             </div>
             <div className="h-ci">
-              <div ref={heroPhone} className="phone mo-tilt">
-                <img src="/brand/pages/cafe-bold.webp" alt={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })} />
-                <span className="mo-tilt-glare" />
+              <div ref={heroPhone} className="look-phone mo-tilt" role="group" aria-label={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })}>
+                <PhoneScreen>
+                  <Suspense fallback={<img src="/brand/pages/cafe-bold.webp" alt="" className="ph-wait" />}>
+                    <LookPhone look="bold" colours={HERO_COLOURS} />
+                  </Suspense>
+                </PhoneScreen>
+                <span className="island" aria-hidden="true" />
               </div>
               <div className="h-plus">{t('site.home.plusOne', { defaultValue: '+1' })}<br />{t('site.home.stamp', { defaultValue: 'stamp' })}</div>
             </div>
