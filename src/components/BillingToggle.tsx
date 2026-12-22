@@ -13,13 +13,19 @@ export function BillingToggle({ value, onChange, savePct }: {
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
   useLayoutEffect(() => {
     const el = refs[value].current;
-    if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth });
+    if (!el) return;
+    const measure = () => setPill({ left: el.offsetLeft, width: el.offsetWidth });
+    measure();
+    // Tailwind's styles and the web font can arrive after the first render and resize the buttons.
+    const ro = new ResizeObserver(measure);
+    Object.values(refs).forEach((r) => r.current && ro.observe(r.current));
+    return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, i18n.language]);
   const btn = (v: BillingInterval) =>
     `relative z-[1] px-4 py-1.5 rounded-md transition-colors duration-300 inline-flex items-center gap-2 ${value === v ? 'text-white font-medium' : 'text-gray-600 hover:text-[#37352F]'}`;
   return (
-    <div className="relative inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm" role="group" aria-label={t('pricing.billing', { defaultValue: 'Billing period' })}>
+    <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm" style={{ position: 'relative' }} role="group" aria-label={t('pricing.billing', { defaultValue: 'Billing period' })}>
       {pill && (
         <span aria-hidden="true" className="absolute top-0.5 bottom-0.5 rounded-md bg-[#37352F]"
           style={{ left: pill.left, width: pill.width, transition: 'left .45s var(--mo-spring), width .45s var(--mo-spring)' }} />
