@@ -142,7 +142,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
         <Printer className="w-5 h-5 mt-0.5 shrink-0" />
         <div>
           <h3 className="font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Counter poster' })}</h3>
-          <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your Business page, in your look, and guests scan the code to open it.' })}</p>
+          <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your page, in your look, and guests scan the code to open it.' })}</p>
         </div>
       </div>}
 

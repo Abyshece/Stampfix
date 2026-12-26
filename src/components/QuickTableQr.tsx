@@ -105,7 +105,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
               <div className="flex-1 min-w-0">
                 <h2 id="quick-qr-title" className="font-serif-display text-xl font-semibold">{t('dash.quickQr.title', { defaultValue: 'QR code for your tables' })}</h2>
                 <p className="text-sm text-gray-500 mt-0.5">{stickerOn
-                  ? t('dash.quickQr.sub', { defaultValue: 'Guests scan it to open your page: stamp card, menu and links. Print-ready, in the design from your Business page.' })
+                  ? t('dash.quickQr.sub', { defaultValue: 'Guests scan it to open your page: stamp card, menu and links. Print-ready, in the design from your page.' })
                   : page
                     ? t('dash.quickQr.subOff', { defaultValue: 'Your page is off, so for now this code takes guests to sign-up. Switch your page on and the same code opens your page. No need to print again.' })
                     : t('dash.quickQr.subJoin', { defaultValue: 'Guests scan it to get your stamp card.' })}</p>
@@ -171,7 +171,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
             )}
             {stickerOn && <p className="text-xs text-gray-400">{t('dash.sticker.printHint', { defaultValue: 'PNG in print quality. Send the sticker to a print shop, or print the A4 sheet on sticker paper at 100% and cut along the lines.' })}</p>}
             {stickerOn && orderingEnabled && (
-              <p className="text-xs text-gray-500" data-quick-qr-ordering>{t('dash.quickQr.orderingNote', { defaultValue: 'Taking orders at the table? The numbered table codes are in Business page > Menu.' })}</p>
+              <p className="text-xs text-gray-500" data-quick-qr-ordering>{t('dash.quickQr.orderingNote', { defaultValue: 'Taking orders at the table? The numbered table codes are in My page > Menu.' })}</p>
             )}
 
             {onEditDesign && (
@@ -179,7 +179,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-[#37352F] underline underline-offset-2">
                 <Pencil className="w-3.5 h-3.5" />{stickerOn
                   ? t('dash.quickQr.editDesign', { defaultValue: 'Change the design' })
-                  : t('dash.quickQr.openPage', { defaultValue: 'Open Business page' })}
+                  : t('dash.quickQr.openPage', { defaultValue: 'Open my page' })}
               </button>
             )}
           </div>

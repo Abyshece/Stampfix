@@ -1,19 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Star, Wifi, MessageSquareHeart, Gamepad2, AlertTriangle, Lock, RotateCcw } from 'lucide-react';
+import { Check, AlertTriangle, RotateCcw } from 'lucide-react';
 import type { Campaign } from '../types';
 import {
   PAGE_BACKGROUNDS,
-  type PageLook, type PageExtras, type PageBackground, type SaveLookError, type SaveExtrasError,
+  type PageLook, type PageBackground, type SaveLookError, type SaveExtrasError,
 } from '../lib/businessPage';
 import { pageAccent, pageTheme } from './BusinessPage';
 import { LookPicker } from '../pageLooks/LookPicker';
 import { COLOUR_NAMES, LOOK_COLOURS, lookColourKeys, type ColourKey, type LookColours } from '../pageLooks/lookColours';
 import type { LookId } from '../pageLooks/looks';
 
-// The fields of two Business page steps (the step itself has the Save button):
-//   Look (Pro): a ready-made look, or (classic page) button colour, background and heading style.
-//   Buttons (every plan): Google review (Pro), Wi-Fi, feedback, game.
+// The fields of Colours and design (Pro; the page itself has the Save button):
+// a ready-made look, or (classic page) button colour, background and heading style.
 
 const PRESETS = ['#2F2A26', '#1F5C4A', '#0F766E', '#2563EB', '#7C3AED', '#DB2777', '#B91C1C', '#C2410C', '#CA8A04'];
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -102,11 +101,6 @@ export function LookColourFields({ look, value, onChange, disabled }: {
 /** The classic page's settings only (not the ready-made look). */
 export function sameColours(a: PageLook, b: PageLook): boolean {
   return (a.accentColor ?? '').toUpperCase() === (b.accentColor ?? '').toUpperCase() && a.background === b.background && a.headingStyle === b.headingStyle;
-}
-
-export function sameExtras(a: PageExtras, b: PageExtras): boolean {
-  return (a.wifiSsid ?? '').trim() === (b.wifiSsid ?? '').trim() && (a.wifiPassword ?? '') === (b.wifiPassword ?? '')
-    && a.feedbackOn === b.feedbackOn && a.gameOn === b.gameOn;
 }
 
 export function Switch({ on, onChange, disabled, label, testId }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string; testId: string }) {
@@ -225,84 +219,6 @@ export function LookFields({ campaign, draft, setDraft, disabled }: {
           </div>
         </div>
       </>)}
-    </div>
-  );
-}
-
-/** One row of the Buttons step: icon, name, what it does, and its switch or field. */
-function Row({ icon: Icon, title, hint, right, children, testId, pro }: {
-  icon: typeof Star; title: string; hint: string; right?: React.ReactNode; children?: React.ReactNode; testId: string; pro?: boolean;
-}) {
-  return (
-    <div className="rounded-xl border notion-border p-4" data-extra={testId}>
-      <div className="flex items-start gap-3">
-        <span className="w-9 h-9 rounded-lg bg-[#F7F7F5] flex items-center justify-center shrink-0"><Icon className="w-[18px] h-[18px] text-[#37352F]" /></span>
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold flex items-center gap-2">{title}
-            {pro && <span className="text-[10px] font-bold uppercase bg-amber-100 text-amber-800 rounded px-1.5 py-0.5">Pro</span>}
-          </div>
-          <p className="text-xs text-gray-500 mt-0.5">{hint}</p>
-        </div>
-        {right}
-      </div>
-      {children && <div className="mt-3 sm:pl-12">{children}</div>}
-    </div>
-  );
-}
-
-/** Google review (Pro), Wi-Fi, feedback and the game. */
-export function ButtonsFields({ draft, setDraft, review, setReview, isPro, canEdit, onUpgrade }: {
-  draft: PageExtras; setDraft: (x: PageExtras) => void; review: string; setReview: (v: string) => void;
-  isPro: boolean; canEdit: boolean; onUpgrade: () => void;
-}) {
-  const { t } = useTranslation();
-  const set = (patch: Partial<PageExtras>) => setDraft({ ...draft, ...patch });
-  const wifiOn = draft.wifiSsid !== null;
-  const input = 'w-full border notion-border rounded-md px-3 py-2 text-sm disabled:bg-[#F7F7F5] disabled:text-gray-400';
-  return (
-    <div className="space-y-3" data-extras-card>
-      <Row icon={Star} testId="review" pro={!isPro}
-        title={t('dash.page.reviewBtn', { defaultValue: 'Leave a Google review' })}
-        hint={review.trim()
-          ? t('dash.page.reviewOnHint', { defaultValue: 'Shows on your page and opens your Google review page.' })
-          : t('dash.page.reviewHint', { defaultValue: 'Paste your Google review link and the button appears.' })}>
-        {isPro ? (
-          <>
-            <input value={review} disabled={!canEdit} onChange={(e) => setReview(e.target.value)} data-review-input inputMode="url"
-              placeholder={t('dash.page.reviewPh', { defaultValue: 'Your Google review link' })} className={input} />
-            <p className="text-[11px] text-gray-400 mt-1.5">{t('dash.page.reviewHow', { defaultValue: 'In your Google Business Profile, tap "Ask for reviews" and copy the link.' })}</p>
-          </>
-        ) : (
-          <button type="button" onClick={onUpgrade} data-review-upgrade
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1.5 hover:bg-amber-100">
-            <Lock className="w-3 h-3" />{t('dash.prolock.upgradePro', { defaultValue: 'Upgrade to Pro' })}
-          </button>
-        )}
-      </Row>
-      <Row icon={Wifi} testId="wifi"
-        title={t('dash.page.wifi', { defaultValue: 'Wi-Fi' })}
-        hint={t('dash.page.wifiHint2', { defaultValue: 'Guests see your network and copy the password with one tap. Anyone with your page link can see it, so use your guest network.' })}
-        right={<Switch on={wifiOn} disabled={!canEdit} onChange={(v) => set(v ? { wifiSsid: draft.wifiSsid ?? '' } : { wifiSsid: null, wifiPassword: null })}
-          label={t('dash.page.wifi', { defaultValue: 'Wi-Fi' })} testId="wifi" />}>
-        {wifiOn && (
-          <div className="grid sm:grid-cols-2 gap-2">
-            <input value={draft.wifiSsid ?? ''} disabled={!canEdit} maxLength={32} data-wifi-ssid autoComplete="off"
-              onChange={(e) => set({ wifiSsid: e.target.value })}
-              placeholder={t('dash.page.wifiNamePh', { defaultValue: 'Network name' })} className={input} />
-            <input value={draft.wifiPassword ?? ''} disabled={!canEdit} maxLength={63} data-wifi-password autoComplete="off" spellCheck={false}
-              onChange={(e) => set({ wifiPassword: e.target.value || null })}
-              placeholder={t('dash.page.wifiPassPh', { defaultValue: 'Password (empty if none)' })} className={`${input} font-mono`} />
-          </div>
-        )}
-      </Row>
-      <Row icon={MessageSquareHeart} testId="feedback"
-        title={t('dash.page.feedbackBtn', { defaultValue: 'Anonymous feedback' })}
-        hint={t('dash.page.feedbackHint2', { defaultValue: 'Guests give stars and a private message. Only you see it, under Feedback.' })}
-        right={<Switch on={draft.feedbackOn} disabled={!canEdit} onChange={(v) => set({ feedbackOn: v })} label={t('dash.page.feedbackBtn', { defaultValue: 'Anonymous feedback' })} testId="feedback" />} />
-      <Row icon={Gamepad2} testId="game"
-        title={t('dash.page.gameBtn', { defaultValue: 'Game' })}
-        hint={t('dash.page.gameHint', { defaultValue: 'Stamp Snake, a small game for guests waiting for their order.' })}
-        right={<Switch on={draft.gameOn} disabled={!canEdit} onChange={(v) => set({ gameOn: v })} label={t('dash.page.gameBtn', { defaultValue: 'Game' })} testId="game" />} />
     </div>
   );
 }

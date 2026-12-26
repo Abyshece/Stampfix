@@ -19,7 +19,7 @@ import {
   type ContactMessage, type MerchantStatus, type StripeMrr,
   fetchActivityLog, fetchWalletErrors, fetchRecentSignups, fetchJobRuns,
   type ActivityLogRow, type WalletErrorRow, type SignupRow, type JobRunRow,
-  isReadOnlyAdminEmail, isStuckMerchant, listDeletedMerchants,
+  isReadOnlyAdminEmail, isStuckMerchant, listDeletedMerchants, setShopFeature,
 } from '../services/admin';
 import { AdminAuditLog } from './AdminAuditLog';
 import { DigestSettingsPanel } from './DigestSettingsPanel';
@@ -43,6 +43,8 @@ import { markAdminBrowser } from '../lib/siteInsights';
 import { SiteInsightsAdmin } from './SiteInsightsAdmin';
 import { SignupDropoffsAdmin } from './SignupDropoffsAdmin';
 import { FinancesAdmin } from './FinancesAdmin';
+import { Switch } from './addonsUi';
+import { DASH_FEATURES, PAGE_FEATURES, getAdminShopFeatures, type AdminShopFeatures, type FeatureInfo, type ShopFeature } from '../lib/pageFeatures';
 
 type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'PARTNERS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
 
@@ -800,6 +802,82 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
   );
 }
 
+/** What this shop sees. Off here: gone from its dashboard and its page. Nothing is deleted. */
+function ShopFeatureSwitches({ merchantId }: { merchantId: string }) {
+  const [state, setState] = useState<AdminShopFeatures | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => { getAdminShopFeatures(merchantId).then(setState).catch(() => setError("Couldn't load the switches.")); }, [merchantId]);
+  const flip = async (key: ShopFeature, on: boolean) => {
+    setBusy(key); setError('');
+    try { const hidden = await setShopFeature(merchantId, key, on); setState((s) => s && { ...s, hidden }); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Save failed'); }
+    finally { setBusy(null); }
+  };
+  // One tap for a shop that only wants the stamp card, and back.
+  const all: ShopFeature[] = [...PAGE_FEATURES.map((f) => f.key), ...DASH_FEATURES.map((f) => f.key)];
+  const preset = async (shown: ShopFeature[]) => {
+    setBusy('preset'); setError('');
+    try {
+      let hidden = state!.hidden;
+      for (const key of all) if (hidden.includes(key) === shown.includes(key)) hidden = await setShopFeature(merchantId, key, shown.includes(key));
+      setState((s) => s && { ...s, hidden });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Save failed');
+      getAdminShopFeatures(merchantId).then(setState).catch(() => {});
+    } finally { setBusy(null); }
+  };
+  const list = (title: string, items: FeatureInfo<ShopFeature>[], ownSwitch: boolean) => (
+    <div className="min-w-0">
+      <div className="text-sm font-semibold mb-1.5">{title}</div>
+      <div className="border notion-border rounded-lg divide-y divide-[#EFEEEC]">
+        {items.map((f) => {
+          const on = !state!.hidden.includes(f.key);
+          return (
+            <div key={f.key} className="flex items-center gap-2.5 px-3 py-2" data-shop-feature={f.key} data-on={on ? '1' : '0'}>
+              <f.icon className="w-4 h-4 shrink-0" style={{ color: on ? f.tint : '#9B9A97' }} />
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium">{f.label}</div>
+                {(!on || ownSwitch) && <div className="text-xs text-gray-500">{!on ? 'Hidden from this shop' : state!.shopOff.includes(f.key) ? 'Shop has it off' : 'Shop has it on'}</div>}
+              </div>
+              <Switch on={on} label={f.label} disabled={busy !== null} onChange={() => void flip(f.key, !on)} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+  return (
+    <div className="bg-white border notion-border rounded p-3 space-y-3 md:col-span-3" data-shop-features>
+      <div>
+        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">What this shop sees</div>
+        <p className="text-xs text-gray-500 mt-1">Switch off what they don't need and it disappears from their dashboard and their page. Nothing is deleted, and offers they already scheduled still go out.</p>
+      </div>
+      {state && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" disabled={busy !== null} onClick={() => void preset(['card', 'numbers', 'offers'])} data-shop-only-card
+            className="bg-[#37352F] text-white text-xs px-3 py-1.5 rounded hover:bg-opacity-90 disabled:opacity-40">Only the stamp card</button>
+          <button type="button" disabled={busy !== null} onClick={() => void preset(all)} data-shop-everything
+            className="border notion-border text-xs px-3 py-1.5 rounded hover:bg-gray-50 disabled:opacity-40">Show everything</button>
+          {busy === 'preset' && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
+          <span className="text-xs text-gray-500">"Only the stamp card" keeps the card, Numbers and Send an offer.</span>
+        </div>
+      )}
+      {error && <p className="text-xs text-red-600" role="alert">{error}</p>}
+      {!state && !error && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
+      {state && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          {list('On their page', PAGE_FEATURES, true)}
+          <div className="space-y-2">
+            {list('In their dashboard', DASH_FEATURES, false)}
+            <p className="text-xs text-gray-500">Always there: Give a stamp, Customers, Plan and account, Help.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Expanded detail panel showing comprehensive info + editable admin notes. */
 function MerchantDetailPanel({ merchant, onChanged, onViewAs }: { merchant: MerchantRow; onChanged: () => void; onViewAs: () => void }) {
   const [notes, setNotes] = useState(merchant.admin_notes ?? '');
@@ -908,6 +986,7 @@ function MerchantDetailPanel({ merchant, onChanged, onViewAs }: { merchant: Merc
           )}
         </div>
       </div>
+      <ShopFeatureSwitches merchantId={merchant.id} />
       {/* Billing */}
       <div className="bg-white border notion-border rounded p-3 space-y-1.5">
         <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Billing</div>

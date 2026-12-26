@@ -31,9 +31,11 @@ type Menu = { categories: MenuCategory[]; items: MenuItem[]; details: boolean };
  */
 export type MenuOrderingTab = 'menu' | 'tables' | 'coupons';
 
-export function MenuOrderingPanel({ campaignId, businessName, country, locations, onOrderingChanged, onOpenOrders, pageSlug, pageOn, onOpenPageQr, startTab = 'menu' }: {
+export function MenuOrderingPanel({ campaignId, businessName, country, locations, onOrderingChanged, onOpenOrders, takesOrders, pageSlug, pageOn, onOpenPageQr, startTab = 'menu' }: {
   campaignId: string; businessName: string; country: string | null; locations: Location[];
   onOrderingChanged: (enabled: boolean) => void; onOpenOrders: () => void;
+  /** Guests can order too (else they only see the menu). */
+  takesOrders: boolean;
   /** The shop's Business page address; table codes open it (else the order page directly). */
   pageSlug?: string | null;
   /** Whether the Business page is on (its one QR code then leads guests to the menu). */
@@ -99,8 +101,8 @@ export function MenuOrderingPanel({ campaignId, businessName, country, locations
     if (await saveSettings(next)) {
       onOrderingChanged(next.enabled);
       toast.success(next.enabled
-        ? t('dash.addons.nowOn', { defaultValue: 'Table ordering is on' })
-        : t('dash.addons.nowOff', { defaultValue: 'Table ordering is off' }));
+        ? t('dash.addons.menuNowOn', { defaultValue: 'Your menu is on' })
+        : t('dash.addons.menuNowOff', { defaultValue: 'Your menu is off' }));
     }
   };
   const previewUrl = orderUrl(campaignId, settings.tables[0] ?? null, active.length > 1 ? active[0].id : null);
@@ -125,8 +127,8 @@ export function MenuOrderingPanel({ campaignId, businessName, country, locations
     },
     {
       done: settings.enabled,
-      title: t('dash.addons.step3', { defaultValue: 'Turn on ordering' }),
-      hint: t('dash.addons.step3Hint', { defaultValue: 'Guests can order as soon as this is on.' }),
+      title: t('dash.addons.showMenu', { defaultValue: 'Show my menu' }),
+      hint: t('dash.addons.showMenuHint', { defaultValue: 'Customers see it as soon as this is on.' }),
       cta: t('dash.addons.step3Btn', { defaultValue: 'Turn on' }),
       action: () => void toggle(),
       disabled: busy || availableCount === 0,
@@ -140,8 +142,8 @@ export function MenuOrderingPanel({ campaignId, businessName, country, locations
       <div className="flex flex-wrap items-center gap-2 mb-6">
         <div className={`flex items-center gap-3 rounded-lg border px-3 py-1.5 ${settings.enabled ? 'border-green-200 bg-green-50' : 'notion-border bg-white'}`}
           title={!settings.enabled && availableCount === 0 ? t('dash.addons.needItems', { defaultValue: 'Add a menu item first' }) : undefined}>
-          <span className="text-sm font-medium text-[#37352F]">{t('dash.addons.takeOrders', { defaultValue: 'Take orders' })}</span>
-          <Switch on={settings.enabled} label={t('dash.addons.takeOrders', { defaultValue: 'Take orders' })}
+          <span className="text-sm font-medium text-[#37352F]">{t('dash.addons.showMenu', { defaultValue: 'Show my menu' })}</span>
+          <Switch on={settings.enabled} label={t('dash.addons.showMenu', { defaultValue: 'Show my menu' })}
             disabled={busy || (!settings.enabled && availableCount === 0)} onChange={() => void toggle()} />
         </div>
         <a href={previewUrl} target="_blank" rel="noreferrer" className={btnLight}>
@@ -185,12 +187,12 @@ export function MenuOrderingPanel({ campaignId, businessName, country, locations
         <div className="flex items-center justify-between gap-3 flex-wrap rounded-xl bg-green-50 text-green-900 px-4 py-3 mb-6">
           <div className="flex items-center gap-2 text-sm min-w-0">
             <span className="w-2 h-2 rounded-full bg-green-600 shrink-0" />
-            <span className="font-semibold">{t('dash.addons.liveTitle', { defaultValue: 'You’re taking orders' })}</span>
-            <span className="hidden sm:inline text-green-800/80">· {t('dash.addons.liveHint', { defaultValue: 'New orders show up under Orders.' })}</span>
+            <span className="font-semibold">{takesOrders ? t('dash.addons.liveTitle', { defaultValue: 'You’re taking orders' }) : t('dash.addons.menuLive', { defaultValue: 'Customers can see your menu' })}</span>
+            {takesOrders && <span className="hidden sm:inline text-green-800/80">· {t('dash.addons.liveHint', { defaultValue: 'New orders show up under Orders.' })}</span>}
           </div>
-          <button onClick={onOpenOrders} className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline">
+          {takesOrders && <button onClick={onOpenOrders} className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline">
             <ClipboardList className="w-4 h-4" />{t('dash.addons.goOrders', { defaultValue: 'Go to Orders' })}
-          </button>
+          </button>}
         </div>
       )}
 
@@ -201,8 +203,8 @@ export function MenuOrderingPanel({ campaignId, businessName, country, locations
           <div className={`font-semibold ${pageOn ? 'text-blue-900' : 'text-amber-900'}`}>{t('dash.addons.oneQrTitle', { defaultValue: 'One QR code is enough' })}</div>
           <p className={`mt-0.5 ${pageOn ? 'text-blue-900/80' : 'text-amber-900/90'}`}>
             {pageOn
-              ? t('dash.addons.oneQrOn', { defaultValue: 'Guests scan your Business page code and tap “See the menu and order”. At checkout they add their table number. Codes for each table are optional.' })
-              : t('dash.addons.oneQrOff', { defaultValue: 'Your Business page is off, so its code takes guests to sign-up, not the menu. Switch the page on, or print a code for each table below.' })}
+              ? t('dash.addons.oneQrOn', { defaultValue: 'Guests scan your page code and tap “See the menu and order”. At checkout they add their table number. Codes for each table are optional.' })
+              : t('dash.addons.oneQrOff', { defaultValue: 'Your page is off, so its code takes guests to sign-up, not the menu. Switch the page on, or print a code for each table below.' })}
           </p>
           {onOpenPageQr && (
             <button type="button" onClick={onOpenPageQr} className={`${btnLight} mt-2.5`} data-open-page-qr>

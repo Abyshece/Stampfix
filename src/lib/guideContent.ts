@@ -1,4 +1,4 @@
-// The merchant guide (Guide in the dashboard sidebar): every dashboard page,
+// The merchant guide (More › How it works): every dashboard page,
 // how to use it, with examples. English and German. Loaded only when the
 // Guide is opened.
 //
@@ -6,8 +6,8 @@
 // button changes, update its section here (and the German one below it).
 
 export type GuideTarget =
-  | { tab: 'DASHBOARD' | 'ORDERS' | 'CUSTOMERS' | 'OFFERS' | 'DEALS' | 'ANALYTICS' | 'VALUE' | 'ACTIVITY' | 'HELP' }
-  | { page: 'profile' | 'look' | 'stories' | 'buttons' | 'menu' | 'links' | 'qr' | 'feedback' }
+  | { tab: 'DASHBOARD' | 'ORDERS' | 'CUSTOMERS' | 'OFFERS' | 'DEALS' | 'NUMBERS' | 'VALUE' | 'HELP' }
+  | { page: 'home' | 'look' | 'stories' | 'menu' | 'card' | 'qr' | 'feedback' }
   | { settings: 'general' | 'wallet' | 'stamping' | 'locations' | 'staff' | 'billing' | 'account' | 'privacy' | 'danger' };
 
 export type GuideBlock =
@@ -55,7 +55,7 @@ const EN: Guide = {
   sub: 'Every page of your dashboard explained, step by step, with examples.',
   toc: 'On this page',
   tourTitle: 'New here?',
-  tourBody: 'The setup steps take you through the five things to do before your first guest arrives.',
+  tourBody: 'The setup steps ask you three questions: your reward, what your page shows, and where your QR code goes.',
   tourButton: 'Show the setup steps',
   example: 'Example',
   tip: 'Tip',
@@ -64,22 +64,21 @@ const EN: Guide = {
     {
       id: 'start',
       title: 'Start here',
-      intro: 'Stampfix gives your shop one QR code. Guests scan it and land on your **Business page**. There they get your stamp card in Apple Wallet or Google Wallet (no app to install), see your menu and order from their table, and find your links, Wi-Fi and Google reviews.',
+      intro: 'Stampfix gives your shop one QR code. Guests scan it and land on **your page**. There they get your stamp card in Apple Wallet or Google Wallet (no app to install), see your menu and order from their table, and find your links, Wi-Fi and Google reviews.',
       blocks: [
         h('How it works for a guest'),
         steps(
           'The guest scans your QR code at the door, on the table or at the counter.',
-          'Your Business page opens. They tap the stamp card, enter their name and email and save the card to Apple Wallet or Google Wallet.',
-          'Each visit earns a stamp. Your staff scan the card in the **Scanner**, or the guest collects the stamp on your page by scanning your stamp QR (self-serve).',
+          'Your page opens. They tap the stamp card, enter their name and email and save the card to Apple Wallet or Google Wallet.',
+          'Each visit earns a stamp. Your staff tap **Give a stamp** and scan the card, or the guest collects the stamp on your page by scanning your stamp QR (self-serve).',
           'When the card is full, they show it at the counter and get the reward. The card starts again.',
         ),
         example('Koko Cafe offers "a free coffee" after 8 stamps. Anna scans the QR code on her table, saves the card to her iPhone and orders a cappuccino from the menu. At the till the barista scans her card: 1 of 8. Two weeks later her card is full and her next coffee is free.'),
-        h('Your first five steps'),
+        h('Your first steps'),
         steps(
-          '**Set your reward** in Settings › General, for example "a free coffee" after 8 stamps.',
-          '**Set up your Business page** and switch it on.',
-          '**Print your QR code** from Business page › QR code and put it at the door, on the tables and at the counter.',
-          '**Choose how guests get stamps** in Settings › Stamping mode.',
+          '**Choose your reward**, for example "a free coffee" after 8 stamps.',
+          '**Choose what your page shows**: your stamp card, menu, Wi-Fi and more. Each has a switch.',
+          '**Print your QR code** and put it at the door, on the tables and at the counter.',
           '**Try it yourself**: scan your QR code with your own phone, save the card and give yourself a stamp.',
         ),
         note('New accounts are checked by our team, usually within 6 to 12 hours. You can set up and test everything in the meantime. Your card goes live for real guests, and your deals go public, once you are approved.'),
@@ -87,30 +86,30 @@ const EN: Guide = {
     },
     {
       id: 'scanner',
-      title: 'Scanner',
-      intro: 'The Scanner is where you give stamps and hand out rewards. Keep it open on the phone or tablet at your counter.',
-      open: { label: 'Open the Scanner', to: { tab: 'DASHBOARD' } },
+      title: 'Home: give a stamp',
+      intro: 'Home is where you give stamps and hand out rewards. Keep it open on the phone or tablet at your counter.',
+      open: { label: 'Open Home', to: { tab: 'DASHBOARD' } },
       blocks: [
         h('Give a stamp'),
         steps(
-          'Tap **Tap to Activate Scanner** and allow the camera.',
+          'Tap **Give a stamp** and allow the camera.',
           'Ask the guest to open the card in their wallet and show you the QR code.',
           'Point the camera at it. You hear a sound and see the new number of stamps.',
-          'No camera? Type the customer ID (like SF00012) or the guest\'s email in the box under the scanner and tap **Stamp**.',
+          'No camera? Type the customer ID (like SF00012) or the guest\'s email in the box under the buttons and tap **Stamp**.',
         ),
         h('Hand out a reward'),
         p('Scan a full card and Stampfix redeems the reward and starts the card again from zero. Give the guest their reward. You can also tap **Redeem** next to the guest in Customers.'),
         h('One stamp a day'),
         p('By default a guest can collect 1 stamp per day, so a visit earns a stamp, not each item. If you need to go over it, for example for a group order, the scanner asks for a short reason. It is saved in Activity with the name of whoever gave the stamp.'),
         h('More than one shop'),
-        p('If you have several locations, choose the one you are working at on top of the Scanner, so stamps count for the right shop.'),
-        tip('**Recent Activity** under the scanner lists the last stamps, rewards and new members. Use it to check that a scan went through.'),
+        p('If you have several locations, choose the one you are working at on top of Home, so stamps count for the right shop.'),
+        tip('Numbers › See all numbers › **Activity** lists the last stamps, rewards and new members. Use it to check that a scan went through.'),
       ],
     },
     {
       id: 'orders',
       title: 'Orders',
-      intro: 'Orders shows the orders guests send from their table through your online menu. It appears in the sidebar once you switch on table ordering, and it updates by itself.',
+      intro: 'Orders shows the orders guests send from their table through your online menu. The button appears on Home once **Table orders** is on, and it updates by itself.',
       open: { label: 'Open Orders', to: { tab: 'ORDERS' } },
       blocks: [
         h('Handle an order'),
@@ -138,29 +137,34 @@ const EN: Guide = {
           '**Export CSV** downloads the list.',
           '**Pending deletion** shows guests who asked for their data to be deleted. They are removed within 24 hours.',
         ),
-        example('On a quiet afternoon, filter for **One away** to see who is one stamp from a reward. Then send them a nudge from Campaigns.'),
+        example('On a quiet afternoon, filter for **One away** to see who is one stamp from a reward. Then send them a nudge with Send an offer.'),
         note('The free plan covers your first 50 customers. After that, new guests can\'t join until you upgrade to Pro. Guests who already have your card keep collecting stamps.'),
       ],
     },
     {
       id: 'business-page',
-      title: 'Business page',
-      intro: 'Your Business page is what guests see when they scan your QR code: your stamp card, menu, links, Wi-Fi, reviews and stories in one place. Set it up step by step, then switch it on.',
-      open: { label: 'Open the Business page', to: { page: 'profile' } },
+      title: 'My page',
+      intro: 'Your page is what guests see when they scan your QR code: your stamp card, menu, links, Wi-Fi and reviews in one place.',
+      open: { label: 'Open My page', to: { page: 'home' } },
       blocks: [
-        h('Switch it on'),
-        p('Use the **On / Off** switch at the top. While your page is off, your QR code takes guests straight to the stamp card sign-up, and table codes still open your menu.'),
-        h('The steps'),
+        h('Switch things on and off'),
+        p('**My page** lists what guests get. Each thing has a switch: off means guests don\'t see it. Nothing is deleted, so you can switch it on again any time. Tap a name to change it.'),
         list(
-          '**Basics**: your page address (the link inside your QR code), a short hello about your shop, a header photo and a profile photo.',
-          '**Look** (Pro): one of 24 ready-made looks, each with its own colours and fonts. Or keep Classic and choose your button colour, background (white, cream, stone or dark) and heading style.',
-          '**Stories** (Pro): short videos or photos in round bubbles at the top of your page, like Instagram. Record one with your camera or upload it. They stay until you delete them.',
-          '**Buttons**: switch on Wi-Fi (guests copy the password with one tap), anonymous feedback, Stamp Snake (a small game while guests wait) and a Google review button (Pro).',
-          '**Menu**: your menu online and table ordering. See the next section.',
-          '**Links**: website, Instagram, TikTok, delivery and more. They also show on the back of the wallet card.',
-          '**QR code**: download your poster, table sticker and stamp sticker.',
+          '**Stamp card**: the reward and how many stamps it takes. Switched off, new guests can\'t get a card. Guests who have one keep it, and you can still give them stamps.',
+          '**Menu** and **Table orders**: show your menu, and let guests order from it. See the next section.',
+          '**Wi-Fi**: guests copy the password with one tap.',
+          '**Private feedback**: guests leave stars and a message. They stay anonymous and only you see it. A number on My page tells you about new feedback.',
+          '**Google review**, **Instagram**, **Website** and **Photos and videos** (Pro): links to your profiles, and short videos or photos in round bubbles at the top of your page.',
+          '**Game**: Stamp Snake, a small game while guests wait.',
         ),
-        p('While you edit, the phone preview on the right shows your page as guests will see it. On a phone, tap **Preview**.'),
+        p('Something missing in the list? Tap **Add something** and pick it.'),
+        h('How it looks'),
+        list(
+          '**Name, photo and text**: your page address (the link inside your QR code), a short hello, a header photo and a profile photo.',
+          '**Colours and design** (Pro): one of our ready-made looks, or your own colours.',
+          '**My page is on**: switches the whole page. While it is off, your QR code takes guests straight to the stamp card sign-up.',
+        ),
+        p('On a computer, the phone on the right shows your page as guests see it. On a phone, tap **See my page**.'),
         h('QR code, posters and the stamp QR'),
         list(
           'One QR code works for the door, the tables and the counter.',
@@ -168,24 +172,23 @@ const EN: Guide = {
           'With self-serve stamps, guests tap **Collect a stamp** on your page and scan your **stamp QR** with their camera. Download the **stamp sticker**, keep it at the till and show it to paying guests.',
         ),
         open('Print your QR code', { page: 'qr' }),
-        h('Feedback'),
-        p('Guests can leave stars and a private message from your page. They stay anonymous and only you see it, under Business page › Feedback. A number in the sidebar tells you about new feedback.'),
         example('Glow Studio adds a header photo of the salon, switches on Wi-Fi and the Google review button, links Instagram and TikTok, and prints the QR code as a sticker for each mirror station.'),
       ],
     },
     {
       id: 'menu',
       title: 'Menu & table ordering',
-      intro: 'Put your menu online. Guests scan your QR code, order from their table and pay at the counter. It works on every plan, even while your Business page is off.',
-      open: { label: 'Open Menu & table ordering', to: { page: 'menu' } },
+      intro: 'Put your menu online. Guests scan your QR code, order from their table and pay at the counter. It works on every plan.',
+      open: { label: 'Open the menu', to: { page: 'menu' } },
       blocks: [
         h('Set up your menu'),
         steps(
-          'Go to Business page › **Menu**.',
+          'Go to My page › **Menu**. Not in the list yet? Tap **Add something**.',
           'Tap **Add category** (for example Coffee, Cakes, Breakfast), then **Add item** with a name, price and an optional description.',
           'Open an item to add the details guests see: vegetarian, vegan or non-veg, spice level, labels (popular, new, gluten-free, halal) and allergens.',
-          'Switch **Take orders** on. Tap **Preview menu** to check it like a guest.',
+          'Switch **Show my menu** on. Tap **Preview menu** to check it like a guest.',
         ),
+        p('Only want to show the menu, without orders? Switch **Table orders** off on My page.'),
         tip('No time to type? Tap **Upload menu** and send us photos or a PDF of your menu. We add every item and price for you.'),
         p('Sold out? Switch the item off and it disappears from the menu until you switch it on again. Use **Message for guests** for things like "Kitchen closes at 9 pm".'),
         h('Table codes (optional)'),
@@ -197,9 +200,9 @@ const EN: Guide = {
     },
     {
       id: 'campaigns',
-      title: 'Campaigns',
+      title: 'Send an offer',
       intro: 'Send a short message to your guests\' phones. It appears on their wallet card and as a lock-screen notification, for guests who added your card to Apple Wallet.',
-      open: { label: 'Open Campaigns', to: { tab: 'OFFERS' } },
+      open: { label: 'Send an offer', to: { tab: 'OFFERS' } },
       blocks: [
         steps(
           'Tap **Start new campaign**, or pick one from **Suggested for you**, for example to win back guests who haven\'t visited in 30 days.',
@@ -229,10 +232,11 @@ const EN: Guide = {
     },
     {
       id: 'insights',
-      title: 'Insights',
-      intro: 'See how your loyalty program is doing. Insights has three views, chosen at the top: Overview, Results and Activity.',
-      open: { label: 'Open Insights', to: { tab: 'ANALYTICS' } },
+      title: 'Numbers',
+      intro: 'See how your shop is doing today, this week or this month: new customers, who came back, rewards and orders, each compared with the time before.',
+      open: { label: 'Open Numbers', to: { tab: 'NUMBERS' } },
       blocks: [
+        p('Want more? **See all numbers** has three views, chosen at the top:'),
         list(
           '**Overview** (Pro): members, stamps and rewards, busy hours (useful for staffing), active and inactive guests, each location, and your orders, page visits and feedback once you use them.',
           '**Results**: how many guests came back, total visits and an estimate of the sales from repeat visits. Enter your average spend per visit to see the estimate.',
@@ -245,7 +249,7 @@ const EN: Guide = {
     {
       id: 'settings',
       title: 'Settings',
-      intro: 'Everything about your card, your shops and your account.',
+      intro: 'Everything about your card, your shops and your account. You find them under More › Plan and account.',
       open: { label: 'Open Settings', to: { settings: 'general' } },
       blocks: [
         list(
@@ -262,7 +266,7 @@ const EN: Guide = {
         open('Choose your stamping mode', { settings: 'stamping' }),
         h('Stamp QR and stamp code'),
         list(
-          '**Stamp QR** (Business page › QR code, the stamp sticker): guests scan it to collect their stamp. Keep it at the till and show it to paying guests.',
+          '**Stamp QR** (More › Print my QR code, the stamp sticker): guests scan it to collect their stamp. Keep it at the till and show it to paying guests.',
           '**Stamp code** (Settings › Stamping mode): your private code. Tell it to a guest who bought several items, so they can add the extra stamps.',
         ),
         example('Ben buys 3 coffees for his team. He scans the stamp QR for today\'s stamp, taps **Bought multiple orders? Add more stamps**, chooses 2 and asks the cashier for the code.'),
@@ -276,7 +280,7 @@ const EN: Guide = {
       blocks: [
         list(
           '**Get help** (Pro): send a question to our team and see your earlier questions and answers.',
-          '**Pro** adds unlimited customers, the Insights overview, your own colours and logo, stories, the Google review button, staff PINs, several locations and priority support. See Settings › Account & billing.',
+          '**Pro** adds unlimited customers, the overview of all numbers, your own colours and logo, stories, the Google review button, staff PINs, several locations and priority support. See Settings › Account & billing.',
         ),
         h('Questions guests ask'),
         list(
@@ -295,7 +299,7 @@ const DE: Guide = {
   sub: 'Jede Seite Ihres Dashboards erklärt, Schritt für Schritt, mit Beispielen.',
   toc: 'Auf dieser Seite',
   tourTitle: 'Neu hier?',
-  tourBody: 'Die Einrichtungsschritte führen Sie durch die fünf Dinge, die vor Ihrem ersten Gast zu tun sind.',
+  tourBody: 'Die Einrichtungsschritte stellen Ihnen drei Fragen: Ihre Belohnung, was Ihre Seite zeigt, und wohin Ihr QR-Code kommt.',
   tourButton: 'Einrichtungsschritte zeigen',
   example: 'Beispiel',
   tip: 'Tipp',
@@ -304,22 +308,21 @@ const DE: Guide = {
     {
       id: 'start',
       title: 'Hier starten',
-      intro: 'Mit Stampfix bekommt Ihr Geschäft einen QR-Code. Gäste scannen ihn und landen auf Ihrer **Geschäftsseite**. Dort holen sie sich Ihre Stempelkarte in Apple Wallet oder Google Wallet (keine App nötig), sehen Ihre Speisekarte und bestellen am Tisch, und finden Ihre Links, Ihr WLAN und Ihre Google-Bewertungen.',
+      intro: 'Mit Stampfix bekommt Ihr Geschäft einen QR-Code. Gäste scannen ihn und landen auf **Ihrer Seite**. Dort holen sie sich Ihre Stempelkarte in Apple Wallet oder Google Wallet (keine App nötig), sehen Ihre Speisekarte und bestellen am Tisch, und finden Ihre Links, Ihr WLAN und Ihre Google-Bewertungen.',
       blocks: [
         h('So funktioniert es für Gäste'),
         steps(
           'Der Gast scannt Ihren QR-Code an der Tür, am Tisch oder an der Kasse.',
-          'Ihre Geschäftsseite öffnet sich. Der Gast tippt auf die Stempelkarte, gibt Name und E-Mail ein und speichert die Karte in Apple Wallet oder Google Wallet.',
-          'Jeder Besuch bringt einen Stempel. Ihr Team scannt die Karte im **Scanner**, oder der Gast holt sich den Stempel auf Ihrer Seite, indem er Ihren Stempel-QR scannt (Selbstbedienung).',
+          'Ihre Seite öffnet sich. Der Gast tippt auf die Stempelkarte, gibt Name und E-Mail ein und speichert die Karte in Apple Wallet oder Google Wallet.',
+          'Jeder Besuch bringt einen Stempel. Ihr Team tippt auf **Stempel geben** und scannt die Karte, oder der Gast holt sich den Stempel auf Ihrer Seite, indem er Ihren Stempel-QR scannt (Selbstbedienung).',
           'Ist die Karte voll, zeigt der Gast sie an der Kasse und bekommt die Belohnung. Die Karte beginnt von vorn.',
         ),
         example('Koko Cafe bietet „einen Gratis-Kaffee“ nach 8 Stempeln. Anna scannt den QR-Code an ihrem Tisch, speichert die Karte auf ihrem iPhone und bestellt einen Cappuccino über die Speisekarte. An der Kasse scannt die Barista ihre Karte: 1 von 8. Zwei Wochen später ist die Karte voll und der nächste Kaffee gratis.'),
-        h('Ihre ersten fünf Schritte'),
+        h('Ihre ersten Schritte'),
         steps(
-          '**Belohnung festlegen** unter Einstellungen › Allgemein, zum Beispiel „ein Gratis-Kaffee“ nach 8 Stempeln.',
-          '**Geschäftsseite einrichten** und einschalten.',
-          '**QR-Code drucken** unter Geschäftsseite › QR-Code und an Tür, Tische und Kasse bringen.',
-          '**Festlegen, wie Gäste Stempel bekommen** unter Einstellungen › Stempelmodus.',
+          '**Belohnung wählen**, zum Beispiel „ein Gratis-Kaffee“ nach 8 Stempeln.',
+          '**Wählen, was Ihre Seite zeigt**: Stempelkarte, Speisekarte, WLAN und mehr. Alles hat einen Schalter.',
+          '**QR-Code drucken** und an Tür, Tische und Kasse bringen.',
           '**Selbst ausprobieren**: Ihren QR-Code mit dem eigenen Handy scannen, die Karte speichern und sich einen Stempel geben.',
         ),
         note('Neue Konten prüft unser Team, meist innerhalb von 6 bis 12 Stunden. Bis dahin können Sie alles einrichten und testen. Sobald Sie freigegeben sind, ist Ihre Karte für echte Gäste aktiv und Ihre Deals werden öffentlich.'),
@@ -327,30 +330,30 @@ const DE: Guide = {
     },
     {
       id: 'scanner',
-      title: 'Scanner',
-      intro: 'Im Scanner vergeben Sie Stempel und lösen Belohnungen ein. Lassen Sie ihn auf dem Handy oder Tablet an der Kasse geöffnet.',
-      open: { label: 'Scanner öffnen', to: { tab: 'DASHBOARD' } },
+      title: 'Start: Stempel geben',
+      intro: 'Auf der Startseite geben Sie Stempel und lösen Belohnungen ein. Lassen Sie sie auf dem Handy oder Tablet an der Kasse geöffnet.',
+      open: { label: 'Startseite öffnen', to: { tab: 'DASHBOARD' } },
       blocks: [
         h('Einen Stempel geben'),
         steps(
-          'Tippen Sie auf **Tippen, um den Scanner zu aktivieren** und erlauben Sie die Kamera.',
+          'Tippen Sie auf **Stempel geben** und erlauben Sie die Kamera.',
           'Bitten Sie den Gast, die Karte in seiner Wallet zu öffnen und Ihnen den QR-Code zu zeigen.',
           'Richten Sie die Kamera darauf. Sie hören einen Ton und sehen die neue Zahl der Stempel.',
-          'Keine Kamera? Geben Sie die Kunden-ID (zum Beispiel SF00012) oder die E-Mail des Gastes in das Feld unter dem Scanner ein und tippen Sie auf **Stempeln**.',
+          'Keine Kamera? Geben Sie die Kunden-ID (zum Beispiel SF00012) oder die E-Mail des Gastes in das Feld unter den Schaltflächen ein und tippen Sie auf **Stempeln**.',
         ),
         h('Eine Belohnung einlösen'),
         p('Scannen Sie eine volle Karte, löst Stampfix die Belohnung ein und setzt die Karte auf null zurück. Geben Sie dem Gast seine Belohnung. Sie können auch unter Kunden beim Gast auf **Einlösen** tippen.'),
         h('Ein Stempel pro Tag'),
         p('Standardmäßig bekommt ein Gast 1 Stempel pro Tag, also einen pro Besuch und nicht pro Artikel. Müssen Sie darüber hinausgehen, etwa bei einer Gruppenbestellung, fragt der Scanner nach einem kurzen Grund. Er wird mit dem Namen der Person, die gestempelt hat, unter Aktivität gespeichert.'),
         h('Mehr als ein Geschäft'),
-        p('Haben Sie mehrere Standorte, wählen Sie oben im Scanner den, an dem Sie gerade arbeiten. So zählen die Stempel für das richtige Geschäft.'),
-        tip('**Letzte Aktivität** unter dem Scanner zeigt die letzten Stempel, Belohnungen und neuen Mitglieder. So sehen Sie, ob ein Scan angekommen ist.'),
+        p('Haben Sie mehrere Standorte, wählen Sie oben auf der Startseite den, an dem Sie gerade arbeiten. So zählen die Stempel für das richtige Geschäft.'),
+        tip('Zahlen › Alle Zahlen ansehen › **Aktivität** zeigt die letzten Stempel, Belohnungen und neuen Mitglieder. So sehen Sie, ob ein Scan angekommen ist.'),
       ],
     },
     {
       id: 'orders',
       title: 'Bestellungen',
-      intro: 'Unter Bestellungen sehen Sie, was Gäste über Ihre Online-Speisekarte vom Tisch aus bestellen. Der Punkt erscheint in der Seitenleiste, sobald Sie die Bestellung am Tisch einschalten, und aktualisiert sich von selbst.',
+      intro: 'Unter Bestellungen sehen Sie, was Gäste über Ihre Online-Speisekarte vom Tisch aus bestellen. Die Schaltfläche erscheint auf der Startseite, sobald **Bestellen am Tisch** an ist, und aktualisiert sich von selbst.',
       open: { label: 'Bestellungen öffnen', to: { tab: 'ORDERS' } },
       blocks: [
         h('Eine Bestellung bearbeiten'),
@@ -378,29 +381,34 @@ const DE: Guide = {
           '**CSV exportieren** lädt die Liste herunter.',
           '**Löschung ausstehend** zeigt Gäste, die die Löschung ihrer Daten verlangt haben. Sie werden innerhalb von 24 Stunden entfernt.',
         ),
-        example('An einem ruhigen Nachmittag filtern Sie nach **Einer fehlt** und sehen, wem nur noch ein Stempel bis zur Belohnung fehlt. Schicken Sie diesen Gästen dann eine Erinnerung über Kampagnen.'),
+        example('An einem ruhigen Nachmittag filtern Sie nach **Einer fehlt** und sehen, wem nur noch ein Stempel bis zur Belohnung fehlt. Schicken Sie diesen Gästen dann eine Erinnerung mit „Angebot senden“.'),
         note('Der kostenlose Tarif gilt für Ihre ersten 50 Kunden. Danach können neue Gäste erst beitreten, wenn Sie auf Pro wechseln. Gäste, die Ihre Karte schon haben, sammeln weiter Stempel.'),
       ],
     },
     {
       id: 'business-page',
-      title: 'Geschäftsseite',
-      intro: 'Ihre Geschäftsseite sehen Gäste, wenn sie Ihren QR-Code scannen: Stempelkarte, Speisekarte, Links, WLAN, Bewertungen und Storys an einem Ort. Richten Sie sie Schritt für Schritt ein und schalten Sie sie dann ein.',
-      open: { label: 'Geschäftsseite öffnen', to: { page: 'profile' } },
+      title: 'Meine Seite',
+      intro: 'Ihre Seite sehen Gäste, wenn sie Ihren QR-Code scannen: Stempelkarte, Speisekarte, Links, WLAN und Bewertungen an einem Ort.',
+      open: { label: 'Meine Seite öffnen', to: { page: 'home' } },
       blocks: [
-        h('Einschalten'),
-        p('Nutzen Sie den Schalter **An / Aus** oben. Solange Ihre Seite aus ist, führt Ihr QR-Code Gäste direkt zur Anmeldung für die Stempelkarte, und Tisch-Codes öffnen weiterhin Ihre Speisekarte.'),
-        h('Die Schritte'),
+        h('Ein- und ausschalten'),
+        p('**Meine Seite** zeigt, was Gäste bekommen. Alles hat einen Schalter: Aus heißt, Gäste sehen es nicht. Nichts wird gelöscht, Sie können es jederzeit wieder einschalten. Tippen Sie auf einen Namen, um etwas zu ändern.'),
         list(
-          '**Grundlagen**: Ihre Seitenadresse (der Link in Ihrem QR-Code), ein kurzes Hallo über Ihr Geschäft, ein Titelbild und ein Profilbild.',
-          '**Aussehen** (Pro): eines von 24 fertigen Designs, jedes mit eigenen Farben und Schriften. Oder bleiben Sie bei Klassisch und wählen Sie Schaltflächenfarbe, Hintergrund (Weiß, Creme, Stein oder Dunkel) und den Stil der Überschriften.',
-          '**Storys** (Pro): kurze Videos oder Fotos in runden Kreisen oben auf Ihrer Seite, wie bei Instagram. Nehmen Sie eine mit der Kamera auf oder laden Sie sie hoch. Sie bleiben, bis Sie sie löschen.',
-          '**Schaltflächen**: Schalten Sie WLAN ein (Gäste kopieren das Passwort mit einem Tipp), anonymes Feedback, Stamp Snake (ein kleines Spiel für die Wartezeit) und eine Google-Bewertungs-Schaltfläche (Pro).',
-          '**Speisekarte**: Ihre Speisekarte online und Bestellung am Tisch. Siehe nächster Abschnitt.',
-          '**Links**: Website, Instagram, TikTok, Lieferdienst und mehr. Sie erscheinen auch auf der Rückseite der Wallet-Karte.',
-          '**QR-Code**: Laden Sie Ihr Poster, den Tischaufsteller und den Stempel-Sticker herunter.',
+          '**Stempelkarte**: die Belohnung und wie viele Stempel es braucht. Ist sie aus, bekommen neue Gäste keine Karte. Wer schon eine hat, behält sie, und Sie können weiter Stempel geben.',
+          '**Speisekarte** und **Bestellen am Tisch**: Zeigen Sie Ihre Speisekarte und lassen Sie Gäste daraus bestellen. Siehe nächster Abschnitt.',
+          '**WLAN**: Gäste kopieren das Passwort mit einem Tipp.',
+          '**Privates Feedback**: Gäste hinterlassen Sterne und eine Nachricht. Sie bleiben anonym, und nur Sie sehen es. Eine Zahl bei „Meine Seite“ zeigt neues Feedback an.',
+          '**Google-Bewertung**, **Instagram**, **Website** und **Fotos und Videos** (Pro): Links zu Ihren Profilen und kurze Videos oder Fotos in runden Kreisen oben auf Ihrer Seite.',
+          '**Spiel**: Stamp Snake, ein kleines Spiel für die Wartezeit.',
         ),
-        p('Während Sie bearbeiten, zeigt die Handy-Vorschau rechts Ihre Seite so, wie Gäste sie sehen. Auf dem Handy tippen Sie auf **Vorschau**.'),
+        p('Fehlt etwas in der Liste? Tippen Sie auf **Etwas hinzufügen** und wählen Sie es aus.'),
+        h('So sieht sie aus'),
+        list(
+          '**Name, Foto und Text**: Ihre Seitenadresse (der Link in Ihrem QR-Code), ein kurzes Hallo, ein Titelbild und ein Profilbild.',
+          '**Farben und Design** (Pro): eines unserer fertigen Designs oder Ihre eigenen Farben.',
+          '**Meine Seite ist an**: schaltet die ganze Seite. Solange sie aus ist, führt Ihr QR-Code Gäste direkt zur Anmeldung für die Stempelkarte.',
+        ),
+        p('Am Computer zeigt das Handy rechts Ihre Seite so, wie Gäste sie sehen. Auf dem Handy tippen Sie auf **Meine Seite ansehen**.'),
         h('QR-Code, Poster und Stempel-QR'),
         list(
           'Ein QR-Code reicht für Tür, Tische und Kasse.',
@@ -408,24 +416,23 @@ const DE: Guide = {
           'Bei Selbstbedienung tippen Gäste auf Ihrer Seite auf **Stempel sammeln** und scannen Ihren **Stempel-QR** mit der Kamera. Laden Sie den **Stempel-Sticker** herunter, legen Sie ihn an die Kasse und zeigen Sie ihn zahlenden Gästen.',
         ),
         open('QR-Code drucken', { page: 'qr' }),
-        h('Feedback'),
-        p('Gäste können über Ihre Seite Sterne und eine private Nachricht hinterlassen. Sie bleiben anonym, und nur Sie sehen es unter Geschäftsseite › Feedback. Eine Zahl in der Seitenleiste zeigt neues Feedback an.'),
         example('Glow Studio lädt ein Titelbild des Salons hoch, schaltet WLAN und die Google-Bewertung ein, verlinkt Instagram und TikTok und druckt den QR-Code als Aufkleber für jeden Spiegelplatz.'),
       ],
     },
     {
       id: 'menu',
       title: 'Speisekarte & Bestellung am Tisch',
-      intro: 'Bringen Sie Ihre Speisekarte online. Gäste scannen Ihren QR-Code, bestellen am Tisch und bezahlen an der Kasse. Das geht in jedem Tarif, auch wenn Ihre Geschäftsseite aus ist.',
-      open: { label: 'Speisekarte & Bestellung öffnen', to: { page: 'menu' } },
+      intro: 'Bringen Sie Ihre Speisekarte online. Gäste scannen Ihren QR-Code, bestellen am Tisch und bezahlen an der Kasse. Das geht in jedem Tarif.',
+      open: { label: 'Speisekarte öffnen', to: { page: 'menu' } },
       blocks: [
         h('Speisekarte einrichten'),
         steps(
-          'Gehen Sie zu Geschäftsseite › **Speisekarte**.',
+          'Gehen Sie zu Meine Seite › **Speisekarte**. Noch nicht in der Liste? Tippen Sie auf **Etwas hinzufügen**.',
           'Tippen Sie auf **Kategorie hinzufügen** (zum Beispiel Kaffee, Kuchen, Frühstück), dann auf **Artikel hinzufügen** mit Name, Preis und optionaler Beschreibung.',
           'Öffnen Sie einen Artikel, um Angaben für Gäste hinzuzufügen: vegetarisch, vegan oder nicht vegetarisch, Schärfe, Hinweise (beliebt, neu, glutenfrei, halal) und Allergene.',
-          'Schalten Sie **Bestellungen annehmen** ein. Mit **Speisekarte ansehen** prüfen Sie alles wie ein Gast.',
+          'Schalten Sie **Speisekarte zeigen** ein. Mit **Speisekarte ansehen** prüfen Sie alles wie ein Gast.',
         ),
+        p('Sie möchten die Speisekarte nur zeigen, ohne Bestellungen? Schalten Sie **Bestellen am Tisch** unter „Meine Seite“ aus.'),
         tip('Keine Zeit zum Abtippen? Tippen Sie auf **Speisekarte hochladen** und schicken Sie uns Fotos oder ein PDF Ihrer Karte. Wir tragen alle Artikel und Preise für Sie ein.'),
         p('Etwas ausverkauft? Schalten Sie den Artikel aus, dann verschwindet er von der Speisekarte, bis Sie ihn wieder einschalten. Nutzen Sie den **Hinweis für Gäste** für Dinge wie „Küche schließt um 21 Uhr“.'),
         h('Tisch-Codes (optional)'),
@@ -437,9 +444,9 @@ const DE: Guide = {
     },
     {
       id: 'campaigns',
-      title: 'Kampagnen',
+      title: 'Angebot senden',
       intro: 'Schicken Sie Ihren Gästen eine kurze Nachricht aufs Handy. Sie erscheint auf der Wallet-Karte und als Mitteilung auf dem Sperrbildschirm, bei Gästen, die Ihre Karte in Apple Wallet haben.',
-      open: { label: 'Kampagnen öffnen', to: { tab: 'OFFERS' } },
+      open: { label: 'Angebot senden', to: { tab: 'OFFERS' } },
       blocks: [
         steps(
           'Tippen Sie auf **Neue Kampagne starten** oder wählen Sie eine unter **Vorschläge für Sie**, zum Beispiel um Gäste zurückzuholen, die seit 30 Tagen nicht da waren.',
@@ -469,10 +476,11 @@ const DE: Guide = {
     },
     {
       id: 'insights',
-      title: 'Einblicke',
-      intro: 'Sehen Sie, wie Ihr Treueprogramm läuft. Einblicke hat oben drei Ansichten: Überblick, Ergebnisse und Aktivität.',
-      open: { label: 'Einblicke öffnen', to: { tab: 'ANALYTICS' } },
+      title: 'Zahlen',
+      intro: 'Sehen Sie, wie Ihr Geschäft heute, diese Woche oder diesen Monat läuft: neue Kunden, wer wiederkam, Belohnungen und Bestellungen, jeweils im Vergleich zur Zeit davor.',
+      open: { label: 'Zahlen öffnen', to: { tab: 'NUMBERS' } },
       blocks: [
+        p('Sie möchten mehr sehen? **Alle Zahlen ansehen** hat oben drei Ansichten:'),
         list(
           '**Überblick** (Pro): Mitglieder, Stempel und Belohnungen, Stoßzeiten (hilfreich für die Personalplanung), aktive und inaktive Gäste, jeder Standort, und Ihre Bestellungen, Seitenbesuche und Ihr Feedback, sobald Sie diese nutzen.',
           '**Ergebnisse**: wie viele Gäste wiedergekommen sind, alle Besuche und eine Schätzung des Umsatzes aus wiederholten Besuchen. Tragen Sie Ihren Durchschnittsbon ein, um die Schätzung zu sehen.',
@@ -485,7 +493,7 @@ const DE: Guide = {
     {
       id: 'settings',
       title: 'Einstellungen',
-      intro: 'Alles rund um Ihre Karte, Ihre Geschäfte und Ihr Konto.',
+      intro: 'Alles rund um Ihre Karte, Ihre Geschäfte und Ihr Konto. Sie finden sie unter Mehr › Tarif und Konto.',
       open: { label: 'Einstellungen öffnen', to: { settings: 'general' } },
       blocks: [
         list(
@@ -502,7 +510,7 @@ const DE: Guide = {
         open('Stempelmodus wählen', { settings: 'stamping' }),
         h('Stempel-QR und Stempelcode'),
         list(
-          '**Stempel-QR** (Geschäftsseite › QR-Code, der Stempel-Sticker): Gäste scannen ihn, um ihren Stempel zu sammeln. Legen Sie ihn an die Kasse und zeigen Sie ihn zahlenden Gästen.',
+          '**Stempel-QR** (Mehr › QR-Code drucken, der Stempel-Sticker): Gäste scannen ihn, um ihren Stempel zu sammeln. Legen Sie ihn an die Kasse und zeigen Sie ihn zahlenden Gästen.',
           '**Stempelcode** (Einstellungen › Stempelmodus): Ihr privater Code. Nennen Sie ihn einem Gast, der mehrere Artikel gekauft hat, damit er die zusätzlichen Stempel hinzufügen kann.',
         ),
         example('Ben kauft 3 Kaffees für sein Team. Er scannt den Stempel-QR für den heutigen Stempel, tippt auf **Mehrere Bestellungen gekauft? Weitere Stempel hinzufügen**, wählt 2 und fragt an der Kasse nach dem Code.'),
@@ -516,7 +524,7 @@ const DE: Guide = {
       blocks: [
         list(
           '**Hilfe** (Pro): Schicken Sie unserem Team eine Frage und sehen Sie Ihre früheren Fragen und Antworten.',
-          '**Pro** bietet unbegrenzt viele Kunden, den Überblick unter Einblicke, eigene Farben und Logo, Storys, die Google-Bewertungs-Schaltfläche, Mitarbeiter-PINs, mehrere Standorte und bevorzugten Support. Siehe Einstellungen › Konto & Abrechnung.',
+          '**Pro** bietet unbegrenzt viele Kunden, den Überblick über alle Zahlen, eigene Farben und Logo, Storys, die Google-Bewertungs-Schaltfläche, Mitarbeiter-PINs, mehrere Standorte und bevorzugten Support. Siehe Einstellungen › Konto & Abrechnung.',
         ),
         h('Fragen, die Gäste stellen'),
         list(

@@ -48,6 +48,9 @@ export interface MyBusinessPage {
   /** The header and profile photos (files in the page-photos bucket). Missing: older database. */
   coverPath?: string | null;
   avatarPath?: string | null;
+  /** Switched off by the shop, and hidden from it by Stampfix (src/lib/pageFeatures.ts). Missing: older database. */
+  featuresOff?: string[];
+  featuresHidden?: string[];
 }
 
 /** Wi-Fi details and the feedback and game switches (every plan). */
@@ -78,6 +81,10 @@ export interface PublicBusinessPage {
   available: boolean;
   selfServe: boolean;
   orderingOpen: boolean;
+  /** Guests can read the menu but not order from it. */
+  menuOnly?: boolean;
+  /** False: no stamp card for new customers. */
+  cardOn?: boolean;
   /** A demo for a salon or other service shop: the menu is a price list, not ordering. */
   priceList?: boolean;
   /** A demo's dishes per story (story id -> dishes); real pages load theirs from the database. */
@@ -132,6 +139,8 @@ export async function getMyBusinessPage(campaignId: string): Promise<MyBusinessP
     enabled: 'enabled' in d ? d.enabled === true : undefined,
     coverPath: 'cover_path' in d ? (typeof d.cover_path === 'string' ? d.cover_path : null) : undefined,
     avatarPath: 'avatar_path' in d ? (typeof d.avatar_path === 'string' ? d.avatar_path : null) : undefined,
+    featuresOff: Array.isArray(d.features_off) ? d.features_off as string[] : undefined,
+    featuresHidden: Array.isArray(d.features_hidden) ? d.features_hidden as string[] : undefined,
   };
 }
 
@@ -223,6 +232,8 @@ export async function getPublicBusinessPage(slug: string): Promise<PublicBusines
     available: d.available !== false,
     selfServe: d.self_serve === true,
     orderingOpen: d.ordering_open === true,
+    menuOnly: d.menu_open === true && d.ordering_open !== true,
+    cardOn: d.card_on !== false,
     locations: Array.isArray(d.locations) ? (d.locations as { id: string; name: string }[]) : [],
     look: parseLook(d.look),
     stories: parseStories(d.stories),

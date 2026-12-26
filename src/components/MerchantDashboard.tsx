@@ -3,9 +3,9 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
 import {
-  ScanLine, Settings, Users, ChevronRight, Plus, Palette, Camera, X, Eye, Menu,
+  House, ScanLine, Settings, Users, Plus, Palette, X, Eye, Menu,
   BarChart3, TrendingUp, Award, Upload, History, LogOut, Trash2, Ban, Search, CheckCircle2,
-  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound, BookOpen } from 'lucide-react';
+  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, Info, AlertTriangle, Shield, Lock, Download, ClipboardList, Store, Wallet, Stamp, CreditCard, KeyRound } from 'lucide-react';
 import { CampaignsPanel } from './CampaignsPanel';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
@@ -30,10 +30,14 @@ import { LocationsPanel } from './LocationsPanel';
 import { MerchantValueCalculator } from './MerchantValueCalculator';
 import { ResultsPanel } from './ResultsPanel';
 import { BusinessPagePanel, type PageSection } from './BusinessPagePanel';
+import { NumbersPanel } from './NumbersPanel';
+import { MorePanel, type MoreItem } from './MorePanel';
+import { BackLink } from './easyUi';
+import { featuresOff, shownLinks, shownPage } from '../lib/pageFeatures';
 import { ThemeSwitch } from './ThemeSwitch';
 import { applyDashTheme, readDashTheme, saveDashTheme, type DashTheme } from '../lib/dashboardTheme';
 import '../styles/dashboardThemes.css';
-import { getMyBusinessPage, businessPageUrl, countUnreadFeedback, pageIsOn, type MyBusinessPage } from '../lib/businessPage';
+import { getMyBusinessPage, countUnreadFeedback, pageIsOn, type MyBusinessPage } from '../lib/businessPage';
 import { OrdersPanel } from './OrdersPanel';
 import { getOrderingSettings, countNewOrders } from '../lib/ordering';
 import { StaffPanel } from './StaffPanel';
@@ -96,7 +100,7 @@ interface MerchantDashboardProps {
 // Links & socials and Posters & print moved to the Business page.
 type SettingsSection = 'stamping' | 'general' | 'wallet' | 'locations' | 'staff' | 'billing' | 'account' | 'privacy' | 'danger';
 // 'SHARE' (the former Share & Promote) is only an old name: it opens the Business page's QR codes.
-type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP' | 'GUIDE';
+type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP' | 'GUIDE' | 'NUMBERS' | 'MORE';
 
 /** Each dashboard tab has a real URL so refresh, back/forward and deep links work. */
 const TAB_PATH: Record<Tab, string> = {
@@ -115,21 +119,26 @@ const TAB_PATH: Record<Tab, string> = {
   SHARE: '/business-page/qr',
   HELP: '/help',
   GUIDE: '/guide',
+  NUMBERS: '/numbers',
+  MORE: '/more',
 };
 const SETTINGS_SECTIONS: SettingsSection[] = ['general', 'wallet', 'stamping', 'locations', 'staff', 'billing', 'account', 'privacy', 'danger'];
 /** Former tabs that now live in Settings: Staff, and Preview Card (the card preview is in Wallet & card). */
 const SETTINGS_ALIASES: Record<string, SettingsSection> = { '/staff': 'staff', '/preview-card': 'wallet' };
-/** Insights, Results and Activity share one sidebar item, with pills to switch. */
+/** Behind "See all numbers": Insights, Results and Activity, with pills to switch. */
 const INSIGHT_TABS: Tab[] = ['ANALYTICS', 'VALUE', 'ACTIVITY'];
-// Pages added recently get a blue "New" pill until the shop opens them once
-// (saved on the account, like Campaigns). These pills stop on 1 Feb 2027.
-const NEW_PILLS_UNTIL = Date.UTC(2027, 1, 1);
-const NEW_PAGE_FLAGS: Partial<Record<Tab, 'page_opened' | 'deals_opened' | 'results_opened'>> = {
-  PAGE: 'page_opened', DEALS: 'deals_opened', VALUE: 'results_opened',
+/** The dashboard's tabs behind the switches in Admin > B2B Clients. */
+const SHOP_FEATURE_TABS: Record<string, string[]> = {
+  numbers: ['NUMBERS', 'ANALYTICS', 'VALUE', 'ACTIVITY'], offers: ['OFFERS'], deals: ['DEALS'], staff: ['STAFF'], locations: ['LOCATIONS'], menu: ['ORDERS'], orders: ['ORDERS'],
 };
-const PAGE_SECTIONS: PageSection[] = ['profile', 'look', 'stories', 'buttons', 'menu', 'links', 'qr', 'feedback'];
+const readHidden = (campaignId: string): string[] => {
+  try { return JSON.parse(localStorage.getItem(`sf_hidden_${campaignId}`) ?? '[]') as string[]; } catch { return []; }
+};
+const PAGE_SECTIONS: PageSection[] = ['home', 'add', 'profile', 'look', 'stories', 'menu', 'card', 'wifi', 'review', 'website', 'instagram', 'qr', 'feedback'];
 /** Old addresses of what is now on the Business page (the menu was under Add-ons). */
-const PAGE_ALIASES: Record<string, PageSection> = { '/promote': 'qr', '/settings/links': 'links', '/settings/posters': 'qr', '/addons': 'menu' };
+const PAGE_ALIASES: Record<string, PageSection> = {
+  '/promote': 'qr', '/settings/links': 'website', '/settings/posters': 'qr', '/addons': 'menu', '/business-page/buttons': 'home', '/business-page/links': 'website',
+};
 function pathToTab(path: string): Tab | null {
   if (PAGE_ALIASES[path] || path === '/business-page' || path.startsWith('/business-page/')) return 'PAGE';
   if (path === '/settings' || path.startsWith('/settings/') || SETTINGS_ALIASES[path]) return 'SETTINGS';
@@ -140,9 +149,9 @@ function pathToTab(path: string): Tab | null {
 function pathToPageSection(path: string): PageSection {
   if (PAGE_ALIASES[path]) return PAGE_ALIASES[path];
   const m = path.match(/^\/business-page\/([a-z]+)$/);
-  return m && (PAGE_SECTIONS as string[]).includes(m[1]) ? (m[1] as PageSection) : 'profile';
+  return m && (PAGE_SECTIONS as string[]).includes(m[1]) ? (m[1] as PageSection) : 'home';
 }
-const pagePath = (s: PageSection) => (s === 'profile' ? '/business-page' : `/business-page/${s}`);
+const pagePath = (s: PageSection) => (s === 'home' ? '/business-page' : `/business-page/${s}`);
 function pathToSection(path: string): SettingsSection | null {
   if (SETTINGS_ALIASES[path]) return SETTINGS_ALIASES[path];
   const m = path.match(/^\/settings\/([a-z]+)$/);
@@ -186,7 +195,7 @@ export function MerchantDashboard({
   const [pageSection, setPageSection] = useState<PageSection>(() => {
     const p = window.location.pathname;
     if (pathToTab(p) === 'PAGE') return pathToPageSection(p);
-    return sessionStorage.getItem('sf_active_tab') === 'SHARE' ? 'qr' : 'profile';
+    return sessionStorage.getItem('sf_active_tab') === 'SHARE' ? 'qr' : 'home';
   });
   // Keep the open tab sticky so opening a poster (or any re-render) never
   // bounces the merchant back to the dashboard.
@@ -194,7 +203,6 @@ export function MerchantDashboard({
     sessionStorage.setItem('sf_active_tab', activeTab);
   }, [activeTab]);
   const toast = useToast();
-  const [showMobileMoreMenu, setShowMobileMoreMenu] = useState(false);
   // White / Glass / Dark, saved on this device. Applied before paint so a
   // saved Glass or Dark doesn't flash white, and removed when the dashboard closes.
   const [dashTheme, setDashTheme] = useState<DashTheme>(readDashTheme);
@@ -208,19 +216,28 @@ export function MerchantDashboard({
   const [activeStaff, setActiveStaff] = useState(() => getStaffSession(campaign.id));
   // Sections the on-shift staff member is not allowed to see (owner-controlled).
   // Empty when the owner is using the dashboard directly (no staff session).
+  // Also what Stampfix hid from this shop (kept on this device, so it doesn't flash up while loading).
+  const [bizPage, setBizPage] = useState<MyBusinessPage | null>(null);
+  const [shopHidden, setShopHidden] = useState<string[]>(() => readHidden(campaign.id));
+  useEffect(() => {
+    const list = bizPage?.featuresHidden;
+    if (!list) return;
+    setShopHidden(list);
+    try { localStorage.setItem(`sf_hidden_${campaign.id}`, JSON.stringify(list)); } catch { /* ignore */ }
+  }, [bizPage?.featuresHidden, campaign.id]);
   const staffHidden = useMemo(() => {
-    const list = activeStaff ? (staffRoster.find((r) => r.id === activeStaff.id)?.hiddenSections ?? []) : [];
+    const list: string[] = activeStaff ? [...(staffRoster.find((r) => r.id === activeStaff.id)?.hiddenSections ?? [])] : [];
     // Saved as 'SHARE' (the former Share & Promote): it now hides the Business page.
-    return list.includes('SHARE') ? [...list, 'PAGE'] : list;
-  }, [activeStaff, staffRoster]);
+    if (list.includes('SHARE')) list.push('PAGE');
+    if (list.includes('ANALYTICS')) list.push('NUMBERS');
+    return [...list, ...shopHidden.flatMap((k) => SHOP_FEATURE_TABS[k] ?? [])];
+  }, [activeStaff, staffRoster, shopHidden]);
   useEffect(() => {
     if (staffHidden.includes(activeTab)) { setActiveTab('DASHBOARD'); window.history.replaceState({}, '', TAB_PATH.DASHBOARD); }
   }, [staffHidden, activeTab]);
   // The Insights pages this person may open (Overview, Results, Activity).
   const insightTabs = INSIGHT_TABS.filter((x) => !staffHidden.includes(x));
-  // "NEW" badge on Campaigns until it has been opened once (saved to the account).
-  const campaignsNew = !onboarding.campaigns_opened;
-  // Table ordering add-on (free on every plan): whether it's on, and how many orders wait.
+  // The menu (free on every plan): whether it's on, and how many orders wait.
   const [orderingEnabled, setOrderingEnabled] = useState(false);
   const [orderingKnown, setOrderingKnown] = useState(false);
   const [newOrders, setNewOrders] = useState(0);
@@ -234,7 +251,6 @@ export function MerchantDashboard({
   }, [campaign.id]);
   // The Business page (one page and one QR code). Made on first use. When it
   // can't load, posters and table codes keep using the direct links.
-  const [bizPage, setBizPage] = useState<MyBusinessPage | null>(null);
   const [bizPageError, setBizPageError] = useState(false);
   const [bizPageTick, setBizPageTick] = useState(0);
   useEffect(() => {
@@ -245,43 +261,34 @@ export function MerchantDashboard({
       .catch(() => { if (live) setBizPageError(true); });
     return () => { live = false; };
   }, [campaign.id, bizPageTick]);
-  // Feedback guests sent from the page that the owner hasn't read (badge on "Business page").
+  /** Guests can order from the menu (it can also be only for reading). */
+  const offFeatures = featuresOff(bizPage);
+  const ordersOn = orderingEnabled && !offFeatures.includes('menu') && !offFeatures.includes('orders');
+  /** Without the links that are off (for the printed sticker). */
+  const shownCampaign = { ...campaign, socialLinks: shownLinks(campaign.socialLinks, offFeatures) };
+  // Feedback guests sent from the page that the owner hasn't read (badge on "My page").
   const [unreadFeedback, setUnreadFeedback] = useState(0);
-  const feedbackReady = !!bizPage?.extras;
+  const feedbackShown = !!bizPage?.extras?.feedbackOn && !bizPage.featuresHidden?.includes('feedback');
   useEffect(() => {
-    if (!feedbackReady) return;
+    if (!feedbackShown) { setUnreadFeedback(0); return; }
     let live = true;
     const check = () => { countUnreadFeedback(campaign.id).then((n) => { if (live) setUnreadFeedback(n); }).catch(() => {}); };
     check();
     const h = setInterval(() => { if (document.visibilityState === 'visible') check(); }, 120000);
     return () => { live = false; clearInterval(h); };
-  }, [campaign.id, feedbackReady]);
+  }, [campaign.id, feedbackShown]);
   useEffect(() => {
     // The Orders page keeps the count itself; elsewhere check every 15 s.
-    if (!orderingEnabled || activeTab === 'ORDERS') return;
+    if (!ordersOn || activeTab === 'ORDERS') return;
     let live = true;
     const check = () => { countNewOrders(campaign.id).then((n) => { if (live) setNewOrders(n); }).catch(() => {}); };
     check();
     const h = setInterval(() => { if (document.visibilityState === 'visible') check(); }, 15000);
     return () => { live = false; clearInterval(h); };
-  }, [orderingEnabled, activeTab, campaign.id]);
+  }, [ordersOn, activeTab, campaign.id]);
   useEffect(() => {
     if (activeTab === 'OFFERS' && !onboarding.campaigns_opened) void onMarkOnboardingStep({ campaigns_opened: true });
   }, [activeTab, onboarding.campaigns_opened, onMarkOnboardingStep]);
-  // "New" pill on a newer page: shown until it is opened once. Not for a shop
-  // that clearly used it already (page previewed or QR downloaded, ordering on).
-  const isNewTab = (id: Tab): boolean => {
-    if (id === 'OFFERS') return campaignsNew;
-    const flag = NEW_PAGE_FLAGS[id];
-    if (!flag || onboarding[flag] || Date.now() >= NEW_PILLS_UNTIL) return false;
-    if (id === 'PAGE' && (onboarding.page_previewed || onboarding.page_qr_downloaded)) return false;
-    return true;
-  };
-  const activeIsNew = activeTab !== 'OFFERS' && isNewTab(activeTab);
-  useEffect(() => {
-    const flag = NEW_PAGE_FLAGS[activeTab];
-    if (activeIsNew && flag) void onMarkOnboardingStep({ [flag]: true });
-  }, [activeTab, activeIsNew, onMarkOnboardingStep]);
   useEffect(() => {
     let cancelled = false;
     listStaff(campaign.id)
@@ -403,21 +410,19 @@ export function MerchantDashboard({
       setTempSettings(campaign);
       setSettingsSaved(false);
     }
-    if (to === 'SHARE') setPageSection('qr');
+    if (tab === 'PAGE') setPageSection(to === 'SHARE' ? 'qr' : 'home');
     setActiveTab(tab);
     if (tab === 'PAGE') {
-      const path = pagePath(to === 'SHARE' ? 'qr' : pageSection);
+      const path = pagePath(to === 'SHARE' ? 'qr' : 'home');
       if (window.location.pathname !== path) window.history.pushState({}, '', path);
     } else if (pathToTab(window.location.pathname) !== tab) {
       window.history.pushState({}, '', TAB_PATH[tab]);
     }
-    setShowMobileMoreMenu(false);
   };
   const openPageSection = (s: PageSection) => {
     setPageSection(s);
     setActiveTab('PAGE');
     if (window.location.pathname !== pagePath(s)) window.history.pushState({}, '', pagePath(s));
-    setShowMobileMoreMenu(false);
   };
   const openSettingsSection = (sec: SettingsSection) => {
     setTempSettings(campaign);
@@ -425,7 +430,6 @@ export function MerchantDashboard({
     setSettingsSection(sec);
     setActiveTab('SETTINGS');
     window.history.pushState({}, '', `/settings/${sec}`);
-    setShowMobileMoreMenu(false);
   };
   /** A page named by the Guide or the setup steps. */
   const openTarget = (to: TourTarget) => {
@@ -435,10 +439,10 @@ export function MerchantDashboard({
   };
 
   // Setup steps: shown once to the owner, on a new shop's first sign-in (and
-  // to shops from before, once). "Do it now" opens the page and leaves a
-  // "Continue setup" button; the Guide opens them again.
+  // to shops from before, once). Leaving for the menu keeps a "Continue
+  // setup" button; the Guide opens them again.
   const [tourOpen, setTourOpen] = useState(false);
-  const [tourStep, setTourStep] = useState(() => onboarding.setup_tour_step ?? 0);
+  const [tourStep, setTourStep] = useState(() => Math.min(2, onboarding.setup_tour_step ?? 0));
   const [tourParked, setTourParked] = useState(false);
   useEffect(() => {
     if (!activeStaff && !onboarding.setup_tour_done && onboarding.setup_tour_step === undefined) setTourOpen(true);
@@ -450,10 +454,11 @@ export function MerchantDashboard({
     if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_step: step });
     openTarget(to);
   };
-  const tourClose = () => {
+  const tourClose = (then?: TourTarget) => {
     setTourOpen(false);
     setTourParked(false);
     if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_done: true });
+    if (then) openTarget(then);
   };
   const showTour = () => { setTourStep(0); setTourOpen(true); };
 
@@ -643,9 +648,9 @@ export function MerchantDashboard({
   });
   // Someone on shift who may not see Staff does not get the staff section either.
   useEffect(() => {
-    if (settingsSection === 'staff' && staffHidden.includes('STAFF')) {
+    if ((settingsSection === 'staff' && staffHidden.includes('STAFF')) || (settingsSection === 'locations' && staffHidden.includes('LOCATIONS'))) {
       setSettingsSection('general');
-      if (window.location.pathname === '/settings/staff') window.history.replaceState({}, '', '/settings/general');
+      if (window.location.pathname === `/settings/${settingsSection}`) window.history.replaceState({}, '', '/settings/general');
     }
   }, [settingsSection, staffHidden]);
   // Keep the browser URL and the active tab in sync: normalize an unknown path
@@ -836,57 +841,31 @@ export function MerchantDashboard({
 
   // -------------------- Render --------------------
 
-  // ---- Sidebar: the everyday things first, grouped; Settings and Help at the bottom ----
-  type NavItem = { id: Tab; icon: typeof ScanLine; label: string; active?: boolean; go?: () => void; isNew?: boolean };
-  const canSee = (id: Tab) => !staffHidden.includes(id);
-  const sidebarGroups: { key: string; label: string; items: NavItem[] }[] = [
-    { key: 'daily', label: t('dash.nav.groupDaily', { defaultValue: 'Every day' }), items: ([
-      { id: 'DASHBOARD', icon: ScanLine, label: t('dash.nav.scanner', { defaultValue: 'Scanner' }) },
-      ...(orderingEnabled ? [{ id: 'ORDERS' as Tab, icon: ClipboardList, label: t('dash.nav.orders', { defaultValue: 'Orders' }) }] : []),
-      { id: 'CUSTOMERS', icon: Users, label: t('dash.nav.customers', { defaultValue: 'Customers' }) },
-    ] as NavItem[]).filter((x) => canSee(x.id)) },
-    { key: 'grow', label: t('dash.nav.groupGrow', { defaultValue: 'Grow' }), items: ([
-      { id: 'PAGE', icon: Store, label: t('dash.nav.businessPage', { defaultValue: 'Business page' }) },
-      { id: 'OFFERS', icon: Megaphone, label: t('dash.nav.offers', { defaultValue: 'Campaigns' }) },
-      { id: 'DEALS', icon: BadgePercent, label: t('dash.nav.deals', { defaultValue: 'Deals' }) },
-    ] as NavItem[]).filter((x) => canSee(x.id)) },
-    { key: 'manage', label: t('dash.nav.groupManage', { defaultValue: 'Manage' }), items: [
-      ...(insightTabs.length ? [
-        { id: insightTabs[0], icon: BarChart3, label: t('dash.nav.insights', { defaultValue: 'Insights' }),
-          active: INSIGHT_TABS.includes(activeTab), go: () => handleTabChange(INSIGHT_TABS.includes(activeTab) ? activeTab : insightTabs[0]),
-          // Results is the new part of Insights.
-          isNew: insightTabs.includes('VALUE') && isNewTab('VALUE') },
-      ] : []),
-    ] as NavItem[] },
-  ].filter((g) => g.items.length > 0);
-  const bottomItems: NavItem[] = ([
-    { id: 'SETTINGS', icon: Settings, label: t('dash.nav.settings', { defaultValue: 'Settings' }) },
-    { id: 'GUIDE', icon: BookOpen, label: t('dash.nav.guide', { defaultValue: 'Guide' }) },
-    { id: 'HELP', icon: LifeBuoy, label: t('dash.nav.getHelp', { defaultValue: 'Get help' }) },
-  ] as NavItem[]).filter((x) => canSee(x.id));
-  const itemIsNew = (it: NavItem) => it.isNew ?? isNewTab(it.id);
-  // Phone: the tabs in the bottom bar; everything else is under More.
-  const barTabs: Tab[] = ['DASHBOARD', 'CUSTOMERS', ...(orderingEnabled ? ['ORDERS' as Tab] : INSIGHT_TABS)];
-  const moreHasNew = sidebarGroups.some((g) => g.items.some((it) => !barTabs.includes(it.id) && itemIsNew(it)));
-  const newPill = <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-600 text-white px-1.5 py-0.5 rounded-full flex-shrink-0" data-nav-new>{t('dash.nav.new', { defaultValue: 'New' })}</span>;
-  const navButton = (it: NavItem) => {
-    const on = it.active ?? activeTab === it.id;
-    return (
-      <button key={it.id + it.label} onClick={it.go ?? (() => handleTabChange(it.id))} aria-current={on ? 'page' : undefined} data-nav={it.id}
-        className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition ${on ? 'bg-[#EFEFEE] font-medium text-[#37352F]' : 'hover:bg-[#EFEFEE] text-gray-600'}`}>
-        <it.icon className="w-4 h-4" />
-        <span className="flex-1 text-left truncate">{it.label}</span>
-        {itemIsNew(it) && newPill}
-        {it.id === 'ORDERS' && newOrders > 0 && (
-          <span className="text-[10px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center flex-shrink-0">{newOrders}</span>
-        )}
-        {it.id === 'PAGE' && unreadFeedback > 0 && (
-          <span className="text-[10px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center flex-shrink-0" data-nav-feedback>{unreadFeedback}</span>
-        )}
-        {billing.plan === 'free' && it.id === 'HELP' && <Lock className="w-3 h-3 text-gray-300 flex-shrink-0" />}
-      </button>
-    );
+  // ---- The menu: the same four items on the left (computer) and at the bottom (phone) ----
+  const canSee = (id: string) => !staffHidden.includes(id);
+  const section: Tab = activeTab === 'DASHBOARD' || activeTab === 'ORDERS' ? 'DASHBOARD'
+    : activeTab === 'PAGE' && pageSection !== 'qr' ? 'PAGE'
+      : activeTab === 'NUMBERS' || INSIGHT_TABS.includes(activeTab) ? 'NUMBERS' : 'MORE';
+  const navItems = ([
+    ['DASHBOARD', House, t('dash.easy.home', { defaultValue: 'Home' }), ordersOn ? newOrders : 0],
+    ['PAGE', Store, t('dash.easy.myPage', { defaultValue: 'My page' }), unreadFeedback],
+    ['NUMBERS', BarChart3, t('dash.easy.numbers', { defaultValue: 'Numbers' }), 0],
+    ['MORE', Menu, t('dash.easy.more', { defaultValue: 'More' }), 0],
+  ] as Array<[Tab, typeof House, string, number]>).filter(([id]) => id === 'DASHBOARD' || canSee(id));
+  const moreItems = ([
+    ['CUSTOMERS', canSee('CUSTOMERS')], ['OFFERS', canSee('OFFERS')], ['DEALS', canSee('DEALS')], ['QR', canSee('PAGE')],
+    ['SETTINGS', canSee('SETTINGS')], ['GUIDE', canSee('GUIDE')], ['ADMIN', isStampfixAdmin],
+  ] as Array<[MoreItem, boolean]>).filter(([, show]) => show).map(([id]) => id);
+  const openMore = (id: MoreItem) => {
+    if (id === 'ADMIN') window.location.href = '/admin';
+    else if (id === 'QR') openPageSection('qr');
+    else handleTabChange(id);
   };
+  // Every screen that isn't in the menu has one way back.
+  const backTo: [Tab, string] | null = activeTab === 'ORDERS' ? ['DASHBOARD', t('dash.easy.home', { defaultValue: 'Home' })]
+    : INSIGHT_TABS.includes(activeTab) ? (canSee('NUMBERS') ? ['NUMBERS', t('dash.easy.myNumbers', { defaultValue: 'My numbers' })] : null)
+      : activeTab === 'DASHBOARD' || activeTab === 'PAGE' || activeTab === 'NUMBERS' || activeTab === 'MORE' ? null
+        : ['MORE', t('dash.easy.more', { defaultValue: 'More' })];
 
 
   return (
@@ -966,24 +945,18 @@ export function MerchantDashboard({
           <svg viewBox="0 0 282 90" className="h-4 w-auto min-w-[20px] text-[#37352F]" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
           <button type="button" onClick={() => handleTabChange('DASHBOARD')} className="truncate text-left hover:underline focus:outline-none focus-visible:underline" title="Go to scanner">{campaign.businessName}</button>
         </div>
-        <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-4" data-sidebar>
-          {sidebarGroups.map((g) => (
-            <div key={g.key} data-nav-group={g.key}>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1 px-2">{g.label}</div>
-              {g.items.map((it) => navButton(it))}
-            </div>
-          ))}
-          {isStampfixAdmin && (
-            <button
-              onClick={() => { window.location.href = '/admin'; }}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition hover:bg-[#EFEFEE] text-gray-600"
-            >
-              <Shield className="w-4 h-4" /> {t('dash.nav.admin', { defaultValue: 'Admin' })}
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1.5" data-sidebar>
+          {navItems.map(([id, Icon, label, n]) => (
+            <button key={id} onClick={() => handleTabChange(id)} aria-current={section === id ? 'page' : undefined} data-nav={id}
+              className={`w-full flex items-center gap-3 px-3.5 min-h-[52px] rounded-xl text-[17px] text-left transition ${section === id ? 'bg-[#EFEFEE] font-semibold text-[#37352F]' : 'hover:bg-[#EFEFEE] text-gray-600'}`}>
+              <Icon className="w-[22px] h-[22px] shrink-0" />
+              <span className="flex-1 min-w-0">{label}</span>
+              {n > 0 && <span className="text-[13px] font-bold bg-amber-500 text-white min-w-[24px] h-6 px-1.5 rounded-full flex items-center justify-center shrink-0" data-nav-count>{n}</span>}
             </button>
-          )}
+          ))}
         </nav>
 
-        {/* Pro upgrade CTA — free plan only. Sits above logout so it's
+        {/* Pro upgrade CTA — free plan only. At the bottom, so it's
          *  always visible without being intrusive. Single click opens
          *  the same UpgradeModal used elsewhere. */}
         {billing.plan === 'free' && (
@@ -1008,13 +981,6 @@ export function MerchantDashboard({
           </div>
         )}
 
-        <div className="p-3 border-t notion-border space-y-0.5" data-nav-bottom>
-          <ThemeSwitch value={dashTheme} onChange={changeDashTheme} />
-          {bottomItems.map((it) => navButton(it))}
-          <button onClick={onLogout} className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-red-50 text-gray-600 hover:text-red-600">
-            <LogOut className="w-4 h-4" /> {t('dash.nav.logout', { defaultValue: 'Log out' })}
-          </button>
-        </div>
       </aside>
 
       <main className={`flex-1 p-6 md:p-12 md:pl-72 ${activeTab === 'DASHBOARD' ? 'pb-20' : 'pb-24'} md:pb-12 max-w-7xl mx-auto w-full min-w-0`}>
@@ -1024,18 +990,13 @@ export function MerchantDashboard({
             <svg viewBox="0 0 282 90" className="h-5 w-auto text-[#37352F]" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
             <button type="button" onClick={() => handleTabChange('DASHBOARD')} className="font-semibold text-sm truncate max-w-[150px] text-left hover:underline focus:outline-none" title="Go to scanner">{campaign.businessName}</button>
           </div>
-          <button onClick={onLogout} className="text-gray-400 p-1"><LogOut className="w-5 h-5" /></button>
         </div>
 
         {/* Not while the camera is on: the Scanner page fits one screen. */}
         {!tourOpen && !activeStaff && !isScannerOpen && (tourParked || (!onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined)) && (
-          <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={tourClose} />
+          <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={() => tourClose()} />
         )}
-        <div className="hidden md:flex items-center text-sm text-gray-400 mb-6 gap-2">
-          <span>{campaign.businessName}</span>
-          <ChevronRight className="w-4 h-4" />
-          <span className="text-[#37352F] font-medium capitalize">{t(`dash.tab.${activeTab}`, { defaultValue: activeTab === 'OFFERS' ? 'campaigns' : activeTab === 'VALUE' ? 'results' : activeTab === 'PAGE' ? 'business page' : activeTab.toLowerCase() })}</span>
-        </div>
+        {backTo && <BackLink label={backTo[1]} onClick={() => handleTabChange(backTo[0])} />}
 
         {/* Insights, Results and Activity: one place, three views. */}
         {INSIGHT_TABS.includes(activeTab) && insightTabs.length > 1 && (
@@ -1055,7 +1016,6 @@ export function MerchantDashboard({
                   </span>
                   {meta.label}
                   {id === 'ANALYTICS' && !isPro && <Lock className="w-3 h-3 opacity-60" />}
-                  {!on && isNewTab(id) && newPill}
                 </button>
               );
             })}
@@ -1121,7 +1081,7 @@ export function MerchantDashboard({
               {/* Table QR, the counter poster and the receipt printer, on the page everyone opens first.
                   On phones they share a full-width row, so all are easy to tap. */}
               <div className="flex items-center gap-1.5 md:gap-2 w-full md:w-auto" data-quick-prints>
-              <QuickTableQr campaign={campaign} page={bizPage} orderingEnabled={orderingEnabled}
+              <QuickTableQr campaign={shownCampaign} page={shownPage(bizPage)} orderingEnabled={orderingEnabled && !offFeatures.includes('menu')}
                 locations={activeLocations} locationId={activeLocationId ?? null} joinUrlFor={joinUrlForLocation}
                 onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
                 onDownloaded={() => {
@@ -1135,7 +1095,7 @@ export function MerchantDashboard({
                   if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true });
                 }} />
               {PRINTER_TRIAL_SHOPS.includes(campaign.id) && (
-                <QuickPrinter campaignId={campaign.id} orderingEnabled={orderingEnabled} locations={activeLocations}
+                <QuickPrinter campaignId={campaign.id} orderingEnabled={ordersOn} locations={activeLocations}
                   onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')}
                   onContact={() => setShowSupport(true)} />
               )}
@@ -1222,14 +1182,21 @@ export function MerchantDashboard({
                     <QRScanner onScan={handleScan} onClose={() => setIsScannerOpen(false)} />
                   </div>
                 ) : (
-                  <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center space-y-3 md:space-y-4 bg-[#F7F7F5] rounded-lg border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-[#F0F0EE] transition cursor-pointer group touch-manipulation active:scale-[0.98]" onClick={() => setIsScannerOpen(true)}>
-                    <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-full flex items-center justify-center shadow-sm border notion-border group-hover:scale-105 transition duration-300">
-                      <Camera className="w-8 h-8 text-gray-400 group-hover:text-[#37352F] transition" />
-                    </div>
-                    <div className="space-y-1">
-                      <h3 className="font-semibold text-lg">{t('dash.scan.tapActivate', { defaultValue: 'Tap to Activate Scanner' })}</h3>
-                      <p className="text-sm text-gray-400">{t('dash.scan.cameraRequired', { defaultValue: 'Camera access required' })}</p>
-                    </div>
+                  <div className={`flex-1 min-h-0 grid gap-3 ${ordersOn && canSee('ORDERS') ? 'grid-rows-[3fr_2fr] md:grid-rows-1 md:grid-cols-2' : ''}`}>
+                    <button type="button" onClick={() => setIsScannerOpen(true)} data-give-stamp
+                      className="min-h-0 rounded-[20px] bg-[#37352F] text-white flex flex-col items-center justify-center text-center gap-2 md:gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#2a2a28]">
+                      <span className="w-14 h-14 md:w-20 md:h-20 rounded-full bg-white/15 flex items-center justify-center"><ScanLine className="w-8 h-8 md:w-10 md:h-10" /></span>
+                      <span className="text-2xl font-bold leading-tight">{t('dash.easy.giveStamp', { defaultValue: 'Give a stamp' })}</span>
+                      <span className="text-[15px] leading-snug text-white/85">{t('dash.easy.scanCard', { defaultValue: 'Scan the customer’s card' })}</span>
+                    </button>
+                    {ordersOn && canSee('ORDERS') && (
+                      <button type="button" onClick={() => handleTabChange('ORDERS')} data-home-orders
+                        className="min-h-0 rounded-[20px] border-2 border-[#37352F] bg-white flex flex-col items-center justify-center text-center gap-1.5 md:gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#F7F7F5]">
+                        <ClipboardList className="w-8 h-8 md:w-11 md:h-11" />
+                        <span className="text-2xl font-bold leading-tight">{t('dash.nav.orders', { defaultValue: 'Orders' })}</span>
+                        {newOrders > 0 && <span className="rounded-full bg-amber-500 text-white text-[15px] font-bold px-3 py-0.5" data-new-orders>{t('dash.easy.nNew', { n: newOrders, defaultValue: '{{n}} new' })}</span>}
+                      </button>
+                    )}
                   </div>
                 )}
 
@@ -1249,10 +1216,25 @@ export function MerchantDashboard({
                   </div>
                 </div>
               </div>
-              {/* Referral pill: "invite a shop, you both get a month free". Owner only, like the banners. */}
-              {!activeStaff && <ReferralPill isPro={isPro} hide={isScannerOpen} onUpgrade={() => setShowUpgradeModal(true)} />}
             </div>
           </div>
+        )}
+
+        {/* --- NUMBERS --- */}
+        {activeTab === 'NUMBERS' && (
+          <NumbersPanel campaignId={campaign.id} activities={activities} showOrders={ordersOn}
+            onOpenFeedback={canSee('PAGE') && !shopHidden.includes('feedback') ? () => openPageSection('feedback') : undefined}
+            onSeeAll={() => handleTabChange(isPro ? insightTabs[0] : insightTabs.find((x) => x !== 'ANALYTICS') ?? 'ANALYTICS')} />
+        )}
+
+        {/* --- MORE --- */}
+        {activeTab === 'MORE' && (
+          <MorePanel items={moreItems} onOpen={openMore} onLogout={onLogout}
+            onAsk={() => (isPro ? handleTabChange('HELP') : setShowSupport(true))}>
+            <ThemeSwitch value={dashTheme} onChange={changeDashTheme} />
+            {/* "Invite a shop, you both get a month free". Owner only, like the banners. */}
+            {!activeStaff && <ReferralPill isPro={isPro} onUpgrade={() => setShowUpgradeModal(true)} />}
+          </MorePanel>
         )}
 
         {/* --- ACTIVITY --- */}
@@ -1628,7 +1610,7 @@ export function MerchantDashboard({
               locations={locations}
               country={country ?? null}
               pageOn={bizPage ? pageIsOn(bizPage) : false}
-              onOpenPage={staffHidden.includes('PAGE') ? undefined : () => openPageSection('profile')}
+              onOpenPage={staffHidden.includes('PAGE') ? undefined : () => openPageSection('home')}
               onOpenFeedback={staffHidden.includes('PAGE') ? undefined : () => openPageSection('feedback')}
             />
           ) : (
@@ -1668,6 +1650,7 @@ export function MerchantDashboard({
             menu={staffHidden.includes('ADDONS') ? null : { onOrderingChanged: setOrderingEnabled, onOpenOrders: () => handleTabChange('ORDERS') }}
             unreadFeedback={unreadFeedback}
             onFeedbackRead={() => setUnreadFeedback(0)}
+            onMore={() => handleTabChange('MORE')}
           />
         )}
 
@@ -1684,7 +1667,7 @@ export function MerchantDashboard({
         )}
         {activeTab === 'ORDERS' && (
           <OrdersPanel campaignId={campaign.id} country={country ?? null} locations={locations}
-            orderingEnabled={orderingEnabled || !orderingKnown} onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')} onNewCount={setNewOrders} />
+            orderingEnabled={ordersOn || !orderingKnown} onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')} onNewCount={setNewOrders} />
         )}
 
         {activeTab === 'VALUE' && (
@@ -1721,7 +1704,7 @@ export function MerchantDashboard({
                   ['account',   t('dash.settings.account', { defaultValue: 'Login & security' })],
                   ['privacy',   t('dash.settings.privacy', { defaultValue: 'Privacy & data' })],
                   ['danger',    t('dash.settings.danger', { defaultValue: 'Danger zone' })],
-                ] as const).filter(([id]) => id !== 'staff' || !staffHidden.includes('STAFF')).map(([id, label]) => {
+                ] as const).filter(([id]) => (id !== 'staff' || !staffHidden.includes('STAFF')) && (id !== 'locations' || !staffHidden.includes('LOCATIONS'))).map(([id, label]) => {
                   const look = ({
                     general: [Settings, '#64748B'], wallet: [Wallet, '#2563EB'], locations: [MapPin, '#16A34A'], stamping: [Stamp, '#0EA5E9'],
                     staff: [Users, '#7C3AED'], billing: [CreditCard, '#EA580C'], account: [KeyRound, '#CA8A04'], privacy: [Shield, '#0F766E'], danger: [AlertTriangle, '#DC2626'],
@@ -2123,7 +2106,7 @@ export function MerchantDashboard({
             <GuidePanel
               onOpen={openTarget}
               canOpen={(to) => ('page' in to ? canSee('PAGE')
-                : 'settings' in to ? canSee('SETTINGS') && !(to.settings === 'staff' && staffHidden.includes('STAFF'))
+                : 'settings' in to ? canSee('SETTINGS') && !(to.settings === 'staff' && !canSee('STAFF')) && !(to.settings === 'locations' && !canSee('LOCATIONS'))
                   : canSee(to.tab))}
               onShowTour={activeStaff ? undefined : showTour}
             />
@@ -2135,98 +2118,18 @@ export function MerchantDashboard({
       {/* Mobile Bottom Nav */}
       <div className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t notion-border z-50 pb-safe" data-dash-bottombar>
         <div className="flex justify-around items-center h-16">
-          {((orderingEnabled
-            // With table ordering on, Orders takes Insights' place (Insights moves to More).
-            ? [
-                ['DASHBOARD', ScanLine, t('dash.nav.scan', { defaultValue: 'Scan' })],
-                ['ORDERS', ClipboardList, t('dash.nav.orders', { defaultValue: 'Orders' })],
-                ['CUSTOMERS', Users, t('dash.nav.people', { defaultValue: 'People' })],
-              ]
-            : [
-                ['DASHBOARD', ScanLine, t('dash.nav.scan', { defaultValue: 'Scan' })],
-                ['CUSTOMERS', Users, t('dash.nav.people', { defaultValue: 'People' })],
-                ['ANALYTICS', BarChart3, t('dash.nav.insights', { defaultValue: 'Insights' })],
-              ]) as Array<[Tab, typeof ScanLine, string]>
-          ).filter(([id]) => (id === 'ANALYTICS' ? insightTabs.length > 0 : !staffHidden.includes(id))).map(([id, Icon, label]) => (
-            <button key={id} onClick={() => handleTabChange(id === 'ANALYTICS' ? (insightTabs[0] ?? id) : id)}
-              className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${
-                activeTab === id || (id === 'ANALYTICS' && INSIGHT_TABS.includes(activeTab)) ? 'text-[#37352F]' : 'text-gray-400'
-              }`}>
+          {navItems.map(([id, Icon, label, n]) => (
+            <button key={id} onClick={() => handleTabChange(id)} aria-current={section === id ? 'page' : undefined} data-bar={id}
+              className={`flex flex-col items-center justify-center w-full h-full gap-1 ${section === id ? 'text-[#37352F]' : 'text-gray-500'}`}>
               <span className="relative">
-                <Icon className="w-6 h-6" />
-                {id === 'ORDERS' && newOrders > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 text-[10px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">{newOrders}</span>
-                )}
-                {id === 'ANALYTICS' && insightTabs.includes('VALUE') && isNewTab('VALUE') && (
-                  <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-blue-600" aria-hidden="true" data-bar-new />
-                )}
+                <Icon className="w-6 h-6" strokeWidth={section === id ? 2.4 : 2} />
+                {n > 0 && <span className="absolute -top-1.5 -right-2.5 text-[11px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center" data-bar-count>{n}</span>}
               </span>
-              <span className="text-[10px] font-medium">{label}</span>
+              <span className={`text-xs ${section === id ? 'font-bold' : 'font-medium'}`}>{label}</span>
             </button>
           ))}
-          <button onClick={() => setShowMobileMoreMenu(true)} data-nav-more
-            className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${
-              !barTabs.includes(activeTab) ? 'text-[#37352F]' : 'text-gray-400'
-            }`}>
-            <span className="relative">
-              <Menu className="w-6 h-6" />
-              {moreHasNew && <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-blue-600" aria-hidden="true" data-more-new />}
-            </span>
-            <span className="text-[10px] font-medium">{t('dash.nav.more', { defaultValue: 'More' })}</span>
-          </button>
         </div>
       </div>
-
-      {showMobileMoreMenu && (
-        <div className="fixed inset-0 z-[60] flex flex-col justify-end">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowMobileMoreMenu(false)} />
-          <div className="bg-white rounded-t-xl p-4 animate-in slide-in-from-bottom duration-300 relative z-10 pb-8">
-            <div className="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-6"></div>
-            {[
-              ...sidebarGroups.map((g) => ({ ...g, items: g.items.filter((it) => !barTabs.includes(it.id)) })),
-              { key: 'more', label: t('dash.nav.groupMore', { defaultValue: 'Settings and help' }), items: bottomItems },
-            ].filter((g) => g.items.length > 0).map((g) => (
-              <div key={g.key} className="mb-4" data-more-group={g.key}>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">{g.label}</div>
-                <div className="grid grid-cols-4 -mx-1">
-                  {g.items.map((it) => {
-                    const on = it.active ?? activeTab === it.id;
-                    return (
-                      <button key={it.id + it.label} onClick={it.go ?? (() => handleTabChange(it.id))} data-more-item={it.id}
-                        className={`flex flex-col items-center gap-2 px-0 py-2 rounded-xl border ${on ? 'bg-[#F7F7F5] border-[#37352F]' : 'bg-white border-transparent'}`}>
-                        <div className={`relative w-12 h-12 rounded-full flex items-center justify-center ${on ? 'bg-[#37352F] text-white' : 'bg-gray-100 text-gray-600'}`}>
-                          <it.icon className="w-6 h-6" />
-                          {itemIsNew(it) && !(it.id === 'PAGE' && unreadFeedback > 0) && (
-                            <span className="absolute -top-1 -right-2 text-[8px] font-bold uppercase bg-blue-600 text-white px-1 py-0.5 rounded-full" data-nav-new>{t('dash.nav.new', { defaultValue: 'New' })}</span>
-                          )}
-                          {it.id === 'PAGE' && unreadFeedback > 0 && (
-                            <span className="absolute -top-1 -right-2 text-[10px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">{unreadFeedback}</span>
-                          )}
-                        </div>
-                        <span className="text-[11px] tracking-tight font-medium text-center leading-tight">{it.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-            <div className="mb-4 -mx-1" data-more-theme><ThemeSwitch value={dashTheme} onChange={changeDashTheme} /></div>
-            <div className="grid grid-cols-4 gap-2">
-              {isStampfixAdmin && (
-                <button
-                  onClick={() => { window.location.href = '/admin'; }}
-                  className="flex flex-col items-center gap-2 p-3 rounded-xl border bg-white border-transparent"
-                >
-                  <div className="w-12 h-12 rounded-full flex items-center justify-center bg-gray-100 text-gray-600">
-                    <Shield className="w-6 h-6" />
-                  </div>
-                  <span className="text-xs font-medium">{t('dash.nav.admin', { defaultValue: 'Admin' })}</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Upgrade modal — rendered at the root so it overlays everything */}
       {showStaffGate && (
@@ -2246,15 +2149,13 @@ export function MerchantDashboard({
       {tourOpen && !activeStaff && !showStaffGate && (
         <SetupTour
           campaign={campaign}
-          facts={{
-            pageOn: pageIsOn(bizPage),
-            qrDownloaded: !!(onboarding.page_qr_downloaded || onboarding.poster_downloaded),
-            firstStamp: !!onboarding.first_stamp_given,
-            tryUrl: bizPage && pageIsOn(bizPage) ? businessPageUrl(bizPage.slug) : joinUrlForLocation(activeLocations[0]?.id ?? null),
-          }}
+          page={bizPage}
+          menuOn={orderingEnabled}
           step={tourStep}
           onStep={setTourStep}
           onUpdateCampaign={onUpdateCampaign}
+          onPageSaved={setBizPage}
+          onMenuOn={setOrderingEnabled}
           onGo={tourGo}
           onClose={tourClose}
         />

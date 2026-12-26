@@ -11,6 +11,7 @@ import { WelcomeModal } from './WelcomeModal';
 import { AddToAppleWalletButton } from './AddToAppleWalletButton';
 import { Turnstile } from './Turnstile';
 import { verifyTurnstile } from '../services/turnstile';
+import { stampCardOn } from '../lib/pageFeatures';
 import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
@@ -76,6 +77,14 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
     if (card) { try { localStorage.setItem('sf_welcome_' + card.id, '1'); } catch { /* ignore */ } }
   };
 
+  // The shop turned its stamp card off: only customers who already have one get in.
+  const [cardOff, setCardOff] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void stampCardOn(campaignId).then((on) => { if (live) setCardOff(!on); });
+    return () => { live = false; };
+  }, [campaignId]);
+
   // 1) Load campaign on mount
   useEffect(() => {
     let mounted = true;
@@ -117,6 +126,10 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
         // A card the shop already created for this email (added by hand at
         // the counter) becomes theirs, stamps included.
         if (!existing) existing = await claimMyCard(campaign.id).catch(() => null);
+        if (!existing && user.id !== campaign.merchantId && !(await stampCardOn(campaign.id))) {
+          if (mounted) setError(t('cust.app.cardOff', { name: campaign.businessName, defaultValue: "{{name}} isn't giving out new stamp cards right now." }));
+          return;
+        }
         const pendingRaw = sessionStorage.getItem('pending_customer_signup');
         let pendingCampaign: string | undefined;
         try { pendingCampaign = pendingRaw ? JSON.parse(pendingRaw).campaignId : undefined; } catch { /* ignore */ }
@@ -424,6 +437,11 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
             <h1 className="text-2xl font-serif-display font-semibold">{t('cust.app.join', { name: campaign.businessName, defaultValue: 'Join {{name}}' })}</h1>
             <p className="text-gray-500 text-sm">{campaign.offerTitle}</p>
           </div>
+          {cardOff && !isOwner && (
+            <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5 text-sm text-amber-900" data-card-off>
+              {t('cust.app.cardOff', { name: campaign.businessName, defaultValue: "{{name}} isn't giving out new stamp cards right now." })} {t('cust.app.cardOffHave', { defaultValue: 'Already have a card? Sign in to open it.' })}
+            </p>
+          )}
 
           {!atDetails ? (
             // Step 1: Google or an email address.
