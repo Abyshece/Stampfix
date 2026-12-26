@@ -9,11 +9,11 @@ import { christmasOn, Holly, SantaHat, SnowGround } from '../components/Christma
 import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
-import { CardSlider } from './CardSlider';
-import { LooksShowcase } from './LooksShowcase';
 import { PhoneScreen } from './PhoneScreen';
 import { tryDemoLink } from './TryDemoPage';
-import { HomePricing } from './HomePricing';
+import { PageBuilder } from './PageBuilder';
+import { PriceGuide } from './PriceGuide';
+import { WhatWeDo } from './WhatWeDo';
 import { useFoundingOffer } from '../lib/foundingOffer';
 import { DrawCheck, RevealText, burst, shake, useTilt } from '../lib/motion';
 
@@ -27,11 +27,6 @@ type Css = CSSProperties & Record<string, string | number>;
 
 /** Beside the five in the photos; the use-cases page has them all. */
 const INDUSTRIES = ['hairdresser', 'barbershop', 'nailStudio', 'spa', 'gym', 'yoga', 'iceCream', 'bar', 'foodTruck', 'dogGrooming', 'retail'] as const;
-
-const QR_ITEMS = [
-  ['join', 'Join your loyalty card'], ['menu', 'See your services and prices, and order'], ['review', 'Leave a Google review'], ['wifi', 'Connect to your Wi-Fi'],
-  ['links', 'Find your website, online shop, delivery apps and socials'], ['stories', 'Watch your latest photos and videos'], ['feedback', 'Send you private feedback'], ['game', 'Play a quick game while they wait'],
-] as const;
 
 const SHOPS = [
   ['tRestaurants', 'Restaurants', 'waiters', '40% 50%'], ['tKitchens', 'Kitchens', 'chef', '30% 40%'], ['tCafes', 'Cafés', 'barista', '70% 50%'],
@@ -83,7 +78,7 @@ interface Props {
 
 /** The new home page. Same props and log-in behaviour as the classic LandingPage. */
 export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchant, autoOpenLoginChoice }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [choice, setChoice] = useState(false);
   const [login, setLogin] = useState(false);
   useEffect(() => { if (autoOpenLoginChoice) setChoice(true); }, [autoOpenLoginChoice]);
@@ -147,6 +142,12 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
         {xmas && <SnowGround className="xmas-ground" />}
       </section>
 
+      <WhatWeDo />
+
+      <PageBuilder onStart={onEnterMerchantFlow} />
+
+      <PriceGuide onStart={onEnterMerchantFlow} />
+
       {/* Made for your shop */}
       <section className="band cream pad" data-home="shops">
         <div className="wrap">
@@ -162,64 +163,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           <div className="chips mt-l">
             {INDUSTRIES.map((k) => <span key={k}>{t(`industries.${k}`)}</span>)}
             <a href="/use-cases">{t('site.home.allShops', { defaultValue: 'See yours' })} <span className="arr" aria-hidden="true">→</span></a>
-          </div>
-        </div>
-      </section>
-
-      {/* One QR code */}
-      <section className="band cream pad" data-home="qr">
-        <div className="wrap split">
-          <div>
-            <h2 className="display h2"><RevealText text={t('landing.qr.h2', { defaultValue: 'One QR code. Everything your customers need.' })} /></h2>
-            <p className="lead mt">{t('landing.qr.sub', { defaultValue: 'Put one QR code on your counter, in your window or wherever customers wait. They land on your own page, and you can change what is on it any time, without reprinting.' })}</p>
-            <ul className="ticks two mt">
-              {QR_ITEMS.map(([k, en]) => <li key={k}>{t(`landing.qr.${k}`, { defaultValue: en })}</li>)}
-            </ul>
-          </div>
-          <div className="h-panel h-panel-blue h-panel-duo">
-            <img className="h-person" src={`${P}/phone-cream.webp`} alt="" />
-            <div className="phone"><img src="/brand/pages/florist-bold.webp" alt={t('site.home.altPage2', { defaultValue: 'A florist Business page on a phone' })} /></div>
-          </div>
-        </div>
-      </section>
-
-      {/* Loyalty card */}
-      <section className="band cream pad" data-home="loyalty">
-        <div className="wrap split">
-          <div className="h-panel h-panel-cards" aria-hidden="true">
-            <img src={`${P}/cafe-customer.webp`} alt="" />
-            <span className="haze" />
-            <CardSlider />
-          </div>
-          <div>
-            <h2 className="display h2"><RevealText text={t('landing.ret.loy.h2', { defaultValue: 'A digital loyalty card your customers actually keep.' })} /></h2>
-            <p className="lead mt">{t('landing.ret.loy.sub', { defaultValue: 'Once they are on your page for the menu or the Wi-Fi, joining your loyalty card is one more tap. No app to download, just a name and an email and they are in. Their stamp card goes straight to Apple Wallet or Google Wallet.' })}</p>
-            <ul className="ticks mt">
-              <li>{t('site.home.loy1', { defaultValue: 'The card updates itself after every stamp, so customers always see where they stand.' })}</li>
-              <li>{t('landing.ret.loy.b2', { defaultValue: 'Your logo, your colours, your reward. Eight stamps for a coffee or ten for a lunch, you decide.' })}</li>
-              <li>{t('landing.ret.loy.b4', { defaultValue: 'See who comes back, how often, and when they have earned a reward.' })}</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Win back: the one blue moment */}
-      <section className="band cream pad" data-home="winback">
-        <div className="wrap h-blue">
-          <div className="split">
-            <div>
-              <h2 className="display h2"><RevealText text={t('site.home.winH', { defaultValue: 'Bring back the ones who stopped coming.' })} /></h2>
-              <p className="lead mt">{t('site.home.winSub', { defaultValue: 'Your message lands on their lock screen, sent from their stamp card. No email list and no ad budget.' })}</p>
-              <ul className="ticks mt">
-                <li>{t('site.home.win1', { defaultValue: 'When someone has not visited for a while' })}</li>
-                <li>{t('site.home.win2', { defaultValue: 'When a reward is ready, or only a stamp or two away' })}</li>
-                <li>{t('site.home.win3', { defaultValue: 'On a quiet afternoon, whenever you want to send one' })}</li>
-              </ul>
-              <p className="mt">{t('site.home.winThen', { defaultValue: 'Then you see how many came back.' })}</p>
-              <div className="btns mt"><a className="btn b-lime" href="/products/campaigns">{t('site.home.winCta', { defaultValue: 'See how campaigns work' })} <span className="arr" aria-hidden="true">→</span></a></div>
-              <p className="h-small mt-s">{t('site.home.winNote', { defaultValue: 'Reaches customers who have your card in Apple Wallet and agreed to receive marketing.' })}</p>
-            </div>
-            <img className="h-lock" src={`/products/${i18n.language.startsWith('de') ? 'de' : 'en'}/lockscreen.webp`} width={496} height={920} loading="lazy" alt={t('site.home.winAlt', { defaultValue: 'A phone’s lock screen with a message from a café: Your free coffee is waiting. Show your card at the counter!' })} />
           </div>
         </div>
       </section>
@@ -255,8 +198,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
         </div>
       </section>
 
-      <LooksShowcase onSeeAll={onEnterMerchantFlow} />
-
       {/* How to start */}
       <section className="band cream pad" data-home="steps">
         <div className="wrap center">
@@ -269,8 +210,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           <button type="button" className="btn b-ink mt-l" onClick={onEnterMerchantFlow}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
         </div>
       </section>
-
-      <HomePricing onStart={onEnterMerchantFlow} />
 
       {/* Common questions */}
       <section className="band cream pad" data-home="faq">

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FREE_PLAN, PRO_PLAN, foundingPrice, proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval } from '../lib/pricing';
 import { useFoundingOffer } from '../lib/foundingOffer';
@@ -6,13 +5,17 @@ import { BillingToggle } from '../components/BillingToggle';
 import { FoundingNote } from '../components/FoundingNote';
 import { RevealText } from '../lib/motion';
 
-/** Home page: the Free and Pro plans, with the same prices and wording as /pricing. */
-export function HomePricing({ onStart }: { onStart: () => void }) {
-  const { t, i18n } = useTranslation();
-  // German visitors see euros first, everyone else Canadian dollars, until they pick.
-  const [picked, setPicked] = useState<'CA' | 'DE' | null>(null);
-  const country = picked ?? (i18n.language === 'de' ? 'DE' : 'CA');
-  const [interval, setBillingInterval] = useState<BillingInterval>('month');
+interface Props {
+  onStart: () => void;
+  country: 'CA' | 'DE';
+  onCountry: (c: 'CA' | 'DE') => void;
+  interval: BillingInterval;
+  onInterval: (i: BillingInterval) => void;
+}
+
+/** Home page: the Free and Pro plans, with the same prices and wording as /pricing. The country and billing period are shared with the calculator above (PriceGuide). */
+export function HomePricing({ onStart, country, onCountry, interval, onInterval }: Props) {
+  const { t } = useTranslation();
   const { amount, symbol } = proMonthly(country);
   const yearly = proYearly(country);
   // The founding price is monthly and lower than the yearly plan, so the yearly switch waits until it is over.
@@ -28,10 +31,10 @@ export function HomePricing({ onStart }: { onStart: () => void }) {
           <p className="lead mt" style={{ maxWidth: 680, marginInline: 'auto' }}>{t('pricing.sub', { defaultValue: 'Loyalty, marketing and QR ordering in one platform. No per-customer fees, no contracts, cancel anytime.' })}</p>
         </div>
         <div className="hp-switches mt-l">
-          {YEARLY_ENABLED && !offer && <BillingToggle value={interval} onChange={setBillingInterval} savePct={yearly.savePct} />}
+          {YEARLY_ENABLED && !offer && <BillingToggle value={interval} onChange={onInterval} savePct={yearly.savePct} />}
           <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm">
             {(['CA', 'DE'] as const).map((c) => (
-              <button key={c} type="button" onClick={() => setPicked(c)} aria-pressed={country === c}
+              <button key={c} type="button" onClick={() => onCountry(c)} aria-pressed={country === c}
                 className={`px-4 py-1.5 rounded-md transition ${country === c ? 'bg-[#37352F] text-white font-medium' : 'text-gray-600 hover:text-[#37352F]'}`}>
                 {c === 'CA' ? t('pricing.planCA', { defaultValue: 'CA$ · Canada' }) : t('pricing.planDE', { defaultValue: '€ · Germany' })}
               </button>

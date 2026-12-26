@@ -129,6 +129,7 @@ const RPC: Record<string, unknown> = {
   marketing_campaign_recipients: recips, marketing_recipient_returns: recips.slice(6, 15).map((r, i) => ({ card_id: r.card_id, returned_at: iso(now - i * 0.35 * D) })),
   my_dashboard_banners: [], campaign_average_spend: L(9, 8), my_page_sticker: null, my_referral: null, page_story_dishes: null, mark_page_feedback_read: null, track_page_event: null,
   public_menu: { business_name: NAME, logo_image: null, primary_color: '#637BEC', country: L('CA', 'DE'), open: true, note: L('We bring everything to your table.', 'Wir bringen alles an deinen Tisch.'), categories: cats, items, coupons_on: true, coupons: [], custom_icon: '☕️', card_color: '#637BEC', page: { slug: page.slug, look: { ...LOOK, theme: null, accent_color: '#637BEC', background: 'white', heading_style: 'sans' }, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp' } },
+  founding_offer_status: q.has('offer') ? { open: true, spots: 50, left: 48 } : null,
   shop_feature_on: true, set_business_page_enabled: { ok: true, enabled: false },
   place_order: { token: 'tok', number: 48, total: 11 },
   order_status: { number: 48, status: 'accepted', reject_reason: null, table: '4', table_label: '4', total: items[0].price * 2 + items[5].price, subtotal: items[0].price * 2 + items[5].price, discount: 0, coupon_code: null, created_at: iso(now - 2 * 60e3), business_name: NAME, country: L('CA', 'DE'), items: [it(0, 2), it(5, 1)] },

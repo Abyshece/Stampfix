@@ -21,7 +21,7 @@ const SHOTS = process.env.SHOTS;
 /** Letters come out a little wider on some machines (GitHub's included), so leave room for that here. */
 const ROOM = process.env.CI ? '' : '*{letter-spacing:.012em}';
 /** Written by the shop (story captions, order notes), or a tile made to hold several lines. */
-const SKIP = '.st, .looks-all, .looks-pick .nm, [data-order-note]';
+const SKIP = '.st, [data-order-note]';
 /** Every ready-made look of the Business page, at phone widths. */
 const LOOKS = [...fs.readFileSync(new URL('../../src/pageLooks/looks.ts', import.meta.url), 'utf8').match(/LOOK_IDS[^=]*=[\s\S]*?;/)[0].matchAll(/'([a-z0-9]+)'/g)].map((m) => `/v/koko-cafe?theme=${m[1]}`);
 
@@ -38,6 +38,7 @@ const PAGES = [
   // On the free plan, and with something opened ("page > what to click > then this").
   '/scan?free=1', '/customers?free=1', '/campaigns?free=1', '/insights?free=1', '/settings/billing?free=1', '/settings/wallet?free=1', '/business-page/look?free=1',
   '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible',
+  '/?offer=1 > [data-build-next]', '/ > [data-price-pick=year]', '/ > [data-build-next] > [data-build-next] > [data-build-part=review]', '/ > [data-price-pick=DE]',
   '/business-page?only=1', '/scan?only=1', '/v/koko-cafe?only=1', '/business-page > [data-switch=card]', '/business-page > [data-only-card]',
   ...[0, 1, 2].map((n) => `/scan?tour=${n} > [data-setup-pill-open]`),
   '/campaigns > [data-offer=double]', '/campaigns > [data-offer=close]', '/campaigns > [data-offer=own]', '/campaigns > [data-easy=offer-auto]', '/campaigns > [data-easy=offer-list]',
