@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Cake, Check, Coffee, Flower2, Gamepad2, Images, MessageSquareHeart, Pizza, Scissors, Share2, Stamp, Star, Store, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react';
 import { RevealText, reducedMotion } from '../lib/motion';
-import { LOOK_NAMES, lookThumb, type LookId } from '../pageLooks/looks';
+import { LOOK_IDS, LOOK_NAMES, lookThumb, type LookId } from '../pageLooks/looks';
 import { PhoneScreen } from './PhoneScreen';
 
 const LookPhone = lazy(() => import('./LookPhone'));
@@ -116,6 +116,7 @@ export function PageBuilder({ onStart }: { onStart: () => void }) {
                   </button>
                 ))}
               </div>
+              <p className="bd-sub">{t('site.build.more', { count: LOOK_IDS.length, defaultValue: 'There are {{count}} looks to choose from once you sign up.' })}</p>
             </>}
             {step === 3 && <>
               <h3 className="h4">{t('site.build.q3', { defaultValue: 'What should your customers find?' })}</h3>

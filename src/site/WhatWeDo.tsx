@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { RevealText } from '../lib/motion';
+import { CardSlider } from './CardSlider';
 import { PRODUCTS } from './products';
 
-/** Each product's tile: its picture in public/products/{en,de}, colour, whether it starts free, and its pills. */
-const TILES: Record<string, { img: string; tone: 'ink' | 'lime' | 'blue'; pro?: boolean; pills: string[] }> = {
-  stamps: { img: 'wallet-card', tone: 'ink', pills: ['Apple Wallet', 'Google Wallet'] },
+/** Each product's tile: its picture in public/products/{en,de} (stamp cards show sliding sample cards instead), colour, whether it starts free, and its pills. */
+const TILES: Record<string, { img?: string; tone: 'ink' | 'lime' | 'blue'; pro?: boolean; pills: string[] }> = {
+  stamps: { tone: 'ink', pills: ['Apple Wallet', 'Google Wallet'] },
   campaigns: { img: 'lockscreen', tone: 'lime', pills: ['Lock screen', 'Win-back offers'] },
   page: { img: 'page', tone: 'blue', pills: ['One QR code', 'Ready-made looks'] },
   deals: { img: 'deals-phone', tone: 'blue', pills: ['2 for 1', 'Happy hour'] },
@@ -31,7 +32,7 @@ export function WhatWeDo() {
                   <i aria-hidden="true">0{i + 1}</i>
                   <span className="wd-plan">{pro ? t('site.what.pro', { defaultValue: 'Part of Pro' }) : t('site.what.free', { defaultValue: 'Free to start' })}</span>
                 </span>
-                <span className={`wd-shot ${key}`} aria-hidden="true"><img src={`/products/${lang}/${img}.webp`} alt="" loading="lazy" /></span>
+                <span className={`wd-shot ${key}`} aria-hidden="true">{img ? <img src={`/products/${lang}/${img}.webp`} alt="" loading="lazy" /> : <CardSlider />}</span>
                 <h3 className="h4">{t(`products.${key}.name`, { defaultValue: name })}</h3>
                 <p>{t(`products.${key}.line`, { defaultValue: line })}</p>
                 <span className="wd-pills">{pills.map((p, n) => <span key={p}>{t(`site.what.${key}${n}`, { defaultValue: p })}</span>)}</span>

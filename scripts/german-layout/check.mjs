@@ -21,7 +21,7 @@ const SHOTS = process.env.SHOTS;
 /** Letters come out a little wider on some machines (GitHub's included), so leave room for that here. */
 const ROOM = process.env.CI ? '' : '*{letter-spacing:.012em}';
 /** Written by the shop (story captions, order notes), or a tile made to hold several lines. */
-const SKIP = '.st, .looks-all, .looks-pick .nm, [data-order-note]';
+const SKIP = '.st, [data-order-note]';
 /** Every ready-made look of the Business page, at phone widths. */
 const LOOKS = [...fs.readFileSync(new URL('../../src/pageLooks/looks.ts', import.meta.url), 'utf8').match(/LOOK_IDS[^=]*=[\s\S]*?;/)[0].matchAll(/'([a-z0-9]+)'/g)].map((m) => `/v/koko-cafe?theme=${m[1]}`);
 

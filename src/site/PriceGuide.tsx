@@ -8,8 +8,6 @@ import { HomePricing } from './HomePricing';
 
 /** The Free plan ends here (FREE_PLAN in lib/pricing). */
 const FREE_CARDS = 50;
-/** German VAT, already inside the euro prices. */
-const VAT = 0.19;
 
 /** Things that need Pro, however small the shop is. */
 const EXTRAS = [
@@ -37,7 +35,6 @@ export function PriceGuide({ onStart }: { onStart: () => void }) {
   const perMonth = offer ? foundingPrice(country).value : isYear ? yearly.total / 12 : regular;
   const perYear = isYear ? yearly.total : perMonth * 12;
   const price = isYear ? yearly.total : perMonth;
-  const net = Math.round((price / (1 + VAT)) * 100) / 100;
 
   const pill = (on: boolean, label: string, onClick: () => void, key: string) => (
     <button key={key} type="button" aria-pressed={on} className={on ? 'on' : undefined} onClick={onClick} data-price-pick={key}>{label}</button>
@@ -89,8 +86,6 @@ export function PriceGuide({ onStart }: { onStart: () => void }) {
               {pro && offer && <p className="pc-offer"><SpotsLeft offer={offer} /></p>}
               {pro ? (
                 <dl>
-                  {vat && <><div><dt>{t('site.cost.net', { defaultValue: 'Without VAT' })}</dt><dd>{money(net)}</dd></div>
-                    <div><dt>{t('site.cost.vat', { defaultValue: '19% VAT, already included' })}</dt><dd>{money(price - net)}</dd></div></>}
                   {isYear
                     ? <div><dt>{t('site.cost.perMonth', { defaultValue: 'That is, per month' })}</dt><dd>{money(perMonth)}</dd></div>
                     : <div><dt>{t('site.cost.perYear', { defaultValue: 'Over 12 months' })}</dt><dd>{money(perYear)}</dd></div>}
@@ -99,7 +94,7 @@ export function PriceGuide({ onStart }: { onStart: () => void }) {
               ) : <p className="pc-text">{t('site.cost.freeText', { count: FREE_CARDS, defaultValue: 'No subscription and no credit card. You only think about Pro when you pass {{count}} customers or want one of the extras.' })}</p>}
               {pro && <p className="pc-text">{offer
                 ? t('site.cost.offerText', { spots: offer.spots, month: money(regular), year: yearly.amount, defaultValue: 'Price for the first {{spots}} businesses, for as long as you stay on Pro. After that, Pro is {{month}} a month or {{year}} a year.' })
-                : t('site.cost.proText', { defaultValue: 'No contract and no fee per customer. Cancel anytime.' })}</p>}
+                : t('site.cost.proText', { defaultValue: 'No contract and no fee per customer. Cancel anytime.' })}{vat && t('pricing.proVat', { defaultValue: ' Prices include VAT.' })}</p>}
               <button type="button" className="btn b-lime" onClick={onStart}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
             </div>
           </div>
