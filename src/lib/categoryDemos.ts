@@ -1,12 +1,13 @@
 import type { LookId } from '../pageLooks/looks';
 import { DEMO_PILLS } from '../../supabase/functions/outreach-send/render';
 import { DEMO_CATEGORIES, categoryFill, libraryStories } from './demoCategories';
-import { demoLibraryUrl, parseMenuText, type DemoData, type PublicDemo } from './demoPages';
+import { demoLibraryUrl, getDemoSample, parseMenuText, type DemoData, type PublicDemo } from './demoPages';
 import { supabase } from './supabase';
 
 // Sample demo pages, one per kind of shop: stampfix.app/demo/<kind>. Built
 // from code (the category's text, menu and stock videos), so they never
-// expire and need nothing in the database. Outreach emails link them with
+// expire and work without the database. A page the team changed in Admin >
+// Demo pages is read from there instead. Outreach emails link them with
 // {demo_pills}; the kinds and their order are DEMO_PILLS.
 
 type Lang = 'de' | 'en';
@@ -54,7 +55,15 @@ export function categoryDemo(slug: string, lang: Lang): PublicDemo | null {
       googleReview: 'https://www.google.com/maps', order: fill.order, delivery: fill.delivery,
     }).filter(([, v]) => v)),
     wifi: fill.wifi, feedbackOn: true, gameOn: true, stampOn: true, services: c.services,
-    menu: parseMenuText(fill.menu).menu,
+    menu: parseMenuText(fill.menu).menu, note: null,
   };
   return { code: `demo/${slug}`, business_name: name, lang, data };
+}
+
+/** The sample page as the team last saved it, else the original. Throws when the database can't be asked. */
+export async function currentDemo(slug: string, lang: Lang): Promise<PublicDemo | null> {
+  const original = categoryDemo(slug, lang);
+  if (!original) return null;
+  const saved = await getDemoSample(slug, lang);
+  return saved ? { ...original, business_name: saved.business_name, data: saved.data } : original;
 }
