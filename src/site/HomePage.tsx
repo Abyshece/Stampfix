@@ -144,7 +144,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
 
       <WhatWeDo />
 
-      <PageBuilder onStart={onEnterMerchantFlow} />
+      <PageBuilder />
 
       <PriceGuide onStart={onEnterMerchantFlow} />
 

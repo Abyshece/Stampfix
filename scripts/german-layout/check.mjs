@@ -38,7 +38,7 @@ const PAGES = [
   // On the free plan, and with something opened ("page > what to click > then this").
   '/scan?free=1', '/customers?free=1', '/campaigns?free=1', '/insights?free=1', '/settings/billing?free=1', '/settings/wallet?free=1', '/business-page/look?free=1',
   '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible',
-  '/?offer=1 > [data-build-next]', '/ > [data-price-pick=year]', '/ > [data-build-next] > [data-build-next] > [data-build-part=review]', '/ > [data-price-pick=DE]',
+  '/?offer=1 > [data-build-next]', '/ > [data-price-pick=year]', '/ > [data-build-next] > [data-build-next] > [data-build-part=review]', '/ > [data-build-next] > [data-build-next] > [data-build-next]', '/ > [data-price-pick=DE]',
   '/business-page?only=1', '/scan?only=1', '/v/koko-cafe?only=1', '/business-page > [data-switch=card]', '/business-page > [data-only-card]',
   ...[0, 1, 2].map((n) => `/scan?tour=${n} > [data-setup-pill-open]`),
   '/campaigns > [data-offer=double]', '/campaigns > [data-offer=close]', '/campaigns > [data-offer=own]', '/campaigns > [data-easy=offer-auto]', '/campaigns > [data-easy=offer-list]',
