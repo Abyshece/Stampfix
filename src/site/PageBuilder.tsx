@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Cake, Check, Coffee, Flower2, Gamepad2, Images, MessageSquareHeart, Pizza, Scissors, Share2, Stamp, Star, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react';
+import { Cake, Check, Coffee, Flower2, Gamepad2, Images, MessageSquareHeart, Pizza, Scissors, Share2, Stamp, Star, Store, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react';
 import { RevealText, reducedMotion } from '../lib/motion';
 import { LOOK_NAMES, lookThumb, type LookId } from '../pageLooks/looks';
 import { PhoneScreen } from './PhoneScreen';
@@ -58,6 +58,11 @@ export function PageBuilder({ onStart }: { onStart: () => void }) {
     if (!reducedMotion()) el.animate([{ scale: '.8', opacity: 0 }, { scale: '1.04', opacity: 1, offset: 0.7 }, { scale: '1' }], { duration: 500, easing: 'ease-out' });
   }, [added]);
 
+  // Sign-up starts with the name they typed here.
+  const start = () => {
+    try { if (typed.trim()) sessionStorage.setItem('sf_registered_business', typed.trim()); } catch { /* ignore */ }
+    onStart();
+  };
   const pick = (next: Kind) => { setKind(next); setLook(next.looks[0]); };
   const toggle = (id: string) => {
     const on = show.includes(id);
@@ -85,8 +90,15 @@ export function PageBuilder({ onStart }: { onStart: () => void }) {
             <div className="bd-bar" aria-hidden="true">{Array.from({ length: STEPS }, (_, i) => <i key={i} className={i < step ? 'on' : undefined} />)}</div>
             <p className="bd-step">{t('site.build.step', { n: step, of: STEPS, defaultValue: 'Step {{n}} of {{of}}' })}</p>
             {step === 1 && <>
-              <h3 className="h4">{t('site.build.q1', { defaultValue: 'What kind of shop do you have?' })}</h3>
-              <div className="bd-tiles three" role="radiogroup" aria-label={t('site.build.q1', { defaultValue: 'What kind of shop do you have?' })}>
+              <h3 className="h4">{t('site.build.q1', { defaultValue: 'What is your business called?' })}</h3>
+              <label className={`bd-name${typed.trim() ? ' on' : ''}`}>
+                <Store size={26} aria-hidden="true" />
+                <span><small>{t('site.build.name', { defaultValue: 'Your business name' })}</small>
+                  <input value={typed} maxLength={28} autoComplete="organization" onChange={(e) => setTyped(e.target.value)} placeholder={t('site.build.namePh', { defaultValue: 'Type it here' })} data-build-name /></span>
+                <span className="bd-dot" aria-hidden="true">{typed.trim() && <Check size={13} strokeWidth={3} />}</span>
+              </label>
+              <p className="bd-sub">{t('site.build.kind', { defaultValue: 'And what kind of business is it?' })}</p>
+              <div className="bd-tiles three" role="radiogroup" aria-label={t('site.build.kind', { defaultValue: 'And what kind of business is it?' })}>
                 {KINDS.map((x) => (
                   <button key={x.id} type="button" role="radio" aria-checked={kind === x} className={kind === x ? 'on' : undefined} onClick={() => pick(x)} data-build-kind={x.id}>
                     <x.icon size={26} aria-hidden="true" /><b>{t(`site.build.${x.id}.label`, { defaultValue: x.label })}</b>
@@ -96,9 +108,7 @@ export function PageBuilder({ onStart }: { onStart: () => void }) {
               </div>
             </>}
             {step === 2 && <>
-              <h3 className="h4">{t('site.build.q2', { defaultValue: 'What is it called, and how should it look?' })}</h3>
-              <label className="field"><span>{t('site.build.name', { defaultValue: 'Name of your shop' })}</span>
-                <input className="input" value={typed} maxLength={28} onChange={(e) => setTyped(e.target.value)} placeholder={k('name', kind.name)} data-build-name /></label>
+              <h3 className="h4">{typed.trim() ? t('site.build.q2n', { name, defaultValue: 'How should {{name}} look?', interpolation: { escapeValue: false } }) : t('site.build.q2', { defaultValue: 'How should it look?' })}</h3>
               <div className="bd-looks" role="radiogroup" aria-label={t('site.looks.pick', { defaultValue: 'Business page looks' })}>
                 {kind.looks.map((id) => (
                   <button key={id} type="button" role="radio" aria-checked={look === id} className={look === id ? 'on' : undefined} onClick={() => setLook(id)} data-build-look={id}>
@@ -126,7 +136,7 @@ export function PageBuilder({ onStart }: { onStart: () => void }) {
               {step > 1 && <button type="button" className="btn b-line" onClick={() => setStep(step - 1)}>{t('site.build.back', { defaultValue: 'Back' })}</button>}
               {step < STEPS
                 ? <button type="button" className="btn b-ink" onClick={() => setStep(step + 1)} data-build-next>{t('site.build.next', { defaultValue: 'Next' })} <span className="arr" aria-hidden="true">→</span></button>
-                : <button type="button" className="btn b-lime" onClick={onStart}>{t('site.build.done', { defaultValue: 'Create it for free' })} <span className="arr" aria-hidden="true">→</span></button>}
+                : <button type="button" className="btn b-lime" onClick={start}>{t('site.build.done', { defaultValue: 'Create it for free' })} <span className="arr" aria-hidden="true">→</span></button>}
             </div>
             <p className="bd-note">{step === 1
               ? t('site.build.note1', { defaultValue: 'Just for trying out. Nothing is saved.' })

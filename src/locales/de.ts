@@ -1621,7 +1621,7 @@ const de = {
       kick: 'Selbst ausprobieren', h2: 'Bauen Sie Ihre eigene Geschäftsseite.', sub: 'Beantworten Sie drei kurze Fragen und sehen Sie, wie die Seite für Ihre Kunden aussieht.',
       preview: 'Ihre Geschäftsseite auf dem Handy', step: 'Schritt {{n}} von {{of}}', back: 'Zurück', next: 'Weiter', done: 'Gratis anlegen',
       note1: 'Nur zum Ausprobieren. Es wird nichts gespeichert.', note2: 'Die fertigen Designs und alles mit „Pro“ gehören zu Pro. Der Rest ist kostenlos.',
-      q1: 'Was für ein Geschäft haben Sie?', q2: 'Wie heißt es, und wie soll es aussehen?', q3: 'Was sollen Ihre Kunden finden?', name: 'Name Ihres Geschäfts',
+      q1: 'Wie heißt Ihr Geschäft?', kind: 'Und was für ein Geschäft ist es?', namePh: 'Hier eintippen', q2: 'Wie soll es aussehen?', q2n: 'Wie soll {{name}} aussehen?', q3: 'Was sollen Ihre Kunden finden?', name: 'Name Ihres Geschäfts',
       cafe: { label: 'Café', name: 'Koko Cafe', offer: 'einen Kaffee gratis', about: 'Spezialitätenkaffee, hausgemachter Kuchen und ein gemütlicher Platz.' },
       restaurant: { label: 'Restaurant', name: 'Zum Hafen', offer: 'ein Dessert gratis', about: 'Frische, saisonale Küche und eine sonnige Terrasse.' },
       bakery: { label: 'Bäckerei', name: 'Backhaus Korn', offer: 'ein Brot gratis', about: 'Brot und Gebäck, jeden Morgen hier gebacken.' },

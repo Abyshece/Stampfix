@@ -43,7 +43,7 @@ export default function LookPhone({ look, colours, shop }: { look: LookId; colou
       order={has('menu') ? { href: '#', onClick: stop } : null} tableLabel={null} branch={null}
       tiles={[
         { key: 'review', icon: Star, label: t('cust.page.tileReviewShort', { defaultValue: 'Google review' }), href: '#' },
-        { key: 'wifi', icon: Wifi, label: t('cust.page.tileWifi', { defaultValue: 'Wi-Fi' }), sub: 'Koko-Guests', onClick: () => {} },
+        { key: 'wifi', icon: Wifi, label: t('cust.page.tileWifi', { defaultValue: 'Wi-Fi' }), sub: shop ? shop.name : 'Koko-Guests', onClick: () => {} },
         { key: 'feedback', icon: MessageSquareHeart, label: t('cust.page.tileFeedback', { defaultValue: 'Give feedback' }), sub: t('cust.page.tileFeedbackSub', { defaultValue: 'Anonymous' }), onClick: () => {} },
         { key: 'game', icon: Gamepad2, label: t('cust.page.tileGame', { defaultValue: 'Play a game' }), sub: t('cust.page.tileGameSub', { defaultValue: 'While you wait' }), onClick: () => {} },
       ].filter((x) => has(x.key))}
