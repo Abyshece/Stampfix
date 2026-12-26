@@ -10,6 +10,8 @@
   font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper);
   -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: clip;
 }
+/* Computers show the whole site a little smaller (owner's wish, Dec 26). The /try phone sizes itself. */
+@media (min-width: 1081px) { .sf:not(.try-page) { zoom: .88; min-height: calc(100vh / .88); } }
 .sf *, .sf *::before, .sf *::after { box-sizing: border-box; }
 .sf .display { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
 .sf .wrap { margin: 0 auto; padding-inline: 32px; position: relative; max-width: 1240px; }
