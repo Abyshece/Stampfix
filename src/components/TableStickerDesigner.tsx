@@ -121,7 +121,7 @@ export function TableStickerDesigner({ sticker, campaign, page, orderingEnabled,
       </div>
 
       {canEdit && loaded && (
-        <div className="grid gap-5 md:grid-cols-2" data-sticker-controls>
+        <div className="grid gap-5 xl:grid-cols-2" data-sticker-controls>
           <StickerColourField state={sticker} cardColor={campaign.primaryColor} scope="sticker" />
           <StickerBgField state={sticker} scope="sticker" />
 

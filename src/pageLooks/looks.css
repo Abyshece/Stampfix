@@ -48,6 +48,14 @@
 .pl .chev{width:18px;height:18px;opacity:.6}
 .pl .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .pl .tile{display:flex;align-items:center;gap:11px;padding:13px;min-height:78px}
+.pl .tile>:last-child{min-width:0}
+/* Narrow phones: room for "Google-Bewertung" on two lines (also the classic page, .tiles-c). */
+.pl .tiles,.tiles-c{container-type:inline-size}
+@container (max-width:335px){.pl .tiles .tile{gap:7px;padding-inline:9px} .pl .tiles .tile>.chip{width:34px;height:34px}}
+@container (max-width:355px){.tiles-c>*{gap:7px;padding-inline:9px} .tiles-c>*>:first-child{width:34px;height:34px}}
+@container (max-width:400px){.pl-colourblock .tiles .tile{flex-direction:column;align-items:flex-start;gap:8px}}
+@container (max-width:365px){:is(.pl-gingham,.pl-postcard,.pl-arcade,.pl-comic) .tiles .tile{flex-direction:column;align-items:flex-start;gap:8px}}
+@media (max-width:400px){.pl.pl-arcade .row{font-size:13.5px}}
 .pl .tile b{display:block;font-size:15.5px;line-height:1.25}
 .pl .tile small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
 .pl .links{margin-top:12px;display:flex;flex-direction:column}
@@ -109,7 +117,7 @@
 .pl-typewriter .ptx b{font-size:17px}
 .pl-typewriter .row,.pl-typewriter .ln,.pl-typewriter .tile{border:2px solid #1A1423;border-radius:999px;font-weight:700}
 .pl-typewriter .row,.pl-typewriter .ln{justify-content:center;text-align:center;min-height:58px}
-.pl-typewriter .row .lb,.pl-typewriter .ln .lb{flex:none}
+.pl-typewriter .row .lb,.pl-typewriter .ln .lb{flex:0 1 auto}
 .pl-typewriter .row .chip,.pl-typewriter .ln .chip{width:28px;height:28px;background:none}
 .pl-typewriter .row .chev,.pl-typewriter .ln .chev{display:none}
 .pl-typewriter .links{gap:12px}
@@ -506,7 +514,7 @@
 .pl-luxe .dots i{color:#D6B67A;border-width:1px;border-style:solid}
 .pl-luxe .row,.pl-luxe .tile,.pl-luxe .links{background:none;border:1px solid #111;border-radius:2px}
 .pl-luxe .row,.pl-luxe .ln{justify-content:center;text-transform:uppercase;letter-spacing:.16em;font-size:12.5px;font-weight:600;min-height:58px}
-.pl-luxe .row .lb,.pl-luxe .ln .lb{flex:none}
+.pl-luxe .row .lb,.pl-luxe .ln .lb{flex:0 1 auto}
 .pl-luxe .row .chev,.pl-luxe .ln .chev{display:none}
 .pl-luxe .chip,.pl-luxe .ln .chip{background:none;width:24px;height:24px;color:#B08D57}
 .pl-luxe .tile{flex-direction:column;align-items:center;text-align:center;gap:6px}

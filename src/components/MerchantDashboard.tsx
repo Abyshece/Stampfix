@@ -1326,12 +1326,12 @@ export function MerchantDashboard({
         {/* --- CUSTOMERS --- */}
         {activeTab === 'CUSTOMERS' && (
           <div className="space-y-6">
-            <header className="flex justify-between items-end">
+            <header className="flex justify-between items-end gap-4 md:flex-wrap xl:flex-nowrap">
               <div>
                 <h1 className="text-3xl md:text-4xl font-serif-display font-semibold mb-2">{t('dash.customers.title', { defaultValue: 'Customers' })}</h1>
                 <p className="text-gray-500 text-sm md:text-base">{t('dash.customers.sub', { defaultValue: 'Search by name or customer ID (SF00XXX). Toggle to view blocked or pending-deletion accounts.' })}</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap xl:flex-nowrap items-center gap-3">
                 <div className="relative hidden md:block">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input type="text" placeholder={t('dash.customers.searchPh', { defaultValue: 'Name or SF00001...' })} value={customerSearch}
@@ -1342,7 +1342,7 @@ export function MerchantDashboard({
                   onClick={exportCustomersCsv}
                   disabled={filteredCards.length === 0}
                   title="Download the filtered list as CSV"
-                  className="text-sm px-3 py-2 rounded border notion-border hover:bg-[#F7F7F5] disabled:opacity-40 flex items-center gap-1.5"
+                  className="text-sm px-3 py-2 rounded border notion-border hover:bg-[#F7F7F5] disabled:opacity-40 flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Download className="w-4 h-4" /> <span className="hidden sm:inline">{t('dash.customers.exportCsv', { defaultValue: 'Export CSV' })}</span>
                 </button>
@@ -1701,9 +1701,9 @@ export function MerchantDashboard({
                 </div>
               )}
             </header>
-            <div className="flex flex-col md:flex-row gap-6 items-start">
+            <div className="flex flex-col lg:flex-row gap-6 items-start">
               {/* Settings sub-navigation */}
-              <nav className="w-full md:w-52 flex-shrink-0 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+              <nav className="w-full lg:w-52 flex-shrink-0 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
                 {([
                   ['general',   t('dash.settings.general', { defaultValue: 'General' })],
                   ['wallet',    t('dash.settings.wallet', { defaultValue: 'Wallet & card' })],
@@ -1966,7 +1966,7 @@ export function MerchantDashboard({
                         className="h-9 w-12 shrink-0 rounded border notion-border bg-white cursor-pointer p-0.5" />
                       <input type="text" value={tempSettings.backgroundColor || '#f0ece1'}
                         onChange={(e) => setTempSettings({ ...tempSettings, backgroundColor: e.target.value })}
-                        className="flex-1 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
+                        className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
                     </div>
                     <p className="text-[11px] text-gray-400">{t('dash.set.cardColorHint', { defaultValue: 'Background of the wallet card on Apple & Google.' })}</p>
                   </div>
@@ -1978,7 +1978,7 @@ export function MerchantDashboard({
                         className="h-9 w-12 shrink-0 rounded border notion-border bg-white cursor-pointer p-0.5" />
                       <input type="text" value={tempSettings.cardTextColor || '#1d3458'}
                         onChange={(e) => setTempSettings({ ...tempSettings, cardTextColor: e.target.value })}
-                        className="flex-1 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
+                        className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
                     </div>
                     <div className="mt-1.5 flex items-start gap-2 bg-red-50 border border-red-200 rounded-md px-3 py-2 text-[11px] text-red-700 leading-relaxed">
                       <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
@@ -1995,7 +1995,7 @@ export function MerchantDashboard({
                       <input type="text"
                         value={tempSettings.logoColor || (isDarkColor(tempSettings.backgroundColor || '#f0ece1') ? '#FFFFFF' : '#111827')}
                         onChange={(e) => setTempSettings({ ...tempSettings, logoColor: e.target.value })}
-                        className="flex-1 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
+                        className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
                     </div>
                     <button
                       type="button"
@@ -2023,7 +2023,7 @@ export function MerchantDashboard({
                 <div className="space-y-3 max-w-xl">
                   <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.cardLogo', { defaultValue: 'Card logo' })}</label> <InfoHint label="the card logo" text={t('dash.set.cardLogoInfo', { defaultValue: "Upload a square PNG, about 512×512px (at least ~200×200px), with a transparent background and under 1 MB. Apple Wallet shows it small in the card's top-left; Google Wallet crops it to a circle — so a square, transparent logo looks best on both." })} />
                   <p className="text-xs text-gray-400 -mt-1">{t('dash.set.cardLogoSub', { defaultValue: 'What appears at the top of the wallet card, next to your name.' })}</p>
-                  <div className="grid sm:grid-cols-3 gap-2">
+                  <div className="grid sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2">
                     {([
                       ['stampfix', t('dash.set.logoStampfix', { defaultValue: 'Stampfix mark' }), t('dash.set.logoStampfixDesc', { defaultValue: 'The \u25aa\u25cf\u2715 symbol' })],
                       ['custom',   t('dash.set.logoCustom', { defaultValue: 'Your own logo' }), t('dash.set.logoCustomDesc', { defaultValue: 'Upload an image' })],
@@ -2078,7 +2078,7 @@ export function MerchantDashboard({
                   {t('dash.set.cancel', { defaultValue: 'Cancel' })}
                 </button>
                 <button onClick={handleSaveSettings}
-                  className="px-6 py-2 bg-[#37352F] text-white rounded text-sm font-medium hover:bg-opacity-90 transition shadow-sm">
+                  className="px-4 sm:px-6 py-2 bg-[#37352F] text-white rounded text-sm font-medium hover:bg-opacity-90 transition shadow-sm whitespace-nowrap">
                   {t('dash.set.saveChanges', { defaultValue: 'Save Changes' })}
                 </button>
               </div>
@@ -2181,12 +2181,12 @@ export function MerchantDashboard({
             ].filter((g) => g.items.length > 0).map((g) => (
               <div key={g.key} className="mb-4" data-more-group={g.key}>
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">{g.label}</div>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-4 gap-1">
                   {g.items.map((it) => {
                     const on = it.active ?? activeTab === it.id;
                     return (
                       <button key={it.id + it.label} onClick={it.go ?? (() => handleTabChange(it.id))} data-more-item={it.id}
-                        className={`flex flex-col items-center gap-2 p-2 rounded-xl border ${on ? 'bg-[#F7F7F5] border-[#37352F]' : 'bg-white border-transparent'}`}>
+                        className={`flex flex-col items-center gap-2 px-0 py-2 rounded-xl border ${on ? 'bg-[#F7F7F5] border-[#37352F]' : 'bg-white border-transparent'}`}>
                         <div className={`relative w-12 h-12 rounded-full flex items-center justify-center ${on ? 'bg-[#37352F] text-white' : 'bg-gray-100 text-gray-600'}`}>
                           <it.icon className="w-6 h-6" />
                           {itemIsNew(it) && !(it.id === 'PAGE' && unreadFeedback > 0) && (
@@ -2196,7 +2196,7 @@ export function MerchantDashboard({
                             <span className="absolute -top-1 -right-2 text-[10px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">{unreadFeedback}</span>
                           )}
                         </div>
-                        <span className="text-xs font-medium text-center leading-tight">{it.label}</span>
+                        <span className="text-[11px] font-medium text-center leading-tight">{it.label}</span>
                       </button>
                     );
                   })}

@@ -20,7 +20,7 @@ export function LookPicker({ value, onChange, disabled }: { value: LookId | null
             </span>
           )}
         </span>
-        <span className="block mt-1 px-0.5 text-xs font-medium truncate">{name}</span>
+        <span className="block mt-1 px-0.5 text-xs font-medium leading-tight break-words">{name}</span>
       </button>
     );
   };

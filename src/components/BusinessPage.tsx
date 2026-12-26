@@ -403,7 +403,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
             {!tableLabel && orderButton}
 
             {tiles.length > 0 && (
-              <div className="grid grid-cols-2 gap-3" data-page-tiles>
+              <div className="tiles-c grid grid-cols-2 gap-3" data-page-tiles>
                 {tiles.map(({ key, icon: Icon, label, sub, href, onClick }, i) => {
                   const wide = tiles.length % 2 === 1 && i === tiles.length - 1;
                   const inner = (
@@ -413,7 +413,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
                       </span>
                       <span className="min-w-0">
                         <span lang={labelLang} className="block font-semibold leading-snug break-words" style={{ WebkitHyphens: 'auto', hyphens: 'auto' }}>{label}</span>
-                        {sub && <span className="block text-xs truncate mt-0.5" style={{ color: theme.faint }}>{sub}</span>}
+                        {sub && <span className="block text-xs break-words mt-0.5" style={{ color: theme.faint }}>{sub}</span>}
                       </span>
                     </>
                   );

@@ -82,7 +82,7 @@ export function MerchantValueCalculator({ country, businessName }: Props) {
         </p>
       </header>
 
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Inputs */}
         <div className="p-6 border notion-border rounded-lg bg-white shadow-sm space-y-5">
           <Slider

@@ -181,8 +181,8 @@ export function LocationsPanel({ locations, activeLocationId, onAdd, onUpdate, i
 
   return (
     <div className="bg-white rounded-lg border notion-border p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-1 min-w-[180px]">
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <MapPin className="w-5 h-5 text-gray-500" /> {t('dash.loc.title', { defaultValue: 'Locations' })}
           </h3>
@@ -194,7 +194,7 @@ export function LocationsPanel({ locations, activeLocationId, onAdd, onUpdate, i
           isPro || active.length === 0 ? (
             <button
               onClick={() => setIsAdding(true)}
-              className="text-sm bg-[#37352F] text-white px-3 py-1.5 rounded-md font-medium hover:bg-opacity-90 transition flex items-center gap-1.5"
+              className="text-sm bg-[#37352F] text-white px-3 py-1.5 rounded-md font-medium hover:bg-opacity-90 transition flex items-center gap-1.5 whitespace-nowrap"
             >
               <Plus className="w-4 h-4" /> {t('dash.loc.addLocation', { defaultValue: 'Add location' })}
             </button>
@@ -202,7 +202,7 @@ export function LocationsPanel({ locations, activeLocationId, onAdd, onUpdate, i
             <button
               onClick={onUpgrade}
               title={t('dash.loc.proTitle', { defaultValue: 'Multiple locations is a Pro feature' })}
-              className="text-sm bg-white border notion-border text-gray-600 px-3 py-1.5 rounded-md font-medium hover:border-[#37352F] transition flex items-center gap-1.5"
+              className="text-sm bg-white border notion-border text-gray-600 px-3 py-1.5 rounded-md font-medium hover:border-[#37352F] transition flex items-center gap-1.5 whitespace-nowrap"
             >
               <Lock className="w-3.5 h-3.5 text-amber-500" /> {t('dash.loc.addLocation', { defaultValue: 'Add location' })}
               <span className="text-[9px] uppercase tracking-wider text-amber-600 font-bold">Pro</span>

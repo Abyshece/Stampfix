@@ -77,7 +77,7 @@ export function StampStickerCard({ sticker, canEdit, campaign, locations, stampU
       </div>
 
       {canEdit && sticker.loaded && (
-        <div className="grid gap-5 md:grid-cols-2" data-stamp-sticker-controls>
+        <div className="grid gap-5 xl:grid-cols-2" data-stamp-sticker-controls>
           <StickerColourField state={sticker} cardColor={campaign.primaryColor} scope="stamp-sticker" />
           <StickerBgField state={sticker} scope="stamp-sticker" />
           <div className="space-y-2">

@@ -834,7 +834,7 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
               // Without the page (it couldn't load), the classic join QR, exactly as before.
               const url = page && pageUrl ? businessPageUrl(page.slug, { locationId: multi ? loc?.id : null }) : joinUrlForLocation(loc?.id ?? null);
               return (
-                <div key={loc?.id ?? 'shop'} className={`${box} flex flex-col sm:flex-row items-center gap-5`} data-page-qr={loc?.id ?? 'shop'}>
+                <div key={loc?.id ?? 'shop'} className={`${box} flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-5`} data-page-qr={loc?.id ?? 'shop'}>
                   <div className="p-3 bg-white border-2 border-dashed border-gray-200 rounded-xl shrink-0">
                     <QRCode value={url} size={148} data-qr-value={url} />
                   </div>
@@ -843,7 +843,7 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
                       <h3 className="font-serif-display text-lg font-semibold">{campaign.businessName}</h3>
                       {multi && loc && <p className="inline-flex items-center gap-1 text-xs font-medium text-gray-500"><MapPin className="w-3 h-3" />{loc.name}</p>}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="flex flex-wrap gap-1.5 [&>*]:flex-1 whitespace-nowrap">
                       <CopyButton text={url} label={t('dash.page.copyLink', { defaultValue: 'Copy link' })} testId={loc?.id ?? 'shop'} small />
                       <a href={url} target="_blank" rel="noopener noreferrer" className={`${btnLight} !px-2.5 !py-1.5 text-xs`}><ExternalLink className="w-3.5 h-3.5" />{t('dash.page.open', { defaultValue: 'Open' })}</a>
                     </div>

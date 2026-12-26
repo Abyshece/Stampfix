@@ -56,7 +56,7 @@ export function useStickerDesign(campaignId: string, enabled: boolean): StickerS
 
 const PRESETS = ['#1F5C4A', '#B4472B', '#1E3A8A', '#7C3AED', '#BE185D', '#111827', '#CA8A04'];
 export const stickerLabel = 'text-xs font-semibold uppercase tracking-wide text-gray-500';
-export const stickerSeg = (on: boolean) => `px-3 py-1.5 rounded-md text-sm font-medium transition ${on ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`;
+export const stickerSeg = (on: boolean) => `px-2.5 sm:px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition ${on ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`;
 const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
 /** data-<scope>-<name>, so each card's controls can be told apart. */
 const tag = (scope: string, name: string, value: string | boolean = true) => ({ [`data-${scope}-${name}`]: value });

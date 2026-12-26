@@ -63,7 +63,7 @@ const GROUPS: Group[] = [
 
 const INK = '#373942';
 const PRO_TINT = 'rgba(183,245,53,.22)';
-const COLS = 'grid grid-cols-[minmax(0,1fr)_72px_72px] sm:grid-cols-[minmax(0,1fr)_150px_150px] lg:grid-cols-[minmax(0,1fr)_200px_230px]';
+const COLS = 'grid grid-cols-[minmax(0,1fr)_72px_72px] sm:grid-cols-[minmax(0,1fr)_170px_170px] lg:grid-cols-[minmax(0,1fr)_200px_230px]';
 
 /**
  * The plans side by side, by area (pricing page): sticky plan header with the
@@ -106,7 +106,7 @@ export function PlanCompare({ symbol, proPrice }: { symbol: string; proPrice: st
   const cell = (c: Cell, pro: boolean) => {
     if (c === true) return <Check className="w-5 h-5" strokeWidth={2.5} style={{ color: INK }} aria-label={t('pricing.cmp.yes', { defaultValue: 'Included' })} />;
     if (c === false) return <X className="w-5 h-5 text-gray-300" strokeWidth={2} aria-label={t('pricing.cmp.no', { defaultValue: 'Not included' })} />;
-    return <span className="text-sm font-semibold text-center" style={{ color: INK }}>{t(`pricing.cmp.${c.key}`, { defaultValue: c.en })}</span>;
+    return <span className="text-xs sm:text-sm font-semibold text-center" style={{ color: INK }}>{t(`pricing.cmp.${c.key}`, { defaultValue: c.en })}</span>;
   };
 
   return (
@@ -116,7 +116,7 @@ export function PlanCompare({ symbol, proPrice }: { symbol: string; proPrice: st
         <p className="text-gray-500 mt-3">{t('pricing.cmp.sub', { defaultValue: 'Everything in Free, and what Pro adds. Tap a feature to see what it does.' })}</p>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
+      <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-6">
         {/* Areas */}
         <nav className="hidden lg:block" aria-label={t('pricing.cmp.areas', { defaultValue: 'Areas' })}>
           <ul className="sticky top-[200px] space-y-1.5" data-cmp-nav>
@@ -140,7 +140,7 @@ export function PlanCompare({ symbol, proPrice }: { symbol: string; proPrice: st
             <div className="flex flex-col items-center gap-2 px-1 sm:px-3 pb-4 pt-5 text-center">
               <div className="font-semibold text-sm sm:text-xl">{t('pricing.freeName', { defaultValue: 'Free' })}</div>
               <div className="text-sm sm:text-2xl font-bold">{symbol}0<span className="hidden sm:inline text-sm font-medium text-gray-500">{t('pricing.month', { defaultValue: '/month' })}</span></div>
-              <a href="/?signup=1" className="hidden sm:inline-flex items-center justify-center rounded-full px-5 py-2 text-sm font-bold border-2 border-[#373942] text-[#373942] hover:bg-black/5 transition" data-cmp-cta="free">
+              <a href="/?signup=1" className="hidden sm:inline-flex items-center justify-center rounded-full px-3 lg:px-5 py-2 text-[13px] lg:text-sm whitespace-nowrap font-bold border-2 border-[#373942] text-[#373942] hover:bg-black/5 transition" data-cmp-cta="free">
                 {t('pricing.cmp.startFree', { defaultValue: 'Start free' })}
               </a>
             </div>

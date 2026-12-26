@@ -56,7 +56,7 @@ export function UseCasesPage() {
             { k: 'Return', v: 'Next week she\u2019s walking past. Her phone buzzes: she has a stamp card with you. She walks in, double-clicks to pull up the card, gets stamp two, and leaves smiling.' },
           ].map((row, i) => (
             <div key={row.k} className="flex gap-5 items-start border notion-border rounded-2xl p-6">
-              <span className="text-sm font-semibold text-[#37352F] w-16 shrink-0 pt-0.5">{t(`usecases.r${i}k`, { defaultValue: row.k })}</span>
+              <span className="text-sm font-semibold text-[#37352F] w-28 shrink-0 pt-0.5">{t(`usecases.r${i}k`, { defaultValue: row.k })}</span>
               <p className="text-[15px] text-gray-700 leading-relaxed">{t(`usecases.r${i}v`, { defaultValue: row.v })}</p>
             </div>
           ))}

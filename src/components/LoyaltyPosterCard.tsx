@@ -166,7 +166,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
         {canEdit && (
           <ProLockOverlay locked={!isPro} title={t('dash.loyaltyPoster.proTitle', { defaultValue: 'Poster colours are a Pro feature' })} onUpgrade={onUpgrade}>
             <div className="space-y-3" data-loyalty-poster-colours>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(135px,1fr))] gap-2">
                 {swatches.map(([k, label]) => (
                   <label key={k} className="flex items-center gap-2 rounded-lg border notion-border px-2.5 py-2 cursor-pointer hover:bg-[#F7F7F5]" data-poster-colour={k}>
                     <input type="color" value={colors[k]} onChange={(e) => pick(k, e.target.value)}

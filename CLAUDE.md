@@ -65,6 +65,10 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
+## German text
+
+German is about a third longer than English. After changing anything people can see (text, buttons, layout), run `npm run check:german`: it opens the site and the dashboard in both languages at phone, tablet and computer widths and lists where German breaks onto a second line, gets cut off or touches its neighbour. Add new pages to `PAGES` in `scripts/german-layout/check.mjs`. It also runs on every pull request.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

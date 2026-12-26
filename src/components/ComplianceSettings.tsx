@@ -167,7 +167,7 @@ export function ComplianceSettings({ merchantId }: { merchantId: string }) {
         />
       )}
 
-      <div className="flex items-center justify-between pt-2 border-t notion-border">
+      <div className="flex items-center justify-between gap-3 pt-2 border-t notion-border">
         <div className="text-xs text-gray-400">
           {savedAt ? (
             <span className="text-green-600 flex items-center gap-1">
@@ -180,7 +180,7 @@ export function ComplianceSettings({ merchantId }: { merchantId: string }) {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2"
+          className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
         >
           <SaveLabel saving={saving} label={t('dash.compliance.saveChanges', { defaultValue: 'Save changes' })} />
         </button>

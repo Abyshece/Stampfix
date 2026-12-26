@@ -92,7 +92,7 @@ export function StaffPanel({ campaignId, onSwitchStaff, embedded = false }: { ca
       </div>
 
       {/* Setup row: add staff + the two guardrails, side by side */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-stretch">
         {/* Add a staff member */}
         <div className="p-5 rounded-lg border notion-border bg-white flex flex-col">
           <h3 className="font-semibold flex items-center gap-2"><UserPlus className="w-4 h-4" /> {t('dash.staff.addStaff', { defaultValue: 'Add staff' })}</h3>
