@@ -144,7 +144,7 @@ await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => 
     const look = async (p) => {
       await p.setViewportSize({ width: WIDTHS[0], height: 900 }); await p.goto(base + address);
       await p.waitForFunction(() => document.querySelector('#root')?.innerText.trim().length > 10, null, { timeout: 15000 }).catch(() => console.error('nothing to see on', url));
-      await p.waitForTimeout(700); await p.evaluate(() => document.fonts.ready); await p.addStyleTag({ content: ROOM });
+      await p.waitForTimeout(700); await p.evaluate(() => document.fonts.ready); if (ROOM) await p.addStyleTag({ content: ROOM });
       if (click) { await p.locator(click).first().click({ timeout: 3000 }).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
       const res = [];
       for (const w of widths) {
