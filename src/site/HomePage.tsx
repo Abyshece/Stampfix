@@ -13,7 +13,9 @@ import { CardSlider } from './CardSlider';
 import { LooksShowcase } from './LooksShowcase';
 import { PhoneScreen } from './PhoneScreen';
 import { tryDemoLink } from './TryDemoPage';
-import { HomePricing } from './HomePricing';
+import { PageBuilder } from './PageBuilder';
+import { PriceGuide } from './PriceGuide';
+import { WhatWeDo } from './WhatWeDo';
 import { useFoundingOffer } from '../lib/foundingOffer';
 import { DrawCheck, RevealText, burst, shake, useTilt } from '../lib/motion';
 
@@ -147,6 +149,12 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
         {xmas && <SnowGround className="xmas-ground" />}
       </section>
 
+      <WhatWeDo />
+
+      <PageBuilder onStart={onEnterMerchantFlow} />
+
+      <PriceGuide onStart={onEnterMerchantFlow} />
+
       {/* Made for your shop */}
       <section className="band cream pad" data-home="shops">
         <div className="wrap">
@@ -269,8 +277,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           <button type="button" className="btn b-ink mt-l" onClick={onEnterMerchantFlow}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
         </div>
       </section>
-
-      <HomePricing onStart={onEnterMerchantFlow} />
 
       {/* Common questions */}
       <section className="band cream pad" data-home="faq">

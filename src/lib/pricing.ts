@@ -44,12 +44,13 @@ export function proMonthly(country: MerchantCountry): {
  * pays in euros.
  */
 export function foundingPrice(country: MerchantCountry): {
+  value: number;     // the same as a number
   amount: string;    // e.g. '€9.99'
   regular: string;   // the regular price it replaces, e.g. '€19.99'
   perMonth: string;  // e.g. '€9.99/mo incl. USt.'
 } {
-  if (country === 'CA') return { amount: 'CA$9.99', regular: 'CA$29.99', perMonth: 'CA$9.99/mo' };
-  return { amount: '€9.99', regular: '€19.99', perMonth: '€9.99/mo incl. USt.' };
+  if (country === 'CA') return { value: 9.99, amount: 'CA$9.99', regular: 'CA$29.99', perMonth: 'CA$9.99/mo' };
+  return { value: 9.99, amount: '€9.99', regular: '€19.99', perMonth: '€9.99/mo incl. USt.' };
 }
 
 export type BillingInterval = 'month' | 'year';
@@ -72,6 +73,7 @@ const YEARLY_EUR = 159.99;
 
 /** Yearly Pro price, its monthly equivalent and the saving vs paying monthly. */
 export function proYearly(country: MerchantCountry): {
+  total: number;      // the yearly amount as a number
   amount: string;     // e.g. 'CA$239.99'
   perMonth: string;   // monthly equivalent, e.g. 'CA$20.00'
   savePct: number;    // e.g. 33
@@ -82,6 +84,7 @@ export function proYearly(country: MerchantCountry): {
   const monthly = de ? 19.99 : 29.99;
   const symbol = de ? '€' : 'CA$';
   return {
+    total: yearly,
     amount: `${symbol}${yearly.toFixed(2)}`,
     perMonth: `${symbol}${(yearly / 12).toFixed(2)}`,
     savePct: Math.floor((1 - yearly / (monthly * 12)) * 100),
