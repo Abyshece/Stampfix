@@ -57,18 +57,6 @@ const FAQ = [
   ['q20', 'a20', 'Can Stampfix bring back customers who stopped coming?', 'Yes. Stampfix shows you which customers have not been back for a while and prepares a “we miss you” offer for them that you can send in one tap. Your results show how many came back afterwards.'],
 ] as const;
 
-/** Google's "G", for the example Google reviews. */
-function GoogleG() {
-  return (
-    <svg viewBox="0 0 24 24">
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-    </svg>
-  );
-}
-
 interface Props {
   onEnterMerchantFlow: () => void;
   isAuthenticated?: boolean;
@@ -163,37 +151,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           <div className="chips mt-l">
             {INDUSTRIES.map((k) => <span key={k}>{t(`industries.${k}`)}</span>)}
             <a href="/use-cases">{t('site.home.allShops', { defaultValue: 'See yours' })} <span className="arr" aria-hidden="true">→</span></a>
-          </div>
-        </div>
-      </section>
-
-      {/* Feedback */}
-      <section className="band cream pad" data-home="feedback">
-        <div className="wrap split">
-          <div className="h-panel h-panel-photo" aria-hidden="true">
-            <img className="h-fill" src={`${P}/woman-pizza.webp`} alt="" />
-            <div className="fb">
-              <span className="ex">{t('site.home.examples', { defaultValue: 'Examples' })}</span>
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="m">
-                  <div className="top">
-                    <span className="src">{n === 2 ? <><MessageSquareHeart />{t('site.home.anonFeedback', { defaultValue: 'Anonymous feedback' })}</> : <><GoogleG />{t('site.home.googleReview', { defaultValue: 'Google review' })}</>}</span>
-                    <small>{t(`landing.ret.fb.i${n}When`, { defaultValue: ['Today, 12:40', 'Yesterday, 19:12', 'Monday, 09:05'][n - 1] })}</small>
-                  </div>
-                  <span className="stars">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={s > [5, 4, 5][n - 1] ? 'off' : undefined} />)}</span>
-                  <p>{t(`landing.ret.fb.i${n}`, { defaultValue: ['Excellent service, we will be back soon!', 'The burger was great. The wait was a little long though.', 'Best cappuccino in town and lovely staff.'][n - 1] })}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h2 className="display h2"><RevealText text={t('landing.ret.fb.h2', { defaultValue: 'Catch the bad review before it catches you.' })} /></h2>
-            <p className="lead mt">{t('site.home.fbSub', { defaultValue: 'Customers can tell you in private what went wrong, or review you on Google, from the same page.' })}</p>
-            <ul className="ticks mt">
-              <li>{t('site.home.fb1', { defaultValue: 'Private feedback lands in your Stampfix inbox, so you hear about a problem while you can still fix it.' })}</li>
-              <li>{t('site.home.fb2', { defaultValue: 'Customers stay anonymous, so they tell you what they really think.' })}</li>
-              <li>{t('site.home.fb3', { defaultValue: 'Your Google review button is one tap away, for every customer.' })}</li>
-            </ul>
           </div>
         </div>
       </section>
