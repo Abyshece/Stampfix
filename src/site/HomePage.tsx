@@ -110,7 +110,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           <div className="btns mt">
             <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}><span className="mo-shimmer">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</span></button>
             <a className="btn b-lime" data-try-demo {...tryDemoLink(HERO_DEMO)}>{t('site.home.tryDemo', { defaultValue: 'Try the live demo' })}</a>
-            <a className="h-demo" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })} <span aria-hidden="true">→</span></a>
+            <a className="btn b-blue" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
           </div>
           <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card needed.' })}</p>
         </div>
