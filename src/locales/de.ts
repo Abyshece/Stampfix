@@ -2010,7 +2010,9 @@ const de = {
     bar: { a: 'Kostenlos, bis Sie Ihre ersten 50 Kunden haben.', b: 'Keine App. Keine Hardware. Nur ein QR-Code.', founding: 'Die ersten {{spots}} Geschäfte: Pro für 9,99 €/CA$ im Monat.', grab: 'Angebot sichern' },
     close: { a: 'Ein QR-Code.', b: 'Jeder Grund, wiederzukommen.' },
     soon: 'Bald',
+    try: { title: 'Live-Demo', frame: 'Beispiel einer Geschäftsseite auf dem Handy', hint: 'Klicken Sie sich durch wie ein Kunde. Es wird nichts wirklich bestellt.' },
     home: {
+      tryDemo: 'Live-Demo ausprobieren',
       h1: 'Das Tool für Marketing und Kundenbindung in Ihrem Geschäft.',
       pill: {
         stamps: 'Digitale Stempelkarten', page: 'Geschäftsseite', menu: 'Online-Speisekarte', order: 'Bestellen am Tisch', reviews: 'Google-Bewertungen',

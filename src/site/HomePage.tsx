@@ -12,11 +12,14 @@ import { siteInsightsForm } from '../lib/siteInsights';
 import { CardSlider } from './CardSlider';
 import { LooksShowcase } from './LooksShowcase';
 import { PhoneScreen } from './PhoneScreen';
+import { tryDemoLink } from './TryDemoPage';
 import { HomePricing } from './HomePricing';
 import { useFoundingOffer } from '../lib/foundingOffer';
 import { DrawCheck, RevealText, burst, shake, useTilt } from '../lib/motion';
 
 const LookPhone = lazy(() => import('./LookPhone'));
+/** The sample page behind the green hero button: any address that works as stampfix.app/demo/<kind>. */
+const HERO_DEMO = 'korean-restaurants';
 const HERO_COLOURS = { bg: '#B7F535' };
 
 const P = '/brand/photos';
@@ -106,6 +109,7 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
           <p className="lead">{t('site.home.sub', { defaultValue: 'Stamp cards, offers and reviews, all from one QR code.' })}</p>
           <div className="btns mt">
             <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}><span className="mo-shimmer">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</span></button>
+            <a className="btn b-lime" data-try-demo {...tryDemoLink(HERO_DEMO)}>{t('site.home.tryDemo', { defaultValue: 'Try the live demo' })}</a>
             <a className="h-demo" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })} <span aria-hidden="true">→</span></a>
           </div>
           <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card needed.' })}</p>
