@@ -35,7 +35,10 @@ export function DemoPage() {
   const [cardOpen, setCardOpen] = useState(false);
   const [stamped, setStamped] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [ordered, setOrdered] = useState(false);
+  // Kept for this tab, so the order is still there after a refresh (as on a real page).
+  const orderedKey = `sf_demo_ordered_${sample ?? code}`;
+  const [ordered, setOrdered] = useState(() => { try { return sessionStorage.getItem(orderedKey) === '1'; } catch { return false; } });
+  const markOrdered = () => { setOrdered(true); try { sessionStorage.setItem(orderedKey, '1'); } catch { /* until a refresh then */ } };
   const [orderOpen, setOrderOpen] = useState(false);
   /** The dish tapped in a story, in the order when the menu opens. */
   const [firstDish, setFirstDish] = useState<string | null>(null);
@@ -163,7 +166,7 @@ export function DemoPage() {
 
   if (menuOpen && menu) {
     return (
-      <DemoMenu menu={menu} code={demo.code} firstDish={firstDish} ordered={ordered} onOrdered={() => setOrdered(true)} onBack={() => {
+      <DemoMenu menu={menu} code={demo.code} firstDish={firstDish} ordered={ordered} onOrdered={markOrdered} onBack={() => {
         if ((window.history.state as { sfDemoMenu?: number } | null)?.sfDemoMenu) window.history.back();
         else setMenuOpen(false);
       }} />
