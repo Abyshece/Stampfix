@@ -392,7 +392,7 @@ export function BusinessPagePanel(props: Props) {
         form = { title: nameOf('card'), desc: t('dash.easy.cardDesc', { defaultValue: 'What do customers get, and after how many stamps?' }), save: saveCard,
           body: (
             <div className="space-y-5">
-              <label className="block text-[17px] font-bold">{t('dash.tour.rewardLabel', { defaultValue: 'Reward' })}
+              <label className="block text-[15px] font-semibold">{t('dash.tour.rewardLabel', { defaultValue: 'Reward' })}
                 <input value={rewardDraft.offer} disabled={!canEdit} maxLength={60} data-reward placeholder={t('dash.tour.rewardPh', { defaultValue: 'a free coffee' })}
                   className={`${bigInput} mt-2 font-normal`} onChange={(e) => { setRewardDraft({ ...rewardDraft, offer: e.target.value }); setStepError(null); }} />
               </label>
@@ -405,11 +405,11 @@ export function BusinessPagePanel(props: Props) {
         form = { title: nameOf('wifi'), desc: t('dash.easy.wifiDesc', { defaultValue: 'Customers copy the password with one tap. Use your guest network: anyone with your page link can see it.' }), save: saveWifi,
           body: (
             <div className="space-y-4">
-              <label className="block text-[15px] font-semibold">{t('dash.easy.wifiName', { defaultValue: 'Wi-Fi name' })}
+              <label className="block text-sm font-semibold">{t('dash.easy.wifiName', { defaultValue: 'Wi-Fi name' })}
                 <input value={wifiDraft.ssid} disabled={!canEdit} maxLength={32} data-wifi-ssid autoComplete="off" className={`${bigInput} mt-1.5 font-normal`}
                   onChange={(e) => { setWifiDraft({ ...wifiDraft, ssid: e.target.value }); setStepError(null); }} />
               </label>
-              <label className="block text-[15px] font-semibold">{t('dash.easy.wifiPassword', { defaultValue: 'Password' })}
+              <label className="block text-sm font-semibold">{t('dash.easy.wifiPassword', { defaultValue: 'Password' })}
                 <input value={wifiDraft.password} disabled={!canEdit} maxLength={63} data-wifi-password autoComplete="off" spellCheck={false} className={`${bigInput} mt-1.5 font-normal`}
                   onChange={(e) => { setWifiDraft({ ...wifiDraft, password: e.target.value }); setStepError(null); }} />
               </label>
@@ -419,10 +419,10 @@ export function BusinessPagePanel(props: Props) {
       case 'review':
         form = { title: nameOf('review'), desc: t('dash.easy.reviewDesc', { defaultValue: 'A button that opens your Google reviews.' }), save: isPro ? saveReview : undefined,
           body: pro('review', (
-            <label className="block text-[15px] font-semibold">{t('dash.easy.reviewLink', { defaultValue: 'Your Google review link' })}
+            <label className="block text-sm font-semibold">{t('dash.easy.reviewLink', { defaultValue: 'Your Google review link' })}
               <input value={reviewDraft} disabled={!canEdit || !isPro} inputMode="url" data-review-input className={`${bigInput} mt-1.5 font-normal`}
                 onChange={(e) => { setReviewDraft(e.target.value); setStepError(null); }} />
-              <span className="block mt-2 text-[15px] font-normal text-gray-600">{t('dash.page.reviewHow', { defaultValue: 'In your Google Business Profile, tap "Ask for reviews" and copy the link.' })}</span>
+              <span className="block mt-2 text-sm font-normal text-gray-600">{t('dash.page.reviewHow', { defaultValue: 'In your Google Business Profile, tap "Ask for reviews" and copy the link.' })}</span>
             </label>
           )) };
         break;
@@ -498,13 +498,13 @@ export function BusinessPagePanel(props: Props) {
             ) : form ? (
               <div data-form-page={section}>
                 <BackLink label={section === 'qr' ? t('dash.easy.more', { defaultValue: 'More' }) : t('dash.easy.myPage', { defaultValue: 'My page' })} onClick={section === 'qr' ? props.onMore : home} />
-                <h1 className="text-3xl md:text-4xl font-serif-display font-semibold">{form.title}</h1>
-                {form.desc && <p className="mt-2 text-[17px] leading-snug text-gray-600 max-w-xl">{form.desc}</p>}
+                <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">{form.title}</h1>
+                {form.desc && <p className="mt-2 text-[15px] leading-snug text-gray-600 max-w-xl">{form.desc}</p>}
                 {!canEdit && section !== 'qr' && section !== 'feedback' && <div className="mt-4"><ReadOnlyNote /></div>}
                 <div className="mt-6">{form.body}</div>
                 {form.save && canEdit && (
                   <div className="mt-6 max-w-xl">
-                    {stepError && <p className="text-[15px] text-red-600 mb-2" role="alert" data-step-note="error">{stepError}</p>}
+                    {stepError && <p className="text-sm text-red-600 mb-2" role="alert" data-step-note="error">{stepError}</p>}
                     <button type="button" className={bigDark} disabled={busy} onClick={() => void form.save!()} data-save>
                       {busy && <Loader2 className="w-5 h-5 animate-spin" />}{t('dash.easy.save', { defaultValue: 'Save' })}
                     </button>
@@ -521,7 +521,7 @@ export function BusinessPagePanel(props: Props) {
           </div>
           {!wide && (
             <aside className="hidden lg:block lg:sticky lg:top-6">
-              <div className="text-center text-[15px] font-semibold mb-3">{t('dash.easy.customersSee', { defaultValue: 'Customers see this' })}</div>
+              <div className="text-center text-sm font-semibold mb-3">{t('dash.easy.customersSee', { defaultValue: 'Customers see this' })}</div>
               {previewPhone}
             </aside>
           )}
@@ -556,11 +556,11 @@ export function StampCounts({ value, disabled, onChange }: { value: number; disa
   const label = t('dash.easy.howManyStamps', { defaultValue: 'After how many stamps?' });
   return (
     <div>
-      <div className="text-[17px] font-bold mb-2">{label}</div>
+      <div className="text-[15px] font-semibold mb-2">{label}</div>
       <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={label}>
         {counts.map((n) => (
           <button key={n} type="button" role="radio" aria-checked={n === value} disabled={disabled} onClick={() => onChange(n)} data-stamps={n}
-            className={`flex-1 min-w-[52px] h-[58px] rounded-2xl border-2 text-[21px] font-bold transition ${n === value ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white'}`}>{n}</button>
+            className={`flex-1 min-w-[52px] h-12 rounded-2xl border text-base font-bold transition ${n === value ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white'}`}>{n}</button>
         ))}
       </div>
     </div>
@@ -788,7 +788,7 @@ function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled,
               const url = page && pageUrl ? businessPageUrl(page.slug, { locationId: multi ? loc?.id : null }) : joinUrlForLocation(loc?.id ?? null);
               return (
                 <div key={loc?.id ?? 'shop'} className={`${box} flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-5`} data-page-qr={loc?.id ?? 'shop'}>
-                  <div className="p-3 bg-white border-2 border-dashed border-gray-200 rounded-xl shrink-0">
+                  <div className="p-3 bg-white border border-dashed border-gray-200 rounded-xl shrink-0">
                     <QRCode value={url} size={148} data-qr-value={url} />
                   </div>
                   <div className="flex-1 min-w-0 w-full space-y-3 text-center sm:text-left">

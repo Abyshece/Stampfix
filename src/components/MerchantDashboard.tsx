@@ -1067,7 +1067,8 @@ export function MerchantDashboard({
         <div key={activeTab} className="mo-tab-in">
         {/* --- DASHBOARD / SCANNER --- */}
         {activeTab === 'DASHBOARD' && (
-          <div className="flex flex-col scan-h md:space-y-3 relative">
+          /* The buttons keep their own size; only the camera fills the screen. */
+          <div className={`flex flex-col ${isScannerOpen ? 'scan-h' : ''} md:space-y-3 relative`}>
             {/* Compact header: title + inline location selector on the same row.
                 No description text, no big margins — this page exists for one
                 action (scan) and the merchant uses it dozens of times a day.
@@ -1182,19 +1183,18 @@ export function MerchantDashboard({
                     <QRScanner onScan={handleScan} onClose={() => setIsScannerOpen(false)} />
                   </div>
                 ) : (
-                  <div className={`flex-1 min-h-0 grid gap-3 ${ordersOn && canSee('ORDERS') ? 'grid-rows-[3fr_2fr] md:grid-rows-1 md:grid-cols-2' : ''}`}>
+                  <div className={`grid grid-cols-1 gap-3 ${ordersOn && canSee('ORDERS') ? 'md:grid-cols-2' : ''}`}>
                     <button type="button" onClick={() => setIsScannerOpen(true)} data-give-stamp
-                      className="min-h-0 rounded-[20px] bg-[#37352F] text-white flex flex-col items-center justify-center text-center gap-2 md:gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#2a2a28]">
-                      <span className="w-14 h-14 md:w-20 md:h-20 rounded-full bg-white/15 flex items-center justify-center"><ScanLine className="w-8 h-8 md:w-10 md:h-10" /></span>
-                      <span className="text-2xl font-bold leading-tight">{t('dash.easy.giveStamp', { defaultValue: 'Give a stamp' })}</span>
-                      <span className="text-[15px] leading-snug text-white/85">{t('dash.easy.scanCard', { defaultValue: 'Scan the customer’s card' })}</span>
+                      className={`${ordersOn && canSee('ORDERS') ? 'h-[18dvh] min-h-[112px]' : 'h-[28dvh] min-h-[140px]'} md:h-44 rounded-2xl bg-[#37352F] text-white flex flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#2a2a28]`}>
+                      <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/15 flex items-center justify-center"><ScanLine className="w-6 h-6 md:w-7 md:h-7" /></span>
+                      <span className="text-lg font-semibold leading-tight">{t('dash.easy.giveStamp', { defaultValue: 'Give a stamp' })}</span>
                     </button>
                     {ordersOn && canSee('ORDERS') && (
                       <button type="button" onClick={() => handleTabChange('ORDERS')} data-home-orders
-                        className="min-h-0 rounded-[20px] border-2 border-[#37352F] bg-white flex flex-col items-center justify-center text-center gap-1.5 md:gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#F7F7F5]">
-                        <ClipboardList className="w-8 h-8 md:w-11 md:h-11" />
-                        <span className="text-2xl font-bold leading-tight">{t('dash.nav.orders', { defaultValue: 'Orders' })}</span>
-                        {newOrders > 0 && <span className="rounded-full bg-amber-500 text-white text-[15px] font-bold px-3 py-0.5" data-new-orders>{t('dash.easy.nNew', { n: newOrders, defaultValue: '{{n}} new' })}</span>}
+                        className="h-14 md:h-44 rounded-2xl border border-[#37352F] bg-white flex md:flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#F7F7F5]">
+                        <ClipboardList className="w-6 h-6 md:w-8 md:h-8 flex-shrink-0 max-[359px]:hidden" />
+                        <span className="text-lg font-semibold leading-tight">{t('dash.nav.orders', { defaultValue: 'Orders' })}</span>
+                        {newOrders > 0 && <span className="rounded-full bg-amber-500 text-white text-xs font-semibold px-2.5 py-0.5 whitespace-nowrap" data-new-orders>{t('dash.easy.nNew', { n: newOrders, defaultValue: '{{n}} new' })}</span>}
                       </button>
                     )}
                   </div>
@@ -1204,7 +1204,7 @@ export function MerchantDashboard({
                   <div className="flex gap-2">
                     <input
                       className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300"
-                      placeholder={t('dash.scan.manualPlaceholder', { defaultValue: 'Or enter Customer ID / Email...' })}
+                      placeholder={t('dash.scan.manualPlaceholder', { defaultValue: 'Customer ID or email' })}
                       value={manualId}
                       onChange={(e) => setManualId(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleManualStamp()}

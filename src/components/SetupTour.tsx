@@ -134,7 +134,7 @@ export function SetupTour({ campaign, page, menuOn, step, onStep, onUpdateCampai
 
   const tile = (key: string, Icon: LucideIcon, label: string, picked: boolean, pick: () => void) => (
     <button key={key} type="button" aria-pressed={picked} disabled={busy === 'only'} onClick={pick} data-tour-pick={key}
-      className={`relative rounded-[20px] border-2 min-h-[104px] px-2 py-4 flex flex-col items-center justify-center gap-2.5 text-[17px] leading-snug font-semibold text-center transition ${picked ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white'}`}>
+      className={`relative rounded-2xl border min-h-[92px] px-2 py-4 flex flex-col items-center justify-center gap-2.5 text-[15px] leading-snug font-medium text-center transition ${picked ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white'}`}>
       {busy === key ? <Loader2 className="w-7 h-7 animate-spin" /> : <Icon className="w-7 h-7" />}{label}
       {picked && <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center"><Check className="w-4 h-4" strokeWidth={3} /></span>}
     </button>
@@ -156,7 +156,7 @@ export function SetupTour({ campaign, page, menuOn, step, onStep, onUpdateCampai
         )}
         <StampCounts value={stamps} onChange={setStamps} />
         {offer.trim() && (
-          <div className="rounded-2xl bg-[#F7F7F5] px-4 py-3.5 flex items-start gap-3 text-[17px] leading-snug" data-tour-says>
+          <div className="rounded-2xl bg-[#F7F7F5] px-4 py-3.5 flex items-start gap-3 text-[15px] leading-snug" data-tour-says>
             <Gift className="w-6 h-6 shrink-0" />{t('dash.tour.cardText', { n: stamps, reward: offer.trim(), defaultValue: '{{n}} stamps, then: {{reward}}' })}
           </div>
         )}
@@ -177,8 +177,8 @@ export function SetupTour({ campaign, page, menuOn, step, onStep, onUpdateCampai
             {PAGE_FEATURES.filter((f) => f.key in text && !hidden.includes(f.key)).map((f) => {
               const label = (
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[17px] font-semibold leading-snug">{t(`dash.easy.f.${f.key}`, { defaultValue: f.label })}</span>
-                  <span className="block text-[15px] leading-snug text-gray-600">{text[f.key]}</span>
+                  <span className="block text-[15px] font-medium leading-snug">{t(`dash.easy.f.${f.key}`, { defaultValue: f.label })}</span>
+                  <span className="block text-sm leading-snug text-gray-600">{text[f.key]}</span>
                 </span>
               );
               // A menu needs its dishes first, so it opens the menu instead.
@@ -209,23 +209,23 @@ export function SetupTour({ campaign, page, menuOn, step, onStep, onUpdateCampai
             })}
           </EasyList>
         )}
-        <p className="text-center text-[15px] text-gray-600">{t('dash.tour.anyTime', { defaultValue: 'You can change this any time.' })}</p>
+        <p className="text-center text-sm text-gray-600">{t('dash.tour.anyTime', { defaultValue: 'You can change this any time.' })}</p>
       </>
     );
   } else {
     title = t('dash.tour.qrTitle', { defaultValue: 'Print your QR code' });
     body = (
       <>
-        <p className="text-[17px] leading-snug text-gray-600">{t('dash.tour.qrText', { defaultValue: 'Put it on your tables or at the counter. Customers scan it.' })}</p>
+        <p className="text-[15px] leading-snug text-gray-600">{t('dash.tour.qrText', { defaultValue: 'Put it on your tables or at the counter. Customers scan it.' })}</p>
         {page && (
-          <div className="rounded-[20px] bg-[#F7F7F5] p-6 flex flex-col items-center gap-4 text-center">
+          <div className="rounded-2xl bg-[#F7F7F5] p-6 flex flex-col items-center gap-4 text-center">
             <span className="rounded-2xl bg-white p-4"><QRCode value={businessPageUrl(page.slug)} size={176} /></span>
-            <span className="text-[17px] font-bold">{campaign.businessName}</span>
+            <span className="text-[15px] font-semibold">{campaign.businessName}</span>
           </div>
         )}
-        {pageIsOn(page) && <p className="flex items-center gap-2.5 text-[17px]" data-tour-page-on><Check className="w-6 h-6 text-green-600" strokeWidth={2.6} />{t('dash.tour.pageOn', { defaultValue: 'Your page is on.' })}</p>}
+        {pageIsOn(page) && <p className="flex items-center gap-2.5 text-[15px]" data-tour-page-on><Check className="w-6 h-6 text-green-600" strokeWidth={2.6} />{t('dash.tour.pageOn', { defaultValue: 'Your page is on.' })}</p>}
         {campaign.approvalStatus === 'pending' && (
-          <p className="rounded-2xl bg-blue-50 px-4 py-3.5 text-[15px] leading-snug text-blue-900" data-tour-pending>
+          <p className="rounded-2xl bg-blue-50 px-4 py-3.5 text-sm leading-snug text-blue-900" data-tour-pending>
             {t('dash.tour.pending', { defaultValue: 'We are checking your account, usually within 6 to 12 hours. You can try everything now. Customers can join once you are approved.' })}
           </p>
         )}
@@ -240,7 +240,7 @@ export function SetupTour({ campaign, page, menuOn, step, onStep, onUpdateCampai
           <div className="flex gap-1.5" aria-hidden="true">
             {Array.from({ length: STEPS }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-green-600' : 'bg-[#E3E2DF]'}`} />)}
           </div>
-          <div className="mt-2.5 flex items-center gap-2 text-[15px] text-gray-600">
+          <div className="mt-2.5 flex items-center gap-2 text-sm text-gray-600">
             {step > 0 && (
               <button type="button" onClick={() => onStep(step - 1)} aria-label={t('dash.tour.back', { defaultValue: 'Back' })} data-tour-back className="-ml-2 p-2 rounded-lg hover:bg-[#EFEFEE]"><ArrowLeft className="w-5 h-5" /></button>
             )}
@@ -249,11 +249,11 @@ export function SetupTour({ campaign, page, menuOn, step, onStep, onUpdateCampai
           </div>
         </div>
         <div className="px-5 pt-1 pb-5 flex-1 overflow-y-auto space-y-5">
-          <h2 id="setup-tour-title" className="text-[28px] leading-tight font-serif-display font-semibold">{title}</h2>
+          <h2 id="setup-tour-title" className="text-2xl leading-tight font-serif-display font-semibold">{title}</h2>
           {body}
         </div>
         <div className="px-5 pt-3 border-t notion-border space-y-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          {error && <p className="text-[15px] text-red-600" role="alert">{error}</p>}
+          {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
           {step < STEPS - 1 ? (
             <button type="button" className={bigDark} onClick={() => void next()} disabled={saving || busy !== null} data-tour-next>
               {t('dash.tour.next', { defaultValue: 'Next' })}{saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />}
