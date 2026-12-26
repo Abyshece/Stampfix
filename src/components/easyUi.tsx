@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ArrowLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 
 // The plain building blocks of the shop's everyday screens (Home, My page,
@@ -11,8 +11,8 @@ export const bigInput = 'w-full rounded-2xl border border-[#E3E2DF] bg-white px-
 
 export function Chip({ icon: Icon, tint, off = false }: { icon: LucideIcon; tint: string; off?: boolean }) {
   return (
-    <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true"
-      style={off ? { background: '#F1F1EF', color: '#8F8D88' } : { background: `${tint}1C`, color: tint }}>
+    <span className="sf-tint w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true"
+      style={{ ...(off ? { background: '#F1F1EF', color: '#8F8D88' } : { background: `${tint}1C`, color: tint }), '--tint': off ? '#8F8D88' : tint } as CSSProperties}>
       <Icon className="w-[18px] h-[18px]" />
     </span>
   );

@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Sun, Layers, Moon } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 import { DASH_THEMES, type DashTheme } from '../lib/dashboardTheme';
 
-const ICON = { white: Sun, glass: Layers, dark: Moon } as const;
+const ICON = { white: Sun, dark: Moon } as const;
 
-/** White / Glass / Dark for the dashboard (sidebar footer and the phone's More sheet). */
+/** White / Dark for the dashboard (sidebar footer and the phone's More sheet). */
 export function ThemeSwitch({ value, onChange }: { value: DashTheme; onChange: (t: DashTheme) => void }) {
   const { t } = useTranslation();
   const label = (k: DashTheme) => (k === 'white'
     ? t('dash.theme.white', { defaultValue: 'White' })
-    : k === 'glass' ? t('dash.theme.glass', { defaultValue: 'Glass' }) : t('dash.theme.dark', { defaultValue: 'Dark' }));
+    : t('dash.theme.dark', { defaultValue: 'Dark' }));
   return (
     <div className="flex items-center gap-2 px-2 py-1" data-theme-switch>
       <span className="text-xs text-gray-500 shrink-0">{t('dash.theme.label', { defaultValue: 'Look' })}</span>

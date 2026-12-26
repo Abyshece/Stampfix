@@ -448,7 +448,7 @@ const de = {
       printHint: 'Mit 100 % („Tatsächliche Größe“) drucken, nicht „An Seite anpassen“. Tipp: Drucken Sie zuerst eine Seite auf normales Papier und halten Sie sie gegen das Licht auf den Stickerbogen.',
     },
     saveImage: { title: 'Ihr Bild ist fertig', save: 'Bild speichern', share: 'Teilen', close: 'Schließen', iosHint: 'Oder halten Sie das Bild gedrückt und tippen Sie auf „In Fotos sichern“.' },
-    theme: { label: 'Ansicht', white: 'Weiß', glass: 'Glas', dark: 'Dunkel' },
+    theme: { label: 'Ansicht', white: 'Weiß', dark: 'Dunkel' },
     guide: { kicker: 'Anleitung' },
     easy: {
       home: 'Start', myPage: 'Meine Seite', numbers: 'Zahlen', more: 'Mehr', nNew: '{{n}} neu', save: 'Speichern',

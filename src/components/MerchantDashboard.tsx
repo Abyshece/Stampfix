@@ -203,8 +203,8 @@ export function MerchantDashboard({
     sessionStorage.setItem('sf_active_tab', activeTab);
   }, [activeTab]);
   const toast = useToast();
-  // White / Glass / Dark, saved on this device. Applied before paint so a
-  // saved Glass or Dark doesn't flash white, and removed when the dashboard closes.
+  // White / Dark, saved on this device. Applied before paint so a
+  // saved Dark doesn't flash white, and removed when the dashboard closes.
   const [dashTheme, setDashTheme] = useState<DashTheme>(readDashTheme);
   useLayoutEffect(() => { applyDashTheme(dashTheme); }, [dashTheme]);
   useLayoutEffect(() => () => applyDashTheme(null), []);
