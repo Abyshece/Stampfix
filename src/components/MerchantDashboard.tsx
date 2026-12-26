@@ -606,18 +606,18 @@ export function MerchantDashboard({
   return (
     <div className="flex min-h-screen bg-white text-[#37352F] font-sans" data-dash-shell>
       {/* Sidebar */}
-      <aside className="w-64 bg-[#F7F7F5] border-r notion-border hidden md:flex flex-col fixed inset-y-0 left-0 z-40" data-dash-sidebar>
+      <aside className="w-56 bg-[#F7F7F5] border-r notion-border hidden md:flex flex-col fixed inset-y-0 left-0 z-40" data-dash-sidebar>
         <div className="p-4 flex items-center gap-2 font-semibold text-sm border-b notion-border h-[60px]">
           <svg viewBox="0 0 282 90" className="h-4 w-auto min-w-[20px] text-[#37352F]" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
           <button type="button" onClick={() => handleTabChange('DASHBOARD')} className="truncate text-left hover:underline focus:outline-none focus-visible:underline" title="Go to scanner">{campaign.businessName}</button>
         </div>
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1.5" data-sidebar>
+        <nav className="flex-1 overflow-y-auto p-2.5 space-y-0.5" data-sidebar>
           {navItems.map(([id, Icon, label, n]) => (
             <button key={id} onClick={() => handleTabChange(id)} aria-current={section === id ? 'page' : undefined} data-nav={id}
-              className={`w-full flex items-center gap-3 px-3.5 min-h-[52px] rounded-xl text-[17px] text-left transition ${section === id ? 'bg-[#EFEFEE] font-semibold text-[#37352F]' : 'hover:bg-[#EFEFEE] text-gray-600'}`}>
-              <Icon className="w-[22px] h-[22px] shrink-0" />
+              className={`w-full flex items-center gap-2.5 px-2.5 min-h-[36px] rounded-lg text-sm text-left transition ${section === id ? 'bg-[#EFEFEE] font-medium text-[#37352F]' : 'hover:bg-[#EFEFEE] text-gray-600'}`}>
+              <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
               <span className="flex-1 min-w-0">{label}</span>
-              {n > 0 && <span className="text-[13px] font-bold bg-amber-500 text-white min-w-[24px] h-6 px-1.5 rounded-full flex items-center justify-center shrink-0" data-nav-count>{n}</span>}
+              {n > 0 && <span className="text-[11px] font-semibold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shrink-0" data-nav-count>{n}</span>}
             </button>
           ))}
         </nav>
@@ -626,14 +626,14 @@ export function MerchantDashboard({
          *  always visible without being intrusive. Single click opens
          *  the same UpgradeModal used elsewhere. */}
         {billing.plan === 'free' && (
-          <div className="px-3 pb-3">
-            <button type="button" onClick={() => setShowUpgradeModal(true)} className={bigLine}>{t('dash.nav.upgradeTitle', { defaultValue: 'Get Pro' })}</button>
+          <div className="px-2.5 pb-3">
+            <button type="button" onClick={() => setShowUpgradeModal(true)} className={`${bigLine} !min-h-[36px] !rounded-lg !text-sm`}>{t('dash.nav.upgradeTitle', { defaultValue: 'Get Pro' })}</button>
           </div>
         )}
 
       </aside>
 
-      <main className={`flex-1 p-6 md:p-12 md:pl-72 ${activeTab === 'DASHBOARD' ? 'pb-20' : 'pb-24'} md:pb-12 max-w-7xl mx-auto w-full min-w-0`}>
+      <main className={`flex-1 p-6 md:p-12 md:pl-64 ${activeTab === 'DASHBOARD' ? 'pb-20' : 'pb-24'} md:pb-12 max-w-7xl mx-auto w-full min-w-0`}>
         {/* Mobile header */}
         <div className="md:hidden sticky top-0 z-10 bg-white/80 backdrop-blur-md flex justify-between items-center mb-6 py-4 border-b notion-border -mx-6 px-6" data-dash-topbar>
           <div className="flex items-center gap-2">
