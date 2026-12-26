@@ -2,7 +2,7 @@ import { DissolveClear, TableSkeleton } from '../lib/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import {
-  ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Mail, Pencil, Plus, QrCode, RefreshCw, RotateCcw, Search, Trash2, X,
+  ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Mail, Palette, Pencil, Plus, QrCode, RefreshCw, RotateCcw, Search, Trash2, X,
 } from 'lucide-react';
 import { useToast } from './ToastProvider';
 import { ActionMenu, ConfirmDialog, Dialog, Switch, btnDark, btnLight, iconBtn, inputCls } from './addonsUi';
@@ -17,7 +17,8 @@ import { DemoEmailDialog } from './DemoEmailDialog';
 import { DemoStories } from './DemoStories';
 import { DemoMenuEditor } from './DemoMenuEditor';
 import { LookColourFields } from './BusinessPageLook';
-import { MORE_SAMPLES, currentDemo } from '../lib/categoryDemos';
+import { currentDemo, type DemoTemplate } from '../lib/categoryDemos';
+import { DemoTemplates, type TemplateView } from './DemoTemplates';
 import { DEMO_PILLS, demoPillUrl } from '../../supabase/functions/outreach-send/render';
 import { demoEmailLog, type DemoEmailLogLine } from '../lib/demoEmail';
 import { loadHiddenDemoPills, saveHiddenDemoPills } from '../lib/demoPills';
@@ -27,7 +28,7 @@ import { LookPicker } from '../pageLooks/LookPicker';
 import { prepareStoryMedia, StoryMediaError, STORY_MAX_SECONDS, type StoryMediaErrorCode } from '../lib/storyMedia';
 import {
   listDemoPages, saveDemoPage, extendDemoPage, deleteDemoPage, normalizeDemo, demoToPage, parseMenuText, menuToText,
-  uploadDemoFile, cleanDemoFolder, demoFiles, prepareDemoLogo, demoUrl, demoShortUrl, demoLibraryUrl,
+  uploadDemoFile, copyDemoFiles, cleanDemoFolder, demoFiles, prepareDemoLogo, demoUrl, demoShortUrl, demoLibraryUrl,
   saveDemoSample, resetDemoSample, DEMO_MAX_STORIES, DEMO_DATA_MAX, type DemoData, type DemoMenuCategory, type DemoPageRow, type PublicDemo,
 } from '../lib/demoPages';
 
@@ -73,6 +74,8 @@ async function copyLink(code: string, toast: { success: (m: string) => void; err
 type Lang = 'de' | 'en';
 /** A sample page (stampfix.app/demo/<slug>) open in the editor: both languages as they are now, one being edited. */
 interface SampleEdit { slug: string; title: string; lang: Lang; versions: Record<Lang, PublicDemo> }
+/** A template a new demo starts from: its page in both languages, with its files already in the demo's folder. */
+interface TemplateStart { category: string; lang: Lang; versions: Record<Lang, DemoData> }
 
 export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   const toast = useRef(useToast()).current;
@@ -81,6 +84,9 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   const [editing, setEditing] = useState<DemoPageRow | 'new' | null>(null);
   const [sample, setSample] = useState<SampleEdit | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
+  const [tab, setTab] = useState<'templates' | 'demos'>('templates');
+  const [view, setView] = useState<TemplateView>({ q: '', group: null, lang: 'en', last: null });
+  const [start, setStart] = useState<TemplateStart | null>(null);
   const [qrFor, setQrFor] = useState<DemoPageRow | null>(null);
   const [emailFor, setEmailFor] = useState<DemoPageRow | null>(null);
   /** When each demo was last emailed (empty until the demo email SQL is run). */
@@ -124,6 +130,21 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
     setOpening(null);
   };
 
+  /** A new demo with everything the template shows now, but the shop's name. */
+  const startFrom = async (t: DemoTemplate) => {
+    setOpening(t.slug);
+    setView((v) => ({ ...v, last: t.slug }));
+    try {
+      const [en, de] = await Promise.all([currentDemo(t.slug, 'en'), currentDemo(t.slug, 'de')]);
+      if (en && de) {
+        const [enData, deData] = await copyDemoFiles([normalizeDemo(en.data), normalizeDemo(de.data)], crypto.randomUUID());
+        setStart({ category: t.category.id, lang: view.lang, versions: { en: enData, de: deData } });
+        setEditing('new');
+      }
+    } catch (e) { toast.error(errText(e)); }
+    setOpening(null);
+  };
+
   if (sample) {
     return (
       <DemoEditor key={`${sample.slug}-${sample.lang}`} row={null} sample={sample} onDone={() => setSample(null)}
@@ -132,10 +153,11 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   }
   if (editing) {
     return (
-      <DemoEditor row={editing === 'new' ? null : editing} onDone={(saved) => {
+      <DemoEditor row={editing === 'new' ? null : editing} template={start ?? undefined} onDone={(saved) => {
         setEditing(null);
+        setStart(null);
         load();
-        if (saved) setQrFor(saved);
+        if (saved) { setQrFor(saved); setTab('demos'); }
       }} />
     );
   }
@@ -170,13 +192,29 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
             an outreach email to send each shop its own demo.
           </p>
         </div>
-        {!readOnly && <button type="button" className={btnDark} onClick={() => setEditing('new')} data-demo-new><Plus className="w-4 h-4" />New demo</button>}
+        {!readOnly && (tab === 'demos'
+          ? <button type="button" className={btnDark} onClick={() => setTab('templates')} data-demo-from-template><Plus className="w-4 h-4" />New demo</button>
+          : <button type="button" className={btnLight} onClick={() => setEditing('new')} data-demo-new><Plus className="w-4 h-4" />Start from a blank page</button>)}
       </div>
 
+      <div className="flex gap-1 w-fit max-w-full rounded-lg bg-[#F1F1EF] p-1" role="tablist">
+        {([['templates', 'Templates', DEMO_CATEGORIES.length], ['demos', 'Customer demos', rows?.length ?? null]] as const).map(([k, l, n]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-demo-tab={k}
+            className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === k ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>
+            {l}{n !== null && <span className="ml-1.5 text-gray-400 tabular-nums">{n}</span>}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'templates' ? (
+        <DemoTemplates view={view} onView={setView} readOnly={readOnly} opening={opening} onUse={(t) => void startFrom(t)}
+          onEdit={(t) => { setView((v) => ({ ...v, last: t.slug })); void openSample(t.slug, t.category.label, view.lang); }} />
+      ) : <>
+
       <div className="rounded-xl border notion-border bg-white p-4" data-demo-samples>
-        <div className="text-sm font-semibold text-[#37352F]">Sample pages for each kind of shop</div>
+        <div className="text-sm font-semibold text-[#37352F]">Pills in outreach emails</div>
         <p className="text-xs text-gray-500 mt-0.5">
-          Always on, in the visitor's language. <code>{'{demo_pills}'}</code> in an outreach email links the pills below.
+          <code>{'{demo_pills}'}</code> in an outreach email links these template pages, in the visitor's language.
           {!readOnly && ' Remove one with its ×; the page stays online, so links in emails already sent keep working.'}
         </p>
         <div className="flex flex-wrap gap-1.5 mt-3">
@@ -207,35 +245,6 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
             </div>
           </div>
         )}
-        {!readOnly && (
-          <div className="mt-3 pt-3 border-t notion-border" data-demo-sample-edit>
-            <div className="text-xs text-gray-500 mb-1.5">Change a sample page (look, colours, photos, stories, menu and text):</div>
-            <div className="flex flex-wrap gap-1.5">
-              {DEMO_PILLS.map((p) => (
-                <button key={p.slug} type="button" disabled={opening !== null} onClick={() => void openSample(p.slug, p.label)} data-demo-sample-open={p.slug}
-                  className="inline-flex items-center gap-1.5 rounded-full border notion-border bg-white px-3 py-1 text-xs font-medium text-[#37352F] hover:bg-[#F7F7F5] disabled:opacity-50">
-                  {opening === p.slug ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pencil className="w-3 h-3" />}{p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="mt-3 pt-3 border-t notion-border" data-demo-more-samples>
-          <div className="text-xs text-gray-500 mb-1.5">More kinds of shop, not in outreach emails:</div>
-          <div className="flex flex-wrap gap-1.5">
-            {MORE_SAMPLES.map((p) => (
-              <span key={p.slug} className="inline-flex items-center rounded-full border notion-border bg-white text-xs font-medium text-[#37352F]">
-                <a href={`/demo/${p.slug}`} target="_blank" rel="noreferrer" className={`py-1 hover:underline ${readOnly ? 'px-3' : 'pl-3 pr-1'}`}>{p.icon} {p.label}</a>
-                {!readOnly && (
-                  <button type="button" disabled={opening !== null} onClick={() => void openSample(p.slug, p.label)} data-demo-sample-open={p.slug}
-                    className="mr-1 rounded-full p-1 text-gray-500 hover:bg-black/5 disabled:opacity-40" title={`Change the ${p.label} sample page`} aria-label={`Change the ${p.label} sample page`}>
-                    {opening === p.slug ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pencil className="w-3 h-3" />}
-                  </button>
-                )}
-              </span>
-            ))}
-          </div>
-        </div>
       </div>
 
       {loadError ? (
@@ -263,7 +272,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
 
           {rows.length === 0 ? (
             <div className="rounded-xl border notion-border bg-white p-10 text-center text-sm text-gray-500">
-              No demo pages yet.{!readOnly && ' Make one for a shop you are about to call or email.'}
+              No demo pages yet.{!readOnly && ' Pick a template and make one for a shop you are about to call or email.'}
             </div>
           ) : (
             <div className="rounded-xl border notion-border bg-white divide-y notion-divide">
@@ -315,6 +324,8 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
           )}
         </>
       )}
+
+      </>}
 
       {qrFor && <QrDialog row={qrFor} onClose={() => setQrFor(null)} onEmail={readOnly || qrFor.expired ? undefined : () => { setEmailFor(qrFor); setQrFor(null); }} />}
       {emailFor && <DemoEmailDialog demoId={emailFor.id} onClose={() => setEmailFor(null)} onSent={load} />}
@@ -404,21 +415,38 @@ function cleanLink(key: string, v: string): string {
   return /^https?:\/\//i.test(s) ? s : `https://${s}`;
 }
 
-function DemoEditor({ row, sample, onDone, onSampleLang }: {
+function DemoEditor({ row, sample, template, onDone, onSampleLang }: {
   row: DemoPageRow | null; onDone: (saved: DemoPageRow | null) => void;
   /** Set when a sample page is edited instead of a shop's demo. */
   sample?: SampleEdit; onSampleLang?: (lang: Lang) => void;
+  /** Set when a new demo starts from a template. */
+  template?: TemplateStart;
 }) {
   const toast = useRef(useToast()).current;
   const source = sample ? sample.versions[sample.lang] : row;
-  const original = useMemo(() => normalizeDemo(source?.data), [source]);
+  /** What the kind of shop fills in; for the template's kind, the template's own texts and menu. */
+  const fillFor = (id: string, forLang: Lang, shop: string, city: string | null, country: string, maps: string | null = null): DemoFill => {
+    const c = DEMO_CATEGORIES.find((x) => x.id === id);
+    if (!c) return EMPTY_FILL;
+    const fill = categoryFill(c, forLang, shop, city, country, maps);
+    const t = template?.category === id ? template.versions[forLang] : null;
+    return t ? { ...fill, about: t.about, offer: t.offerTitle, menu: menuToText(t.menu), wifi: t.wifi } : fill;
+  };
+  const original = useMemo(() => {
+    if (!template) return normalizeDemo(source?.data);
+    // The template's links are examples: the shop gets the usual ones for its kind, and its own later.
+    const t = template.versions[template.lang];
+    const { googleReview, facebook, tiktok, order, delivery } = fillFor(template.category, template.lang, '', null, t.country);
+    return { ...t, links: { googleReview, facebook, tiktok, order, delivery } };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source, template]);
   const [name, setName] = useState(source?.business_name ?? '');
-  const [lang, setLang] = useState<'de' | 'en'>(source?.lang ?? 'de');
+  const [lang, setLang] = useState<'de' | 'en'>(source?.lang ?? template?.lang ?? 'de');
   const [lead, setLead] = useState<{ id: string; label: string; city: string | null } | null>(row?.lead_id && row.lead ? { id: row.lead_id, label: [row.lead.business_name, row.lead.city].filter(Boolean).join(' · '), city: row.lead.city } : null);
   /** The kind of shop: fills the general parts of the page. Not saved with the demo. */
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(template?.category ?? '');
   /** What the category last put in the fields people can also type: those are only replaced while unchanged. */
-  const filled = useRef<DemoFill>(EMPTY_FILL);
+  const filled = useRef<DemoFill>(template ? fillFor(template.category, template.lang, '', null, original.country) : EMPTY_FILL);
   /** The shop's Google Maps link (the Google button) and its city, from "Fill from Maps". */
   const [place, setPlace] = useState<{ link: string; city: string | null } | null>(null);
   const [d, setD] = useState<DemoData>(() => ({ ...original, folder: original.folder || crypto.randomUUID() }));
@@ -427,9 +455,13 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
   /** Preparing a video: 0 to 1. */
   const [progress, setProgress] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
-  const [menuAsText, setMenuAsText] = useState(!row && !sample);
+  const [menuAsText, setMenuAsText] = useState(!row && !sample && !template);
   const [confirm, setConfirm] = useState<'reset' | Lang | null>(null);
   const [tab, setTab] = useState<'page' | 'card'>('page');
+  const top = useRef<HTMLDivElement>(null);
+  const lookSection = useRef<HTMLHeadingElement>(null);
+  // Opened from far down the list: start at the top.
+  useEffect(() => { top.current?.scrollIntoView(); }, []);
   const set = <K extends keyof DemoData>(k: K, v: DemoData[K]) => setD((x) => ({ ...x, [k]: v }));
   const parsed = useMemo(() => parseMenuText(menuText), [menuText]);
   const full: DemoData = useMemo(() => ({
@@ -445,11 +477,10 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
    * what the category last put there: typed or cleared fields stay as they are.
    */
   const refill = (next: { category?: string; lang?: 'de' | 'en'; name?: string; city?: string | null; country?: string; maps?: string | null }) => {
-    const c = DEMO_CATEGORIES.find((x) => x.id === (next.category ?? category));
     const was = filled.current;
     const city = next.city !== undefined ? next.city : place?.city ?? lead?.city ?? null;
     const maps = next.maps !== undefined ? next.maps : place?.link ?? null;
-    const now = c ? categoryFill(c, next.lang ?? lang, next.name ?? name, city, next.country ?? d.country, maps) : EMPTY_FILL;
+    const now = fillFor(next.category ?? category, next.lang ?? lang, next.name ?? name, city, next.country ?? d.country, maps);
     filled.current = now;
     const keep = (cur: string, old: string, fresh: string) => (cur === old ? fresh : cur);
     const wifiText = (w: DemoData['wifi']) => (w ? `${w.ssid}\n${w.password ?? ''}` : '');
@@ -460,10 +491,12 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
       const fresh = names(now.menu);
       names(was.menu).forEach((n, i) => { if (fresh[i]) dishes.set(n, fresh[i]); });
     }
+    // A template's stories can differ by language: the other language's, while nobody changed them here.
+    const swap = template && next.lang && next.lang !== lang ? { from: JSON.stringify(template.versions[lang].stories), to: template.versions[next.lang].stories } : null;
     setMenuText((m) => keep(m, was.menu, now.menu));
     setD((x) => ({
       ...x,
-      stories: x.stories.map((s) => ({ ...s, dishes: s.dishes?.map((n) => dishes.get(n) ?? n) })),
+      stories: swap && JSON.stringify(x.stories) === swap.from ? swap.to : x.stories.map((s) => ({ ...s, dishes: s.dishes?.map((n) => dishes.get(n) ?? n) })),
       about: keep(x.about, was.about, now.about),
       offerTitle: keep(x.offerTitle, was.offer, now.offer),
       wifi: wifiText(x.wifi) === wifiText(was.wifi) ? now.wifi : x.wifi,
@@ -502,9 +535,9 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
     const picture = (now: string | null, n: number | undefined) => (now && !isLibraryUrl(now) ? now : (ready && n ? lib[n - 1]?.posterUrl : null) ?? null);
     setD((x) => ({ ...x, cover: picture(x.cover, c?.page.cover), avatar: picture(x.avatar, c?.page.avatar), stories: [...x.stories.filter((s) => !s.id.startsWith(LIBRARY_PREFIX)), ...(ready ? lib : [])].slice(0, DEMO_MAX_STORIES) }));
   };
-  /** Stock video labels in the page's language. */
+  /** Stock video labels in the page's language (names changed by hand stay). */
   const relabelLibrary = (forLang: 'de' | 'en') =>
-    setD((x) => ({ ...x, stories: x.stories.map((s) => { const l = libraryLabel(s.id, forLang); return l ? { ...s, label: l } : s; }) }));
+    setD((x) => ({ ...x, stories: x.stories.map((s) => { const l = libraryLabel(s.id, forLang); return l && s.label === libraryLabel(s.id, forLang === 'de' ? 'en' : 'de') ? { ...s, label: l } : s; }) }));
 
   const pickCategory = (id: string) => {
     const before = DEMO_CATEGORIES.find((x) => x.id === category);
@@ -568,7 +601,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
     if (!name.trim() && r.name) setName(r.name);
     const country = r.country === 'CA' ? 'CA' : r.country ? 'DE' : d.country;
     const nextLang = r.country && !['DE', 'AT', 'CH'].includes(r.country) && !row ? 'en' : lang;
-    if (nextLang !== lang) { setLang(nextLang); relabelLibrary(nextLang); }
+    if (nextLang !== lang) setLang(nextLang);
     setPlace({ link, city: r.city });
     const guess = filled.current;
     setD((x) => ({
@@ -583,6 +616,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
       },
     }));
     refill({ name: nextName, city: r.city, country, lang: nextLang, maps: link });
+    if (nextLang !== lang) relabelLibrary(nextLang);
     await linkLead(r.name, r.website, r.city);
   };
 
@@ -662,7 +696,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
     setSaving(true);
     try {
       await resetDemoSample(sample.slug);
-      toast.success('Back to the original page');
+      toast.success('Back to the original template');
       onDone(null);
     } catch (e) { toast.error(errText(e)); setSaving(false); setConfirm(null); }
   };
@@ -682,7 +716,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
           [sample.lang]: { business_name: name.trim(), data: full }, [otherLang]: { business_name: sample.versions[otherLang].business_name, data: twin },
         } as Record<Lang, { business_name: string; data: DemoData }>);
         void cleanDemoFolder(full.folder, [...demoFiles(full), ...demoFiles(twin)]).catch(() => { /* old photos stay, unlinked */ });
-        toast.success('Sample page saved');
+        toast.success('Template saved');
         onDone(null);
         return;
       }
@@ -715,11 +749,11 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
   );
 
   return (
-    <div className="pb-24" data-demo-editor>
+    <div ref={top} className="pb-24" data-demo-editor>
       <div className="flex items-center gap-3 mb-5">
         <button type="button" className={iconBtn} onClick={cancel} aria-label="Back to demo pages"><ArrowLeft className="w-5 h-5" /></button>
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-[#37352F] break-words">{sample ? `Sample page · ${sample.title}` : row ? `Edit demo · ${row.business_name}` : 'New demo page'}</h2>
+          <h2 className="text-xl font-semibold text-[#37352F] break-words">{sample ? `Template · ${sample.title}` : row ? `Edit demo · ${row.business_name}` : 'New demo page'}</h2>
           {row && <a href={demoUrl(row.code)} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-gray-500 hover:underline">{demoShortUrl(row.code)}</a>}
           {sample && <a href={`/demo/${sample.slug}`} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-gray-500 hover:underline">{demoShortUrl(`demo/${sample.slug}`)}</a>}
         </div>
@@ -733,12 +767,12 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
                 className={`rounded-md px-3 py-1.5 text-sm font-medium ${l === lang ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>{l === 'en' ? 'English' : 'German'}</button>
             ))}
           </div>
-          <p className="text-xs text-gray-500 flex-1 min-w-[220px]">Look, colours and photos are shared by both languages. Name, texts, stories, links and menu are separate.</p>
+          <p className="text-xs text-gray-500 flex-1 min-w-[220px]">New demos from this template start with what you save here; demos you already made don't change. Look, colours and photos are shared by both languages. Name, texts, stories, links and menu are separate.</p>
           <button type="button" className={btnLight} disabled={saving} onClick={() => setConfirm('reset')} data-demo-sample-reset><RotateCcw className="w-4 h-4" />Back to the original</button>
         </div>
       )}
       {confirm && (confirm === 'reset' ? (
-        <ConfirmDialog title="Go back to the original page?" confirmLabel="Go back" busy={saving} body="Your changes to this sample page are removed, in English and German."
+        <ConfirmDialog title="Go back to the original template?" confirmLabel="Go back" busy={saving} body="Your changes to this template are removed, in English and German."
           onConfirm={() => void reset()} onClose={() => setConfirm(null)} />
       ) : (
         <ConfirmDialog title="Switch without saving?" confirmLabel="Switch" busy={false} body="Your changes to this language aren't saved yet."
@@ -775,7 +809,10 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
               </div>
               {!sample && <div>
                 <label className={label} htmlFor="demo-lang">Page language</label>
-                <select id="demo-lang" value={lang} onChange={(e) => { const v = e.target.value as 'de' | 'en'; setLang(v); refill({ lang: v }); relabelLibrary(v); }} className={inputCls}>
+                <select id="demo-lang" value={lang} onChange={(e) => { const v = e.target.value as 'de' | 'en'; setLang(v);
+                  // A template's prices follow the language until the shop's country is known from Maps.
+                  const country = template && !place ? template.versions[v].country : d.country;
+                  set('country', country); refill({ lang: v, country }); relabelLibrary(v); }} className={inputCls}>
                   <option value="de">German</option><option value="en">English</option>
                 </select>
               </div>}
@@ -818,7 +855,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
           </section>
 
           <section className={card}>
-            <h3 className="font-semibold text-[#37352F]">Page look and photos</h3>
+            <h3 ref={lookSection} className="font-semibold text-[#37352F] scroll-mt-6">Page look and photos</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {photo('cover', 'Header photo', 'Across the top of the page.')}
               {photo('avatar', 'Profile photo', 'In the round-cornered tile (instead of the logo).')}
@@ -829,7 +866,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
                   <LookColourFields look={d.look.theme} value={d.look.themeColors} onChange={(themeColors) => set('look', { ...d.look, themeColors })} disabled={false} />
                 </div>
               )}
-              <span className={label}>Look</span>
+              <span className={label}>Look (every page can use any of these)</span>
               <LookPicker value={d.look.theme} onChange={(theme) => set('look', { ...d.look, theme, themeColors: theme === d.look.theme ? d.look.themeColors : null })} />
             </div>
             {!d.look.theme && <div className="grid sm:grid-cols-3 gap-4">
@@ -964,6 +1001,9 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
                   cardTextColor: d.cardTextColor, logoImage: d.logo, logoMode: d.logo ? 'custom' : 'none' }} />
               ))}
             </div>
+          )}
+          {tab === 'page' && (
+            <button type="button" className={`${btnLight} w-full`} data-demo-change-look onClick={() => lookSection.current?.scrollIntoView({ behavior: 'smooth' })}><Palette className="w-4 h-4" />Change the look</button>
           )}
           <p className="text-[11px] text-gray-500 text-center">In the preview nothing opens. On the demo page the card, stamp and menu buttons work.</p>
         </aside>

@@ -1,4 +1,4 @@
-import { DEMO_CATEGORIES, categoryFill, libraryStories } from './demoCategories';
+import { DEMO_GROUPS, categoryFill, libraryStories, type DemoCategory } from './demoCategories';
 import { demoLibraryUrl, getDemoSample, parseMenuText, type DemoData, type PublicDemo } from './demoPages';
 import { supabase } from './supabase';
 
@@ -17,8 +17,13 @@ const PILL_CATEGORY: Record<string, string> = {
 };
 
 export const CATEGORY_DEMO_PATH = /^\/demo\/([a-z-]+)\/?$/;
-/** The sample pages that aren't in outreach emails. */
-export const MORE_SAMPLES = DEMO_CATEGORIES.filter((c) => !Object.values(PILL_CATEGORY).includes(c.id)).map((c) => ({ slug: c.id, label: c.label, icon: c.icon }));
+/** A ready-made page of Admin > Demo pages > Templates: what stampfix.app/demo/<slug> shows. */
+export interface DemoTemplate { slug: string; category: DemoCategory }
+/** One for every kind of shop, in the groups of the category list. */
+export const DEMO_TEMPLATES: { name: string; templates: DemoTemplate[] }[] = DEMO_GROUPS.map((g) => ({
+  name: g.name,
+  templates: g.categories.map((c) => ({ slug: Object.keys(PILL_CATEGORY).find((k) => PILL_CATEGORY[k] === c.id) ?? c.id, category: c })),
+}));
 
 /** Reports that the shop an outreach email went to opened this page (?r= is the email's click code). */
 export async function trackDemoClick(ref: string, slug: string): Promise<void> {
@@ -27,8 +32,7 @@ export async function trackDemoClick(ref: string, slug: string): Promise<void> {
 
 /** The sample page for a kind of shop, in English (Canadian dollars) or German (euros); null for an unknown kind. */
 export function categoryDemo(slug: string, lang: Lang): PublicDemo | null {
-  const id = PILL_CATEGORY[slug] ?? MORE_SAMPLES.find((s) => s.slug === slug)?.slug;
-  const c = id && DEMO_CATEGORIES.find((x) => x.id === id);
+  const c = DEMO_TEMPLATES.flatMap((g) => g.templates).find((t) => t.slug === slug)?.category;
   if (!c) return null;
   const country = lang === 'de' ? 'DE' : 'CA';
   const name = c.sample[lang];

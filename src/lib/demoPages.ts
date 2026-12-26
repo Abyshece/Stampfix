@@ -324,6 +324,32 @@ export function demoFiles(d: DemoData): string[] {
     .map((u) => (u ? pathOf(u) : null)).filter((p): p is string => !!p);
 }
 
+/**
+ * Copies the photos and videos added to a template by hand into a new demo's folder, so changing
+ * the template later never takes them from the demo. The stock videos in library/ stay shared.
+ */
+export async function copyDemoFiles<T extends DemoData>(versions: T[], folder: string): Promise<T[]> {
+  const done = new Map<string, Promise<string>>();
+  const copy = (u: string) => {
+    const path = pathOf(u);
+    if (!path || path.startsWith('library/')) return Promise.resolve(u);
+    if (!done.has(path)) {
+      done.set(path, (async () => {
+        const r = await fetch(u);
+        if (!r.ok) throw new Error("Couldn't copy the template's photos. Please try again.");
+        return uploadDemoFile(folder, await r.blob(), (/\.(png|webp|mp4)$/.exec(path)?.[1] ?? 'jpg') as 'jpg' | 'png' | 'webp' | 'mp4');
+      })());
+    }
+    return done.get(path)!;
+  };
+  const maybe = (u: string | null) => (u ? copy(u) : Promise.resolve(null));
+  return Promise.all(versions.map(async (d) => {
+    const [logo, cover, avatar] = await Promise.all([d.logo, d.cover, d.avatar].map(maybe));
+    const stories = await Promise.all(d.stories.map(async (s) => ({ ...s, mediaUrl: await copy(s.mediaUrl), posterUrl: await copy(s.posterUrl) })));
+    return { ...d, folder, logo, cover, avatar, stories };
+  }));
+}
+
 /** Removes the files in a demo's folder that it no longer uses (all of them when `keep` is empty). */
 export async function cleanDemoFolder(folder: string, keep: string[] = []): Promise<void> {
   if (!/^[0-9a-f-]{36}$/.test(folder)) return;
