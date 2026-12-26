@@ -242,6 +242,16 @@ export async function downloadNodePng(el: HTMLElement, filename: string, errorMe
  * preview drop-shadow, and captures just the poster element.
  */
 export async function downloadPosterPng(html: string, size: string, filename: string, errorMessage?: string, pixelRatio = 2, fontEmbedCSS?: string): Promise<void> {
+  try {
+    saveImageBlob(await renderPosterBlob(html, size, pixelRatio, fontEmbedCSS), filename);
+  } catch (err) {
+    console.error('[poster png]', err);
+    alert(errorMessage ?? 'Could not generate the poster image. Please try again.');
+  }
+}
+
+/** The picture behind downloadPosterPng, as a PNG blob (also used for the label-sheet PDF). */
+export async function renderPosterBlob(html: string, size: string, pixelRatio = 2, fontEmbedCSS?: string): Promise<Blob> {
   const iframe = document.createElement('iframe');
   iframe.setAttribute('aria-hidden', 'true');
   iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:1600px;height:2400px;border:0;background:#fff;';
@@ -267,11 +277,7 @@ export async function downloadPosterPng(html: string, size: string, filename: st
     // its text stayed white for that colour. Put the poster's own colour back on
     // the element; white stays behind it (rounded corners, gradients).
     const ownBg = doc.defaultView?.getComputedStyle(el).backgroundColor || 'transparent';
-    const blob = await nodeToBlob(el, { pixelRatio, cacheBust: true, backgroundColor: '#ffffff', style: { backgroundColor: ownBg }, ...(fontEmbedCSS ? { fontEmbedCSS } : {}) });
-    saveImageBlob(blob, filename);
-  } catch (err) {
-    console.error('[poster png]', err);
-    alert(errorMessage ?? 'Could not generate the poster image. Please try again.');
+    return await nodeToBlob(el, { pixelRatio, cacheBust: true, backgroundColor: '#ffffff', style: { backgroundColor: ownBg }, ...(fontEmbedCSS ? { fontEmbedCSS } : {}) });
   } finally {
     setTimeout(() => { try { document.body.removeChild(iframe); } catch { /* ignore */ } }, 200);
   }
