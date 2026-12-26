@@ -1,5 +1,5 @@
-import type { PageLook, PageStory } from './businessPage';
-import type { DemoData } from './demoPages';
+import type { PageLook } from './businessPage';
+import { parseMenuText, type DemoData, type DemoStory } from './demoPages';
 import type { LookId } from '../pageLooks/looks';
 import { CAFE_KINDS, RESTAURANT_KINDS, SERVICE_KINDS } from './demoKinds';
 
@@ -470,10 +470,75 @@ const SHARED: Record<string, string[]> = {
   'fitness-studios': ['fitness-studios-3', 'fitness-studios-1', 'fitness-studios-2', 'fitness-studios-4'],
 };
 
+/**
+ * The menu items linked to each story, in the stories' order, by their English name. Guests tap
+ * one in the story and it's in their order. Price-list kinds (service shops) have none.
+ */
+const STORY_ITEMS: Record<string, string[][]> = {
+  pizzerias: [['Margherita'], ['Margherita', 'Diavola'], ['Margherita', 'Funghi'], ['Diavola', 'Garlic bread'], ['Funghi', 'Margherita'], ['Margherita', 'Lemonade']],
+  restaurants: [['Tomato soup', 'Burrata'], ['Burrata'], ['Burrata', 'Steak frites'], ['Steak frites', 'Chicken schnitzel'], ['Tomato soup', 'Vegetable curry'], ['Chicken schnitzel', 'Steak frites']],
+  'snack-bars': [['Fries', 'Halloumi fries'], ['Kebab plate', 'Fries'], ['Chicken wrap'], ['Fries', 'Ayran'], ['Chicken wrap', 'Falafel wrap'], ['Kebab plate', 'Ayran']],
+  'indian-restaurants': [['Chicken biryani'], ['Butter chicken', 'Garlic naan'], ['Lamb rogan josh', 'Garlic naan'], ['Palak paneer', 'Chana masala'], ['Garlic naan'], ['Chana masala', 'Onion bhaji']],
+  'italian-restaurants': [['Spaghetti carbonara', 'Cacio e pepe'], ['Cacio e pepe', 'Tagliatelle al ragù'], ['Bruschetta', 'Burrata'], ['Truffle ravioli', 'Tagliatelle al ragù'], ['Tagliatelle al ragù', 'Spaghetti carbonara'], ['House wine, 0.2 l'], ['Tiramisu', 'Panna cotta']],
+  'sushi-restaurants': [['Sashimi mix', 'Salmon nigiri, 2 pieces', 'Tuna nigiri, 2 pieces'], ['Dragon roll', 'California roll'], ['Salmon nigiri, 2 pieces'], ['Avocado maki', 'California roll'], ['Edamame'], ['Sashimi mix', 'Miso soup']],
+  'ramen-bars': [['Spicy miso ramen', 'Extra soft egg'], ['Tonkotsu ramen', 'Extra soft egg'], ['Shoyu chicken ramen', 'Tonkotsu ramen'], ['Pork gyoza, 5 pieces'], ['Karaage', 'Yuzu lemonade']],
+  'chinese-restaurants': [['Steamed prawn dumplings', 'Pork buns'], ['Steamed prawn dumplings', 'Spring rolls'], ['Beef chow mein'], ['Pork buns', 'Steamed prawn dumplings'], ['Mapo tofu', 'Jasmine tea'], ['Kung pao chicken', 'Egg fried rice']],
+  'thai-restaurants': [['Massaman beef'], ['Chicken satay'], ['Tofu with cashews', 'Green curry with chicken'], ['Pad thai with prawns'], ['Green curry with chicken', 'Tom kha soup'], ['Pad thai with prawns', 'Thai iced tea']],
+  'vietnamese-restaurants': [['Beef pho', 'Tofu pho'], ['Bun bo nam bo', 'Tofu pho'], ['Crispy spring rolls', 'Summer rolls with prawns'], ['Vietnamese iced coffee']],
+  'korean-restaurants': [['Beef bibimbap', 'Kimchi', 'Japchae'], ['Bulgogi'], ['Kimchi stew', 'Tteokbokki'], ['Korean fried chicken'], ['Mandu, 5 pieces']],
+  'mexican-restaurants': [['Tacos al pastor', 'Fish tacos', 'Mushroom tacos'], ['Nachos with guacamole'], ['Nachos with guacamole', 'Beef burrito'], ['Beef burrito', 'Cheese quesadilla'], ['Margarita', 'Churros']],
+  'greek-restaurants': [['Lamb chops', 'Greek salad'], ['Gyros plate'], ['Greek salad'], ['Tzatziki with pita'], ['Grilled halloumi', 'Stuffed vine leaves'], ['Moussaka', 'Baklava']],
+  'turkish-restaurants': [['Adana kebab', 'Chicken shish'], ['Iskender'], ['Iskender'], ['Pide with sucuk', 'Spinach and feta pide'], ['Künefe'], ['Turkish tea']],
+  'lebanese-restaurants': [['Hummus', 'Baba ghanoush'], ['Falafel, 6 pieces'], ['Chicken shawarma plate'], ["Manakish with za'atar"], ['Mixed grill'], ['Tabbouleh', 'Mint lemonade']],
+  'tapas-bars': [['Garlic prawns'], ['Sangria, 0.3 l', 'Red vermouth'], ['Seafood paella for two'], ['Patatas bravas', 'Tortilla española'], ['Ibérico ham', 'Ham croquettes'], ['Garlic prawns', 'Padrón peppers']],
+  'french-bistros': [['Boeuf bourguignon', 'Crème brûlée'], ['Moules marinières'], ['Snails with garlic butter', 'Ratatouille'], ['Steak frites', 'Boeuf bourguignon'], ['French onion soup'], ['Tarte tatin', 'Crème brûlée']],
+  'german-restaurants': [['Pork schnitzel', 'Draught lager, 0.5 l'], ['Bratwurst with sauerkraut', 'Roast pork'], ['Cheese spaetzle', 'Pancake soup'], ['Pretzel with Obatzda']],
+  'burger-restaurants': [['Classic cheeseburger', 'Double smash'], ['Crispy chicken burger'], ['Crispy chicken burger', 'Plant burger'], ['Fries', 'Loaded cheese fries'], ['Fries', 'Vanilla milkshake'], ['Double smash', 'Classic cheeseburger']],
+  steakhouses: [['Ribeye, 300 g', 'Rump steak, 250 g'], ['Tomahawk for two', 'Beef tartare'], ['Fillet, 200 g', 'Peppercorn sauce'], ['Ribeye, 300 g', 'Creamed spinach'], ['Peppercorn sauce', 'Truffle fries']],
+  'bbq-restaurants': [['Beef brisket', 'Baby back ribs'], ['Smoked chicken'], ['Baby back ribs', 'Beef brisket'], ['Pulled pork bun', 'Smoked jackfruit bun'], ['Mac and cheese', 'Coleslaw']],
+  'seafood-restaurants': [['Mussels in white wine'], ['Oysters, 6 pieces'], ['Grilled sea bass'], ['Prawn cocktail'], ['Fish soup', 'Green salad']],
+  'chicken-shops': [['Bucket for two', 'Tenders, 4 pieces'], ['Buttermilk burger', 'Nashville hot burger'], ['Seasoned fries'], ['Seasoned fries', 'Garlic dip']],
+  'vegan-restaurants': [['Buddha bowl'], ['Buddha bowl', 'Black bean burger'], ['Buddha bowl'], ['Peanut tofu bowl'], ['Roasted beet salad'], ['Raw cheesecake', 'Ginger shot']],
+  'poke-bars': [['Salmon classic', 'Crispy tofu'], ['Teriyaki chicken', 'Crispy tofu'], ['Extra avocado'], ['Salmon classic'], ['Wakame salad', 'Homemade iced tea']],
+  'salad-bars': [['Greek feta'], ['Chicken Caesar'], ['Roasted pumpkin', 'Greek feta'], ['Chicken and quinoa'], ['Falafel and hummus', 'Chicken and quinoa'], ['Green juice', 'Energy ball']],
+  'sandwich-shops': [['Club sandwich', 'Pastrami on rye'], ['Avocado and egg bagel'], ['Hummus bagel'], ['Filter coffee'], ['Filter coffee']],
+  'brunch-cafes': [['Granola bowl'], ['French toast', 'Blueberry pancakes'], ['Blueberry pancakes'], ['Avocado toast with egg'], ['French toast', 'Flat white'], ['Flat white'], ['Eggs Benedict', 'Fresh orange juice']],
+  bakeries: [['Sourdough loaf'], ['Sourdough loaf', 'Seeded roll'], ['Cappuccino'], ['Butter pretzel', 'Seeded roll'], ['Cappuccino', 'Apple strudel'], ['Croissant', 'Sourdough loaf']],
+  cafes: [['Cappuccino', 'Flat white'], ['Avocado toast', 'Cappuccino'], ['Chai latte', 'Banana bread'], ['Flat white'], ['Cappuccino'], ['Cheesecake', 'Banana bread']],
+  'ice-cream-shops': [['Strawberry sundae', 'One scoop'], ['Two scoops', 'Pistachio'], ['One scoop'], ['Brownie sundae'], ['Two scoops'], ['One scoop', 'Two scoops']],
+  'modern-pastry-cafes': [['Raspberry mirror mousse'], ['Salted caramel éclair'], ['Yuzu tart', 'Iced strawberry latte'], ['Matcha roll cake', 'Pistachio cube croissant'], ['Salted caramel éclair', 'Einspänner'], ['Flat white']],
+  'croissant-cafes': [['Butter croissant'], ['Pain au chocolat', 'Almond croissant'], ['Café au lait', 'Cappuccino'], ['French breakfast'], ['Cappuccino'], ['Butter croissant', 'Ham and cheese croissant']],
+  'coffee-roasters': [['House espresso, 250 g', 'Ethiopia filter, 250 g'], ['Flat white'], ['Cortado', 'Flat white'], ['V60 pour-over', 'Cold brew'], ['Tasting flight', 'Espresso']],
+  'tea-shops': [['Fresh mint tea', 'House blend, 100 g'], ['Earl Grey', 'Darjeeling first flush'], ['Sencha'], ['Afternoon tea for two', 'Scone with clotted cream'], ['Lemon cake', 'Darjeeling first flush'], ['Masala chai']],
+  'bubble-tea-shops': [['Peach oolong', 'Passion fruit tea'], ['Taro milk tea', 'Cheese foam'], ['Classic milk tea', 'Brown sugar boba', 'Tapioca pearls'], ['Matcha latte with pearls'], ['Mango green tea']],
+  'matcha-bars': [['Usucha', 'Matcha latte'], ['Matcha latte', 'Iced strawberry matcha'], ['Usucha'], ['Matcha tiramisu', 'Matcha cookie']],
+  'juice-bars': [['Açaí bowl'], ['Carrot, apple, ginger'], ['Orange'], ['Orange', 'Mango sunrise'], ['Berry blast']],
+  'donut-shops': [['Classic glazed', 'Cinnamon sugar'], ['Lotus biscuit', 'Chocolate sprinkles'], ['Filter coffee', 'Hot chocolate']],
+  'cake-shops': [['Chocolate fudge', 'Slice of the day'], ['Red velvet'], ['Slice of the day', 'Cappuccino'], ['Birthday cake', 'Slice of the day'], ['Pot of tea', 'Slice of the day'], ['Vanilla bean', 'Lemon and blueberry']],
+  'crepe-waffle-shops': [['Chocolate hazelnut and banana'], ['Strawberries and cream'], ['Waffle with ice cream', 'Belgian waffle']],
+  'frozen-yogurt-shops': [['Berry dream', 'Small, 1 topping'], ['Medium, 3 toppings', 'Cookie crunch'], ['Tropical', 'Yogurt smoothie'], ['Large, 5 toppings']],
+  'chocolate-shops': [['Hot chocolate', 'Dark 72%, Peru'], ['Dark 72%, Peru', 'Milk with hazelnuts'], ['Hot chocolate'], ['Box of 9', 'Praline, single']],
+  delis: [['Alpine cheese, 100 g', 'Cheese board for two'], ['Mixed board', 'Marinated olives, 100 g'], ['Ham and brie baguette']],
+  'wine-bars': [['Wine flight', 'Pinot noir, Baden', 'Riesling, Mosel'], ['Burrata with peach', 'Beef carpaccio'], ['Cheese board']],
+  'cocktail-bars': [['Velvet Hour', 'Garden spritz'], ['Whisky sour', 'Negroni'], ['Espresso martini'], ['Espresso martini', 'Smoked old fashioned']],
+  pubs: [['Pub burger', 'House lager'], ['Chilli cheese fries', 'Fish and chips'], ['Pale ale', 'Mushroom pie']],
+};
+
+/** The menu item names linked to each story, in the page's language (same place in both menus). */
+function storyItems(categoryId: string, lang: Lang): string[][] {
+  const text = DEMO_CATEGORIES.find((c) => c.id === categoryId)?.text;
+  const linked = STORY_ITEMS[categoryId];
+  if (!text || !linked) return [];
+  const names = (l: Lang) => parseMenuText(text[l].menu).menu.flatMap((c) => c.items.map((i) => i.name));
+  const [en, own] = [names('en'), names(lang)];
+  return linked.map((items) => items.map((n) => own[en.indexOf(n)]));
+}
+
 /** The category's stock videos as stories; url turns a Storage path into its web address. */
-export function libraryStories(categoryId: string, lang: Lang, url: (path: string) => string): PageStory[] {
+export function libraryStories(categoryId: string, lang: Lang, url: (path: string) => string): DemoStory[] {
+  const items = storyItems(categoryId, lang);
   const videos = SHARED[categoryId] ?? LIBRARY[categoryId]?.map((_, i) => `${categoryId}-${i + 1}`) ?? [];
-  return videos.map((v) => {
+  return videos.map((v, i) => {
     const [category, n] = [v.slice(0, -2), Number(v.slice(-1))];
     const [de, en, ms] = LIBRARY[category][n - 1];
     return {
@@ -484,6 +549,7 @@ export function libraryStories(categoryId: string, lang: Lang, url: (path: strin
       label: lang === 'de' ? de : en,
       durationMs: ms,
       hasSound: false,
+      dishes: items[i] ?? [],
     };
   });
 }
