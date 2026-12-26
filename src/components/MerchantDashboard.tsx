@@ -2181,7 +2181,7 @@ export function MerchantDashboard({
             ].filter((g) => g.items.length > 0).map((g) => (
               <div key={g.key} className="mb-4" data-more-group={g.key}>
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2 px-1">{g.label}</div>
-                <div className="grid grid-cols-4 gap-1">
+                <div className="grid grid-cols-4 -mx-1">
                   {g.items.map((it) => {
                     const on = it.active ?? activeTab === it.id;
                     return (
@@ -2196,7 +2196,7 @@ export function MerchantDashboard({
                             <span className="absolute -top-1 -right-2 text-[10px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">{unreadFeedback}</span>
                           )}
                         </div>
-                        <span className="text-[11px] font-medium text-center leading-tight">{it.label}</span>
+                        <span className="text-[11px] tracking-tight font-medium text-center leading-tight">{it.label}</span>
                       </button>
                     );
                   })}

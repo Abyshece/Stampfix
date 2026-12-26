@@ -18,6 +18,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'german-layout-'));
 const CID = '00000000-0000-4000-8000-000000000001';
 const WIDTHS = [360, 390, 768, 1024, 1280];
 const SHOTS = process.env.SHOTS;
+/** Letters come out a little wider on some machines (GitHub's included), so leave room for that here. */
+const ROOM = process.env.CI ? '' : '*{letter-spacing:.012em}';
 /** Written by the shop (story captions, dish names), or a tile made to hold several lines. */
 const SKIP = '.st, .looks-all, .looks-pick .nm, [data-menu-ordering] li';
 /** Every ready-made look of the Business page, at phone widths. */
@@ -65,7 +67,7 @@ function measure(skip) {
     const button = e.matches('button, a, [role=tab]') && filled;
     const label = t.length <= (button ? 45 : 30) && !e.querySelector('p, h1, h2, h3, h4, li, small, br, button, a') && (button || e.matches('[role=tab], nav a, nav button, th') || (filled && parseFloat(s.borderTopLeftRadius) > 3)) && b.height < 130;
     const it = { t: t.slice(0, 70) };
-    if (label) { it.lines = lines(e); it.tile = e.matches('.tile, [data-page-tile], [data-look-colour]'); }
+    if (label) { it.lines = lines(e); it.tile = e.matches('.tile, .row, [data-page-tile], [data-look-colour]'); }
     if (own || label) {
       // Text cut off by its own box, or sticking out of it.
       if (s.overflowX !== 'visible' && s.overflowX !== 'auto' && s.overflowX !== 'scroll') it.cut = e.scrollWidth - e.clientWidth;
@@ -123,7 +125,7 @@ const server = http.createServer((q, r) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
 const open = async (lang) => {
   const c = await browser.newContext({ locale: lang === 'de' ? 'de-DE' : 'en-GB', reducedMotion: 'reduce' });
   await c.addInitScript((l) => { localStorage.setItem('lang', l); localStorage.setItem('sf_cookie_consent_v1', JSON.stringify({ essential: true, functional: true, analytics: false, ts: Date.now(), v: 2 })); }, lang);
@@ -142,7 +144,7 @@ await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => 
     const look = async (p) => {
       await p.setViewportSize({ width: WIDTHS[0], height: 900 }); await p.goto(base + address);
       await p.waitForFunction(() => document.querySelector('#root')?.innerText.trim().length > 10, null, { timeout: 15000 }).catch(() => console.error('nothing to see on', url));
-      await p.waitForTimeout(700); await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(700); await p.evaluate(() => document.fonts.ready); await p.addStyleTag({ content: ROOM });
       if (click) { await p.locator(click).first().click({ timeout: 3000 }).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
       const res = [];
       for (const w of widths) {

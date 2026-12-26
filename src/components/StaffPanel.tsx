@@ -105,7 +105,7 @@ export function StaffPanel({ campaignId, onSwitchStaff, embedded = false }: { ca
               className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-400" />
             {err && <p className="text-xs text-red-600">{err}</p>}
             <button onClick={add} disabled={busy}
-              className="w-full px-4 py-2 rounded-md bg-[#37352F] text-white text-sm hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2">
+              className="w-full px-2 py-2 rounded-md bg-[#37352F] text-white text-sm hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2">
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} {t('dash.staff.addStaffBtn', { defaultValue: 'Add staff member' })}
             </button>
           </div>

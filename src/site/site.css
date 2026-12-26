@@ -529,6 +529,7 @@
   .sf .h-faq { grid-template-columns: minmax(0, 1fr); } .sf .h-faq .qa { grid-column: 1; grid-row: auto; margin-top: 24px; }
   .sf footer.site .pre .h3 { font-size: 34px; }
 }
+@media (max-width: 400px) { .sf footer.site .pre .h3 { font-size: 29px; } }
 
 
 /* "Our products" in the nav, and where the nav folds into the menu button */
