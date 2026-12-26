@@ -30,7 +30,7 @@
 .sf .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .sf .btn:disabled { opacity: .5; cursor: default; transform: none; }
 .sf .btn.sm { font-size: 15px; padding: 12px 20px; }
-.sf .b-ink { background: var(--ink); color: var(--paper); } .sf .b-lime { background: var(--lime); color: var(--ink); }
+.sf .b-ink { background: var(--ink); color: var(--paper); } .sf .b-lime { background: var(--lime); color: var(--ink); } .sf .b-blue { background: var(--blue); color: var(--paper); }
 .sf .b-line { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px var(--line); }
 .sf .note-s { font-size: 14px; font-weight: 600; opacity: .85; margin-top: 12px; }
 
@@ -418,8 +418,7 @@
 /* Hero */
 .sf .h-hero { padding-block: 56px 72px; }
 .sf .h-hero .lead { max-width: 660px; margin: 24px auto 0; font-size: 21px; text-wrap: balance; }
-.sf .h-hero .btns { justify-content: center; gap: 12px 26px; margin-top: 32px; }
-.sf .h-demo { font-weight: 600; font-size: 16px; padding: 8px 0; } .sf .h-demo:hover { color: var(--blue); }
+.sf .h-hero .btns { justify-content: center; gap: 12px 14px; margin-top: 32px; }
 .sf .h-hero .note-s { font-weight: 400; opacity: 1; color: var(--muted); margin-top: 16px; }
 .sf .h-pills { list-style: none; padding: 0; margin: 72px auto 0; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .sf .h-pills li { display: inline-flex; align-items: center; gap: 9px; border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 17px 10px 14px; font-weight: 600; font-size: 15px; }
@@ -513,7 +512,7 @@
 @media (max-width: 760px) {
   .sf .bar { font-size: 13px; }
   .sf .h-hero { padding-block: 28px 40px; } .sf .xmas-ground { margin-bottom: -40px; }
-  .sf .h-hero .lead { font-size: 18px; margin-top: 16px; } .sf .h-hero .btns { margin-top: 24px; flex-direction: column; gap: 6px; } .sf .h-hero .btns .btn { width: 100%; } .sf .h-hero .btns .btn + .btn { margin-top: 6px; } .sf .h-hero .note-s { margin-top: 4px; }
+  .sf .h-hero .lead { font-size: 18px; margin-top: 16px; } .sf .h-hero .btns { margin-top: 24px; flex-direction: column; gap: 6px; } .sf .h-hero .btns .btn { width: 100%; } .sf .h-hero .btns .btn + .btn { margin-top: 6px; } .sf .h-hero .note-s { margin-top: 14px; }
   .sf .h-pills { gap: 8px; margin: 0 -18px; padding: 0 18px; max-width: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } .sf .h-pills::-webkit-scrollbar { display: none; } .sf .h-pills li { flex: none; font-size: 14px; padding: 8px 13px 8px 11px; gap: 7px; }
   .sf .h-stage { display: flow-root; margin-top: 0; } .sf .h-sq, .sf .h-cr { display: none; } /* on a phone, just the phone */
   .sf .h-ci { --w: min(100vw - 36px, 360px); width: var(--w); margin: 0 auto; margin-block: calc((448px - var(--w)) / 2 + 26px); }
