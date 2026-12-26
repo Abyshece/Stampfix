@@ -157,7 +157,6 @@ const EN: Guide = {
           '**Google review**, **Instagram**, **Website** and **Photos and videos** (Pro): links to your profiles, and short videos or photos in round bubbles at the top of your page.',
           '**Game**: Stamp Snake, a small game while guests wait.',
         ),
-        p('Something missing in the list? Tap **Add something** and pick it.'),
         h('How it looks'),
         list(
           '**Name, photo and text**: your page address (the link inside your QR code), a short hello, a header photo and a profile photo.',
@@ -183,7 +182,7 @@ const EN: Guide = {
       blocks: [
         h('Set up your menu'),
         steps(
-          'Go to My page › **Menu**. Not in the list yet? Tap **Add something**.',
+          'Go to My page › **Menu**.',
           'Tap **Add category** (for example Coffee, Cakes, Breakfast), then **Add item** with a name, price and an optional description.',
           'Open an item to add the details guests see: vegetarian, vegan or non-veg, spice level, labels (popular, new, gluten-free, halal) and allergens.',
           'Switch **Show my menu** on. Tap **Preview menu** to check it like a guest.',
@@ -401,7 +400,6 @@ const DE: Guide = {
           '**Google-Bewertung**, **Instagram**, **Website** und **Fotos und Videos** (Pro): Links zu Ihren Profilen und kurze Videos oder Fotos in runden Kreisen oben auf Ihrer Seite.',
           '**Spiel**: Stamp Snake, ein kleines Spiel für die Wartezeit.',
         ),
-        p('Fehlt etwas in der Liste? Tippen Sie auf **Etwas hinzufügen** und wählen Sie es aus.'),
         h('So sieht sie aus'),
         list(
           '**Name, Foto und Text**: Ihre Seitenadresse (der Link in Ihrem QR-Code), ein kurzes Hallo, ein Titelbild und ein Profilbild.',
@@ -427,7 +425,7 @@ const DE: Guide = {
       blocks: [
         h('Speisekarte einrichten'),
         steps(
-          'Gehen Sie zu Meine Seite › **Speisekarte**. Noch nicht in der Liste? Tippen Sie auf **Etwas hinzufügen**.',
+          'Gehen Sie zu Meine Seite › **Speisekarte**.',
           'Tippen Sie auf **Kategorie hinzufügen** (zum Beispiel Kaffee, Kuchen, Frühstück), dann auf **Artikel hinzufügen** mit Name, Preis und optionaler Beschreibung.',
           'Öffnen Sie einen Artikel, um Angaben für Gäste hinzuzufügen: vegetarisch, vegan oder nicht vegetarisch, Schärfe, Hinweise (beliebt, neu, glutenfrei, halal) und Allergene.',
           'Schalten Sie **Speisekarte zeigen** ein. Mit **Speisekarte ansehen** prüfen Sie alles wie ein Gast.',

@@ -39,7 +39,7 @@ import { applyDashTheme, readDashTheme, saveDashTheme, type DashTheme } from '..
 import '../styles/dashboardThemes.css';
 import { getMyBusinessPage, countUnreadFeedback, pageIsOn, type MyBusinessPage } from '../lib/businessPage';
 import { OrdersPanel } from './OrdersPanel';
-import { getOrderingSettings, countNewOrders } from '../lib/ordering';
+import { getOrderingSettings, countNewOrders, listOrders } from '../lib/ordering';
 import { StaffPanel } from './StaffPanel';
 
 import { InfoHint } from './InfoHint';
@@ -134,7 +134,7 @@ const SHOP_FEATURE_TABS: Record<string, string[]> = {
 const readHidden = (campaignId: string): string[] => {
   try { return JSON.parse(localStorage.getItem(`sf_hidden_${campaignId}`) ?? '[]') as string[]; } catch { return []; }
 };
-const PAGE_SECTIONS: PageSection[] = ['home', 'add', 'profile', 'look', 'stories', 'menu', 'card', 'wifi', 'review', 'website', 'instagram', 'qr', 'feedback'];
+const PAGE_SECTIONS: PageSection[] = ['home', 'profile', 'look', 'stories', 'menu', 'card', 'wifi', 'review', 'website', 'instagram', 'qr', 'feedback'];
 /** Old addresses of what is now on the Business page (the menu was under Add-ons). */
 const PAGE_ALIASES: Record<string, PageSection> = {
   '/promote': 'qr', '/settings/links': 'website', '/settings/posters': 'qr', '/addons': 'menu', '/business-page/buttons': 'home', '/business-page/links': 'website',
@@ -243,11 +243,13 @@ export function MerchantDashboard({
   const [newOrders, setNewOrders] = useState(0);
   useEffect(() => {
     let live = true;
-    getOrderingSettings(campaign.id)
-      .then((s) => { if (live) setOrderingEnabled(s.enabled); })
-      .catch(() => {})
-      .finally(() => { if (live) setOrderingKnown(true); });
-    return () => { live = false; };
+    let again: ReturnType<typeof setTimeout>;
+    // A bad connection must not look like "the menu is off": keep trying.
+    const load = () => getOrderingSettings(campaign.id)
+      .then((s) => { if (live) { setOrderingEnabled(s.enabled); setOrderingKnown(true); } })
+      .catch(() => { if (live) again = setTimeout(load, 5000); });
+    void load();
+    return () => { live = false; clearTimeout(again); };
   }, [campaign.id]);
   // The Business page (one page and one QR code). Made on first use. When it
   // can't load, posters and table codes keep using the direct links.
@@ -264,6 +266,16 @@ export function MerchantDashboard({
   /** Guests can order from the menu (it can also be only for reading). */
   const offFeatures = featuresOff(bizPage);
   const ordersOn = orderingEnabled && !offFeatures.includes('menu') && !offFeatures.includes('orders');
+  // Switched off with orders still open: the button stays until they are finished.
+  const [openOrders, setOpenOrders] = useState(false);
+  const menuHidden = !!bizPage?.featuresHidden?.some((k) => k === 'menu' || k === 'orders');
+  useEffect(() => {
+    if (!orderingKnown || ordersOn || menuHidden || activeTab !== 'DASHBOARD') { setOpenOrders(false); return; }
+    let live = true;
+    listOrders(campaign.id).then((l) => { if (live) setOpenOrders(l.some((o) => o.status !== 'completed' && o.status !== 'rejected')); }).catch(() => {});
+    return () => { live = false; };
+  }, [campaign.id, orderingKnown, ordersOn, menuHidden, activeTab]);
+  const ordersButton = (ordersOn || openOrders) && !staffHidden.includes('ORDERS');
   /** Without the links that are off (for the printed sticker). */
   const shownCampaign = { ...campaign, socialLinks: shownLinks(campaign.socialLinks, offFeatures) };
   // Feedback guests sent from the page that the owner hasn't read (badge on "My page").
@@ -1183,13 +1195,13 @@ export function MerchantDashboard({
                     <QRScanner onScan={handleScan} onClose={() => setIsScannerOpen(false)} />
                   </div>
                 ) : (
-                  <div className={`grid grid-cols-1 gap-3 ${ordersOn && canSee('ORDERS') ? 'md:grid-cols-2' : ''}`}>
+                  <div className={`grid grid-cols-1 gap-3 ${ordersButton ? 'md:grid-cols-2' : ''}`}>
                     <button type="button" onClick={() => setIsScannerOpen(true)} data-give-stamp
-                      className={`${ordersOn && canSee('ORDERS') ? 'h-[18dvh] min-h-[112px]' : 'h-[28dvh] min-h-[140px]'} md:h-44 rounded-2xl bg-[#37352F] text-white flex flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#2a2a28]`}>
+                      className={`${ordersButton ? 'h-[18dvh] min-h-[112px]' : 'h-[28dvh] min-h-[140px]'} md:h-44 rounded-2xl bg-[#37352F] text-white flex flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#2a2a28]`}>
                       <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/15 flex items-center justify-center"><ScanLine className="w-6 h-6 md:w-7 md:h-7" /></span>
                       <span className="text-lg font-semibold leading-tight">{t('dash.easy.giveStamp', { defaultValue: 'Give a stamp' })}</span>
                     </button>
-                    {ordersOn && canSee('ORDERS') && (
+                    {ordersButton && (
                       <button type="button" onClick={() => handleTabChange('ORDERS')} data-home-orders
                         className="h-14 md:h-44 rounded-2xl border border-[#37352F] bg-white flex md:flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#F7F7F5]">
                         <ClipboardList className="w-6 h-6 md:w-8 md:h-8 flex-shrink-0 max-[359px]:hidden" />
@@ -1647,7 +1659,7 @@ export function MerchantDashboard({
             onOpenSettings={openSettingsSection}
             country={country ?? null}
             // Menu & table ordering (staff can be kept out of it, saved as 'ADDONS').
-            menu={staffHidden.includes('ADDONS') ? null : { onOrderingChanged: setOrderingEnabled, onOpenOrders: () => handleTabChange('ORDERS') }}
+            menu={staffHidden.includes('ADDONS') ? null : { known: orderingKnown, onOrderingChanged: setOrderingEnabled, onOpenOrders: () => handleTabChange('ORDERS') }}
             unreadFeedback={unreadFeedback}
             onFeedbackRead={() => setUnreadFeedback(0)}
             onMore={() => handleTabChange('MORE')}
@@ -1923,7 +1935,7 @@ export function MerchantDashboard({
                     <select value={tempSettings.maxStamps}
                       onChange={(e) => setTempSettings({ ...tempSettings, maxStamps: parseInt(e.target.value) })}
                       className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm">
-                      {[4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}</option>)}
+                      {[...new Set([4, 5, 6, 7, 8, tempSettings.maxStamps])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n}</option>)}
                     </select>
                   </div>
                 </div>

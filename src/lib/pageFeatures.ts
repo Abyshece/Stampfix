@@ -76,13 +76,14 @@ export function withFeature(page: MyBusinessPage, key: PageFeature, on: boolean,
   return { ...page, featuresOff: off, extras: x && { ...x, feedbackOn: key === 'feedback' ? on : x.feedbackOn, gameOn: key === 'game' ? on : x.gameOn } };
 }
 
-/** "Only the stamp card": the card on, everything else off (its details stay saved). */
+/** "Only the stamp card": the card on, everything else off (its details stay saved).
+ *  Table orders are left alone: they stop with the menu, and come back with it. */
 export async function onlyStampCard(campaignId: string, start: MyBusinessPage, menuOn: boolean): Promise<{ page: MyBusinessPage; ok: boolean }> {
   let page = start;
   const off = (k: PageFeature) => (k === 'menu' ? !menuOn : k === 'feedback' ? !page.extras?.feedbackOn : k === 'game' ? !page.extras?.gameOn : !!page.featuresOff?.includes(k));
   for (const { key } of PAGE_FEATURES) {
     const on = key === 'card';
-    if (page.featuresHidden?.includes(key) || off(key) === !on) continue;
+    if (key === 'orders' || page.featuresHidden?.includes(key) || off(key) === !on) continue;
     const list = await setPageFeature(campaignId, key, on);
     if (!list) return { page, ok: false };
     page = withFeature(page, key, on, list);
