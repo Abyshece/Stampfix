@@ -90,15 +90,15 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
         <div className="flex w-full sm:w-auto rounded-2xl bg-[#F1F1EF] p-1" role="tablist">
           {([['today', t('dash.easy.today', { defaultValue: 'Today' })], ['week', t('dash.easy.week', { defaultValue: 'Week' })], ['month', t('dash.easy.month', { defaultValue: 'Month' })]] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={period === id} onClick={() => setPeriod(id)} data-period={id}
-              className={`flex-1 sm:flex-none sm:px-6 min-h-[44px] rounded-xl text-[15px] font-semibold transition ${period === id ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-600'}`}>{label}</button>
+              className={`flex-1 sm:flex-none sm:px-6 min-h-[44px] rounded-xl text-sm font-semibold transition ${period === id ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-600'}`}>{label}</button>
           ))}
         </div>
       )}>{t('dash.easy.myNumbers', { defaultValue: 'My numbers' })}</EasyTitle>
 
       {(empty || better) && (
-        <div className={`rounded-[20px] px-5 py-4 mb-3 ${empty ? 'bg-[#F7F7F5]' : 'bg-green-50'}`} data-numbers-says={empty ? 'empty' : better}>
-          <div className="text-lg font-bold">{empty ? t('dash.easy.quiet', { defaultValue: 'Nothing here yet' }) : good}</div>
-          <p className="mt-0.5 text-[15px] leading-snug text-gray-700">{empty ? t('dash.easy.quietText', { defaultValue: 'Give a stamp, and your numbers show up here.' }) : why}</p>
+        <div className={`rounded-2xl px-5 py-4 mb-3 ${empty ? 'bg-[#F7F7F5]' : 'bg-green-50'}`} data-numbers-says={empty ? 'empty' : better}>
+          <div className="text-base font-semibold">{empty ? t('dash.easy.quiet', { defaultValue: 'Nothing here yet' }) : good}</div>
+          <p className="mt-0.5 text-sm leading-snug text-gray-700">{empty ? t('dash.easy.quietText', { defaultValue: 'Give a stamp, and your numbers show up here.' }) : why}</p>
         </div>
       )}
 
@@ -106,9 +106,9 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
         {tiles.map((x) => {
           const diff = (x.n ?? 0) - x.prev;
           return (
-            <div key={x.key} className="rounded-[20px] border notion-border bg-white px-4 py-4" data-number={x.key}>
-              <div className="text-[32px] leading-none font-bold tabular-nums">{x.n ?? '–'}</div>
-              <div className="mt-2 text-[15px] leading-snug">{x.label}</div>
+            <div key={x.key} className="rounded-2xl border notion-border bg-white px-4 py-4" data-number={x.key}>
+              <div className="text-[28px] leading-none font-bold tabular-nums">{x.n ?? '–'}</div>
+              <div className="mt-2 text-sm leading-snug">{x.label}</div>
               {x.n !== null && diff !== 0 && (
                 <div className={`mt-1.5 inline-flex items-center gap-1 text-sm font-semibold ${diff > 0 ? 'text-green-700' : 'text-gray-600'}`}>
                   {diff > 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
@@ -122,8 +122,8 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
 
       <div className="grid md:grid-cols-2 gap-3 mt-3">
         {period !== 'today' && top > 0 && (
-          <div className="rounded-[20px] border notion-border bg-white px-5 py-4" data-busiest>
-            <h2 className="text-[17px] font-bold">{t('dash.easy.busiest', { day: dayName(best, 'long'), defaultValue: '{{day}} is your busiest day' })}</h2>
+          <div className="rounded-2xl border notion-border bg-white px-5 py-4" data-busiest>
+            <h2 className="text-[15px] font-semibold">{t('dash.easy.busiest', { day: dayName(best, 'long'), defaultValue: '{{day}} is your busiest day' })}</h2>
             <div className="mt-4 flex items-end gap-2 h-28" aria-hidden="true">
               {days.map((n, i) => (
                 <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2">
@@ -135,13 +135,13 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
           </div>
         )}
         {!!feedback?.count && feedback.avg !== null && (
-          <div className="rounded-[20px] border notion-border bg-white px-5 py-4" data-rating>
-            <h2 className="text-[17px] font-bold">
+          <div className="rounded-2xl border notion-border bg-white px-5 py-4" data-rating>
+            <h2 className="text-[15px] font-semibold">
               {t('dash.easy.rating', { avg: feedback.avg.toLocaleString(i18n.language, { maximumFractionDigits: 1 }), defaultValue: '{{avg}} out of 5 stars' })}
               <Star className="inline w-5 h-5 ml-2 -mt-1 text-amber-500 fill-current" />
             </h2>
-            {comment && <p className="mt-2 text-[15px] leading-snug text-gray-700 line-clamp-3">“{comment.message}”</p>}
-            {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="mt-2 py-1 text-[15px] font-semibold text-[#2F5BD8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
+            {comment && <p className="mt-2 text-sm leading-snug text-gray-700 line-clamp-3">“{comment.message}”</p>}
+            {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="mt-2 py-1 text-sm font-semibold text-[#2F5BD8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
           </div>
         )}
       </div>

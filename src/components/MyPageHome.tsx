@@ -29,8 +29,8 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
     <div className="flex items-center gap-3.5 px-4 py-3.5" data-page-status={pageOn ? 'on' : 'off'}>
       <Chip icon={Store} tint="#15803D" off={!pageOn} />
       <span className="flex-1 min-w-0">
-        <span className="block text-[17px] font-semibold leading-snug">{pageOn ? t('dash.easy.pageOn', { defaultValue: 'My page is on' }) : t('dash.easy.pageOff', { defaultValue: 'My page is off' })}</span>
-        {!pageOn && <span className="block text-[15px] leading-snug text-gray-600 mt-0.5">{t('dash.easy.pageOffHint', { defaultValue: 'Customers who scan your QR code only see the sign-up for your stamp card.' })}</span>}
+        <span className="block text-[15px] font-medium leading-snug">{pageOn ? t('dash.easy.pageOn', { defaultValue: 'My page is on' }) : t('dash.easy.pageOff', { defaultValue: 'My page is off' })}</span>
+        {!pageOn && <span className="block text-sm leading-snug text-gray-600 mt-0.5">{t('dash.easy.pageOffHint', { defaultValue: 'Customers who scan your QR code only see the sign-up for your stamp card.' })}</span>}
       </span>
       {pageBusy ? <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
         : <BigSwitch on={pageOn} disabled={!canEdit} onChange={onTogglePage} testId="page" label={t('dash.page.switchAria', { defaultValue: 'Show my Business page to guests' })} />}
@@ -39,10 +39,10 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
   return (
     <div data-my-page>
       <EasyTitle>{t('dash.easy.myPage', { defaultValue: 'My page' })}</EasyTitle>
-      {pageOn === false && <div className="mb-4 rounded-[20px] border-2 border-amber-300 bg-amber-50">{pageRow}</div>}
+      {pageOn === false && <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50">{pageRow}</div>}
       <EasyList>
         {shown.map((f) => {
-          const label = <span className={`text-[17px] font-semibold leading-snug ${f.on ? '' : 'text-gray-500'}`}>{f.name}</span>;
+          const label = <span className={`text-[15px] font-medium leading-snug ${f.on ? '' : 'text-gray-500'}`}>{f.name}</span>;
           return (
             <div key={f.key} className="flex items-center gap-3 pr-4" data-feature={f.key} data-on={f.on ? '1' : '0'}>
               {f.key === 'game' ? <span className="flex-1 min-w-0 flex items-center gap-3.5 pl-4 py-3.5"><Chip icon={f.icon} tint={f.tint} off={!f.on} />{label}</span> : (
@@ -65,7 +65,7 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
       <div className="mt-3 space-y-3">
         {onAdd && canEdit && (
           <button type="button" onClick={onAdd} data-add-something
-            className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#9DB2EE] min-h-[56px] px-4 text-[17px] font-semibold text-[#2F5BD8] hover:bg-blue-50/50 transition">
+            className="w-full flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[#9DB2EE] min-h-[48px] px-4 text-[15px] font-medium text-[#2F5BD8] hover:bg-blue-50/50 transition">
             <Plus className="w-5 h-5" />{t('dash.easy.add', { defaultValue: 'Add something' })}
           </button>
         )}
@@ -73,12 +73,12 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
         {/* For a shop that only wants the stamp card: the rest goes off in one tap (and can be turned on again). */}
         {canEdit && card && items.some((f) => f.on && f.key !== 'card') && (
           <button type="button" disabled={!!busy} data-only-card onClick={() => { setKept((k) => [...k, ...items.filter((f) => f.on).map((f) => f.key)]); onOnlyCard(); }}
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] text-[15px] font-semibold text-gray-600 hover:text-[#37352F]">
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] text-sm font-semibold text-gray-600 hover:text-[#37352F]">
             {busy === 'only' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Stamp className="w-5 h-5" />}{t('dash.easy.onlyCard', { defaultValue: 'Show only the stamp card' })}
           </button>
         )}
       </div>
-      <h2 className="text-[17px] font-bold mt-8 mb-2.5">{t('dash.easy.howItLooks', { defaultValue: 'How it looks' })}</h2>
+      <h2 className="text-[15px] font-semibold mt-8 mb-2.5">{t('dash.easy.howItLooks', { defaultValue: 'How it looks' })}</h2>
       <EasyList>
         <EasyLink icon={Camera} tint="#0F766E" label={t('dash.easy.basics', { defaultValue: 'Name, photo and text' })} onClick={onBasics} testId="basics" />
         {onLook && <EasyLink icon={Palette} tint="#B45309" label={t('dash.easy.look', { defaultValue: 'Colours and design' })} onClick={onLook} testId="look" />}
@@ -88,7 +88,7 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
       {askCard && card && (
         <Dialog title={t('dash.easy.cardOffTitle', { defaultValue: 'Turn off the stamp card?' })} onClose={() => setAskCard(false)}>
           <div className="px-5 pb-5" data-card-off-sheet>
-            <ul className="space-y-3 text-[17px] leading-snug">
+            <ul className="space-y-3 text-[15px] leading-snug">
               {([[X, 'text-red-600', t('dash.easy.cardOff1', { defaultValue: 'New customers can’t get a card.' })],
                 [Check, 'text-green-700', t('dash.easy.cardOff2', { defaultValue: 'Customers who have a card keep it. You can still give them stamps.' })],
                 [Check, 'text-green-700', t('dash.easy.cardOff3', { defaultValue: 'Nothing is deleted. You can turn it on again any time.' })]] as const).map(([Icon, cls, text]) => (
@@ -113,12 +113,12 @@ export function AddSomething({ items, busy, onPick, onBack }: { items: FeatureSt
     <div data-add-page>
       <BackLink label={t('dash.easy.myPage', { defaultValue: 'My page' })} onClick={onBack} />
       <EasyTitle>{t('dash.easy.add', { defaultValue: 'Add something' })}</EasyTitle>
-      {items.length === 0 ? <p className="text-[17px] text-gray-600">{t('dash.easy.addNone', { defaultValue: 'Your page has everything already.' })}</p> : (
+      {items.length === 0 ? <p className="text-[15px] text-gray-600">{t('dash.easy.addNone', { defaultValue: 'Your page has everything already.' })}</p> : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           {items.map((f) => (
             <button key={f.key} type="button" disabled={!!busy} onClick={() => onPick(f)} data-add={f.key}
-              className="relative rounded-[20px] border-2 border-[#E3E2DF] bg-white min-h-[148px] px-3 py-5 flex flex-col items-center justify-center gap-3 text-[17px] leading-snug font-semibold text-center hover:border-[#37352F] transition">
-              {busy === f.key ? <Loader2 className="w-11 h-11 p-2.5 animate-spin text-gray-400" /> : <Chip icon={f.icon} tint={f.tint} />}
+              className="relative rounded-2xl border border-[#E3E2DF] bg-white min-h-[116px] px-3 py-5 flex flex-col items-center justify-center gap-3 text-[15px] leading-snug font-medium text-center hover:border-[#37352F] transition">
+              {busy === f.key ? <Loader2 className="w-9 h-9 p-2.5 animate-spin text-gray-400" /> : <Chip icon={f.icon} tint={f.tint} />}
               {f.name}
               {f.locked && <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5"><Lock className="w-3 h-3" />Pro</span>}
             </button>

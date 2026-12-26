@@ -58,12 +58,12 @@ export function LinksSettings({ campaign, onUpdated, keys, disabled, saveRef }: 
   return (
     <div className="space-y-4">
       {LINK_FIELDS.filter((f) => keys.includes(f.key)).map((f) => (
-        <label key={f.key} className="block text-[15px] font-semibold">{t(`dash.links.${f.key}`, { defaultValue: f.label })}
+        <label key={f.key} className="block text-sm font-semibold">{t(`dash.links.${f.key}`, { defaultValue: f.label })}
           <input type="url" inputMode="url" value={links[f.key] ?? ''} disabled={disabled} onChange={(e) => setLinks((p) => ({ ...p, [f.key]: e.target.value }))}
             placeholder={t(`dash.links.${f.key}Ph`, { defaultValue: f.placeholder })} className={`${bigInput} mt-1.5 font-normal`} />
         </label>
       ))}
-      {err && <p className="text-[15px] text-red-600" role="alert">{err}</p>}
+      {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
     </div>
   );
 }
