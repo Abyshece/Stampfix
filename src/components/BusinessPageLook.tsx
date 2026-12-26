@@ -50,7 +50,7 @@ export function sameThemeColours(a: LookColours | null, b: LookColours | null): 
 }
 
 /** Every colour of a ready-made look, each one changeable and back to the look's own with Reset. */
-function LookColourFields({ look, value, onChange, disabled }: {
+export function LookColourFields({ look, value, onChange, disabled }: {
   look: LookId; value: LookColours | null; onChange: (v: LookColours | null) => void; disabled: boolean;
 }) {
   const { t } = useTranslation();

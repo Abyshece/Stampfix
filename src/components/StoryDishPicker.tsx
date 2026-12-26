@@ -14,9 +14,11 @@ interface Props {
   linked: string[];
   canEdit: boolean;
   onSaved: (ids: string[]) => void;
+  /** The demo editor: nothing is saved here, the editor's own Save does it. */
+  draft?: boolean;
 }
 
-export function StoryDishPicker({ storyId, menu, linked, canEdit, onSaved }: Props) {
+export function StoryDishPicker({ storyId, menu, linked, canEdit, onSaved, draft }: Props) {
   const { t } = useTranslation();
   const listId = useId();
   const [query, setQuery] = useState('');
@@ -33,6 +35,7 @@ export function StoryDishPicker({ storyId, menu, linked, canEdit, onSaved }: Pro
     : [];
 
   const save = async (ids: string[]) => {
+    if (draft) { onSaved(ids); return; }
     setBusy(true);
     setError(false);
     const r = await setStoryDishes(storyId, ids);
