@@ -15,6 +15,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { QuickTableQr } from './QuickTableQr';
 import { QuickCounterPoster } from './QuickCounterPoster';
 import { QuickPrinter } from './QuickPrinter';
+import { PRINTER_TRIAL_SHOPS } from '../lib/receiptPrinters';
 import { SupportModal } from './SupportModal';
 import { markApprovalBannerSeen, logMerchantActivity } from '../lib/db';
 import type { ScanOutcome } from '../lib/scanOutcome';
@@ -1133,9 +1134,11 @@ export function MerchantDashboard({
                 onDownloaded={() => {
                   if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true });
                 }} />
-              <QuickPrinter campaignId={campaign.id} orderingEnabled={orderingEnabled} locations={activeLocations}
-                onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')}
-                onContact={() => setShowSupport(true)} />
+              {PRINTER_TRIAL_SHOPS.includes(campaign.id) && (
+                <QuickPrinter campaignId={campaign.id} orderingEnabled={orderingEnabled} locations={activeLocations}
+                  onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')}
+                  onContact={() => setShowSupport(true)} />
+              )}
               </div>
               <LanguageSwitcher />
               <NotificationBell />

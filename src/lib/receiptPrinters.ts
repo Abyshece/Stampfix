@@ -4,6 +4,10 @@ import { supabase } from './supabase';
 // stampfix.app/print/<token> for work (api/print.ts); this is the shop's side:
 // adding a printer, its settings and whether it is connected.
 
+/** Until printing has been tried on a real printer, only these shops see the
+ *  Printer button (Momo Cafe, the founder's own). Remove to open it to everyone. */
+export const PRINTER_TRIAL_SHOPS = ['d33c4ad4-153d-49bd-9512-af6a79367c27'];
+
 export type PrinterBrand = 'star' | 'epson';
 
 /** The models that can fetch orders on their own, as printed on their sticker. */
