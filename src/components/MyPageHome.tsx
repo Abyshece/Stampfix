@@ -114,7 +114,7 @@ export function AddSomething({ items, busy, onPick, onBack }: { items: FeatureSt
       <BackLink label={t('dash.easy.myPage', { defaultValue: 'My page' })} onClick={onBack} />
       <EasyTitle>{t('dash.easy.add', { defaultValue: 'Add something' })}</EasyTitle>
       {items.length === 0 ? <p className="text-[17px] text-gray-600">{t('dash.easy.addNone', { defaultValue: 'Your page has everything already.' })}</p> : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           {items.map((f) => (
             <button key={f.key} type="button" disabled={!!busy} onClick={() => onPick(f)} data-add={f.key}
               className="relative rounded-[20px] border-2 border-[#E3E2DF] bg-white min-h-[148px] px-3 py-5 flex flex-col items-center justify-center gap-3 text-[17px] leading-snug font-semibold text-center hover:border-[#37352F] transition">

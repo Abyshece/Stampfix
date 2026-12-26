@@ -484,7 +484,7 @@ const de = {
       q1: 'Welche Belohnung bekommen Ihre Kunden?', aCoffee: 'Ein Kaffee', freeCoffee: 'ein Gratis-Kaffee', aDessert: 'Ein Dessert', freeDessert: 'ein Gratis-Dessert',
       tenOff: '10 % Rabatt', tenOffOffer: '10 % Rabatt', ownReward: 'Etwas anderes', rewardLabel: 'Belohnung', rewardPh: 'ein Gratis-Kaffee',
       cardText: '{{n}} Stempel, dann: {{reward}}',
-      q2: 'Was soll Ihre Seite zeigen?', onlyCard: 'Nur die Stempelkarte', andMore: 'Stempelkarte und mehr',
+      q2: 'Was soll Ihre Seite zeigen?', onlyCard: 'Nur die Stempelkarte', andMore: 'Karte und mehr',
       menuText: 'Kunden sehen sie auf dem Handy', menuLater: 'Jetzt oder später hinzufügen', wifiText: 'Kunden bekommen das Passwort',
       feedbackText: 'Nur Sie können es lesen', gameText: 'Etwas für die Wartezeit', anyTime: 'Sie können das jederzeit ändern.',
       qrTitle: 'QR-Code drucken', qrText: 'Stellen Sie ihn auf die Tische oder an die Kasse. Kunden scannen ihn.', pageOn: 'Ihre Seite ist an.',
