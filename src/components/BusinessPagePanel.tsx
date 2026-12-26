@@ -19,7 +19,7 @@ import { LookFields, sameColours, sameThemeColours, LOOK_ERRORS, EXTRA_ERRORS } 
 import { StoriesTab } from './BusinessPageStories';
 import { FeedbackTab } from './BusinessPageFeedback';
 import { LinksSettings, normalizeLink } from './LinksSettings';
-import { MyPageList, AddSomething, type FeatureState } from './MyPageHome';
+import { MyPageList, type FeatureState } from './MyPageHome';
 import { BackLink, EasyLink, EasyList, bigDark, bigInput } from './easyUi';
 import { FEATURE_LINKS, PAGE_FEATURES, featuresOff, onlyStampCard, setPageFeature, shownLinks, shownPage, withFeature, type PageFeature } from '../lib/pageFeatures';
 import { listMenu } from '../lib/ordering';
@@ -34,10 +34,10 @@ import { MenuOrderingPanel, type MenuOrderingTab } from './MenuOrderingPanel';
 // My page in the dashboard. The first screen lists what customers get from the
 // page, each with an on/off switch; tapping a name opens its own small form.
 // Beside it is a live preview (a Preview button on phones for the design).
-// "Add something" shows what the page doesn't have yet. What Stampfix hid from
-// this shop (Admin > B2B Clients) isn't shown anywhere.
+// Everything is always in the list, on or off, so nothing seems to disappear.
+// Only what Stampfix hid from this shop (Admin > B2B Clients) isn't shown.
 
-export type PageSection = 'home' | 'add' | 'profile' | 'look' | 'stories' | 'menu' | 'card' | 'wifi' | 'review' | 'website' | 'instagram' | 'qr' | 'feedback';
+export type PageSection = 'home' | 'profile' | 'look' | 'stories' | 'menu' | 'card' | 'wifi' | 'review' | 'website' | 'instagram' | 'qr' | 'feedback';
 
 interface Props {
   campaign: Campaign;
@@ -62,7 +62,7 @@ interface Props {
   onOpenSettings: (section: 'general' | 'wallet' | 'stamping') => void;
   country: string | null;
   /** Menu & table ordering (null: hidden from this staff member). */
-  menu: { onOrderingChanged: (enabled: boolean) => void; onOpenOrders: () => void } | null;
+  menu: { /** Whether the menu is on is loaded. */ known: boolean; onOrderingChanged: (enabled: boolean) => void; onOpenOrders: () => void } | null;
   /** Feedback guests sent that the owner hasn't seen (for the badge). */
   unreadFeedback: number;
   onFeedbackRead: () => void;
@@ -204,44 +204,56 @@ export function BusinessPagePanel(props: Props) {
   const features: FeatureState[] = PAGE_FEATURES
     .filter((f) => !page?.featuresHidden?.includes(f.key))
     .filter((f) => (f.key !== 'menu' && f.key !== 'orders') || !!props.menu)
-    .filter((f) => f.key !== 'orders' || (menuOn && !page?.featuresHidden?.includes('menu')))
-    .map((f) => ({ ...f, name: t(`dash.easy.f.${f.key}`, { defaultValue: f.label }), on: ready[f.key] && !off.includes(f.key), locked: !!f.pro && !isPro }));
+    .filter((f) => f.key !== 'orders' || !page?.featuresHidden?.includes('menu'))
+    .map((f) => ({ ...f, name: t(`dash.easy.f.${f.key}`, { defaultValue: f.label }), on: ready[f.key] && !off.includes(f.key), locked: !!f.pro && !isPro,
+      loading: f.key === 'stories' ? hasStories && stories === null && !storiesError : (f.key === 'menu' || f.key === 'orders') && !props.menu?.known }));
   const shows = (k: PageFeature) => features.some((f) => f.key === k && f.on);
 
-  const [featureBusy, setFeatureBusy] = useState<string | null>(null);
-  const switchFeature = async (key: PageFeature, next: boolean): Promise<MyBusinessPage | null> => {
-    if (!page) return null;
-    setFeatureBusy(key);
-    const r = await setPageFeature(campaign.id, key, next);
-    setFeatureBusy(null);
-    if (!r) { toast.error(t('dash.page.errNetwork', { defaultValue: "Couldn't save. Check your connection and try again." })); return null; }
+  // Each switch saves on its own; two quick taps must not undo each other, so
+  // every answer is put on top of the newest page.
+  const [featureBusy, setFeatureBusy] = useState<string[]>([]);
+  const latest = useRef(page);
+  latest.current = page;
+  const savePage = (next: MyBusinessPage) => { latest.current = next; onPageSaved(next); };
+  const saveFailed = () => toast.error(t('dash.page.errNetwork', { defaultValue: "Couldn't save. Check your connection and try again." }));
+  const switchFeature = async (key: PageFeature, next: boolean): Promise<boolean> => {
+    if (!latest.current) return false;
+    setFeatureBusy((b) => [...b, key]);
+    const saved = await setPageFeature(campaign.id, key, next).catch(() => null);
+    setFeatureBusy((b) => b.filter((k) => k !== key));
+    if (!saved) { saveFailed(); return false; }
     if (key === 'menu') props.menu?.onOrderingChanged(next);
-    const saved = withFeature(page, key, next, r);
-    onPageSaved(saved);
-    return saved;
+    const rest = (latest.current.featuresOff ?? []).filter((k) => k !== key);
+    savePage(withFeature(latest.current, key, next, saved.includes(key) ? [...rest, key] : rest));
+    return true;
   };
   const onlyCard = async () => {
-    if (!page) return;
-    setFeatureBusy('only');
-    const r = await onlyStampCard(campaign.id, page, orderingEnabled);
-    setFeatureBusy(null);
-    onPageSaved(r.page);
-    if (r.ok) props.menu?.onOrderingChanged(false); else toast.error(t('dash.page.errNetwork', { defaultValue: "Couldn't save. Check your connection and try again." }));
+    if (!latest.current) return;
+    setFeatureBusy(['only']);
+    const r = await onlyStampCard(campaign.id, latest.current, orderingEnabled);
+    setFeatureBusy([]);
+    savePage(r.page);
+    if (r.ok) props.menu?.onOrderingChanged(false); else saveFailed();
   };
   const openFeature = (key: PageFeature) => {
     if (key === 'orders') { setMenuTab('tables'); onSection('menu'); } else if (key !== 'game') onSection(key);
   };
-  /** Add something: straight on when it has what it needs, else its form first. */
-  const addFeature = async (f: FeatureState) => {
+  /** On: straight away when it has what it needs, else its form first. */
+  const flipFeature = async (f: FeatureState, next: boolean) => {
+    if (!next) { await switchFeature(f.key, false); return; }
     if (f.locked) { onUpgrade(); return; }
-    let can = ready[f.key] || f.key === 'feedback' || f.key === 'game';
-    if (f.key === 'menu') {
-      setFeatureBusy('menu');
-      can = await listMenu(campaign.id).then((m) => m.items.some((i) => i.available)).catch(() => false);
-      setFeatureBusy(null);
+    if ((f.key === 'menu' || f.key === 'orders') && !menuOn) {
+      // Orders need the menu, and the menu needs something on it.
+      setFeatureBusy((b) => [...b, f.key]);
+      const filled = await listMenu(campaign.id).then((m) => m.items.some((i) => i.available)).catch(() => null);
+      setFeatureBusy((b) => b.filter((k) => k !== f.key));
+      if (filled === null) { saveFailed(); return; }
+      if (!filled) { onSection('menu'); return; }
+      if (await switchFeature('menu', true) && f.key === 'orders' && off.includes('orders')) await switchFeature('orders', true);
+      return;
     }
-    if (!can) { openFeature(f.key); return; }
-    if (await switchFeature(f.key, true)) onSection('home');
+    if (!ready[f.key] && f.key !== 'feedback' && f.key !== 'game') { openFeature(f.key); return; }
+    await switchFeature(f.key, true);
   };
 
   // Which tab the menu opens on (orders and the QR code link to its table codes).
@@ -493,9 +505,7 @@ export function BusinessPagePanel(props: Props) {
         <div className={wide ? '' : 'grid lg:grid-cols-[minmax(0,1fr)_300px] gap-10 items-start'}>
           <div className="min-w-0">
             {switchError && <p className="text-sm text-red-600 mb-3" data-switch-error>{t('dash.page.switchError', { defaultValue: "Couldn't switch your page. Try again." })}</p>}
-            {section === 'add' ? (
-              <AddSomething items={features.filter((f) => !f.on)} busy={featureBusy} onPick={(f) => void addFeature(f)} onBack={home} />
-            ) : form ? (
+            {form ? (
               <div data-form-page={section}>
                 <BackLink label={section === 'qr' ? t('dash.easy.more', { defaultValue: 'More' }) : t('dash.easy.myPage', { defaultValue: 'My page' })} onClick={section === 'qr' ? props.onMore : home} />
                 <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">{form.title}</h1>
@@ -514,8 +524,8 @@ export function BusinessPagePanel(props: Props) {
             ) : (
               <MyPageList items={features} busy={featureBusy} canEdit={canEdit} unread={props.unreadFeedback}
                 pageOn={hasSwitch ? on : null} pageBusy={switching} onTogglePage={() => void toggle()}
-                onToggle={(key, next) => void switchFeature(key, next)} onOpen={openFeature}
-                onOnlyCard={() => void onlyCard()} onAdd={features.some((f) => !f.on) ? () => onSection('add') : null} onSee={openPage}
+                onToggle={(f, next) => void flipFeature(f, next)} onOpen={openFeature}
+                onOnlyCard={() => void onlyCard()} onSee={openPage}
                 onLook={hasStories ? () => onSection('look') : null} onBasics={() => onSection('profile')} />
             )}
           </div>

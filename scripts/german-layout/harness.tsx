@@ -79,7 +79,7 @@ const stories = [story(1, 'baker-oven', L('Fresh', 'Frisch')), story(2, 'woman-p
 // ?only: a shop that wants nothing but the stamp card.
 const q0 = new URLSearchParams(location.search);
 const extras = { wifi_ssid: L('Koko-Guests', 'Koko-Gäste'), wifi_password: 'flatwhite', feedback_enabled: true, game_enabled: true };
-const page = { slug: 'koko-cafe', about: cat.text[de ? 'de' : 'en'].about, enabled: true, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp', ...LOOK, ...extras, features_off: q0.has('only') ? ['menu', 'orders', 'wifi', 'feedback', 'game', 'review', 'website', 'instagram', 'stories'] : [] as string[], features_hidden: [] as string[] };
+const page = { slug: 'koko-cafe', about: cat.text[de ? 'de' : 'en'].about, enabled: true, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp', ...LOOK, ...extras, features_off: q0.has('only') ? ['orders', 'wifi', 'review', 'website', 'instagram', 'stories'] : [] as string[], features_hidden: [] as string[] };
 const publicPage = { ...row, offer_title: L('a free coffee', 'einen Kaffee gratis'), campaign_id: CID, merchant_id: MID, slug: page.slug, about: page.about, card_color: '#637BEC', links: row.social_links, approved: true, available: true, self_serve: true, ordering_open: true, menu_open: true, card_on: true, locations: [],
   look: LOOK, stories, wifi: { ssid: extras.wifi_ssid, password: 'flatwhite' }, feedback_on: true, game_on: true, enabled: true, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp' };
 const feedback = [
