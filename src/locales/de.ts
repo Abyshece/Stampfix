@@ -1669,7 +1669,12 @@ const de = {
     cErrSendAgain: 'Wir haben ihn entfernt, Sie können Ihre Bestellung jetzt senden.',
   },
   cust: {
-    wallet: { addApple: 'Zu Apple Wallet hinzufügen' },
+    wallet: {
+      addApple: 'Zu Apple Wallet hinzufügen',
+      addedTitle: 'Ihre Karte ist in Ihrem Wallet',
+      addedBody: 'Öffnen Sie die App {{wallet}} auf Ihrem Handy, dort finden Sie Ihre Karte. Zeigen Sie sie bei jedem Besuch an der Theke, um Stempel zu sammeln.',
+      open: 'Wallet-App öffnen', done: 'Fertig',
+    },
     game: {
       title: 'Stempel-Snake', pause: 'Pause', score: 'Punkte', best: 'Rekord', cardFull: 'Karte voll! +{{bonus}}',
       over: 'Spiel vorbei', newBest: 'Neuer Rekord!', yourScore: 'Sie haben {{score}} Punkte.', again: 'Nochmal spielen',

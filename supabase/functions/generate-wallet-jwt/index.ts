@@ -12,9 +12,10 @@
 //
 // Request body:
 //   { cardId: string, campaignId: string }
+//   Add check: true to only ask whether the card has been saved.
 //
 // Response:
-//   200 { saveUrl: string }
+//   200 { saveUrl: string }  (or { saved: boolean } for a check)
 //   4xx { error: string }
 //
 // Notes:
@@ -324,6 +325,17 @@ async function ensureObject(accessToken: string, campaign: Campaign, card: Card)
   throw new Error(`Failed to upsert object: ${putRes.status} ${await putRes.text()}`);
 }
 
+/** Whether anyone has saved this card's pass. Google sets hasUsers itself. */
+async function isSaved(accessToken: string, cardId: string): Promise<boolean> {
+  const res = await fetch(
+    `https://walletobjects.googleapis.com/walletobjects/v1/loyaltyObject/${encodeURIComponent(objectIdFor(cardId))}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } },
+  );
+  if (res.status === 404) return false;
+  if (!res.ok) throw new Error(`Failed to read object: ${res.status} ${await res.text()}`);
+  return (await res.json()).hasUsers === true;
+}
+
 /** Build & sign the "Save to Wallet" JWT (the skinny variant). */
 async function buildSaveJwt(sa: ServiceAccount, objectId: string): Promise<string> {
   const key = await importServiceAccountKey(sa.private_key);
@@ -377,7 +389,7 @@ Deno.serve(async (req) => {
   } = await userClient.auth.getUser();
   if (userErr || !user) return json(401, { error: 'Not authenticated' });
 
-  let body: { cardId?: string; campaignId?: string };
+  let body: { cardId?: string; campaignId?: string; check?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -418,6 +430,8 @@ Deno.serve(async (req) => {
 
   try {
     const accessToken = await getWalletAccessToken(sa);
+    // check: only report whether the customer has saved this card.
+    if (body.check) return json(200, { saved: await isSaved(accessToken, card.id) });
     await ensureClass(accessToken, campaign as Campaign);
     const objectId = await ensureObject(accessToken, campaign as Campaign, card as Card);
     const jwt = await buildSaveJwt(sa, objectId);
