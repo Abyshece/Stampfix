@@ -6,6 +6,7 @@ import {
   savedOrderToken, saveOrderToken, isOldOrder, ORDER_POLL_MS,
   type PublicMenu, type GuestOrderStatus, type PlaceOrderError, type PublicCoupon, type CouponProblem,
 } from '../lib/ordering';
+import { savedLang } from '../i18n';
 import { getCampaignById } from '../lib/db';
 import { businessPageUrl } from '../lib/businessPage';
 import { PageHeader, pageTheme, pageAccent, pageBanner, type PageTheme } from './BusinessPage';
@@ -111,8 +112,10 @@ export function OrderPage() {
   const urlTable = (params.get('table') ?? '').trim().slice(0, 40) || null;
   const locationId = params.get('loc');
 
-  // Guests get their phone's language (German or English), not the dashboard's.
+  // The language picked on the Business page (or here before). Without a pick,
+  // guests get their phone's language (German or English).
   useEffect(() => {
+    if (savedLang()) return;
     const langs = (navigator.languages ?? [navigator.language]).map((l) => (l || '').toLowerCase());
     void i18n.changeLanguage(langs.some((l) => l.startsWith('de')) ? 'de' : 'en');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -178,7 +181,10 @@ export function OrderPage() {
   // Back to the page while it's on (when it's off, the page itself sends guests here).
   const backHref = menu?.page?.slug ? businessPageUrl(menu.page.slug, { locationId, table: urlTable }, '') : null;
   const lang = i18n.language?.startsWith('de') ? 'de' : 'en';
-  const onLang = (l: 'en' | 'de') => void i18n.changeLanguage(l);
+  const onLang = (l: 'en' | 'de') => {
+    void i18n.changeLanguage(l);
+    try { localStorage.setItem('lang', l); } catch { /* this visit only */ }
+  };
   const shell = { lang, onLang, theme, accent, menu: menu ?? null, table: urlTable, backHref } as const;
   const joinUrl = `/?campaign=${encodeURIComponent(campaignId)}${locationId ? `&location=${encodeURIComponent(locationId)}` : ''}`;
   const hideLoyalty = () => { setLoyaltyHidden(true); try { localStorage.setItem(hideKey(campaignId), '1'); } catch { /* this visit only */ } };
