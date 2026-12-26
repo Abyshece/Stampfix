@@ -1,8 +1,8 @@
 import { supabase } from './supabase';
-import { DEFAULT_LOOK, PAGE_BACKGROUNDS, type PageLook, type PageStory, type PublicBusinessPage } from './businessPage';
+import { DEFAULT_LOOK, PAGE_BACKGROUNDS, STORIES_MAX, STORY_DISHES_MAX, type StoryDish, type PageLook, type PageStory, type PublicBusinessPage } from './businessPage';
 import { toLookId } from '../pageLooks/looks';
 import { toLookColours } from '../pageLooks/lookColours';
-import { MAX_SPICE, type ItemDetails, type ItemDiet, type ItemLabel, type PublicMenu } from './ordering';
+import { ALLERGENS, MAX_SPICE, type Allergen, type ItemDetails, type ItemDiet, type ItemLabel, type PublicMenu } from './ordering';
 
 // Demo pages (Admin > Demo pages): a Business page the team builds for a shop
 // it is reaching out to, at stampfix.app/<number>. Photos and videos live in
@@ -13,7 +13,7 @@ export const DEMO_BUCKET = 'demo-pages';
 /** stampfix.app/4821: four to six digits, never starting with 0. */
 export const DEMO_PATH = /^\/([1-9][0-9]{3,5})\/?$/;
 export const DEMO_ORIGIN = 'https://stampfix.app';
-export const DEMO_MAX_STORIES = 6;
+export const DEMO_MAX_STORIES = STORIES_MAX;
 /** The database takes up to 64 KB of details per demo. */
 export const DEMO_DATA_MAX = 60000;
 
@@ -24,8 +24,13 @@ export interface DemoMenuItem extends ItemDetails {
   name: string;
   price: number;
   description: string | null;
+  /** Sold out: kept in the editor, not shown to guests. */
+  soldOut?: boolean;
 }
 export interface DemoMenuCategory { name: string; items: DemoMenuItem[] }
+
+/** A demo's story: hidden ones stay in the editor; dishes are names from the demo's menu. */
+export interface DemoStory extends PageStory { hidden?: boolean; dishes?: string[] }
 
 /** Everything on a demo page apart from its name and language. */
 export interface DemoData {
@@ -45,7 +50,7 @@ export interface DemoData {
   cover: string | null;
   avatar: string | null;
   look: PageLook;
-  stories: PageStory[];
+  stories: DemoStory[];
   links: Record<string, string>;
   wifi: { ssid: string; password: string | null } | null;
   feedbackOn: boolean;
@@ -55,6 +60,8 @@ export interface DemoData {
   /** A price list, not ordering (salons and other service shops): guests see the prices but can't order. */
   services: boolean;
   menu: DemoMenuCategory[];
+  /** Message at the top of the menu. */
+  note: string | null;
 }
 
 export interface DemoPageRow {
@@ -133,6 +140,8 @@ export function normalizeDemo(d: Partial<DemoData> | null | undefined): DemoData
         id: str(s.id, 64) || Math.random().toString(36).slice(2), kind: s.kind === 'video' ? 'video' : 'photo',
         mediaUrl: s.mediaUrl, posterUrl: s.posterUrl, label: str(s.label, 30) || null,
         durationMs: typeof s.durationMs === 'number' ? s.durationMs : null, hasSound: s.hasSound === true,
+        hidden: s.hidden === true,
+        dishes: Array.isArray(s.dishes) ? s.dishes.filter((n): n is string => typeof n === 'string').slice(0, STORY_DISHES_MAX) : [],
       }))
       : [],
     links: Object.fromEntries(Object.entries(x.links ?? {}).filter(([k, v]) => LINK_KEYS.includes(k) && typeof v === 'string' && v.trim()).map(([k, v]) => [k, v.trim().slice(0, 300)])),
@@ -142,6 +151,7 @@ export function normalizeDemo(d: Partial<DemoData> | null | undefined): DemoData
     stampOn: x.stampOn === true,
     services: x.services === true,
     menu: Array.isArray(x.menu) ? x.menu.filter((c) => c && Array.isArray(c.items)) : [],
+    note: str(x.note, 200) || null,
   };
 }
 
@@ -152,16 +162,23 @@ const campaignIdOf = (code: string) => `demo-${code}`;
 
 /** The demo as a Business page, for the real page view. */
 export function demoToPage(code: string, name: string, d: DemoData): PublicBusinessPage {
-  const items = d.menu.reduce((n, c) => n + c.items.length, 0);
+  const items = demoToMenu(code, name, d)?.items ?? [];
+  const byName = new Map([...items].reverse().map((i) => [i.name, i]));
+  const stories = d.stories.filter((s) => !s.hidden);
+  const dishes = Object.fromEntries(stories.map((s): [string, StoryDish[]] => [s.id, (s.dishes ?? []).flatMap((n) => {
+    const i = byName.get(n);
+    return i ? [{ id: i.id, name: i.name, price: i.price }] : [];
+  })]));
   return {
     campaignId: campaignIdOf(code), merchantId: '', slug: code, businessName: name,
     offerTitle: d.offerTitle || null, maxStamps: d.maxStamps,
     logoImage: d.logo, logoMode: d.logo ? 'custom' : 'none', customIcon: d.icon,
     primaryColor: d.cardColor, cardColor: d.cardColor, cardTextColor: d.cardTextColor,
     about: d.about || null, links: d.links,
-    approved: true, available: true, selfServe: d.stampOn, orderingOpen: items > 0, priceList: d.services,
+    approved: true, available: true, selfServe: d.stampOn, orderingOpen: items.length > 0, priceList: d.services,
+    storyDishes: { country: d.country, stories: d.services ? {} : dishes },
     locations: [{ id: 'demo', name }],
-    look: d.look, stories: d.stories, wifi: d.wifi, feedbackOn: d.feedbackOn, gameOn: d.gameOn,
+    look: d.look, stories, wifi: d.wifi, feedbackOn: d.feedbackOn, gameOn: d.gameOn,
     enabled: true, coverImage: d.cover, avatarImage: d.avatar,
   };
 }
@@ -170,17 +187,30 @@ export function demoToPage(code: string, name: string, d: DemoData): PublicBusin
 export function demoToMenu(code: string, name: string, d: DemoData): PublicMenu | null {
   // Items before the first "# category" line have no category ("More" on the menu).
   const categories = d.menu.map((c, i) => ({ id: `c${i}`, name: c.name }));
-  const items = d.menu.flatMap((c, i) => c.items.map((it, j) => ({
+  const items = d.menu.flatMap((c, i) => c.items.flatMap((it, j) => (it.soldOut ? [] : [{
     id: `c${i}i${j}`, categoryId: c.name ? `c${i}` : null, name: it.name, description: it.description, price: it.price,
     diet: it.diet, spice: it.spice, labels: it.labels, allergens: it.allergens ?? [],
-  })));
+  }])));
   if (items.length === 0) return null;
   return {
-    businessName: name, logoImage: d.logo, primaryColor: d.cardColor, country: d.country, open: !d.services, note: null,
-    categories: categories.filter((c) => c.name), items, couponsOn: false, coupons: [], customIcon: d.icon, cardColor: d.cardColor,
+    businessName: name, logoImage: d.logo, primaryColor: d.cardColor, country: d.country, open: !d.services, note: d.note,
+    categories: categories.filter((c) => c.name && items.some((i) => i.categoryId === c.id)), items, couponsOn: false, coupons: [], customIcon: d.icon, cardColor: d.cardColor,
     page: { slug: code, look: d.look, coverImage: d.cover, avatarImage: d.avatar },
   };
 }
+
+// ---- Sample pages (stampfix.app/demo/<kind>) -------------------------------------------------
+// Built from code (lib/categoryDemos) until the team changes one in Admin >
+// Demo pages; then each language's version is saved. See
+// supabase/migrations/20261229000000_demo_samples.sql.
+
+/** The saved version of a sample page, or null while it is still the original. */
+export const getDemoSample = (slug: string, lang: 'de' | 'en') =>
+  rpc<Pick<PublicDemo, 'business_name' | 'data'> | null>('demo_sample', { p_slug: slug, p_lang: lang });
+/** Saves both languages together (they share the look and photos). */
+export const saveDemoSample = (slug: string, versions: Record<'de' | 'en', { business_name: string; data: DemoData }>) =>
+  rpc<void>('admin_save_demo_sample', { p_slug: slug, p_versions: versions });
+export const resetDemoSample = (slug: string) => rpc<void>('admin_reset_demo_sample', { p_slug: slug });
 
 // ---- The menu as text ----------------------------------------------------------------------
 //   # Coffee
@@ -188,20 +218,29 @@ export function demoToMenu(code: string, name: string, d: DemoData): PublicMenu 
 //   Chicken wrap; 7,90; hot, nonveg
 // A line starting with # is a category. Items: name; price; description;
 // details. The description can be left out. Details: veg, vegan, nonveg,
-// mild, medium, hot, popular, new, glutenfree, halal.
+// mild, medium, hot, popular, new, glutenfree, halal, soldout. Allergens go in
+// a part of their own: contains milk, eggs.
 
 const DIET_WORDS: Record<string, ItemDiet> = { veg: 'veg', vegetarian: 'veg', vegan: 'vegan', nonveg: 'nonveg', 'non-veg': 'nonveg', meat: 'nonveg' };
 const SPICE_WORDS: Record<string, number> = { mild: 1, medium: 2, hot: 3, spicy: 3 };
 const LABEL_WORDS: Record<string, ItemLabel> = { popular: 'popular', new: 'new', glutenfree: 'gluten_free', 'gluten-free': 'gluten_free', halal: 'halal' };
-const isDetailWord = (w: string) => w in DIET_WORDS || w in SPICE_WORDS || w in LABEL_WORDS;
+const isDetailWord = (w: string) => w in DIET_WORDS || w in SPICE_WORDS || w in LABEL_WORDS || w === 'soldout';
 const detailWords = (s: string) => s.toLowerCase().split(/[\s,]+/).filter(Boolean);
+/** "contains milk, eggs": the allergens, or null when the text is something else. */
+function allergenPart(s: string): Allergen[] | null {
+  const m = /^contains:?\s+(.+)$/i.exec(s);
+  const words = m ? detailWords(m[1]) : [];
+  return words.length > 0 && words.every((w) => ALLERGENS.includes(w as Allergen)) ? ALLERGENS.filter((a) => words.includes(a)) : null;
+}
+const isDetails = (s: string) => allergenPart(s) !== null || detailWords(s).every(isDetailWord);
 
 function parsePriceText(s: string): number {
   const v = Number(s.replace(/[€$£\s]|CA\$/gi, '').replace(',', '.'));
   return s.trim() !== '' && Number.isFinite(v) && v >= 0 && v <= 100000 ? Math.round(v * 100) / 100 : NaN;
 }
 
-export function parseMenuText(text: string): { menu: DemoMenuCategory[]; problems: string[] } {
+/** `all` also has the categories without items yet (for the editor). */
+export function parseMenuText(text: string): { menu: DemoMenuCategory[]; all: DemoMenuCategory[]; problems: string[] } {
   const menu: DemoMenuCategory[] = [];
   const problems: string[] = [];
   let cat: DemoMenuCategory | null = null;
@@ -222,31 +261,39 @@ export function parseMenuText(text: string): { menu: DemoMenuCategory[]; problem
     }
     let rest = parts.slice(2).filter(Boolean);
     let description: string | null = null;
-    if (rest.length > 0 && !detailWords(rest[0]).every(isDetailWord)) {
-      description = rest[0].slice(0, 200);
+    if (rest.length > 0 && !isDetails(rest[0])) {
+      description = rest[0].slice(0, 300);
       rest = rest.slice(1);
     }
     const item: DemoMenuItem = { name, price, description, diet: null, spice: 0, labels: [], allergens: [] };
-    for (const w of rest.flatMap(detailWords)) {
+    for (const p of rest) item.allergens.push(...(allergenPart(p) ?? []));
+    for (const w of rest.filter((p) => allergenPart(p) === null).flatMap(detailWords)) {
       if (w in DIET_WORDS) item.diet = DIET_WORDS[w];
       else if (w in SPICE_WORDS) item.spice = Math.min(MAX_SPICE, SPICE_WORDS[w]);
       else if (w in LABEL_WORDS && !item.labels.includes(LABEL_WORDS[w])) item.labels.push(LABEL_WORDS[w]);
+      else if (w === 'soldout') item.soldOut = true;
       else problems.push(`Line ${i + 1}: "${w}" isn't a detail we know`);
     }
     if (!cat) { cat = { name: '', items: [] }; menu.push(cat); }
     cat.items.push(item);
   });
-  return { menu: menu.filter((c) => c.items.length > 0), problems };
+  return { menu: menu.filter((c) => c.items.length > 0), all: menu, problems };
 }
 
 export function menuToText(menu: DemoMenuCategory[]): string {
   const spice = ['', 'mild', 'medium', 'hot'];
   const label: Record<ItemLabel, string> = { popular: 'popular', new: 'new', gluten_free: 'glutenfree', halal: 'halal' };
-  return menu.map((c) => [
+  /** One part of a line: no separators or line breaks inside it. */
+  const part = (s: string) => s.replace(/\s*[;|]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  // Items without a category come first: below a "#" line they would join it.
+  return [...menu.filter((c) => !c.name), ...menu.filter((c) => c.name)].map((c) => [
     ...(c.name ? [`# ${c.name}`] : []),
     ...c.items.map((it) => {
-      const details = [it.diet ?? '', spice[it.spice] ?? '', ...it.labels.map((l) => label[l])].filter(Boolean).join(', ');
-      return [it.name, it.price.toFixed(2), it.description ?? '', details].filter((p, i) => i < 2 || p).join('; ');
+      const details = [it.diet ?? '', spice[it.spice] ?? '', ...it.labels.map((l) => label[l]), it.soldOut ? 'soldout' : ''].filter(Boolean).join(', ');
+      const text = part(it.description ?? '');
+      const allergens = it.allergens?.length ? `contains ${it.allergens.join(', ')}` : '';
+      // A description that reads like details ("Hot") gets a full stop, so it stays a description.
+      return [part(it.name).replace(/^#+\s*/, ''), it.price.toFixed(2), text && isDetails(text) ? `${text}.` : text, details, allergens].filter((p, i) => i < 2 || p).join('; ');
     }),
   ].join('\n')).join('\n\n');
 }

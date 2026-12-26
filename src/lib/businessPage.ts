@@ -80,6 +80,8 @@ export interface PublicBusinessPage {
   orderingOpen: boolean;
   /** A demo for a salon or other service shop: the menu is a price list, not ordering. */
   priceList?: boolean;
+  /** A demo's dishes per story (story id -> dishes); real pages load theirs from the database. */
+  storyDishes?: { country: string | null; stories: Record<string, StoryDish[]> };
   locations: { id: string; name: string }[];
   /** Pro shops' own look; null means the standard look. */
   look: PageLook | null;

@@ -733,7 +733,7 @@ function TablesTab({ campaignId, businessName, locations, settings, busy, onSave
 
 // ---- Dialogs -----------------------------------------------------------------------------
 
-function ItemDialog({ item, categoryId, categories, currency, busy, withDetails, onSave, onDelete, onClose }: {
+export function ItemDialog({ item, categoryId, categories, currency, busy, withDetails, onSave, onDelete, onClose }: {
   item?: MenuItem; categoryId: string | null; categories: MenuCategory[]; currency: string; busy: boolean;
   /** False while the database doesn't have the item-details columns yet. */
   withDetails: boolean;
@@ -878,7 +878,7 @@ function ItemDetailsFields({ value, onChange }: { value: ItemDetails; onChange: 
   );
 }
 
-function CategoryDialog({ cat, busy, onSave, onClose }: {
+export function CategoryDialog({ cat, busy, onSave, onClose }: {
   cat?: MenuCategory; busy: boolean; onSave: (name: string) => Promise<boolean>; onClose: () => void;
 }) {
   const { t } = useTranslation();

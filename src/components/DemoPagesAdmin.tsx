@@ -2,7 +2,7 @@ import { DissolveClear, TableSkeleton } from '../lib/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 import {
-  ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Mail, Pencil, Play, Plus, QrCode, RefreshCw, Search, Trash2, X,
+  ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Mail, Pencil, Plus, QrCode, RefreshCw, RotateCcw, Search, Trash2, X,
 } from 'lucide-react';
 import { useToast } from './ToastProvider';
 import { ActionMenu, ConfirmDialog, Dialog, Switch, btnDark, btnLight, iconBtn, inputCls } from './addonsUi';
@@ -14,6 +14,10 @@ import { DEMO_CATEGORIES, EMPTY_FILL, LIBRARY_PREFIX, categoryFill, libraryLabel
 import { sameCity, sameName, sameSite, type InstaShop, type MapsShop, type ShopSite } from '../lib/demoImport';
 import { DemoImport } from './DemoImport';
 import { DemoEmailDialog } from './DemoEmailDialog';
+import { DemoStories } from './DemoStories';
+import { DemoMenuEditor } from './DemoMenuEditor';
+import { LookColourFields } from './BusinessPageLook';
+import { currentDemo } from '../lib/categoryDemos';
 import { DEMO_PILLS, demoPillUrl } from '../../supabase/functions/outreach-send/render';
 import { demoEmailLog, type DemoEmailLogLine } from '../lib/demoEmail';
 import { loadHiddenDemoPills, saveHiddenDemoPills } from '../lib/demoPills';
@@ -24,7 +28,7 @@ import { prepareStoryMedia, StoryMediaError, STORY_MAX_SECONDS, type StoryMediaE
 import {
   listDemoPages, saveDemoPage, extendDemoPage, deleteDemoPage, normalizeDemo, demoToPage, parseMenuText, menuToText,
   uploadDemoFile, cleanDemoFolder, demoFiles, prepareDemoLogo, demoUrl, demoShortUrl, demoLibraryUrl,
-  DEMO_MAX_STORIES, DEMO_DATA_MAX, type DemoData, type DemoPageRow,
+  saveDemoSample, resetDemoSample, DEMO_MAX_STORIES, DEMO_DATA_MAX, type DemoData, type DemoMenuCategory, type DemoPageRow, type PublicDemo,
 } from '../lib/demoPages';
 
 // Admin > Demo pages: a Business page for a shop the team is reaching out to,
@@ -66,11 +70,17 @@ async function copyLink(code: string, toast: { success: (m: string) => void; err
   try { await navigator.clipboard.writeText(demoUrl(code)); toast.success('Link copied'); } catch { toast.error('Could not copy. Copy the link by hand.'); }
 }
 
+type Lang = 'de' | 'en';
+/** A sample page (stampfix.app/demo/<slug>) open in the editor: both languages as they are now, one being edited. */
+interface SampleEdit { slug: string; title: string; lang: Lang; versions: Record<Lang, PublicDemo> }
+
 export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   const toast = useRef(useToast()).current;
   const [rows, setRows] = useState<DemoPageRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<DemoPageRow | 'new' | null>(null);
+  const [sample, setSample] = useState<SampleEdit | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
   const [qrFor, setQrFor] = useState<DemoPageRow | null>(null);
   const [emailFor, setEmailFor] = useState<DemoPageRow | null>(null);
   /** When each demo was last emailed (empty until the demo email SQL is run). */
@@ -103,6 +113,23 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
   };
   useEffect(load, []);
 
+  const openSample = async (slug: string, title: string, lang: Lang = 'en') => {
+    setOpening(slug);
+    try {
+      const [en, de] = await Promise.all([currentDemo(slug, 'en'), currentDemo(slug, 'de')]);
+      if (en && de) setSample({ slug, title, lang, versions: { en, de } });
+    } catch (e) {
+      toast.error(/demo_sample/.test(e instanceof Error ? e.message : '') ? 'Run the sample pages SQL in Supabase first.' : errText(e));
+    }
+    setOpening(null);
+  };
+
+  if (sample) {
+    return (
+      <DemoEditor key={`${sample.slug}-${sample.lang}`} row={null} sample={sample} onDone={() => setSample(null)}
+        onSampleLang={(lang) => void openSample(sample.slug, sample.title, lang)} />
+    );
+  }
   if (editing) {
     return (
       <DemoEditor row={editing === 'new' ? null : editing} onDone={(saved) => {
@@ -175,6 +202,19 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
                 <button key={p.slug} type="button" disabled={readOnly || pillsBusy} onClick={() => void setPillShown(p.slug, true)} data-demo-pill-add={p.slug}
                   className="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-3 py-1 text-xs font-semibold text-gray-500 hover:border-gray-400 hover:text-[#37352F] disabled:hover:border-gray-300 disabled:hover:text-gray-500 disabled:cursor-default">
                   {!readOnly && <Plus className="w-3 h-3" />}{p.emoji} {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {!readOnly && (
+          <div className="mt-3 pt-3 border-t notion-border" data-demo-sample-edit>
+            <div className="text-xs text-gray-500 mb-1.5">Change a sample page (look, colours, photos, stories, menu and text):</div>
+            <div className="flex flex-wrap gap-1.5">
+              {DEMO_PILLS.map((p) => (
+                <button key={p.slug} type="button" disabled={opening !== null} onClick={() => void openSample(p.slug, p.label)} data-demo-sample-open={p.slug}
+                  className="inline-flex items-center gap-1.5 rounded-full border notion-border bg-white px-3 py-1 text-xs font-medium text-[#37352F] hover:bg-[#F7F7F5] disabled:opacity-50">
+                  {opening === p.slug ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pencil className="w-3 h-3" />}{p.label}
                 </button>
               ))}
             </div>
@@ -334,6 +374,7 @@ const LINK_FIELDS: Array<[string, string, string]> = [
   ['googleReview', 'Google review link', 'https://g.page/r/...'],
   ['facebook', 'Facebook', 'https://facebook.com/...'],
   ['tiktok', 'TikTok', 'https://tiktok.com/@...'],
+  ['linkedin', 'LinkedIn', 'https://linkedin.com/company/...'],
   ['order', 'Order online', 'https://...'],
   ['delivery', 'Delivery', 'https://lieferando.de/...'],
 ];
@@ -347,11 +388,16 @@ function cleanLink(key: string, v: string): string {
   return /^https?:\/\//i.test(s) ? s : `https://${s}`;
 }
 
-function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: DemoPageRow | null) => void }) {
+function DemoEditor({ row, sample, onDone, onSampleLang }: {
+  row: DemoPageRow | null; onDone: (saved: DemoPageRow | null) => void;
+  /** Set when a sample page is edited instead of a shop's demo. */
+  sample?: SampleEdit; onSampleLang?: (lang: Lang) => void;
+}) {
   const toast = useRef(useToast()).current;
-  const original = useMemo(() => normalizeDemo(row?.data), [row]);
-  const [name, setName] = useState(row?.business_name ?? '');
-  const [lang, setLang] = useState<'de' | 'en'>(row?.lang ?? 'de');
+  const source = sample ? sample.versions[sample.lang] : row;
+  const original = useMemo(() => normalizeDemo(source?.data), [source]);
+  const [name, setName] = useState(source?.business_name ?? '');
+  const [lang, setLang] = useState<'de' | 'en'>(source?.lang ?? 'de');
   const [lead, setLead] = useState<{ id: string; label: string; city: string | null } | null>(row?.lead_id && row.lead ? { id: row.lead_id, label: [row.lead.business_name, row.lead.city].filter(Boolean).join(' · '), city: row.lead.city } : null);
   /** The kind of shop: fills the general parts of the page. Not saved with the demo. */
   const [category, setCategory] = useState('');
@@ -365,6 +411,8 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
   /** Preparing a video: 0 to 1. */
   const [progress, setProgress] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [menuAsText, setMenuAsText] = useState(!row && !sample);
+  const [confirm, setConfirm] = useState<'reset' | Lang | null>(null);
   const [tab, setTab] = useState<'page' | 'card'>('page');
   const set = <K extends keyof DemoData>(k: K, v: DemoData[K]) => setD((x) => ({ ...x, [k]: v }));
   const parsed = useMemo(() => parseMenuText(menuText), [menuText]);
@@ -372,7 +420,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
     ...d, menu: parsed.menu,
     links: Object.fromEntries(Object.entries(d.links).map(([k, v]) => [k, cleanLink(k, v)]).filter(([, v]) => v)),
   }), [d, parsed.menu]);
-  const page = useMemo(() => demoToPage(row?.code ?? '0000', name.trim() || 'Your business', full), [row?.code, name, full]);
+  const page = useMemo(() => demoToPage(source?.code ?? '0000', name.trim() || 'Your business', full), [source?.code, name, full]);
   const itemCount = parsed.menu.reduce((n, c) => n + c.items.length, 0);
 
   /**
@@ -389,9 +437,17 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
     filled.current = now;
     const keep = (cur: string, old: string, fresh: string) => (cur === old ? fresh : cur);
     const wifiText = (w: DemoData['wifi']) => (w ? `${w.ssid}\n${w.password ?? ''}` : '');
+    // The same menu in the other language: dishes linked to stories keep their place in it.
+    const dishes = new Map<string, string>();
+    if (menuText === was.menu && was.menu && next.category === undefined) {
+      const names = (text: string) => parseMenuText(text).menu.flatMap((g) => g.items.map((i) => i.name));
+      const fresh = names(now.menu);
+      names(was.menu).forEach((n, i) => { if (fresh[i]) dishes.set(n, fresh[i]); });
+    }
     setMenuText((m) => keep(m, was.menu, now.menu));
     setD((x) => ({
       ...x,
+      stories: x.stories.map((s) => ({ ...s, dishes: s.dishes?.map((n) => dishes.get(n) ?? n) })),
       about: keep(x.about, was.about, now.about),
       offerTitle: keep(x.offerTitle, was.offer, now.offer),
       wifi: wifiText(x.wifi) === wifiText(was.wifi) ? now.wifi : x.wifi,
@@ -548,9 +604,14 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
         ]);
         // The shop's own go before the category's stock videos, pushing the last one out when full.
         const own = { id: crypto.randomUUID(), kind: p.kind, mediaUrl, posterUrl, label: null, durationMs: p.durationMs, hasSound: p.hasSound };
-        setD((x) => ({ ...x, stories: [
-          ...x.stories.filter((st) => !st.id.startsWith(LIBRARY_PREFIX)), own, ...x.stories.filter((st) => st.id.startsWith(LIBRARY_PREFIX)),
-        ].slice(0, DEMO_MAX_STORIES) }));
+        setD((x) => {
+          const list = [...x.stories];
+          const stock = (st: { id: string }) => st.id.startsWith(LIBRARY_PREFIX);
+          const at = list.findIndex(stock);
+          list.splice(at < 0 ? list.length : at, 0, own);
+          if (list.length > DEMO_MAX_STORIES) list.splice(list.map(stock).lastIndexOf(true), 1);
+          return { ...x, stories: list };
+        });
       }
       ok = true;
     } catch (e) {
@@ -561,16 +622,46 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
     return ok;
   };
 
-  const cancel = () => {
+  /** The sample page's files in its other language: they can be in this one's folder. */
+  const other = sample ? normalizeDemo(sample.versions[sample.lang === 'en' ? 'de' : 'en'].data) : null;
+  const dropUnsaved = () => {
     // Photos added in this visit and not saved go again.
-    void cleanDemoFolder(d.folder, row ? demoFiles(original) : []).catch(() => { /* stay unlinked */ });
-    onDone(null);
+    void cleanDemoFolder(d.folder, [...(source ? demoFiles(original) : []), ...(other ? demoFiles(other) : [])]).catch(() => { /* stay unlinked */ });
   };
+  const cancel = () => { dropUnsaved(); onDone(null); };
+  /** Compared with the page as it was opened. */
+  const opened = useRef({ name, d, menuText });
+  const dirty = opened.current.name !== name || opened.current.d !== d || opened.current.menuText !== menuText;
+  const switchLang = (to: Lang) => { dropUnsaved(); setConfirm(null); onSampleLang?.(to); };
+  const reset = async () => {
+    if (!sample) return;
+    setSaving(true);
+    try {
+      await resetDemoSample(sample.slug);
+      toast.success('Back to the original page');
+      onDone(null);
+    } catch (e) { toast.error(errText(e)); setSaving(false); setConfirm(null); }
+  };
+  /** From the menu list: the menu is kept as text. */
+  const setMenu = (m: DemoMenuCategory[]) => setMenuText(menuToText(m));
   const save = async () => {
     if (!name.trim()) { toast.error('Please enter the business name.'); return; }
     if (JSON.stringify(full).length > DEMO_DATA_MAX) { toast.error('This demo has too much text. Please shorten the menu.'); return; }
     setSaving(true);
     try {
+      if (sample && other) {
+        const otherLang: Lang = sample.lang === 'en' ? 'de' : 'en';
+        // The look, colours and photos are the same in both languages.
+        const { look, cardColor, cardTextColor, logo, icon, cover, avatar } = full;
+        const twin: DemoData = { ...other, look, cardColor, cardTextColor, logo, icon, cover, avatar };
+        await saveDemoSample(sample.slug, {
+          [sample.lang]: { business_name: name.trim(), data: full }, [otherLang]: { business_name: sample.versions[otherLang].business_name, data: twin },
+        } as Record<Lang, { business_name: string; data: DemoData }>);
+        void cleanDemoFolder(full.folder, [...demoFiles(full), ...demoFiles(twin)]).catch(() => { /* old photos stay, unlinked */ });
+        toast.success('Sample page saved');
+        onDone(null);
+        return;
+      }
       const saved = await saveDemoPage(row?.id ?? null, name.trim(), lang, lead?.id ?? null, full);
       void cleanDemoFolder(full.folder, demoFiles(full)).catch(() => { /* old photos stay, unlinked */ });
       toast.success(row ? 'Demo saved' : `Demo ready: ${demoShortUrl(saved.code)}`);
@@ -604,15 +695,37 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
       <div className="flex items-center gap-3 mb-5">
         <button type="button" className={iconBtn} onClick={cancel} aria-label="Back to demo pages"><ArrowLeft className="w-5 h-5" /></button>
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-[#37352F] break-words">{row ? `Edit demo · ${row.business_name}` : 'New demo page'}</h2>
+          <h2 className="text-xl font-semibold text-[#37352F] break-words">{sample ? `Sample page · ${sample.title}` : row ? `Edit demo · ${row.business_name}` : 'New demo page'}</h2>
           {row && <a href={demoUrl(row.code)} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-gray-500 hover:underline">{demoShortUrl(row.code)}</a>}
+          {sample && <a href={`/demo/${sample.slug}`} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-gray-500 hover:underline">{demoShortUrl(`demo/${sample.slug}`)}</a>}
         </div>
       </div>
+
+      {sample && (
+        <div className="rounded-xl border notion-border bg-white p-4 mb-5 flex flex-wrap items-center gap-x-4 gap-y-3" data-demo-sample-bar>
+          <div className="flex gap-1 rounded-lg bg-[#F1F1EF] p-1">
+            {(['en', 'de'] as const).map((l) => (
+              <button key={l} type="button" disabled={saving || !!uploading} data-demo-sample-lang={l} onClick={() => { if (l === lang) return; if (dirty) setConfirm(l); else switchLang(l); }}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium ${l === lang ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>{l === 'en' ? 'English' : 'German'}</button>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500 flex-1 min-w-[220px]">Look, colours and photos are shared by both languages. Name, texts, stories, links and menu are separate.</p>
+          <button type="button" className={btnLight} disabled={saving} onClick={() => setConfirm('reset')} data-demo-sample-reset><RotateCcw className="w-4 h-4" />Back to the original</button>
+        </div>
+      )}
+      {confirm && (confirm === 'reset' ? (
+        <ConfirmDialog title="Go back to the original page?" confirmLabel="Go back" busy={saving} body="Your changes to this sample page are removed, in English and German."
+          onConfirm={() => void reset()} onClose={() => setConfirm(null)} />
+      ) : (
+        <ConfirmDialog title="Switch without saving?" confirmLabel="Switch" busy={false} body="Your changes to this language aren't saved yet."
+          onConfirm={() => switchLang(confirm)} onClose={() => setConfirm(null)} />
+      ))}
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         <div className="space-y-5 min-w-0">
           <section className={card}>
             <h3 className="font-semibold text-[#37352F]">The shop</h3>
+            {!sample && <>
             <div>
               <label className={label} htmlFor="demo-category">Category</label>
               <select id="demo-category" value={category} onChange={(e) => pickCategory(e.target.value)} className={inputCls} data-demo-category>
@@ -621,22 +734,23 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
               </select>
               <p className="text-[11px] text-gray-500 mt-1">
                 Fills the about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google review, Facebook, TikTok, order and delivery links for this kind of shop,
-                and adds its 6 stock videos as stories (after the shop's own, up to 6). Your own photos and videos stay, and anything you typed yourself is kept.
+                and adds its 6 stock videos as stories (after the shop's own). Your own photos and videos stay, and anything you typed yourself is kept.
               </p>
             </div>
             <DemoImport lead={lead} onUnlinkLead={() => setLead(null)} website={d.links.website ?? ''} onInstagram={onInstagram} onPlace={onPlace} onSite={onSite}
               onPick={(k, f) => upload(k, f)} storiesFull={ownStories >= DEMO_MAX_STORIES} disabled={!!uploading} />
-            <div className="grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4">
+            </>}
+            <div className={sample ? '' : 'grid sm:grid-cols-[minmax(0,1fr)_160px] gap-4'}>
               <div>
                 <label className={label} htmlFor="demo-name">Business name</label>
                 <input id="demo-name" value={name} maxLength={80} onChange={(e) => { setName(e.target.value); refill({ name: e.target.value }); }} className={inputCls} placeholder="Koko Cafe" data-demo-name />
               </div>
-              <div>
+              {!sample && <div>
                 <label className={label} htmlFor="demo-lang">Page language</label>
                 <select id="demo-lang" value={lang} onChange={(e) => { const v = e.target.value as 'de' | 'en'; setLang(v); refill({ lang: v }); relabelLibrary(v); }} className={inputCls}>
                   <option value="de">German</option><option value="en">English</option>
                 </select>
-              </div>
+              </div>}
             </div>
             <div>
               <label className={label} htmlFor="demo-about">About (shown under the name)</label>
@@ -682,9 +796,13 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
               {photo('avatar', 'Profile photo', 'In the round-cornered tile (instead of the logo).')}
             </div>
             <div>
+              {d.look.theme && (
+                <div className="mb-5">
+                  <LookColourFields look={d.look.theme} value={d.look.themeColors} onChange={(themeColors) => set('look', { ...d.look, themeColors })} disabled={false} />
+                </div>
+              )}
               <span className={label}>Look</span>
-              <LookPicker value={d.look.theme} onChange={(theme) => set('look', { ...d.look, theme })} />
-              {d.look.theme && <p className="text-[11px] text-gray-500 mt-1">This look has its own colours and fonts, so background, headings and button colour don't apply.</p>}
+              <LookPicker value={d.look.theme} onChange={(theme) => set('look', { ...d.look, theme, themeColors: theme === d.look.theme ? d.look.themeColors : null })} />
             </div>
             {!d.look.theme && <div className="grid sm:grid-cols-3 gap-4">
               <div>
@@ -709,26 +827,9 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
             </div>}
             <div>
               <span className={label}>Stories (photos and videos, up to {DEMO_MAX_STORIES})</span>
-              <div className="flex flex-wrap items-center gap-2">
-                {d.stories.map((s) => (
-                  <div key={s.id} className="relative w-14 h-20 rounded-lg overflow-hidden border notion-border">
-                    <img src={s.posterUrl} alt="" className="w-full h-full object-cover" />
-                    {s.kind === 'video' && <span className="absolute bottom-1 left-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center" data-demo-story-video><Play className="w-3 h-3" /></span>}
-                    <button type="button" aria-label="Remove story" onClick={() => set('stories', d.stories.filter((x) => x.id !== s.id))}
-                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center"><X className="w-3 h-3" /></button>
-                  </div>
-                ))}
-                {ownStories < DEMO_MAX_STORIES && (
-                  <label className={`w-14 h-20 rounded-lg border-2 border-dashed notion-border flex items-center justify-center cursor-pointer text-gray-400 hover:text-[#37352F] ${uploading ? 'pointer-events-none opacity-40' : ''}`}>
-                    {uploading === 'story'
-                      ? (progress !== null ? <span className="text-[11px] font-semibold text-[#37352F]">{Math.round(progress * 100)}%</span> : <Loader2 className="w-5 h-5 animate-spin" />)
-                      : <Plus className="w-5 h-5" />}
-                    <input type="file" accept="image/*,video/*" className="sr-only" aria-label="Add a story photo or video" data-demo-upload="story"
-                      onChange={(e) => { void upload('story', e.target.files?.[0]); e.target.value = ''; }} />
-                  </label>
-                )}
-              </div>
-              <p className="text-[11px] text-gray-500 mt-1">Videos play for up to {STORY_MAX_SECONDS} seconds (the start of longer ones), with sound.{ownStories < d.stories.length ? " The shop's own photos and videos go first; each one you add replaces the last stock video when all 6 are taken." : ''}</p>
+              <DemoStories stories={d.stories} menu={parsed.menu} priceList={d.services} title={name.trim() || 'Your business'} canAdd={ownStories < DEMO_MAX_STORIES && (!uploading || uploading === 'story')}
+                uploading={uploading === 'story'} progress={progress} onChange={(v) => set('stories', v)} onFile={(f) => void upload('story', f)} />
+              <p className="text-[11px] text-gray-500 mt-1">Videos play for up to {STORY_MAX_SECONDS} seconds (the start of longer ones), with sound.{ownStories < d.stories.length ? ` The shop's own photos and videos go first; when all ${DEMO_MAX_STORIES} places are taken, a new one replaces the last stock video.` : ''}</p>
             </div>
           </section>
 
@@ -774,19 +875,37 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
               <h3 className="font-semibold text-[#37352F]">Menu</h3>
               <span className="text-xs text-gray-500" data-demo-menu-count>{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
             </div>
-            <p className="text-xs text-gray-500">
-              One item per line: <code>name; price; description; details</code>. A line starting with <code>#</code> starts a category.
-              The description can be left out. Details: veg, vegan, nonveg, mild, medium, hot, popular, new, glutenfree, halal.
-              Empty: no menu button.
-            </p>
             <div className="flex items-start gap-2.5">
               <Switch on={d.services} onChange={() => set('services', !d.services)} label="Price list only" size="sm" />
               <span className="text-sm text-[#37352F]">
                 Price list only <span className="text-gray-500">(salons and other service shops): the button reads “See services and prices” and guests can't order.</span>
               </span>
             </div>
+            <div>
+              <label className={label} htmlFor="demo-note">Message for guests, at the top of the menu (optional)</label>
+              <input id="demo-note" value={d.note ?? ''} maxLength={200} onChange={(e) => set('note', e.target.value || null)} className={inputCls} placeholder="e.g. Kitchen closes at 9 pm" />
+            </div>
+            <div className="flex gap-1 w-fit rounded-lg bg-[#F1F1EF] p-1">
+              {([[false, 'List'], [true, 'Text']] as const).map(([v, l]) => (
+                <button key={l} type="button" onClick={() => setMenuAsText(v)} data-demo-menu-mode={l}
+                  className={`rounded-md px-3 py-1 text-xs font-medium ${menuAsText === v ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>{l}</button>
+              ))}
+            </div>
+            {menuAsText ? (<>
+            <p className="text-xs text-gray-500">
+              One item per line: <code>name; price; description; details</code>. A line starting with <code>#</code> starts a category.
+              The description can be left out. Details: veg, vegan, nonveg, mild, medium, hot, popular, new, glutenfree, halal, soldout.
+              Allergens: <code>contains milk, eggs</code>.
+              Empty: no menu button.
+            </p>
             <textarea value={menuText} onChange={(e) => setMenuText(e.target.value)} rows={10} spellCheck={false} className={`${inputCls} font-mono text-xs`} data-demo-menu
               placeholder={'# Coffee\nCappuccino; 3,20; Double shot, oat milk on request; veg, popular\nFlat white; 3,60\n\n# Food\nChicken wrap; 7,90; With salad; nonveg, hot'} />
+            </>) : parsed.problems.length > 0 ? (
+              <p className="text-xs text-gray-500">Some lines of the menu can't be read. Fix them under Text first.</p>
+            ) : (
+              <DemoMenuEditor menu={parsed.all} country={d.country} onChange={setMenu}
+                onRename={(from, to) => setD((x) => ({ ...x, stories: x.stories.map((s) => ({ ...s, dishes: s.dishes?.map((n) => (n === from ? to : n)) })) }))} />
+            )}
             {parsed.problems.length > 0 && (
               <ul className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 space-y-0.5" data-demo-menu-problems>
                 {parsed.problems.slice(0, 6).map((p) => <li key={p}>{p}</li>)}
@@ -826,7 +945,7 @@ function DemoEditor({ row, onDone }: { row: DemoPageRow | null; onDone: (saved: 
         {uploading && <span className="text-xs text-gray-500 mr-auto inline-flex items-center gap-1.5"><Loader2 className="w-3.5 h-3.5 animate-spin" />{progress !== null ? `Preparing video ${Math.round(progress * 100)}%` : 'Uploading'}</span>}
         <button type="button" className={btnLight} onClick={cancel} disabled={saving}>Cancel</button>
         <button type="button" className={btnDark} onClick={() => void save()} disabled={saving || !!uploading} data-demo-save>
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{row ? 'Save' : 'Create demo'}
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{row || sample ? 'Save' : 'Create demo'}
         </button>
       </div>
     </div>
