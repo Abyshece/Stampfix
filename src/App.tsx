@@ -4,6 +4,7 @@ import { useAuth, signOut } from './lib/auth';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { LandingPage } from './components/LandingPage';
 import { HomePage } from './site/HomePage';
+import { TryDemoPage } from './site/TryDemoPage';
 import { NEW_SITE } from './site/siteDesign';
 import { PlainFrame } from './site/PageFrames';
 const MerchantApp = lazy(() => import('./components/MerchantApp').then((m) => ({ default: m.MerchantApp })));
@@ -281,7 +282,7 @@ export default function App() {
   const path = window.location.pathname;
 
   useEffect(() => {
-    if (!path.startsWith('/blog')) document.title = PAGE_TITLES[path] ?? DEFAULT_TITLE;
+    if (!path.startsWith('/blog') && !path.startsWith('/try/')) document.title = PAGE_TITLES[path] ?? DEFAULT_TITLE;
     let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
     link.setAttribute('href', 'https://stampfix.app' + (path === '/' ? '/' : path));
@@ -320,6 +321,9 @@ export default function App() {
   if (/^\/[1-9][0-9]{3,5}\/?$/.test(path)) return <Suspense fallback={<BrandLoading />}><DemoPage /></Suspense>;
   // A sample demo page for a kind of shop: stampfix.app/demo/cafe (lib/categoryDemos).
   if (/^\/demo\/[a-z-]+\/?$/.test(path)) return <Suspense fallback={<BrandLoading />}><DemoPage /></Suspense>;
+  // The same sample page in an iPhone, for computers: stampfix.app/try/cafe.
+  const tryKind = /^\/try\/([a-z-]+)\/?$/.exec(path)?.[1];
+  if (tryKind) return <TryDemoPage kind={tryKind} />;
   if (path === '/admin') return <Suspense fallback={<BrandLoading />}><AdminPanel onExit={() => { window.history.pushState({}, '', '/'); setView('merchant'); setNavTick((n) => n + 1); }} /></Suspense>;
   if (path === '/my-card') {
     return (
