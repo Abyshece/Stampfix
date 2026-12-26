@@ -579,6 +579,8 @@ function CheckoutSheet({ menu, lines, total, money, accent, urlTable, campaignId
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [table, setTable] = useState('');
+  // Without a table code, the guest says where the order goes: a table, or the counter (sent without a table).
+  const [pickup, setPickup] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Coupon code field (only when the shop has coupons).
@@ -620,11 +622,15 @@ function CheckoutSheet({ menu, lines, total, money, accent, urlTable, campaignId
   };
 
   const send = async () => {
+    if (!urlTable && !pickup && !table.trim()) {
+      setError(t('order.errTable', { defaultValue: 'Please enter your table number, or choose to collect at the counter.' }));
+      return;
+    }
     setSending(true);
     setError(null);
     try {
       const r = await placeOrder({
-        campaignId, table: urlTable ?? (table.trim() || null), locationId, name, note,
+        campaignId, table: urlTable ?? (pickup ? null : table.trim()), locationId, name, note,
         items: lines.map(([id, qty]) => ({ id, qty })),
         // Below its minimum the coupon simply isn't used (the guest was told).
         coupon: coupon && short === 0 ? coupon.code : null,
@@ -736,8 +742,21 @@ function CheckoutSheet({ menu, lines, total, money, accent, urlTable, campaignId
           )}
 
           {!urlTable && (
-            <input value={table} maxLength={40} onChange={(e) => setTable(e.target.value)} className={field}
-              placeholder={t('order.tablePh', { defaultValue: 'Table number (optional)' })} />
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                {[false, true].map((counter) => (
+                  <button key={String(counter)} type="button" aria-pressed={pickup === counter} onClick={() => { setPickup(counter); setError(null); }}
+                    className="rounded-xl bg-white ring-1 ring-black/10 px-3 py-3 text-sm font-semibold leading-snug"
+                    style={pickup === counter ? { boxShadow: `0 0 0 2px ${accent.bg}` } : undefined}>
+                    {counter ? t('order.atCounter', { defaultValue: 'I’ll collect at the counter' }) : t('order.atTable', { defaultValue: 'I’m at a table' })}
+                  </button>
+                ))}
+              </div>
+              {!pickup && (
+                <input value={table} maxLength={40} onChange={(e) => { setTable(e.target.value); setError(null); }} className={field}
+                  placeholder={t('order.tablePh', { defaultValue: 'Your table number' })} />
+              )}
+            </div>
           )}
           <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoComplete="given-name" className={field}
             placeholder={t('order.namePh', { defaultValue: 'Your name (optional)' })} />
@@ -821,7 +840,7 @@ function OrderStatusView({ token, money, accent, banner, onOrderMore }: {
       <div className={`rounded-[28px] p-6 text-center ring-1 ${tone}`}>
         <div className="text-xs font-bold uppercase tracking-[0.14em] text-gray-500">{t('order.yourNumber', { defaultValue: 'Your order number' })}</div>
         <div className="text-7xl font-extrabold tracking-tight mt-1 tabular-nums">#{st.number}</div>
-        {st.table && <div className="text-sm text-gray-500 mt-1">{isTableNumber(st.table) ? t('order.tableN', { table: st.table, defaultValue: 'Table {{table}}' }) : st.table}</div>}
+        <div className="text-sm text-gray-500 mt-1">{!st.table ? t('order.collect', { defaultValue: 'Collect at the counter' }) : isTableNumber(st.table) ? t('order.tableN', { table: st.table, defaultValue: 'Table {{table}}' }) : st.table}</div>
         <p className="font-serif-display text-lg font-semibold mt-4">{headline}</p>
         {st.status === 'rejected' && st.rejectReason && <p className="text-sm text-gray-600 mt-1 break-words">{st.rejectReason}</p>}
 
