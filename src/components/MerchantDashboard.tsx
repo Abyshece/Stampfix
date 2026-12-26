@@ -1112,7 +1112,7 @@ export function MerchantDashboard({
                 No description text, no big margins — this page exists for one
                 action (scan) and the merchant uses it dozens of times a day.
                 Total vertical footprint above the scanner: ~60px on mobile. */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 mb-2 md:mb-0 flex-shrink-0">
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-3 mb-2 md:mb-0 flex-shrink-0">
               <div className="min-w-0">
                 <h1 className="text-xl md:text-2xl font-serif-display font-semibold truncate">{t('dash.scan.hi', { defaultValue: 'Hi,' })} {campaign.businessName || t('dash.scan.there', { defaultValue: 'there' })}</h1>
                 <p className="text-[11px] md:text-xs text-gray-400 truncate">{t('dash.scan.loggedInAs', { defaultValue: 'You are logged in as' })} {user?.email ?? '—'}</p>

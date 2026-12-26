@@ -10,6 +10,7 @@ import { AppleCard } from '../../src/components/WalletLivePreview';
 import { DEMO_CATEGORIES } from '../../src/lib/demoCategories';
 import { parseMenuText } from '../../src/lib/demoPages';
 import { sampleDeals } from '../../src/lib/deals';
+import { PRINTER_TRIAL_SHOPS } from '../../src/lib/receiptPrinters';
 import type { ActivityItem, Campaign, UserCard } from '../../src/types';
 
 const de = localStorage.getItem('lang') === 'de';
@@ -18,6 +19,8 @@ const now = Date.now(); const H = 3600e3, D = 24 * H;
 const iso = (t: number) => new Date(t).toISOString();
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const CID = uid(1), MID = uid(2);
+// The Printer button is only shown to trial shops for now; the sample shop is one of them here.
+PRINTER_TRIAL_SHOPS.push(CID);
 const NAME = 'Koko Cafe';
 const OFFER = L('A free coffee', 'Ein Kaffee gratis');
 let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };

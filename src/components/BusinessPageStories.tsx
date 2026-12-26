@@ -234,7 +234,7 @@ export function StoriesTab({ campaign, stories, loadError, onReload, onChange, i
             {t('dash.stories.dishesOff', { defaultValue: 'You can link dishes from your menu to each story. Guests see them, and can add them to their order, once ordering is on.' })}
           </p>
         )}
-        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" data-stories-list>
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-4" data-stories-list>
           {list.map((s, i) => (
             <li key={s.id} className={`rounded-xl border notion-border bg-white overflow-hidden ${s.hidden ? 'opacity-60' : ''}`} data-story-item={s.id} data-hidden={s.hidden ? '1' : '0'}>
               <button type="button" onClick={() => setViewing(i)} className="relative block w-full aspect-[9/14] bg-[#1F1F1F] group" aria-label={t('dash.stories.watch', { defaultValue: 'Watch' })}>

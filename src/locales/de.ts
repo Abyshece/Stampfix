@@ -67,7 +67,7 @@ const de = {
     cmp: {
       title: 'Tarife vergleichen', sub: 'Alles aus Kostenlos, und was Pro dazu bringt. Tippen Sie auf eine Funktion, um zu sehen, was sie macht.',
       areas: 'Bereiche', features: 'Funktionen', yes: 'Enthalten', no: 'Nicht enthalten',
-      startFree: 'Kostenlos starten', tryPro: 'Gratis starten, später upgraden',
+      startFree: 'Kostenlos starten', tryPro: 'Gratis starten',
       upTo50: 'Bis zu 50', unlimited: 'Unbegrenzt', one: '1',
       g: { loyalty: 'Treuekarte', page: 'Geschäftsseite', marketing: 'Marketing', print: 'Druck', insights: 'Auswertungen', team: 'Team und Standorte', support: 'Support und Abrechnung' },
       r: {

@@ -37,7 +37,7 @@ const PAGES = [
   ...LOOKS,
   // On the free plan, and with something opened ("page > what to click").
   '/scan?free=1', '/customers?free=1', '/campaigns?free=1', '/insights?free=1', '/settings/billing?free=1', '/settings/wallet?free=1', '/business-page/look?free=1',
-  '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible', '/scan > button:has(svg.lucide-menu):visible',
+  '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible', '/scan > button:has(svg.lucide-menu):visible',
   '/campaigns > main button.bg-\\[\\#37352F\\] >> nth=0', '/campaigns > main button.bg-\\[\\#37352F\\] >> nth=1', '/campaigns > main button.underline >> nth=0',
   '/my-deals > [data-deal-edit] >> nth=0', '/deals > [data-deal-open] >> nth=0', `/order/${CID}?table=4 > button:has(svg.lucide-plus) >> nth=0`,
 ];

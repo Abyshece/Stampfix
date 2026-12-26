@@ -54,7 +54,7 @@ export function UpgradeBanner({ customerCount, country, onUpgrade, onDismiss }: 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
                 onClick={onUpgrade}
-                className="bg-amber-600 text-white px-4 py-2 rounded-md font-medium text-sm hover:bg-amber-700 transition flex items-center gap-2 shadow-sm"
+                className="bg-amber-600 text-white px-3 py-2 rounded-md font-medium text-sm hover:bg-amber-700 transition flex items-center gap-1.5 shadow-sm"
               >
                 <Sparkles className="w-4 h-4" /> {t('dash.upgradeBanner.upgradePrice', { price, defaultValue: 'Upgrade to Pro — {{price}}' })}
               </button>
