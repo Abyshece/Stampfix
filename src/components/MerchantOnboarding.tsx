@@ -18,6 +18,7 @@ import { useSiteInsightsPage, siteInsightsForm } from '../lib/siteInsights';
 import { SignupFrame } from '../site/SignupFrame';
 import { SignupProCard } from '../site/SignupProCard';
 import { trackSignup } from '../lib/signupTracking';
+import { applyBuiltPage, readBuiltPage } from '../lib/builtPage';
 
 const NOTION_COLORS = [
   { name: 'Default', hex: '#37352F' },
@@ -107,11 +108,11 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
     try { return sessionStorage.getItem('sf_registered_business') ?? ''; } catch { return ''; }
   });
   const [country, setCountry] = useState<string>('');
-  const [offerTitle, setOfferTitle] = useState('Buy 6, get 1 free');
+  const [offerTitle, setOfferTitle] = useState(() => readBuiltPage()?.offer ?? 'Buy 6, get 1 free');
   const [phone, setPhone] = useState('');
   const [selectedColor, setSelectedColor] = useState(NOTION_COLORS[0].hex);
-  const [selectedIcon, setSelectedIcon] = useState('☕️');
-  const [maxStamps, setMaxStamps] = useState(6);
+  const [selectedIcon, setSelectedIcon] = useState(() => readBuiltPage()?.icon ?? '☕️');
+  const [maxStamps, setMaxStamps] = useState(() => readBuiltPage()?.stamps ?? 6);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   // Primary location name. Defaults to the business name so single-
   // location merchants don't have to think about it; multi-location ones
@@ -165,6 +166,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
       campaignId: campaign.id,
       name: primaryLocationName.trim() || busName,
     });
+    await applyBuiltPage(campaign.id);
   };
 
   // Step 1: email + password. Nothing is created yet; the account is made in step 2.
@@ -692,7 +694,14 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
  * with no campaign appears. Picks up the pending values from sessionStorage
  * and creates the campaign.
  */
-export async function consumePendingCampaign(userId: string): Promise<boolean> {
+export function consumePendingCampaign(userId: string): Promise<boolean> {
+  // One shop per person, even when the new session loads the dashboard twice.
+  if (consuming?.userId !== userId) consuming = { userId, done: createPendingCampaign(userId) };
+  return consuming.done;
+}
+let consuming: { userId: string; done: Promise<boolean> } | null = null;
+
+async function createPendingCampaign(userId: string): Promise<boolean> {
   const raw = sessionStorage.getItem('pending_campaign');
   if (!raw) return false;
   try {
@@ -714,6 +723,7 @@ export async function consumePendingCampaign(userId: string): Promise<boolean> {
       campaignId: campaign.id,
       name: p.primaryLocationName || p.busName,
     });
+    await applyBuiltPage(campaign.id);
     sessionStorage.removeItem('pending_campaign');
     return true;
   } catch {
