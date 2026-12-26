@@ -333,9 +333,9 @@ function MenuTab({ menu, settings, money, busy, campaignId, run, saveSettings, l
           {groups.map(({ cat, items }, gi) => (
             <section key={cat?.id ?? 'none'} className="rounded-xl border notion-border bg-white">
               <header className="flex items-center gap-2 pl-4 pr-2 py-2 border-b notion-border bg-[#FBFBFA] rounded-t-xl">
-                <h3 className="font-semibold text-sm text-[#37352F] truncate">{cat ? cat.name : t('dash.addons.noCategory', { defaultValue: 'Other items' })}</h3>
+                <h3 className="font-semibold text-sm text-[#37352F] min-w-0 break-words">{cat ? cat.name : t('dash.addons.noCategory', { defaultValue: 'Other items' })}</h3>
                 <span className="text-xs text-gray-400 tabular-nums">{items.length}</span>
-                <div className="ml-auto flex items-center gap-0.5">
+                <div className="ml-auto flex items-center gap-0.5 shrink-0">
                   <button onClick={() => onAddItem(cat?.id ?? null)} title={t('dash.addons.addItem', { defaultValue: 'Add item' })}
                     className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#37352F] px-2 py-1 rounded-md hover:bg-[#F1F1EF]">
                     <Plus className="w-4 h-4" /><span className="hidden sm:inline">{t('dash.addons.addItem', { defaultValue: 'Add item' })}</span>

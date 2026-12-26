@@ -72,7 +72,7 @@ export function LookColourFields({ look, value, onChange, disabled }: {
         )}
       </div>
       <p className="text-xs text-gray-500 mb-3">{t('dash.page.lookColoursHint', { defaultValue: "Change any colour of this look. The rest keep the look's own colours." })}</p>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 xl:grid-cols-3 gap-2">
         {lookColourKeys(look).map((k) => {
           const mine = value?.[k];
           const shown = mine ?? own[k] ?? '#FFFFFF';
@@ -82,7 +82,7 @@ export function LookColourFields({ look, value, onChange, disabled }: {
               <input type="color" disabled={disabled} value={shown.toLowerCase()} onChange={(e) => put(k, e.target.value)} aria-label={name}
                 className="w-8 h-8 rounded-md border notion-border cursor-pointer bg-white p-0.5 shrink-0" />
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-medium truncate">{name}</span>
+                <span className="block text-xs font-medium leading-tight">{name}</span>
                 <span className="block text-[11px] font-mono text-gray-400">{shown.toUpperCase()}</span>
               </span>
               {mine && (

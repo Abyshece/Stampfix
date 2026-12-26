@@ -80,7 +80,7 @@
 .sf .legal-line { font-size: 14px; text-align: center; padding-top: 28px; display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; color: var(--muted); border-top: 1px solid var(--line); }
 .sf .legal-line button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .sf .legal-line .soc { display: inline-flex; gap: 12px; }
-.sf footer.site .pre { display: flex; align-items: center; justify-content: space-between; gap: 30px; color: var(--paper); background: var(--ink); border-radius: 32px; padding: 72px 64px; }
+.sf footer.site .pre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 30px; color: var(--paper); background: var(--ink); border-radius: 32px; padding: 72px 64px; }
 
 /* Layouts */
 .sf .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 88px; }
@@ -311,7 +311,7 @@
 .sf .looks-pick .th img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .sf .looks-pick button:hover .th { transform: translateY(-2px); border-color: var(--blue); }
 .sf .looks-pick button.on .th { border-color: var(--blue); box-shadow: none; }
-.sf .looks-pick .nm { display: block; margin-top: 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 1; font-weight: 500; }
+.sf .looks-pick .nm { display: block; margin-top: 6px; font-size: 13px; line-height: 1.25; opacity: 1; font-weight: 500; }
 .sf .looks-pick button.on .nm { font-weight: 700; }
 .sf .looks-pick button.looks-all { grid-column: 1 / -1; justify-self: start; margin-top: 12px; padding: 16px 28px; border-radius: 999px; text-align: center; background: var(--ink); color: var(--paper); font-weight: 600; }
 .sf .look-phone { width: 360px; height: 757px; border-radius: 48px; padding: 10px; background: var(--ink); box-shadow: 0 24px 48px -20px rgba(55,57,66,.5); }
@@ -343,7 +343,7 @@
 .sf .cr-ladder-top { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 16px; color: var(--ink); }
 .sf .cr-ladder-top > span:first-child { color: var(--blue); }
 .sf .cr-ladder-top small { margin-left: auto; font-weight: 700; font-size: 13px; background: var(--lime); border-radius: 999px; padding: 5px 10px; }
-.sf .cr-rung { display: flex; justify-content: space-between; align-items: center; border-radius: 16px; padding: 14px 18px; margin-top: 8px; background: rgba(55,57,66,.06); font-weight: 600; }
+.sf .cr-rung { display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap; border-radius: 16px; padding: 14px 18px; margin-top: 8px; background: rgba(55,57,66,.06); font-weight: 600; }
 .sf .cr-rung b { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 22px; letter-spacing: -0.03em; }
 .sf .cr-rung.on { background: var(--soft); }
 .sf .cr-rung.now { background: var(--ink); color: var(--paper); }
@@ -357,6 +357,7 @@
 .sf nav.top .links a { white-space: nowrap; }
 @media (min-width: 761px) and (max-width: 1360px) { .sf nav.top { gap: 24px; } .sf nav.top .links { gap: 18px; } .sf nav.top .right { gap: 14px; } }
 @media (max-width: 1240px) { .sf .cr-link em { display: none; } }
+@media (max-width: 1000px) { .sf .cr-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } .sf .cr-ladder { padding: 20px; } }
 @media (max-width: 1100px) { .sf .cr-tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 761px) and (max-width: 1100px) {
   .sf nav.top { gap: 16px; } .sf nav.top .links { gap: 12px; font-size: 14px; } .sf nav.top .right { gap: 10px; font-size: 14px; }
@@ -399,7 +400,7 @@
 .sf .hp-plan .ticks li { font-size: 16px; }
 @media (max-width: 760px) {
   .sf .hp-plans { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .sf .hp-plan { padding: 28px 24px; }
+  .sf .hp-plan { padding: 28px 24px; } .sf .hp-plan .btn { padding-inline: 12px; }
   .sf .hp-price b { font-size: 48px; }
 }
 
@@ -529,6 +530,7 @@
   .sf .h-faq { grid-template-columns: minmax(0, 1fr); } .sf .h-faq .qa { grid-column: 1; grid-row: auto; margin-top: 24px; }
   .sf footer.site .pre .h3 { font-size: 34px; }
 }
+@media (max-width: 400px) { .sf footer.site .pre .h3 { font-size: 29px; } }
 
 
 /* "Our products" in the nav, and where the nav folds into the menu button */

@@ -357,7 +357,7 @@ const DE: Guide = {
         steps(
           'Eine neue Bestellung erscheint unter **Neu** mit Tischnummer, Artikeln, einem eventuellen Gutschein und dem Betrag **Zu kassieren**.',
           'Tippen Sie auf **Annehmen**, wenn Sie mit der Zubereitung beginnen. Oder tippen Sie auf **Ablehnen** und wählen Sie einen Grund, etwa „Leider ist etwas ausverkauft“. Der Gast sieht das auf seinem Handy.',
-          'Tippen Sie auf **Als fertig markieren**, wenn alles bereit ist. Der Gast sieht, dass seine Bestellung fertig ist.',
+          'Tippen Sie auf **Fertig**, wenn alles bereit ist. Der Gast sieht, dass seine Bestellung fertig ist.',
           'Tippen Sie auf **Abgeholt / serviert**, wenn sie übergeben ist. Erledigte Bestellungen bleiben 12 Stunden sichtbar.',
         ),
         note('Gäste bezahlen an der Kasse. Stampfix nimmt keine Zahlungen an. Kassieren Sie den Betrag unter „Zu kassieren“: Gutschein-Rabatte sind schon abgezogen.'),

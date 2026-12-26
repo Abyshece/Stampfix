@@ -144,7 +144,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
               {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('dash.orders.accept', { defaultValue: 'Accept' })}
             </button>
             <button disabled={busyId === o.id} onClick={() => setRejecting(o)}
-              className="inline-flex items-center justify-center gap-1.5 border notion-border px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 disabled:opacity-50">
+              className="flex-auto inline-flex items-center justify-center gap-1.5 border notion-border px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 disabled:opacity-50">
               <X className="w-4 h-4" />{t('dash.orders.reject', { defaultValue: 'Reject' })}
             </button>
           </>
@@ -156,7 +156,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
               {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <BellRing className="w-4 h-4" />}{t('dash.orders.markReady', { defaultValue: 'Mark ready' })}
             </button>
             <button disabled={busyId === o.id} onClick={() => setRejecting(o)}
-              className="inline-flex items-center justify-center gap-1.5 border notion-border px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 disabled:opacity-50">
+              className="flex-auto inline-flex items-center justify-center gap-1.5 border notion-border px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 disabled:opacity-50">
               <X className="w-4 h-4" />{t('dash.orders.reject', { defaultValue: 'Reject' })}
             </button>
           </>

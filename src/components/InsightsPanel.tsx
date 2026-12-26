@@ -377,7 +377,7 @@ export function InsightsPanel({ campaign, cards, activities, locations, country 
       </div>
 
       {/* Headline metric cards with trend deltas */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <TrendMetric
           label={t('dash.insights.newMembers', { defaultValue: 'New members' })}
           value={joins}
@@ -440,7 +440,7 @@ export function InsightsPanel({ campaign, cards, activities, locations, country 
 
       {/* Activity trend chart */}
       <div className="bg-white border notion-border rounded-lg p-6">
-        <div className="flex items-center justify-between mb-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 mb-1">
           <h3 className="font-semibold text-lg">{t('dash.insights.activityTrend', { defaultValue: 'Activity trend' })}</h3>
           <span className="text-xs text-gray-400">
             {dailySeries.reduce((a, b) => a + b.count, 0)} {t('dash.insights.eventsInPeriod', { defaultValue: 'events in this period' })}
@@ -451,7 +451,7 @@ export function InsightsPanel({ campaign, cards, activities, locations, country 
       </div>
 
       {/* Two-column row: Engagement + Day of week */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white border notion-border rounded-lg p-6 space-y-4">
           <div>
             <h3 className="font-semibold text-lg">{t('dash.insights.engagement', { defaultValue: 'Customer engagement' })}</h3>
@@ -493,7 +493,7 @@ export function InsightsPanel({ campaign, cards, activities, locations, country 
       </div>
 
       {/* How stamps were given, and repeat visits */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <StampChannelsCard channels={channels} selfServeShop={campaign.stampingMode === 'self_serve'} />
         <RepeatVisitsCard r={repeat} />
       </div>
@@ -592,7 +592,7 @@ function DailyTrendChart({ series }: { series: Array<{ date: Date; count: number
       </div>
       <div className="flex gap-1 text-[9px] text-gray-400 font-medium">
         {series.map((s, i) => (
-          <div key={i} className="flex-1 text-center">
+          <div key={i} className="flex-1 min-w-0 text-center">
             {showLabel(i) ? s.date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' }) : ''}
           </div>
         ))}

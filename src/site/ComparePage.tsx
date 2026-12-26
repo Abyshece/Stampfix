@@ -199,7 +199,7 @@ export function ComparePage({ slug }: { slug: string }) {
         <h2 className="text-xl font-semibold mb-4">{t('compare.others', { defaultValue: 'More comparisons' })}</h2>
         <div className="flex flex-wrap justify-center gap-3">
           {others.map(([s, o]) => (
-            <a key={s} href={`/compare/${s}`} className="border notion-border rounded-full px-5 py-2 font-semibold hover:bg-white transition">
+            <a key={s} href={`/compare/${s}`} className="border notion-border rounded-full px-4 py-2 font-semibold hover:bg-white transition">
               {t('compare.h1', { defaultValue: 'Stampfix vs {{name}}', name: t(`compare.${o.key}.name`, { defaultValue: o.name }) })}
             </a>
           ))}

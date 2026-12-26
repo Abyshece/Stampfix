@@ -346,7 +346,7 @@ function DeliveryReport({ campaign, onClose }: { campaign: MarketingCampaign; on
                 return (
                   <div key={r.cardId} className="flex items-start justify-between gap-3 px-1 py-2.5">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-[#37352F] truncate">
+                      <div className="text-sm font-medium text-[#37352F] break-words">
                         {r.customerName || '—'}
                         {r.customerCode && <span className="ml-1.5 text-xs font-normal text-gray-400">#{r.customerCode}</span>}
                       </div>
@@ -714,7 +714,7 @@ export function CampaignsPanel({ campaignId, businessName, locations, showIntro 
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-[#37352F] truncate">{c.name}</span>
+                      <span className="font-semibold text-[#37352F] min-w-0 break-words">{c.name}</span>
                       <span className="text-xs text-gray-400">
                         {c.kind === 'manual' ? t('dash.campaigns.manual', { defaultValue: 'Manual campaign' }) : t('dash.campaigns.automation', { defaultValue: 'Campaign automation' })}
                       </span>

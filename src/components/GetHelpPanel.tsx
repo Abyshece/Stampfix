@@ -125,7 +125,7 @@ export function GetHelpPanel() {
           {/* Category */}
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-gray-600 block">{t('dash.help.aboutLabel', { defaultValue: "What's this about?" })}</label>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
               {([
                 ['bug', t('dash.help.catBug', { defaultValue: '🐛 Bug' })],
                 ['billing', t('dash.help.catBilling', { defaultValue: '💳 Billing' })],

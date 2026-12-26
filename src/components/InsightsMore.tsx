@@ -67,7 +67,7 @@ export function TrendMetric({
           </div>
         )}
       </div>
-      <div className="text-2xl font-bold mb-0.5 truncate">{display ?? value.toLocaleString()}</div>
+      <div className="text-xl sm:text-2xl font-bold mb-0.5 break-words">{display ?? value.toLocaleString()}</div>
       <div className="text-xs text-gray-500">{label}</div>
       {hint && <div className="text-[11px] text-gray-400 mt-0.5">{hint}</div>}
     </div>
@@ -173,7 +173,7 @@ function BarRows({ rows, color }: {
         <div key={r.key} className="space-y-1" data-insights-row={r.key}>
           <div className="flex items-center gap-2 text-sm">
             {r.icon && <span className="w-6 h-6 rounded-md flex items-center justify-center shrink-0" style={{ background: soft(r.tint ?? color), color: r.tint ?? color }}>{r.icon}</span>}
-            <span className="flex-1 min-w-0 truncate font-medium">{r.label}</span>
+            <span className="flex-1 min-w-0 break-words font-medium">{r.label}</span>
             <span className="text-xs text-gray-500 whitespace-nowrap tabular-nums">{r.right}</span>
           </div>
           <div className="h-2 bg-[#F1F1EF] rounded-full overflow-hidden">
@@ -191,7 +191,7 @@ function Empty({ children }: { children: ReactNode }) {
 
 export function SectionSkeleton() {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-insights-loading>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" data-insights-loading>
       {[0, 1, 2, 3].map((i) => <div key={i} className="h-[104px] rounded-lg bg-[#F1F1EF] animate-pulse" />)}
     </div>
   );
@@ -291,7 +291,7 @@ export function OrdersSection({ data, from, to, money, branchNote }: {
       title={t('dash.insights.ordersTitle', { defaultValue: 'Orders and sales' })}
       sub={t('dash.insights.ordersSub', { defaultValue: 'Table and online orders from your menu. Declined orders are not counted.' })}
       note={branchNote ? t('dash.insights.ordersBranch', { defaultValue: 'Orders placed without a branch are only in "All locations".' }) : undefined}>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <TrendMetric label={t('dash.insights.avgOrder', { defaultValue: 'Average order' })} value={avg} display={money(avg)}
           icon={<ShoppingBag className="w-4 h-4" />} color="text-orange-600 bg-orange-50" />
         <TrendMetric label={t('dash.insights.itemsSold', { defaultValue: 'Items sold' })} value={data.items}
@@ -317,7 +317,7 @@ export function OrdersSection({ data, from, to, money, branchNote }: {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className={card} data-insights-order-hours>
           <h3 className="font-semibold text-lg flex items-center gap-2"><Clock className="w-4 h-4 text-gray-500" />{t('dash.insights.orderHours', { defaultValue: 'Busiest hours for orders' })}</h3>
           <p className="text-xs text-gray-500 mb-5">{t('dash.insights.orderHoursSub', { defaultValue: 'When guests order. Plan the kitchen and staff around it.' })}</p>
@@ -402,7 +402,7 @@ export function PageSection({ data, from, to, pageOn, branchNote, onOpenPage }: 
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className={`${card} md:col-span-2`}>
               <div className="flex items-center justify-between mb-1 gap-2">
                 <h3 className="font-semibold text-lg">{t('dash.insights.visitsPerDay', { defaultValue: 'Visits per day' })}</h3>
@@ -471,7 +471,7 @@ export function FeedbackSection({ data, onOpenInbox }: { data: ShopInsights['fee
       {data.count === 0 ? (
         <div className={card}><Empty>{t('dash.insights.noFeedback', { defaultValue: 'No feedback in this period.' })}</Empty></div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className={`${card} space-y-4`} data-insights-rating>
             <div className="flex items-end gap-3">
               <div className="text-4xl font-bold leading-none" data-insights-avg>{data.avg !== null ? fmt(data.avg) : '-'}</div>
