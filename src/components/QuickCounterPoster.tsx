@@ -46,8 +46,8 @@ export function QuickCounterPoster({ campaign, page, country, isPro, locations, 
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} data-quick-poster
-        className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 rounded-md bg-white border notion-border text-[#37352F] px-3 py-2 min-h-[40px] md:min-h-0 text-sm font-semibold shadow-sm hover:bg-[#F7F7F5] transition active:scale-95 touch-manipulation">
-        <Printer className="w-4 h-4" />{t('dash.quickPoster.button', { defaultValue: 'Poster' })}
+        className="flex-auto md:flex-none inline-flex items-center justify-center gap-1 md:gap-1.5 rounded-md bg-white border notion-border text-[#37352F] px-2 md:px-3 py-2 min-h-[40px] md:min-h-0 text-sm font-semibold shadow-sm hover:bg-[#F7F7F5] transition active:scale-95 touch-manipulation whitespace-nowrap">
+        <Printer className="w-4 h-4 shrink-0 max-[359px]:hidden" />{t('dash.quickPoster.button', { defaultValue: 'Poster' })}
       </button>
 
       {open && (
