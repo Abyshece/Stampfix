@@ -1,30 +1,52 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
-import { Loader2 } from 'lucide-react';
+import { CalendarHeart, Images, Loader2, MessageSquareHeart, ShoppingBag, Star, Store, Stamp, UtensilsCrossed, Wifi } from 'lucide-react';
 import { GoogleOneTap } from '../components/GoogleOneTap';
-import { SiteShell, BOOK_DEMO_URL, useFitShots, type NavActions } from './SiteShell';
+import { SiteShell, BOOK_DEMO_URL, type NavActions } from './SiteShell';
 import { LoginChoice, LoginDialog } from './LoginDialogs';
-import { TrustpilotWidget } from '../components/TrustpilotWidget';
+import { christmasOn, Holly, SantaHat, SnowGround } from '../components/ChristmasDecor';
 import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
 import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
-import { christmasOn, SantaHat, Holly, SnowGround } from '../components/ChristmasDecor';
+import { CardSlider } from './CardSlider';
 import { LooksShowcase } from './LooksShowcase';
+import { PhoneScreen } from './PhoneScreen';
+import { HomePricing } from './HomePricing';
+import { useFoundingOffer } from '../lib/foundingOffer';
+import { DrawCheck, RevealText, burst, shake, useTilt } from '../lib/motion';
+
+const LookPhone = lazy(() => import('./LookPhone'));
+const HERO_COLOURS = { bg: '#B7F535' };
 
 const P = '/brand/photos';
 type Css = CSSProperties & Record<string, string | number>;
 
-const INDUSTRIES = [
-  ['cafe', '☕'], ['restaurant', '🍽️'], ['bakery', '🥐'], ['iceCream', '🍦'], ['snackBar', '🌮'], ['pizzeria', '🍕'],
-  ['bar', '🍸'], ['florist', '🌸'], ['nailStudio', '💅'], ['hairdresser', '✂️'], ['barbershop', '💈'], ['tattoo', '🎨'],
-  ['gym', '💪'], ['retail', '🛍️'], ['doner', '🥙'], ['bubbleTea', '🧋'], ['foodTruck', '🚚'], ['lashBrow', '👁️'],
-  ['spa', '💆'], ['carWash', '🚗'], ['dogGrooming', '🐶'], ['dryCleaner', '👔'], ['yoga', '🧘'],
-] as const;
+/** Beside the five in the photos; the use-cases page has them all. */
+const INDUSTRIES = ['hairdresser', 'barbershop', 'nailStudio', 'spa', 'gym', 'yoga', 'iceCream', 'bar', 'foodTruck', 'dogGrooming', 'retail'] as const;
 
 const QR_ITEMS = [
   ['join', 'Join your loyalty card'], ['menu', 'See your services and prices, and order'], ['review', 'Leave a Google review'], ['wifi', 'Connect to your Wi-Fi'],
   ['links', 'Find your website, online shop, delivery apps and socials'], ['stories', 'Watch your latest photos and videos'], ['feedback', 'Send you private feedback'], ['game', 'Play a quick game while they wait'],
+] as const;
+
+const SHOPS = [
+  ['tRestaurants', 'Restaurants', 'waiters', '40% 50%'], ['tKitchens', 'Kitchens', 'chef', '30% 40%'], ['tCafes', 'Cafés', 'barista', '70% 50%'],
+  ['tFlorists', 'Florists', 'bouquet', '50% 50%'], ['tBakeries', 'Bakeries', 'baker-oven', '50% 50%'],
+] as const;
+
+/** What Stampfix does, as pills under the hero's phone. */
+const FEATURE_PILLS = [
+  ['stamps', Stamp, 'Digital stamp cards'], ['page', Store, 'Business page'], ['menu', UtensilsCrossed, 'Online menu'],
+  ['order', ShoppingBag, 'Table ordering'], ['reviews', Star, 'Google reviews'], ['winback', CalendarHeart, 'Win-back offers'],
+  ['stories', Images, 'Photo and video stories'], ['feedback', MessageSquareHeart, 'Private feedback'], ['wifi', Wifi, 'Guest Wi-Fi'],
+] as const;
+
+/** How a shop gets going, in the order it happens. */
+const STEPS = [
+  ['1', 'Sign up for free', 'Your email, your shop’s name and your country are enough. No credit card needed.'],
+  ['2', 'Design your card and page', 'Pick your colours and your reward, then switch on what customers should find.'],
+  ['3', 'Put up your QR code', 'Print the poster we make for you. Customers scan it, and you give stamps with your phone.'],
 ] as const;
 
 /** The six questions on the home page, with their answers from the FAQ page. */
@@ -37,6 +59,18 @@ const FAQ = [
   ['q20', 'a20', 'Can Stampfix bring back customers who stopped coming?', 'Yes. Stampfix shows you which customers have not been back for a while and prepares a “we miss you” offer for them that you can send in one tap. Your results show how many came back afterwards.'],
 ] as const;
 
+/** Google's "G", for the example Google reviews. */
+function GoogleG() {
+  return (
+    <svg viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+    </svg>
+  );
+}
+
 interface Props {
   onEnterMerchantFlow: () => void;
   isAuthenticated?: boolean;
@@ -46,231 +80,229 @@ interface Props {
 
 /** The new home page. Same props and log-in behaviour as the classic LandingPage. */
 export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchant, autoOpenLoginChoice }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [choice, setChoice] = useState(false);
   const [login, setLogin] = useState(false);
   useEffect(() => { if (autoOpenLoginChoice) setChoice(true); }, [autoOpenLoginChoice]);
-  useFitShots();
   // Christmas decorations (20 Nov to 6 Jan); see ChristmasDecor.
   const xmas = christmasOn();
+  const heroPhone = useTilt<HTMLDivElement>(9);
 
   const actions: NavActions = isAuthenticated && onResumeMerchant
     ? { onDashboard: onResumeMerchant, onStart: onEnterMerchantFlow }
     : { onLogin: () => setChoice(true), onStart: onEnterMerchantFlow };
-  const soon = <span className="soon">{t('site.soon', { defaultValue: 'Soon' })}</span>;
+  const offer = useFoundingOffer();
 
   return (
-    <SiteShell band="tomato" button="b-ink" actions={actions} insightsPath="/" xmas>
+    <SiteShell actions={actions} insightsPath="/" xmas>
       <GoogleOneTap />
       {choice && <LoginChoice onClose={() => setChoice(false)} onMerchant={() => { setChoice(false); setLogin(true); }} />}
       {login && <LoginDialog onClose={() => setLogin(false)} onSignup={onEnterMerchantFlow} />}
 
       {/* Hero */}
-      <section className="band tomato" data-home="hero">
+      <section className="band cream h-hero" data-home="hero">
+        <div className="wrap center">
+          <h1 className="display hero-h1"><RevealText text={t('site.home.h1', { defaultValue: 'The marketing and retention tool for your business.' })} /></h1>
+          <p className="lead">{t('site.home.sub', { defaultValue: 'Stamp cards, offers and reviews, all from one QR code.' })}</p>
+          <div className="btns mt">
+            <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}><span className="mo-shimmer">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</span></button>
+            <a className="h-demo" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })} <span aria-hidden="true">→</span></a>
+          </div>
+          <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card needed.' })}</p>
+        </div>
+        {/* The logo's square, circle and cross, each holding one part of the product. */}
         <div className="wrap">
-          <div className={`hero-grid${xmas ? ' xmas-room' : ''}`}>
-            <div>
-              <span className="eyebrow">{t('site.home.eyebrow', { defaultValue: 'For cafés, bakeries, salons and every shop with a counter' })}</span>
-              <h1 className="display hero-h1">
-                <span className="c-cream">{t('site.home.h1a', { defaultValue: 'One QR code.' })}</span><br />{t('site.home.h1b', { defaultValue: 'Your whole shop.' })}
-              </h1>
-              <p className="lead mt" style={{ maxWidth: 600 }}>{t('hero.sub2', { defaultValue: 'Loyalty cards in Apple and Google Wallet, one QR code for your services, Wi-Fi and reviews, and offers that bring people back. Everything a local business needs, in one place.' })}</p>
-              <div className="btns mt">
-                <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
-                <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
-              </div>
-              <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card, debit card or PayPal required. A demo takes just 10 to 12 minutes over Google Meet.' })}</p>
+          <div className="h-stage">
+            <div className="h-sq">
+              <img src={`${P}/owner-serving.webp`} alt="" />
             </div>
-            <div className="collage scale-s">
-              <div className="shot" style={{ position: 'absolute', left: 0, top: 10 }}>
-                <div className="back round" style={{ width: 420, height: 420, background: 'var(--butter)', left: -30, top: 120 }} />
-                <div className="pic arch" style={{ width: 360, height: 520 }}><img src={`${P}/owner-serving.webp`} alt="" style={{ objectPosition: '25% 50%' }} /></div>
-                <span className="tag" style={{ left: 20, top: 24 }}><i className="sq" style={{ '--s': '10px', color: 'var(--tomato)' } as Css} />{t('site.home.tagCounter', { defaultValue: 'Made for the counter' })}</span>
+            <div className="h-ci">
+              <div ref={heroPhone} className="look-phone mo-tilt" role="group" aria-label={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })}>
+                <PhoneScreen autoScroll>
+                  <Suspense fallback={<img src="/brand/pages/cafe-bold.webp" alt="" className="ph-wait" />}>
+                    <LookPhone look="bold" colours={HERO_COLOURS} />
+                  </Suspense>
+                </PhoneScreen>
+                <span className="island" aria-hidden="true" />
+                {xmas && <SantaHat className="xmas-phone-hat" />}
+                {xmas && <Holly className="xmas-holly" />}
               </div>
-              <div className="phone" style={{ position: 'absolute', right: 0, top: 80, width: 256, height: 552, zIndex: 2 }}>
-                <img src="/brand/pages/cafes.webp" alt={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })} />
-                {xmas && <SantaHat className="absolute -top-9 -right-6 w-24 h-[84px] rotate-[20deg] z-10" />}
-              </div>
-              <div className="sticker" style={{ left: -20, bottom: -20, transform: 'rotate(-7deg)' }}>
-                <div className="mk"><i className="sq" /><i className="ci" /><i className="cr" /></div>
-                <div className="q"><QRCode value={HOMEPAGE_DEMO_URL} size={140} style={{ width: '100%', height: '100%' }} /></div>
-                <div className="t">{t('site.home.scanStamp', { defaultValue: 'Scan for your stamp' })}</div>
-                {xmas && <Holly className="absolute -top-5 -right-4 w-16 h-11 rotate-12" />}
-              </div>
-              <div className="pop" style={{ right: 200, top: 24, width: 118, height: 118, fontSize: 21, transform: 'rotate(10deg)' }}>
-                {t('site.home.plusOne', { defaultValue: '+1' })}<br />{t('site.home.stamp', { defaultValue: 'stamp' })}
+              <div className="h-plus">{t('site.home.plusOne', { defaultValue: '+1' })}<br />{t('site.home.stamp', { defaultValue: 'stamp' })}</div>
+            </div>
+            <div className="h-cr">
+              <div className="h-qr">
+                <QRCode value={HOMEPAGE_DEMO_URL} size={150} style={{ width: '100%', height: 'auto' }} fgColor="#373942" bgColor="#FBFBFD" />
+                <b>{t('site.home.scanStamp', { defaultValue: 'Scan for your stamp' })}</b>
               </div>
             </div>
           </div>
+          <ul className="h-pills">
+            {FEATURE_PILLS.map(([k, Icon, en]) => <li key={k}><Icon size={17} aria-hidden="true" />{t(`site.home.pill.${k}`, { defaultValue: en })}</li>)}
+          </ul>
         </div>
-        {xmas && <SnowGround className="absolute inset-x-0 bottom-0 h-28 z-[3]" />}
+        {xmas && <SnowGround className="xmas-ground" />}
       </section>
 
-      {/* Trust and numbers */}
-      <section className="band ink pad-s" data-home="trust">
+      {/* Made for your shop */}
+      <section className="band cream pad" data-home="shops">
         <div className="wrap">
-          <div className="tp-box"><TrustpilotWidgetInline /></div>
-          <div className="grid3 center mt-l">
-            <div className="stat"><div className="n c-butter">2.5x</div><div className="l">{t('social.retention', { defaultValue: 'Increase in retention' })}</div></div>
-            <div className="stat"><div className="n c-pink">0</div><div className="l">{t('social.apps', { defaultValue: 'Apps to download' })}</div></div>
-            <div className="stat"><div className="n c-mint">1</div><div className="l">{t('social.oneQr', { defaultValue: 'QR code for everything' })}</div></div>
+          <div className="center">
+            <h2 className="display h2"><RevealText text={t('shops.heading', { defaultValue: 'Made for your shop' })} /></h2>
+            <p className="lead mt-s" style={{ maxWidth: 640, marginInline: 'auto' }}>{t('shops.subtitle', { defaultValue: 'Whether you run a café, bakery, salon or gym, Stampfix adapts to your business.' })}</p>
+          </div>
+          <div className="h-shops mt-l">
+            {SHOPS.map(([k, en, img, pos]) => (
+              <figure key={k}><img src={`${P}/${img}.webp`} alt="" style={{ objectPosition: pos }} /><figcaption>{t(`site.home.${k}`, { defaultValue: en })}</figcaption></figure>
+            ))}
+          </div>
+          <div className="chips mt-l">
+            {INDUSTRIES.map((k) => <span key={k}>{t(`industries.${k}`)}</span>)}
+            <a href="/use-cases">{t('site.home.allShops', { defaultValue: 'See yours' })} <span className="arr" aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
 
       {/* One QR code */}
-      <section className="band mint pad" data-home="qr">
+      <section className="band cream pad" data-home="qr">
         <div className="wrap split">
-          <div className="shot" style={{ height: 600 }}>
-            <div className="back round" style={{ width: 460, height: 460, background: 'var(--butter)', left: 10, top: 70 }} />
-            <div className="pic melt" style={{ position: 'absolute', left: 0, top: 30, width: 420, height: 570, borderRadius: '0 0 36px 36px' }}><img src={`${P}/phone-cream.webp`} alt="" style={{ objectPosition: '50% 20%' }} /></div>
-            <div className="phone" style={{ position: 'absolute', right: 0, top: 40, width: 240, height: 518, zIndex: 2 }}><img src="/brand/pages/florists.webp" alt={t('site.home.altPage2', { defaultValue: 'A florist Business page on a phone' })} /></div>
+          <div className="h-panel h-panel-blue h-panel-duo">
+            <img className="h-person" src={`${P}/phone-cream.webp`} alt="" />
+            <div className="phone"><img src="/brand/pages/florist-bold.webp" alt={t('site.home.altPage2', { defaultValue: 'A florist Business page on a phone' })} /></div>
           </div>
           <div>
-            <h2 className="display h2">{t('landing.qr.h2', { defaultValue: 'One QR code. Everything your customers need.' })}</h2>
+            <h2 className="display h2"><RevealText text={t('landing.qr.h2', { defaultValue: 'One QR code. Everything your customers need.' })} /></h2>
             <p className="lead mt">{t('landing.qr.sub', { defaultValue: 'Put one QR code on your counter, in your window or wherever customers wait. They land on your own page, and you can change what is on it any time, without reprinting.' })}</p>
-            <ul className="ticks mt" style={{ gridTemplateColumns: '1fr 1fr', gap: '12px 22px' }}>
+            <ul className="ticks two mt">
               {QR_ITEMS.map(([k, en]) => <li key={k}>{t(`landing.qr.${k}`, { defaultValue: en })}</li>)}
             </ul>
           </div>
         </div>
       </section>
 
-      {/* Loyalty card */}
-      <section className="band butter pad" data-home="loyalty">
+      {/* Try it: a phone opens the page, a computer shows the code to scan */}
+      <section className="band cream pad" data-home="demo">
         <div className="wrap split">
-          <div className="passbox scale-s" style={{ position: 'relative', height: 560 }} aria-hidden="true">
-            <div className="shot" style={{ position: 'absolute', right: 0, top: 0 }}><div className="back round" style={{ width: 300, height: 300, background: 'var(--plum)', left: -24, top: 24 }} /><div className="pic round" style={{ width: 290, height: 290 }}><img src={`${P}/friends-phone.webp`} alt="" style={{ objectPosition: '50% 40%' }} /></div></div>
-            <div className="pass" style={{ position: 'absolute', left: 0, top: 210, background: 'var(--pink)', transform: 'rotate(-4deg)', zIndex: 2 }}>
-              <div className="top"><span className="lg">☕</span><b>Café Luna</b><small>{t('site.home.stamps', { defaultValue: 'Stamps' })}<strong>6/8</strong></small></div>
-              <div className="stamps">{Array.from({ length: 8 }, (_, i) => <i key={i} className={i < 6 ? 'on' : ''}>{i < 6 ? '✓' : ''}</i>)}</div>
-              <div className="reward"><span>{t('site.home.passReward', { defaultValue: '8 stamps = a free coffee' })}</span><span className="q"><QRCode value={HOMEPAGE_DEMO_URL} size={42} style={{ width: '100%', height: '100%' }} /></span></div>
-            </div>
+          <div>
+            <h2 className="display h2"><RevealText text={t('site.home.demoH', { defaultValue: 'See it the way your customers will.' })} /></h2>
+            <p className="lead mt">{t('site.home.demoSub', { defaultValue: 'This is a sample restaurant. Look at the menu, get the stamp card and leave some feedback.' })}</p>
+            <p className="mt-s hide-s" style={{ fontWeight: 600 }}>{t('landing.ret.demo.how', { defaultValue: 'Open your camera, hold it over the code and tap the link that appears.' })}</p>
+            <div className="btns mt"><a className="btn b-ink" href={HOMEPAGE_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('landing.ret.demo.open', { defaultValue: 'Open the demo page' })} <span className="arr" aria-hidden="true">→</span></a></div>
+          </div>
+          <div className="h-panel h-panel-lime hide-s">
+            <div className="qrbig"><QRCode value={HOMEPAGE_DEMO_URL} size={248} fgColor="#373942" bgColor="#FBFBFD" /></div>
+            <div className="h-plus">{t('site.home.try1', { defaultValue: 'Try it' })}<br />{t('site.home.try2', { defaultValue: 'now' })}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Loyalty card */}
+      <section className="band cream pad" data-home="loyalty">
+        <div className="wrap split">
+          <div className="h-panel h-panel-cards" aria-hidden="true">
+            <img src={`${P}/cafe-customer.webp`} alt="" />
+            <span className="haze" />
+            <CardSlider />
           </div>
           <div>
-            <h2 className="display h2 c-plum">{t('landing.ret.loy.h2', { defaultValue: 'A digital loyalty card your customers actually keep.' })}</h2>
+            <h2 className="display h2"><RevealText text={t('landing.ret.loy.h2', { defaultValue: 'A digital loyalty card your customers actually keep.' })} /></h2>
             <p className="lead mt">{t('landing.ret.loy.sub', { defaultValue: 'Once they are on your page for the menu or the Wi-Fi, joining your loyalty card is one more tap. No app to download, just a name and an email and they are in. Their stamp card goes straight to Apple Wallet or Google Wallet.' })}</p>
             <ul className="ticks mt">
-              <li>{t('landing.ret.loy.b1', { defaultValue: 'The card updates itself after every stamp, so guests always see where they stand.' })}</li>
+              <li>{t('site.home.loy1', { defaultValue: 'The card updates itself after every stamp, so customers always see where they stand.' })}</li>
               <li>{t('landing.ret.loy.b2', { defaultValue: 'Your logo, your colours, your reward. Eight stamps for a coffee or ten for a lunch, you decide.' })}</li>
-              <li>{t('landing.ret.loy.b3', { defaultValue: 'Tiered rewards: five stamps for a cookie, ten for a coffee, fifteen for brunch.' })} {soon}</li>
               <li>{t('landing.ret.loy.b4', { defaultValue: 'See who comes back, how often, and when they have earned a reward.' })}</li>
             </ul>
           </div>
         </div>
       </section>
 
-      {/* Feedback */}
-      <section className="band pink pad" data-home="feedback">
-        <div className="wrap split rev">
-          <div>
-            <h2 className="display h2 c-plum">{t('landing.ret.fb.h2', { defaultValue: 'Catch the bad review before it catches you.' })}</h2>
-            <p className="lead mt">{t('landing.ret.fb.sub', { defaultValue: 'Honest feedback lands in your Stampfix inbox. Happy guests find your Google review button right on your page.' })}</p>
-            <ul className="ticks mt">
-              <li>{t('landing.ret.fb.b1', { defaultValue: 'A bad experience comes to you privately, before it ends up on Google. You hear about it first, while you can still fix it.' })}</li>
-              <li>{t('landing.ret.fb.b2', { defaultValue: 'Guests stay anonymous, so they tell you what they really think.' })}</li>
-              <li>{t('landing.ret.fb.b3', { defaultValue: 'Your Google review button sits on your page, one tap away for happy guests.' })}</li>
-              <li>{t('landing.ret.fb.b4', { defaultValue: 'A free stamp for guests who leave feedback, turning a one-off visit into a returning customer.' })} {soon}</li>
-            </ul>
-          </div>
-          <div style={{ position: 'relative' }} data-fit aria-hidden="true">
-            <div className="shot" style={{ width: 420, height: 470, marginLeft: 'auto' }}>
-              <div className="back rsq" style={{ width: 330, height: 330, background: 'var(--tomato)', right: -20, top: -20, transform: 'rotate(6deg)' }} />
-              <div className="pic arch" style={{ width: 400, height: 470 }}><img src={`${P}/woman-pizza.webp`} alt="" /></div>
+      {/* Win back: the one blue moment */}
+      <section className="band cream pad" data-home="winback">
+        <div className="wrap h-blue">
+          <div className="split">
+            <div>
+              <h2 className="display h2"><RevealText text={t('site.home.winH', { defaultValue: 'Bring back the ones who stopped coming.' })} /></h2>
+              <p className="lead mt">{t('site.home.winSub', { defaultValue: 'Your message lands on their lock screen, sent from their stamp card. No email list and no ad budget.' })}</p>
+              <ul className="ticks mt">
+                <li>{t('site.home.win1', { defaultValue: 'When someone has not visited for a while' })}</li>
+                <li>{t('site.home.win2', { defaultValue: 'When a reward is ready, or only a stamp or two away' })}</li>
+                <li>{t('site.home.win3', { defaultValue: 'On a quiet afternoon, whenever you want to send one' })}</li>
+              </ul>
+              <p className="mt">{t('site.home.winThen', { defaultValue: 'Then you see how many came back.' })}</p>
+              <div className="btns mt"><a className="btn b-lime" href="/products/campaigns">{t('site.home.winCta', { defaultValue: 'See how campaigns work' })} <span className="arr" aria-hidden="true">→</span></a></div>
+              <p className="h-small mt-s">{t('site.home.winNote', { defaultValue: 'Reaches customers who have your card in Apple Wallet and agreed to receive marketing.' })}</p>
             </div>
-            <div className="fb" style={{ position: 'absolute', left: 0, bottom: -40, width: 330, zIndex: 3 }}>
+            <img className="h-lock" src={`/products/${i18n.language.startsWith('de') ? 'de' : 'en'}/lockscreen.webp`} width={496} height={920} loading="lazy" alt={t('site.home.winAlt', { defaultValue: 'A phone’s lock screen with a message from a café: Your free coffee is waiting. Show your card at the counter!' })} />
+          </div>
+        </div>
+      </section>
+
+      {/* Feedback */}
+      <section className="band cream pad" data-home="feedback">
+        <div className="wrap split">
+          <div className="h-panel h-panel-photo" aria-hidden="true">
+            <img className="h-fill" src={`${P}/woman-pizza.webp`} alt="" />
+            <div className="fb">
+              <span className="ex">{t('site.home.examples', { defaultValue: 'Examples' })}</span>
               {[1, 2, 3].map((n) => (
-                <div key={n} className="m"><small>{t(`landing.ret.fb.i${n}When`, { defaultValue: ['Today, 12:40', 'Yesterday, 19:12', 'Monday, 09:05'][n - 1] })}</small><p>{t(`landing.ret.fb.i${n}`, { defaultValue: ['Excellent service, we will be back soon!', 'The burger was great. The wait was a little long though.', 'Best cappuccino in town and lovely staff.'][n - 1] })}</p></div>
+                <div key={n} className="m">
+                  <div className="top">
+                    <span className="src">{n === 2 ? <><MessageSquareHeart />{t('site.home.anonFeedback', { defaultValue: 'Anonymous feedback' })}</> : <><GoogleG />{t('site.home.googleReview', { defaultValue: 'Google review' })}</>}</span>
+                    <small>{t(`landing.ret.fb.i${n}When`, { defaultValue: ['Today, 12:40', 'Yesterday, 19:12', 'Monday, 09:05'][n - 1] })}</small>
+                  </div>
+                  <span className="stars">{[1, 2, 3, 4, 5].map((s) => <Star key={s} className={s > [5, 4, 5][n - 1] ? 'off' : undefined} />)}</span>
+                  <p>{t(`landing.ret.fb.i${n}`, { defaultValue: ['Excellent service, we will be back soon!', 'The burger was great. The wait was a little long though.', 'Best cappuccino in town and lovely staff.'][n - 1] })}</p>
+                </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Everything you need */}
-      <section className="band plum pad" data-home="platform">
-        <div className="deco ci" style={{ '--s': '300px', right: -120, top: -120, color: 'rgba(255,212,71,.12)' } as Css} />
-        <div className="wrap">
-          <div className="split" style={{ alignItems: 'end' }}>
-            <h2 className="display h2 c-butter">{t('landing.platform.h2', { defaultValue: 'Everything you need to bring customers back' })}</h2>
-            <p className="lead" style={{ opacity: 0.9 }}>{t('landing.platform.sub', { defaultValue: 'More than 30 tools that usually come from five different apps. In Stampfix they share one login, one QR code and one flat price.' })}</p>
-          </div>
-          <div className="btns mt-l">
-            <a className="btn b-butter" href="/features" data-home-features>{t('landing.platform.cta', { defaultValue: 'See all features' })}</a>
-          </div>
-        </div>
-      </section>
-
-      {/* Made for your shop */}
-      <section className="band butter pad" data-home="shops">
-        <div className="wrap">
-          <div className="center">
-            <h2 className="display h2 c-plum">{t('shops.heading', { defaultValue: 'Made for your shop' })}</h2>
-            <p className="lead mt-s" style={{ maxWidth: 640, marginInline: 'auto' }}>{t('shops.subtitle', { defaultValue: 'Whether you run a café, bakery, salon or gym, Stampfix adapts to your business.' })}</p>
-          </div>
-          <div className="mosaic mt-l hide-s">
-            <div className="shot" style={{ position: 'absolute', left: 0, top: 40 }}><div className="back rsq" style={{ width: 200, height: 200, background: 'var(--tomato)', left: -18, top: -18 }} /><div className="pic arch" style={{ width: 240, height: 340 }}><img src={`${P}/waiters.webp`} alt="" style={{ objectPosition: '40% 50%' }} /></div><span className="tag" style={{ left: 16, bottom: -16 }}>{t('site.home.tRestaurants', { defaultValue: 'Restaurants' })}</span></div>
-            <div className="shot" style={{ position: 'absolute', left: 270, top: 180 }}><div className="back round" style={{ width: 250, height: 250, background: 'var(--plum)', right: -20, top: -20 }} /><div className="pic round" style={{ width: 250, height: 250 }}><img src={`${P}/chef.webp`} alt="" style={{ objectPosition: '30% 40%' }} /></div><span className="tag" style={{ left: 30, bottom: 0 }}>{t('site.home.tKitchens', { defaultValue: 'Kitchens' })}</span></div>
-            <div className="shot" style={{ position: 'absolute', left: 540, top: 0 }}><div className="back round" style={{ width: 180, height: 180, background: 'var(--mint)', right: -30, bottom: -24 }} /><div className="pic rsq" style={{ width: 230, height: 300 }}><img src={`${P}/barista.webp`} alt="" style={{ objectPosition: '70% 50%' }} /></div><span className="tag" style={{ left: 16, bottom: -16 }}>{t('site.home.tCafes', { defaultValue: 'Cafés' })}</span></div>
-            <div className="shot" style={{ position: 'absolute', left: 800, top: 150 }}><div className="back rsq" style={{ width: 220, height: 220, background: 'var(--pink)', left: -20, bottom: -20, transform: 'rotate(-8deg)' }} /><div className="pic arch" style={{ width: 220, height: 320 }}><img src={`${P}/bouquet.webp`} alt="" /></div><span className="tag" style={{ left: 16, bottom: -16 }}>{t('site.home.tFlorists', { defaultValue: 'Florists' })}</span></div>
-            <div className="shot" style={{ position: 'absolute', right: 0, top: 30 }}><div className="back round" style={{ width: 220, height: 220, background: 'var(--sky)', left: -26, top: -20 }} /><div className="pic round" style={{ width: 220, height: 220 }}><img src={`${P}/baker-oven.webp`} alt="" /></div><span className="tag" style={{ left: 24, bottom: -6 }}>{t('site.home.tBakeries', { defaultValue: 'Bakeries' })}</span></div>
-          </div>
-          <div className="mosaic-s show-s mt-l">
-            <div className="m tomato arch"><img src={`${P}/waiters.webp`} alt="" style={{ objectPosition: '40% 50%' }} /><span className="tag">{t('site.home.tRestaurants', { defaultValue: 'Restaurants' })}</span></div>
-            <div className="m plum"><img src={`${P}/chef.webp`} alt="" style={{ objectPosition: '30% 40%' }} /><span className="tag">{t('site.home.tKitchens', { defaultValue: 'Kitchens' })}</span></div>
-            <div className="m mint"><img src={`${P}/barista.webp`} alt="" style={{ objectPosition: '70% 50%' }} /><span className="tag">{t('site.home.tCafes', { defaultValue: 'Cafés' })}</span></div>
-            <div className="m pink arch"><img src={`${P}/bouquet.webp`} alt="" /><span className="tag">{t('site.home.tFlorists', { defaultValue: 'Florists' })}</span></div>
-          </div>
-          <div className="chips mt-l">
-            {INDUSTRIES.map(([k, icon]) => <span key={k}>{icon} {t(`industries.${k}`)}</span>)}
-          </div>
-        </div>
-      </section>
-
-      <LooksShowcase />
-
-      {/* Demo QR */}
-      <section className="band sky pad" data-home="demo">
-        <div className="wrap split">
           <div>
-            <h2 className="display h2">{t('landing.ret.demo.h2', { defaultValue: 'Everything the big chains have. Yours in minutes.' })}</h2>
-            <p className="lead mt">{t('landing.ret.demo.sub', { defaultValue: 'Scan the code with your phone to see a Business page the way your guests will see it.' })}</p>
-            <p className="mt-s" style={{ fontWeight: 600 }}>{t('landing.ret.demo.how', { defaultValue: 'Open your camera, hold it over the code and tap the link that appears.' })}</p>
-            <div className="btns mt"><a className="btn b-ink" href={HOMEPAGE_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('landing.ret.demo.open', { defaultValue: 'Open the demo page' })}</a></div>
-            <div className="card white mt-l" style={{ padding: '22px 24px', maxWidth: 520 }}><b>{t('landing.ret.demo.insta', { defaultValue: 'Type your Instagram handle and watch your page build itself.' })}</b> {soon}</div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
-            <div className="deco round" style={{ width: 380, height: 380, background: 'var(--butter)', borderRadius: '50%', left: '50%', top: '50%', transform: 'translate(-40%,-46%)' }} />
-            <div className="qrbig" style={{ position: 'relative' }}><QRCode value={HOMEPAGE_DEMO_URL} size={248} /></div>
-            <div className="pop" style={{ right: 40, top: -20, width: 110, height: 110, fontSize: 19, background: 'var(--tomato)' }}>{t('site.home.try1', { defaultValue: 'Try it' })}<br />{t('site.home.try2', { defaultValue: 'now' })}</div>
+            <h2 className="display h2"><RevealText text={t('landing.ret.fb.h2', { defaultValue: 'Catch the bad review before it catches you.' })} /></h2>
+            <p className="lead mt">{t('site.home.fbSub', { defaultValue: 'Customers can tell you in private what went wrong, or review you on Google, from the same page.' })}</p>
+            <ul className="ticks mt">
+              <li>{t('site.home.fb1', { defaultValue: 'Private feedback lands in your Stampfix inbox, so you hear about a problem while you can still fix it.' })}</li>
+              <li>{t('site.home.fb2', { defaultValue: 'Customers stay anonymous, so they tell you what they really think.' })}</li>
+              <li>{t('site.home.fb3', { defaultValue: 'Your Google review button is one tap away, for every customer.' })}</li>
+            </ul>
           </div>
         </div>
       </section>
+
+      <LooksShowcase onSeeAll={onEnterMerchantFlow} />
+
+      {/* How to start */}
+      <section className="band cream pad" data-home="steps">
+        <div className="wrap center">
+          <h2 className="display h2"><RevealText text={t('landing.ret.demo.h2', { defaultValue: 'Everything the big chains have. Yours in minutes.' })} /></h2>
+          <ol className="grid3 h-steps mt-l">
+            {STEPS.map(([n, h, p]) => (
+              <li key={n}><i aria-hidden="true">{n}</i><b>{t(`site.home.step${n}`, { defaultValue: h })}</b><p>{t(`site.home.step${n}p`, { defaultValue: p })}</p></li>
+            ))}
+          </ol>
+          <button type="button" className="btn b-ink mt-l" onClick={onEnterMerchantFlow}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
+        </div>
+      </section>
+
+      <HomePricing onStart={onEnterMerchantFlow} />
 
       {/* Common questions */}
-      <section className="band plum pad" data-home="faq">
-        <div className="wrap narrow">
-          <h2 className="display h2 c-butter center" style={{ marginBottom: 48 }}>{t('landing.faq.h2', { defaultValue: 'Common questions' })}</h2>
+      <section className="band cream pad" data-home="faq">
+        <div className="wrap h-faq">
+          <h2 className="display h2 "><RevealText text={t('landing.faq.h2', { defaultValue: 'Common questions' })} /></h2>
           <div className="qa">
             {FAQ.map(([q, a, qen, aen], i) => (
-              <details key={q} open={i === 0} style={{ background: 'var(--plum-deep)' }}>
+              <details key={q} open={i === 0}>
                 <summary><span>{t(`faq.${q}`, { defaultValue: qen })}</span><i aria-hidden="true" /></summary>
-                <p className="a">{t(`faq.${a}`, { defaultValue: aen })}</p>
+                <p className="a">{t(`faq.${a}`, { defaultValue: aen })}{q === 'q9' && offer && <> {t('site.home.faqOffer', { defaultValue: 'Right now, the first {{spots}} businesses get Pro for CA$9.99 or €9.99 a month.', spots: offer.spots })}</>}</p>
               </details>
             ))}
           </div>
-          <div className="center mt"><a className="btn b-butter sm" href="/faq">{t('site.home.allFaq', { defaultValue: 'All questions' })}</a></div>
+          <div className="h-allfaq"><a className="btn b-line sm" href="/faq">{t('site.home.allFaq', { defaultValue: 'All questions' })} <span className="arr" aria-hidden="true">→</span></a></div>
         </div>
       </section>
 
       <ContactSection />
     </SiteShell>
   );
-}
-
-/** Trustpilot's widget, without the classic page's white band around it. */
-function TrustpilotWidgetInline() {
-  return <div className="sf-tp"><TrustpilotWidget /></div>;
 }
 
 type Inquiry = 'merchant_inquiry' | 'customer_inquiry' | 'partnership' | 'other';
@@ -286,6 +318,7 @@ function ContactSection() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -294,9 +327,11 @@ function ContactSection() {
     siteInsightsForm('contact', 'submit');
     try {
       await submitContactMessage({ name, email, inquiryType: inquiry, businessName: business || undefined, message });
+      if (formRef.current) burst(formRef.current.querySelector('button[type="submit"]') ?? formRef.current, { colours: ['#373942', '#637BEC', '#B7F535'] });
       setSent(true);
       siteInsightsForm('contact', 'done');
     } catch (err) {
+      shake(formRef.current);
       setError(err instanceof Error ? err.message : t('contact.error', { defaultValue: 'Could not send. Please try again.' }));
     } finally { setSending(false); }
   };
@@ -314,18 +349,16 @@ function ContactSection() {
         <div>
           <h2 className="display h2">{t('contact.title', { defaultValue: 'Get in touch' })}</h2>
           <p className="lead mt">{t('contact.sub', { defaultValue: "Questions about getting started, partnerships, or something else? Drop us a line and we'll reply within 1 to 2 business days." })}</p>
-          <div className="shot mt-l hide-s" style={{ width: 360, height: 360 }}>
-            <div className="back round" style={{ width: 340, height: 340, background: 'var(--mint)', left: 30, top: 24 }} />
-            <div className="pic round" style={{ width: 340, height: 340 }}><img src={`${P}/women-team.webp`} alt="" style={{ objectPosition: '30% 40%' }} /></div>
-          </div>
+          <img className="h-team mt-l hide-s" src={`${P}/women-team.webp`} alt="" />
         </div>
         {sent ? (
-          <div className="form-card" data-contact-sent>
+          <div className="form-card mo-reveal" data-contact-sent>
+            <span className="c-blue"><DrawCheck size={44} /></span>
             <h3 className="h4">{t('contact.sentTitle', { defaultValue: 'Got it, thanks!' })}</h3>
             <p style={{ fontSize: 17, lineHeight: 1.5 }}>{t('contact.sentA', { defaultValue: "We'll get back to you at" })} <b>{email}</b> {t('contact.sentB', { defaultValue: 'within 1 to 2 business days.' })}</p>
           </div>
         ) : (
-          <form className="form-card" onSubmit={submit} data-insight-form="contact">
+          <form ref={formRef} className="form-card" onSubmit={submit} data-insight-form="contact">
             <div className="grid2">
               <label className="field"><span>{t('contact.name', { defaultValue: 'Your name' })} *</span>
                 <input className="input" required value={name} onChange={(e) => setName(e.target.value)} placeholder={t('contact.phName', { defaultValue: 'Jane Smith' })} /></label>
@@ -343,7 +376,7 @@ function ContactSection() {
               <textarea className="input" required value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t('contact.phMessage', { defaultValue: "Tell us a bit about what you're looking for..." })} /></label>
             {error && <div className="form-err">{error}</div>}
             <div className="btns">
-              <button type="submit" className="btn b-tomato" disabled={sending || !name.trim() || !email.trim() || !message.trim()}>
+              <button type="submit" className="btn b-ink" disabled={sending || !name.trim() || !email.trim() || !message.trim()}>
                 {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : t('contact.send', { defaultValue: 'Send message' })}
               </button>
             </div>

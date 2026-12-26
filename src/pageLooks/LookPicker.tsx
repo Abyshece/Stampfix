@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
-import { LOOK_IDS, LOOK_NAMES, lookThumb, type LookId } from './looks';
+import { LOOK_GROUPS, LOOK_NAMES, lookThumb, type LookId } from './looks';
 
-/** Classic plus the ready-made looks, as small pictures of the page. Used in the dashboard and the demo editor. */
+/** Classic plus the ready-made looks, as small pictures of the page, in sections by kind of shop. Used in the dashboard and the demo editor. */
 export function LookPicker({ value, onChange, disabled }: { value: LookId | null; onChange: (v: LookId | null) => void; disabled?: boolean }) {
   const { t } = useTranslation();
   const tile = (id: LookId | null) => {
@@ -26,8 +26,17 @@ export function LookPicker({ value, onChange, disabled }: { value: LookId | null
   };
   // As many columns as fit, so it works in the dashboard step, on a phone and in the wider demo editor.
   return (
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }} data-look-picker>
-      {[null, ...LOOK_IDS].map(tile)}
+    <div className="space-y-4" data-look-picker>
+      {LOOK_GROUPS.map((g, i) => (
+        <div key={g.id} data-look-group={g.id}>
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-1.5 px-0.5">
+            {t(`dash.page.lookGroups.${g.id}`, { defaultValue: g.name })}
+          </div>
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }}>
+            {(i === 0 ? [null, ...g.looks] : g.looks).map(tile)}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

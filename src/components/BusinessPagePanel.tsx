@@ -1,3 +1,4 @@
+import { IconSwap, SwapText } from '../lib/motion';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
@@ -14,7 +15,7 @@ import {
 } from '../lib/businessPage';
 import { preparePagePhoto, PagePhotoPrepFailed } from '../lib/pagePhoto';
 import { BusinessPageView, pageTheme, pageBanner } from './BusinessPage';
-import { ButtonsFields, LookFields, sameColours, sameExtras, sameLook, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
+import { ButtonsFields, LookFields, sameColours, sameExtras, sameLook, sameThemeColours, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
 import { StoriesTab } from './BusinessPageStories';
 import { FeedbackTab } from './BusinessPageFeedback';
 import { LinksSettings, normalizeLink } from './LinksSettings';
@@ -78,7 +79,7 @@ function CopyButton({ text, label, testId, small }: { text: string; label: strin
         try { await navigator.clipboard.writeText(text); } catch { /* clipboard may be blocked */ }
         setDone(true); setTimeout(() => setDone(false), 2000);
       }}>
-      {done ? <><Check className="w-4 h-4" />{t('dash.page.copied', { defaultValue: 'Copied' })}</> : <><Copy className="w-4 h-4" />{label}</>}
+      <IconSwap on={done} off={<Copy className="w-4 h-4" />} onIcon={<Check className="w-4 h-4" />} /><SwapText>{done ? t('dash.page.copied', { defaultValue: 'Copied' }) : label}</SwapText>
     </button>
   );
 }
@@ -366,17 +367,17 @@ export function BusinessPagePanel(props: Props) {
   const saveLook = async () => {
     if (!page?.look) return;
     setBusy(true);
-    // The classic colours and the ready-made look save separately; each only when it changed.
+    // The classic colours and the ready-made look (with its own colours) save separately; each only when it changed.
     let saved = page.look;
     if (!sameColours(lookDraft, saved)) {
       const r = await savePageLook(campaign.id, { ...lookDraft, theme: saved.theme });
       if (!r.ok) { setBusy(false); fail(LOOK_ERRORS[r.error]); return; }
       saved = r.look;
     }
-    if (lookDraft.theme !== saved.theme) {
-      const r = await savePageTheme(campaign.id, lookDraft.theme);
+    if (lookDraft.theme !== saved.theme || !sameThemeColours(lookDraft.themeColors, saved.themeColors)) {
+      const r = await savePageTheme(campaign.id, lookDraft.theme, lookDraft.themeColors);
       if (!r.ok) { setBusy(false); fail(LOOK_ERRORS[r.error]); return; }
-      saved = { ...saved, theme: r.theme };
+      saved = { ...saved, theme: r.theme, themeColors: r.themeColors };
     }
     setBusy(false);
     onPageSaved({ ...page, look: saved });

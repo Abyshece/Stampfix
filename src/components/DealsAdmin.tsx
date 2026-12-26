@@ -1,3 +1,4 @@
+import { DissolveClear, TableSkeleton } from '../lib/motion';
 import { useEffect, useState } from 'react';
 import { BadgePercent, ExternalLink, EyeOff, Eye, Loader2, RefreshCw, Search } from 'lucide-react';
 import { adminListDeals, adminSetDealHidden, dealBadge, dateRange, type Deal } from '../lib/deals';
@@ -62,6 +63,7 @@ export function DealsAdmin({ readOnly }: { readOnly: boolean }) {
         </div>
         <label className="relative flex-1 max-w-sm">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+<DissolveClear value={search} onClear={() => setSearch('')} />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, shop or city"
             className="w-full rounded-lg border notion-border bg-white pl-9 pr-3 py-2 text-sm" />
         </label>
@@ -70,7 +72,7 @@ export function DealsAdmin({ readOnly }: { readOnly: boolean }) {
       {error && <p role="alert" className="text-sm bg-red-50 text-red-700 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
 
       {rows === null ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
+        <TableSkeleton />
       ) : rows.length === 0 ? (
         <p className="text-sm text-gray-400 py-10 text-center">No deals here yet.</p>
       ) : (

@@ -114,7 +114,7 @@ export function StickerNfcField({ state, scope }: { state: StickerState; scope: 
   const { t } = useTranslation();
   return (
     <label className="flex items-start gap-2 pt-1 text-sm cursor-pointer">
-      <input type="checkbox" checked={state.design.nfc} onChange={(e) => state.set({ nfc: e.target.checked })} className="mt-0.5 w-4 h-4 accent-[#37352F]" {...tag(scope, 'nfc')} />
+      <input type="checkbox" checked={state.design.nfc} onChange={(e) => state.set({ nfc: e.target.checked })} className="mo-cb mt-0.5" {...tag(scope, 'nfc')} />
       <span><span className="inline-flex items-center gap-1 font-medium"><Nfc className="w-4 h-4" />{t('dash.sticker.nfc', { defaultValue: 'Show the tap (NFC) mark' })}</span>
         <span className="block text-xs text-gray-500">{t('dash.sticker.nfcHint', { defaultValue: 'Leave it on if you put an NFC tag behind the sticker, so guests can tap their phone.' })}</span></span>
     </label>

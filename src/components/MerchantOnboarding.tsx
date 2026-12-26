@@ -1,5 +1,6 @@
 import { PhoneField } from './PhoneField';
 import { useEffect, useRef, useState } from 'react';
+import { CelebrateCheck } from '../lib/motion';
 import { ArrowRight, Mail, Loader2, ArrowLeft, Smile, Check, Eye, EyeOff, Info, Gift } from 'lucide-react';
 import { signUpMerchant, signInMerchant, completeGoogleMerchantSignup } from '../lib/auth';
 import { clearGoogleIntent, useGoogleEnabled } from '../lib/googleAuth';
@@ -11,9 +12,11 @@ import { Turnstile } from './Turnstile';
 import { verifyTurnstile } from '../services/turnstile';
 import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
 import { storedReferralCode, lookupReferral, forgetReferralCode } from '../lib/referrals';
+import { storedPartnerCode, forgetPartnerCode } from '../lib/partners';
 import { useTranslation } from 'react-i18next';
 import { useSiteInsightsPage, siteInsightsForm } from '../lib/siteInsights';
 import { SignupFrame } from '../site/SignupFrame';
+import { SignupProCard } from '../site/SignupProCard';
 import { trackSignup } from '../lib/signupTracking';
 
 const NOTION_COLORS = [
@@ -125,6 +128,8 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   // Invited through another shop's link (stampfix.app/r/CODE)?
   const [refCode] = useState<string | null>(() => storedReferralCode());
+  // Brought by a partner (stampfix.app/p/CODE)? The server checks the code.
+  const [partnerCode] = useState<string | null>(() => storedPartnerCode());
   const [refName, setRefName] = useState<string | null>(null);
   useEffect(() => {
     if (!refCode) return;
@@ -219,10 +224,11 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
           sessionStorage.setItem('sf_registered_business', busName);
           sessionStorage.setItem('sf_registered_via', 'google');
         } catch { /* ignore */ }
-        await completeGoogleMerchantSignup(busName, country, marketingOptIn, phone, refName ? refCode : null);
+        await completeGoogleMerchantSignup(busName, country, marketingOptIn, phone, refName ? refCode : null, partnerCode);
         await createCampaignForCurrentUser();
         trackSignup(3, emailTrimmed, null, i18n.language);
         if (refName) forgetReferralCode();
+        if (partnerCode) forgetPartnerCode();
         logConsent({ subjectType: 'merchant', document: 'terms', version: CONSENT_VERSIONS.terms });
         logConsent({ subjectType: 'merchant', document: 'privacy', version: CONSENT_VERSIONS.privacy });
         logConsent({ subjectType: 'merchant', document: 'dpa', version: CONSENT_VERSIONS.dpa });
@@ -252,10 +258,11 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
       }
       trackSignup(2, emailTrimmed, null, i18n.language);
       const { needsEmailConfirmation } = await signUpMerchant(
-        emailTrimmed, password, busName, country, marketingOptIn, phone, refName ? refCode : null,
+        emailTrimmed, password, busName, country, marketingOptIn, phone, refName ? refCode : null, partnerCode,
       );
       trackSignup(3, emailTrimmed, null, i18n.language);
       if (refName) forgetReferralCode();
+      if (partnerCode) forgetPartnerCode();
       // Consent audit trail — record the three required acceptances.
       logConsent({ subjectType: 'merchant', document: 'terms', version: CONSENT_VERSIONS.terms });
       logConsent({ subjectType: 'merchant', document: 'privacy', version: CONSENT_VERSIONS.privacy });
@@ -326,8 +333,8 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
     return (
       <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
         <div className="max-w-md w-full text-center space-y-6">
-          <div className="w-16 h-16 bg-blue-50 rounded-full mx-auto flex items-center justify-center text-blue-600 border border-blue-100">
-            <Info className="w-8 h-8" />
+          <div className="w-16 h-16 bg-green-50 rounded-full mx-auto flex items-center justify-center text-green-600 border border-green-100">
+            <CelebrateCheck size={34} />
           </div>
           <h1 className="text-3xl font-serif-display font-semibold">{t('dash.signup.thankYou', { defaultValue: 'Thank you for registering!' })}</h1>
           <p className="text-gray-500 leading-relaxed">
@@ -431,7 +438,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
               </div>
             </div>
             {error && (
-              <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-2 rounded">{error}</div>
+              <div key={error} className="mo-shake mo-err-flash text-xs text-red-600 bg-red-50 border border-red-100 p-2 rounded">{error}</div>
             )}
             <button
               type="submit"
@@ -533,7 +540,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
                 to keep this form short. */}
 
             {error && (
-              <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
+              <div key={error} className="mo-shake mo-err-flash text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
             )}
 
             {/* Consent block — GDPR Article 13 (information) + Article 7
@@ -582,7 +589,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
   // ----- FORM step (1 of 2): email + password -----
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
-      <div className="max-w-md w-full">
+      <div className="max-w-md lg:max-w-4xl w-full">
         {onBack && (
           <button
             onClick={onBack}
@@ -606,6 +613,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
           )}
         </div>
 
+        <div className="grid lg:grid-cols-2 gap-6 items-start">
         <form onSubmit={handleContinue} className="bg-white rounded-lg p-8 shadow-sm border notion-border space-y-5" data-insight-form="signup-account">
           {googleOn && (
             <>
@@ -647,7 +655,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
           </div>
 
           {error && (
-            <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
+            <div key={error} className="mo-shake mo-err-flash text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">{error}</div>
           )}
 
           <button
@@ -672,6 +680,8 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
             </button>
           </div>
         </form>
+        <SignupProCard />
+        </div>
       </div>
     </div>
   );
@@ -726,7 +736,7 @@ function ConsentCheckbox({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#37352F] focus:ring-1 focus:ring-gray-300 cursor-pointer flex-shrink-0"
+        className="mo-cb mt-0.5"
       />
       <span className="text-xs text-gray-600 leading-relaxed">
         {label}

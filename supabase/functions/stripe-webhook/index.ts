@@ -13,11 +13,12 @@
 //   STRIPE_WEBHOOK_SECRET   - signing secret from Stripe webhook setup
 //
 // Events handled:
-//   checkout.session.completed     - subscription just started -> set pro
+//   checkout.session.completed     - subscription just started -> set pro, and count a founding-offer spot
 //   customer.subscription.updated  - status changes -> pro while active/trialing, else free
 //   customer.subscription.deleted  - cancellation finalised -> set free
 //   invoice.payment_failed         - recurring charge failed -> log only (Stripe retries)
-//   invoice.paid                   - referrals: the invited shop's first payment rewards the invite
+//   invoice.paid                   - referrals: the invited shop's first payment rewards the invite;
+//                                    partners: every payment of a partner's shop earns a commission
 //   charge.refunded                - referrals: a refunded first payment cancels the invite
 //
 // Referral steps never change the plan and never fail the webhook: any
@@ -125,6 +126,12 @@ Deno.serve(async (req) => {
         const { error } = await admin.from('merchants').update(update).eq('id', merchantId);
         if (error) console.error(`[webhook] failed to upgrade merchant ${merchantId}:`, error);
         else console.log(`[webhook] merchant ${merchantId} upgraded to pro`);
+        // Founding offer: this business took one of the 50 spots.
+        if (session.metadata?.founding === '1') {
+          const { error: fErr } = await admin.from('founding_claims')
+            .upsert({ merchant_id: merchantId }, { onConflict: 'merchant_id', ignoreDuplicates: true });
+          if (fErr) console.error(`[webhook] founding claim failed for ${merchantId}:`, fErr);
+        }
         // Referral months waiting for this shop's Stripe customer can go on now.
         if (!error) {
           try {
@@ -233,6 +240,13 @@ Deno.serve(async (req) => {
           });
           if (error) console.error(`[webhook] referral_invoice_paid failed for ${merchantId}:`, error);
           else if ((data as { due?: boolean } | null)?.due) await runReferralCredit();
+          // Partner program: the shop's partner earns a share of what it paid, without tax.
+          const paid = invoice.amount_paid ?? 0;
+          const net = invoice.total_excluding_tax != null ? Math.min(paid, invoice.total_excluding_tax) : paid - (invoice.tax ?? 0);
+          const { error: pErr } = await admin.rpc('partner_invoice_paid', {
+            p_merchant: merchantId, p_invoice: invoice.id, p_cents: net, p_currency: invoice.currency,
+          });
+          if (pErr) console.error(`[webhook] partner_invoice_paid failed for ${merchantId}:`, pErr);
         } catch (e) {
           console.error('[webhook] referral step failed:', e instanceof Error ? e.message : e);
         }
@@ -249,6 +263,10 @@ Deno.serve(async (req) => {
         if (invoiceId) {
           const { error } = await admin.rpc('referral_invoice_refunded', { p_invoice: invoiceId });
           if (error) console.error(`[webhook] referral_invoice_refunded failed for ${invoiceId}:`, error);
+          const { error: pErr } = await admin.rpc('partner_invoice_refunded', {
+            p_invoice: invoiceId, p_refunded: charge.amount_refunded ?? 0, p_charged: charge.amount ?? 0,
+          });
+          if (pErr) console.error(`[webhook] partner_invoice_refunded failed for ${invoiceId}:`, pErr);
         }
         break;
       }

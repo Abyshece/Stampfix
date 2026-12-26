@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Star, Wifi, MessageSquareHeart, Gamepad2, AlertTriangle, Lock } from 'lucide-react';
+import { Check, Star, Wifi, MessageSquareHeart, Gamepad2, AlertTriangle, Lock, RotateCcw } from 'lucide-react';
 import type { Campaign } from '../types';
 import {
   PAGE_BACKGROUNDS,
@@ -8,6 +8,8 @@ import {
 } from '../lib/businessPage';
 import { pageAccent, pageTheme } from './BusinessPage';
 import { LookPicker } from '../pageLooks/LookPicker';
+import { COLOUR_NAMES, LOOK_COLOURS, lookColourKeys, type ColourKey, type LookColours } from '../pageLooks/lookColours';
+import type { LookId } from '../pageLooks/looks';
 
 // The fields of two Business page steps (the step itself has the Save button):
 //   Look (Pro): a ready-made look, or (classic page) button colour, background and heading style.
@@ -38,7 +40,63 @@ export const EXTRA_ERRORS: Record<SaveExtrasError, [string, string]> = {
 };
 
 export function sameLook(a: PageLook, b: PageLook): boolean {
-  return sameColours(a, b) && a.theme === b.theme;
+  return sameColours(a, b) && a.theme === b.theme && sameThemeColours(a.themeColors, b.themeColors);
+}
+
+/** The shop's own colours on a ready-made look. */
+export function sameThemeColours(a: LookColours | null, b: LookColours | null): boolean {
+  const ka = Object.keys(a ?? {}), kb = Object.keys(b ?? {});
+  return ka.length === kb.length && ka.every((k) => (a?.[k as ColourKey] ?? '').toUpperCase() === (b?.[k as ColourKey] ?? '').toUpperCase());
+}
+
+/** Every colour of a ready-made look, each one changeable and back to the look's own with Reset. */
+export function LookColourFields({ look, value, onChange, disabled }: {
+  look: LookId; value: LookColours | null; onChange: (v: LookColours | null) => void; disabled: boolean;
+}) {
+  const { t } = useTranslation();
+  const own = LOOK_COLOURS[look];
+  const put = (k: ColourKey, hex: string | null) => {
+    const next: LookColours = { ...(value ?? {}) };
+    if (hex && hex.toUpperCase() !== own[k]) next[k] = hex.toUpperCase(); else delete next[k];
+    onChange(Object.keys(next).length ? next : null);
+  };
+  return (
+    <div data-look-colours>
+      <div className="flex items-center justify-between gap-3 mb-1">
+        <div className="text-sm font-medium">{t('dash.page.lookColours', { defaultValue: 'Colours' })}</div>
+        {value && (
+          <button type="button" disabled={disabled} onClick={() => onChange(null)} data-look-colours-reset
+            className="text-xs text-gray-500 hover:text-[#37352F] inline-flex items-center gap-1">
+            <RotateCcw className="w-3 h-3" />{t('dash.page.lookColoursResetAll', { defaultValue: "Use the look's colours" })}
+          </button>
+        )}
+      </div>
+      <p className="text-xs text-gray-500 mb-3">{t('dash.page.lookColoursHint', { defaultValue: "Change any colour of this look. The rest keep the look's own colours." })}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {lookColourKeys(look).map((k) => {
+          const mine = value?.[k];
+          const shown = mine ?? own[k] ?? '#FFFFFF';
+          const name = t(`dash.page.colour.${k}`, { defaultValue: COLOUR_NAMES[k] });
+          return (
+            <div key={k} className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 ${mine ? 'border-[#37352F]' : 'notion-border'}`} data-look-colour={k}>
+              <input type="color" disabled={disabled} value={shown.toLowerCase()} onChange={(e) => put(k, e.target.value)} aria-label={name}
+                className="w-8 h-8 rounded-md border notion-border cursor-pointer bg-white p-0.5 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium truncate">{name}</span>
+                <span className="block text-[11px] font-mono text-gray-400">{shown.toUpperCase()}</span>
+              </span>
+              {mine && (
+                <button type="button" disabled={disabled} onClick={() => put(k, null)} title={t('dash.page.lookColourReset', { defaultValue: 'Reset' })}
+                  aria-label={t('dash.page.lookColourReset', { defaultValue: 'Reset' })} className="text-gray-400 hover:text-[#37352F] shrink-0">
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 /** The classic page's settings only (not the ready-made look). */
@@ -92,9 +150,14 @@ export function LookFields({ campaign, draft, setDraft, disabled }: {
       <div>
         <div className="text-sm font-medium mb-1">{t('dash.page.style', { defaultValue: 'Style' })}</div>
         <p className="text-xs text-gray-500 mb-3" data-look-hint>{draft.theme
-          ? t('dash.page.styleLookHint', { defaultValue: 'This look has its own colours and fonts. Your logo, name, photos and buttons stay the same.' })
+          ? t('dash.page.styleLookHint2', { defaultValue: 'This look has its own fonts and colours, and you can change every colour below. Your logo, name, photos and buttons stay the same.' })
           : t('dash.page.styleClassicHint', { defaultValue: 'Pick a ready-made look, or keep Classic and choose your own colours below.' })}</p>
-        <LookPicker value={draft.theme} onChange={(theme) => set({ theme })} disabled={disabled} />
+        {draft.theme && (
+          <div className="mb-5">
+            <LookColourFields look={draft.theme} value={draft.themeColors} onChange={(themeColors) => set({ themeColors })} disabled={disabled} />
+          </div>
+        )}
+        <LookPicker value={draft.theme} onChange={(theme) => set(theme === draft.theme ? { theme } : { theme, themeColors: null })} disabled={disabled} />
       </div>
       {!draft.theme && (<>
         <div>

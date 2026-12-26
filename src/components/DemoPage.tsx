@@ -4,7 +4,7 @@ import { Check, Gift, Loader2, Stamp, Store, Wallet } from 'lucide-react';
 import {
   DEMO_PATH, getDemoPage, trackDemoView, normalizeDemo, demoToPage, demoToMenu, type PublicDemo, type DemoData,
 } from '../lib/demoPages';
-import { CATEGORY_DEMO_PATH, categoryDemo, trackDemoClick } from '../lib/categoryDemos';
+import { CATEGORY_DEMO_PATH, categoryDemo, currentDemo, trackDemoClick } from '../lib/categoryDemos';
 import { menuMoney, type PublicMenu } from '../lib/ordering';
 import { BusinessPageView, pageTheme, pageAccent } from './BusinessPage';
 import { Shell, MenuView } from './OrderPage';
@@ -17,7 +17,7 @@ import { AppleCard, GoogleCard } from './WalletLivePreview';
 // ordering open sheets here instead of creating anything. Search engines are
 // told to stay away; the page switches off after 60 days.
 // stampfix.app/demo/<kind> is the same page for a sample shop of that kind
-// (lib/categoryDemos), built in the visitor's language with nothing to load.
+// (lib/categoryDemos), in the visitor's language, with the team's changes if any.
 
 type Accent = { bg: string; ink: string };
 
@@ -34,6 +34,8 @@ export function DemoPage() {
   const [cardOpen, setCardOpen] = useState(false);
   const [stamped, setStamped] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  /** The dish tapped in a story, in the order when the menu opens. */
+  const [firstDish, setFirstDish] = useState<string | null>(null);
   const pageScroll = useRef(0);
 
   // Not for search engines.
@@ -47,9 +49,18 @@ export function DemoPage() {
 
   useEffect(() => {
     if (!sample) return;
-    const d = categoryDemo(sample, sampleLang);
-    setDemo(d);
-    setState(d ? 'ready' : 'missing');
+    let live = true;
+    const show = (d: PublicDemo | null) => {
+      if (!live) return;
+      live = false; // the first answer stays
+      setDemo(d);
+      setState(d ? 'ready' : 'missing');
+    };
+    // The original when the database is slow or can't be reached: the page always opens.
+    const original = () => show(categoryDemo(sample, sampleLang));
+    const slow = window.setTimeout(original, 3000);
+    currentDemo(sample, sampleLang).then(show, original);
+    return () => { live = false; window.clearTimeout(slow); };
   }, [sample, sampleLang]);
 
   // Opened from an outreach email's pill: tell the team which shop looked (once per visit).
@@ -149,7 +160,7 @@ export function DemoPage() {
 
   if (menuOpen && menu) {
     return (
-      <DemoMenu menu={menu} code={demo.code} onBack={() => {
+      <DemoMenu menu={menu} code={demo.code} firstDish={firstDish} onBack={() => {
         if ((window.history.state as { sfDemoMenu?: number } | null)?.sfDemoMenu) window.history.back();
         else setMenuOpen(false);
       }} />
@@ -164,16 +175,19 @@ export function DemoPage() {
     setStamped(stamp);
     setCardOpen(true);
   };
-  const openMenu = () => {
+  const openMenu = (dish: string | null = null) => {
     pageScroll.current = window.scrollY;
-    try { window.history.pushState({ ...(window.history.state ?? {}), sfDemoMenu: 1 }, ''); } catch { /* fine without */ }
+    setFirstDish(dish);
+    // From a story, the menu takes the story's place in the history, so Back leads to the page.
+    const state = { ...(window.history.state ?? {}), sfDemoMenu: 1 };
+    try { if (dish) window.history.replaceState(state, ''); else window.history.pushState(state, ''); } catch { /* fine without */ }
     setMenuOpen(true);
   };
 
   return (
     <div className="min-h-screen" style={{ background: theme.bg }} data-demo-page={demo.code}>
       <BusinessPageView page={page} hasCard={joined}
-        demo={{ join: () => openCard(false), stamp: () => openCard(true), order: openMenu }} />
+        demo={{ join: () => openCard(false), stamp: () => openCard(true), order: () => openMenu(), addDish: openMenu }} />
       {cardOpen && (
         <DemoCardSheet name={demo.business_name} data={data} accent={accent} joined={joined} stamps={stamps} stamped={stamped}
           onJoin={() => setJoined(true)} onStamp={() => { setStamped(false); setStamps((n) => Math.min(data.maxStamps, n + 1)); }}
@@ -267,9 +281,12 @@ function DemoCardSheet({ name, data, accent, joined, stamps, stamped, onJoin, on
 const NO_DEAL = { coupon: null, discount: 0, short: 0 };
 
 /** The real menu page, filled with the demo's menu. Sending an order only shows what happens next. */
-function DemoMenu({ menu, code, onBack }: { menu: PublicMenu; code: string; onBack: () => void }) {
+function DemoMenu({ menu, code, firstDish, onBack }: { menu: PublicMenu; code: string; firstDish: string | null; onBack: () => void }) {
   const { t, i18n } = useTranslation();
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const [cart, setCart] = useState<Record<string, number>>(() => (firstDish ? { [firstDish]: 1 } : {}));
+  useEffect(() => {
+    if (firstDish) document.querySelector(`[data-menu-item="${firstDish}"]`)?.scrollIntoView({ block: 'center' });
+  }, [firstDish]);
   const [checkout, setCheckout] = useState(false);
   const [sent, setSent] = useState(false);
   const theme = pageTheme(menu.page?.look?.background);

@@ -130,7 +130,7 @@ interface ViewProps {
   /** This address with its query, so the stamp page can come back here. */
   here?: string;
   /** A demo page (Admin > Demo pages): the card, stamp and menu buttons open sheets there instead of leaving. */
-  demo?: { join: () => void; stamp: () => void; order: () => void };
+  demo?: { join: () => void; stamp: () => void; order: () => void; addDish: (id: string) => void };
 }
 
 /**
@@ -241,9 +241,9 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
       try { window.history.back(); } catch { /* fine */ }
     }
   };
-  // Dishes the shop linked to its stories (only while ordering is on; never on demo pages).
-  const wantDishes = !!order && !demo && !page.priceList && page.stories.length > 0;
-  const [storyDishes, setStoryDishes] = useState<{ country: string | null; stories: Record<string, StoryDish[]> } | null>(null);
+  // Dishes the shop linked to its stories (only while ordering is on; a demo page brings its own).
+  const wantDishes = !!order && !page.storyDishes && !page.priceList && page.stories.length > 0;
+  const [loadedDishes, setStoryDishes] = useState<{ country: string | null; stories: Record<string, StoryDish[]> } | null>(null);
   useEffect(() => {
     if (!wantDishes) { setStoryDishes(null); return; }
     let live = true;
@@ -252,10 +252,12 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
       .catch(() => { /* no dishes: the stories work as before */ });
     return () => { live = false; };
   }, [wantDishes, page.campaignId]);
+  const storyDishes = page.storyDishes ?? loadedDishes;
   const dishMoney = useMemo(() => menuMoney(storyDishes?.country ?? null, i18n.language), [storyDishes?.country, i18n.language]);
   // Off to the menu with the dish in the order (the menu adds it from ?add=).
   const addDish = (d: StoryDish) => {
     if (preview || !order) return;
+    if (demo) { demo.addDish(d.id); return; }
     const u = new URL(order, window.location.origin);
     u.searchParams.set('add', d.id);
     window.location.assign(`${u.pathname}${u.search}`);

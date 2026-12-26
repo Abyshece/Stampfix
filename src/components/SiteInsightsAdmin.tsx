@@ -1,5 +1,6 @@
+import { TableSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Loader2, BarChart3, Info, ArrowUp, ArrowDown, MousePointerClick, PlayCircle, FileText, Frown, Ban, Search, Globe2, Monitor, Tablet, Smartphone } from 'lucide-react';
+import { BarChart3, Info, ArrowUp, ArrowDown, MousePointerClick, PlayCircle, FileText, Frown, Ban, Search, Globe2, Monitor, Tablet, Smartphone } from 'lucide-react';
 import { Switch } from './addonsUi';
 import { getSiteInsights, fmtMs, type Device, type SiteInsights, type Summary } from '../lib/siteInsightsAdmin';
 import { countingThisBrowser, setCountingThisBrowser } from '../lib/siteInsights';
@@ -8,7 +9,9 @@ import { SiteHeatmap } from './SiteHeatmap';
 // One blue for the data (a single series everywhere), text in the text colours.
 const BLUE = '#257de0';
 
-const RANGES = [{ days: 7, label: '7 days' }, { days: 30, label: '30 days' }, { days: 90, label: '90 days' }] as const;
+const RANGES = [{ days: 1, label: 'Today' }, { days: 7, label: 'Last 7 days' }, { days: 30, label: 'Last 30 days' }, { days: 90, label: 'Last 90 days' }] as const;
+/** "today", "the last 7 days". */
+const periodName = (days: number) => (days === 1 ? 'today' : `the last ${days} days`);
 const DEVICES: { id: Device | null; label: string }[] = [{ id: null, label: 'All devices' }, { id: 'desktop', label: 'Computers' }, { id: 'tablet', label: 'Tablets' }, { id: 'mobile', label: 'Phones' }];
 const SOURCE: Record<string, string> = { direct: 'Direct (typed or bookmarked)', search: 'Search engines', social: 'Social media', referral: 'Other websites', email: 'Email', campaign: 'Campaign links' };
 const FORM: Record<string, string> = { signup: 'Signup form', contact: 'Contact form' };
@@ -79,7 +82,7 @@ export function SiteInsightsAdmin() {
         {RANGES.map((r) => (
           <button key={r.days} type="button" onClick={() => setDays(r.days)} data-range={r.days}
             className={`px-3 py-1.5 rounded-full text-sm border transition ${days === r.days ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`}>
-            Last {r.label}
+            {r.label}
           </button>
         ))}
         <span className="w-px h-5 bg-gray-200 mx-1" aria-hidden />
@@ -98,12 +101,12 @@ export function SiteInsightsAdmin() {
             : `Couldn’t load the numbers: ${error}`}
         </div>
       ) : !data ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>
+        <TableSkeleton />
       ) : data.summary.sessions === 0 ? (
         <>
           <div className="rounded-xl border notion-border bg-white p-8 text-center" data-insights-empty>
             <BarChart3 className="w-8 h-8 mx-auto text-gray-300" />
-            <div className="font-semibold text-[#37352F] mt-3">No visits in the last {days} days{device ? ' on this kind of device' : ''}</div>
+            <div className="font-semibold text-[#37352F] mt-3">No visits {periodName(days)}{device ? ' on this kind of device' : ''}</div>
             <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">Visits show up here once visitors allow “Website statistics” in the cookie banner. Your own visits aren’t counted unless you switch that on above.</p>
           </div>
           <NotMeasured />
@@ -145,12 +148,14 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
           sub={`${pct(s.conversions, s.sessions)} of visits`} hint="Visits in which the signup or contact form went through." />
         <Devices devices={data.devices} total={s.sessions} />
       </section>
-      <p className="text-xs text-gray-400 -mt-2">{hadBefore ? `Arrows compare with the ${days} days before.` : 'No visits in the period before, so nothing to compare with yet.'}</p>
+      <p className="text-xs text-gray-400 -mt-2">{hadBefore ? (days === 1 ? 'Arrows compare with all of yesterday, so they may point down until the day is over.' : `Arrows compare with the ${days} days before.`) : 'No visits in the period before, so nothing to compare with yet.'}</p>
 
-      {/* 2. Visits per day */}
-      <Card title="Visits per day" icon={<BarChart3 className="w-4 h-4" />} id="trend">
-        <VisitsChart daily={data.daily} from={range.from} to={range.to} />
-      </Card>
+      {/* 2. Visits per day (a single bar says nothing for today alone) */}
+      {days > 1 && (
+        <Card title="Visits per day" icon={<BarChart3 className="w-4 h-4" />} id="trend">
+          <VisitsChart daily={data.daily} from={range.from} to={range.to} />
+        </Card>
+      )}
 
       {/* 3. Pages */}
       <Card title="Pages" icon={<FileText className="w-4 h-4" />} id="pages"

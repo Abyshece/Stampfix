@@ -1,0 +1,12 @@
+/* The shop's own colours on top of a ready-made look (LookColours in lookColours.ts). ThemedPage sets
+   --c-<key> and a c-<key> class on the page root for each colour the shop changed; anything not set keeps
+   the look's own colour. Loaded after the looks, and !important because looks style these parts in many ways. */
+.pl.c-bg{background:var(--c-bg)!important}
+.pl.c-text,.pl.c-text :is(.about,.st span,.noapp,.ft,.fr,.branch,.table){color:var(--c-text)!important}
+.pl.c-name h1{color:var(--c-name)!important;-webkit-text-fill-color:var(--c-name);background:none!important}
+.pl.c-hl h1 .w2{color:var(--c-hl)!important;-webkit-text-fill-color:var(--c-hl);background:none!important}
+.pl.c-card .pass{background:var(--c-card)!important}
+.pl.c-cardtext .pass,.pl.c-cardtext .pass .dots i{color:var(--c-cardtext)!important}
+.pl.c-btn :is(.row,.tile,.links){background:var(--c-btn)!important}
+.pl.c-btn .ln{background:transparent!important}
+.pl.c-btntext :is(.row,.tile,.links,.ln){color:var(--c-btntext)!important}

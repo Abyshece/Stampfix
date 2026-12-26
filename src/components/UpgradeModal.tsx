@@ -7,7 +7,9 @@ import { X, Check, Sparkles, Loader2 } from 'lucide-react';
 import { createCheckoutSession } from '../services/billing';
 import { useTranslation } from 'react-i18next';
 
-import { proPrice } from '../lib/pricing';
+import { foundingPrice, proPrice } from '../lib/pricing';
+import { useFoundingOffer, type FoundingOffer } from '../lib/foundingOffer';
+import { FoundingNote } from './FoundingNote';
 
 interface UpgradeModalProps {
   country?: 'DE' | 'CA' | null;
@@ -49,6 +51,12 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [interval, setBillingInterval] = useState<BillingInterval>(YEARLY_ENABLED ? 'year' : 'month');
 
+  // The founding price takes no promo codes (they were made for the regular
+  // price), so a merchant with a code can switch back to the regular plans.
+  const runningOffer = useFoundingOffer();
+  const [regularPlans, setRegularPlans] = useState(false);
+  const offer = regularPlans ? null : runningOffer;
+
   // Price shown in the currency the merchant is actually billed (see
   // create-checkout-session): CA → CAD, DE → EUR (incl. USt.).
   const pricing = proPrice(country);
@@ -58,7 +66,7 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
     setError(null);
     setLoading(true);
     try {
-      const secret = await createCheckoutSession(interval);
+      const secret = await createCheckoutSession(offer ? 'month' : interval, !!offer);
       setClientSecret(secret);
       setView('checkout');
     } catch (e) {
@@ -97,7 +105,10 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
 
         {view === 'pricing' && (
           <PricingView
-            interval={interval}
+            offer={offer}
+            founding={foundingPrice(country)}
+            onRegularPlans={() => { setRegularPlans(true); setBillingInterval('month'); }}
+            interval={offer ? 'month' : interval}
             onInterval={setBillingInterval}
             monthlyPrice={pricing.amount}
             monthlyNote={pricing.note}
@@ -118,8 +129,11 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
 }
 
 function PricingView({
-  interval, onInterval, monthlyPrice, monthlyNote, yearly, loading, error, stripeAvailable, onUpgrade,
+  offer, founding, onRegularPlans, interval, onInterval, monthlyPrice, monthlyNote, yearly, loading, error, stripeAvailable, onUpgrade,
 }: {
+  offer: FoundingOffer | null;
+  founding: ReturnType<typeof foundingPrice>;
+  onRegularPlans: () => void;
   interval: BillingInterval;
   onInterval: (v: BillingInterval) => void;
   monthlyPrice: string;
@@ -146,21 +160,24 @@ function PricingView({
 
       <div className="px-8 -mt-6">
         <div className="bg-white border notion-border rounded-xl p-5 shadow-md text-center">
-          {YEARLY_ENABLED && (
+          {YEARLY_ENABLED && !offer && (
             <div className="mb-4">
               <BillingToggle value={interval} onChange={onInterval} savePct={yearly.savePct} />
             </div>
           )}
-          <div className="flex items-baseline justify-center gap-1">
-            <span className="text-4xl font-bold">{isYear ? yearly.amount : monthlyPrice}</span>
+          <div className="flex flex-wrap items-baseline justify-center gap-1">
+            <span className="text-4xl font-bold">{offer ? founding.amount : isYear ? yearly.amount : monthlyPrice}</span>
             <span className="text-gray-500 text-sm">{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</span>
+            {offer && <s className="text-gray-400">{founding.regular}</s>}
           </div>
           {isYear && (
             <p className="text-xs text-gray-500 mt-1">
               {t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })}
             </p>
           )}
-          <p className="text-xs text-gray-400 mt-1">{isYear ? yearly.note : monthlyNote}</p>
+          {offer
+            ? <FoundingNote offer={offer} className="text-xs text-gray-500 mt-2" />
+            : <p className="text-xs text-gray-400 mt-1">{isYear ? yearly.note : monthlyNote}</p>}
         </div>
       </div>
 
@@ -200,8 +217,13 @@ function PricingView({
             ) : (
               <>{isYear
                 ? t('dash.upgrade.upgradeNowYear', { price: yearly.amount, defaultValue: 'Upgrade now — {{price}}/year' })
-                : t('dash.upgrade.upgradeNowPrice', { price: monthlyPrice, defaultValue: 'Upgrade now — {{price}}/mo' })} <Sparkles className="w-4 h-4" /></>
+                : t('dash.upgrade.upgradeNowPrice', { price: offer ? founding.amount : monthlyPrice, defaultValue: 'Upgrade now — {{price}}/mo' })} <Sparkles className="w-4 h-4" /></>
             )}
+          </button>
+        )}
+        {offer && stripeAvailable && (
+          <button type="button" onClick={onRegularPlans} className="block mx-auto text-xs text-gray-500 underline underline-offset-2 hover:text-[#37352F]">
+            {t('dash.upgrade.haveCode', { defaultValue: 'Have a promo code? Use it on the regular price' })}
           </button>
         )}
         <p className="text-[11px] text-center text-gray-400">

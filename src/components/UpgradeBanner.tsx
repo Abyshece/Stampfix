@@ -1,7 +1,8 @@
 import { Sparkles, AlertTriangle, ArrowRight, X } from 'lucide-react';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
 
-import { proPrice } from '../lib/pricing';
+import { foundingPrice, proPrice } from '../lib/pricing';
+import { useFoundingOffer } from '../lib/foundingOffer';
 import { useTranslation } from 'react-i18next';
 
 interface UpgradeBannerProps {
@@ -30,10 +31,11 @@ interface UpgradeBannerProps {
  */
 export function UpgradeBanner({ customerCount, country, onUpgrade, onDismiss }: UpgradeBannerProps) {
   const { t } = useTranslation();
+  const offer = useFoundingOffer();
   if (customerCount < FREE_TIER_WARNING_THRESHOLD) return null;
   const atLimit = customerCount >= FREE_TIER_CARD_LIMIT;
 
-  const price = proPrice(country).perMonth;
+  const price = (offer ? foundingPrice(country) : proPrice(country)).perMonth;
 
   if (atLimit) {
     return (

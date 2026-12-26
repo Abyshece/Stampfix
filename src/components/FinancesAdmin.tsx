@@ -1,3 +1,4 @@
+import { DissolveClear } from '../lib/motion';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus, X, ExternalLink, AlertTriangle, CheckCircle2, Trash2, Table2, BarChart3, Search } from 'lucide-react';
 import {
@@ -211,6 +212,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <label className="relative">
             <Search className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+<DissolveClear value={q} onClear={() => setQ('')} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tools, plans, notes"
               className={`${sel} pl-8 w-56`} aria-label="Search costs" />
           </label>
@@ -227,7 +229,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
             {cats.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
           <label className="flex items-center gap-1.5 text-sm text-gray-600">
-            <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} /> Hide free tools
+            <input type="checkbox" className="mo-cb" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} /> Hide free tools
           </label>
           {filtered && <button onClick={clearFilters} className="text-xs text-gray-500 underline">Clear filters</button>}
         </div>

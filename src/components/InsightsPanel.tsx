@@ -1,3 +1,4 @@
+import { PopNumber } from '../lib/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Users, TrendingUp, Award, Calendar, MapPin, Activity as ActivityIcon,
@@ -607,7 +608,7 @@ function EngagementBar({ activeCount, dormantCount, activeRate }: { activeCount:
     <div className="space-y-3">
       <div className="flex items-baseline justify-between">
         <div>
-          <div className="text-3xl font-bold">{activeRate.toFixed(0)}%</div>
+          <div className="text-3xl font-bold"><PopNumber value={`${activeRate.toFixed(0)}%`} /></div>
           <div className="text-xs text-gray-500">{t('dash.insights.membersActive', { defaultValue: 'members active in period' })}</div>
         </div>
         <div className="text-xs text-gray-400 text-right">

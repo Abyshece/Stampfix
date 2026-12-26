@@ -1,7 +1,8 @@
+import { DrawCheck, SwapText } from '../lib/motion';
 import { useEffect, useState, type MutableRefObject } from 'react';
 import { updateCampaign } from '../lib/db';
 import type { Campaign } from '../types';
-import { Loader2, Check, Link as LinkIcon } from 'lucide-react';
+import { Loader2, Link as LinkIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // Keep these keys in sync with the wallet functions (generate-apple-pass /
@@ -104,8 +105,8 @@ export function LinksSettings({
         disabled={saving}
         className="bg-[#37352F] text-white text-sm px-4 py-2 rounded-md hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2"
       >
-        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <Check className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
-        {saved ? t('dash.links.saved', { defaultValue: 'Saved' }) : t('dash.links.save', { defaultValue: 'Save links' })}
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <DrawCheck size={16} /> : <LinkIcon className="w-4 h-4" />}
+        <SwapText>{saved ? t('dash.links.saved', { defaultValue: 'Saved' }) : t('dash.links.save', { defaultValue: 'Save links' })}</SwapText>
       </button>}
 
       <p className="text-[11px] text-gray-400">

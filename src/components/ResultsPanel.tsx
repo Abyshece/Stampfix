@@ -1,3 +1,4 @@
+import { PopNumber } from '../lib/motion';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrendingUp, Users, Repeat, Gift, Wallet, Megaphone, ArrowRight, Loader2 } from 'lucide-react';
@@ -162,7 +163,7 @@ export function ResultsPanel({ campaignId, activities, country, onOpenCampaigns 
         {tiles.map(({ icon: Icon, label, value, hint }) => (
           <div key={label} className="border notion-border rounded-xl p-4 min-w-0">
             <div className="flex items-start gap-1.5 text-xs font-medium text-gray-500 leading-tight"><Icon className="w-3.5 h-3.5 shrink-0" /><span className="break-words min-w-0">{label}</span></div>
-            <div className="text-2xl sm:text-3xl font-semibold text-[#37352F] mt-1.5 break-words">{value}</div>
+            <div className="text-2xl sm:text-3xl font-semibold text-[#37352F] mt-1.5 break-words"><PopNumber value={value} className="flex-wrap" /></div>
             <div className="text-xs text-gray-400 mt-1 leading-snug">{hint}</div>
           </div>
         ))}

@@ -712,32 +712,6 @@
 .pl-comic .ln+.ln{border-top:3px solid #111}
 .pl-comic .so{background:#111;color:#fff;border:3px solid #111;box-shadow:3px 3px 0 #E4312B}
 .pl-comic .pw{background:#111;color:#FFD447}
-.pl.pl-y2k{--ink:#3F2A73;--sb:#3F2A73}
-.pl.pl-y2k{background:linear-gradient(160deg,#FFD6F5 0%,#D8ECFF 28%,#E6FFE9 52%,#FFF4C9 74%,#F6D3FF 100%)}
-.pl-y2k .deco{height:100%;background:radial-gradient(circle at 85% 12%,rgba(255,255,255,.9) 0 3px,transparent 4px),radial-gradient(circle at 12% 30%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 70% 46%,rgba(255,255,255,.9) 0 2.5px,transparent 3.5px),radial-gradient(circle at 25% 62%,rgba(255,255,255,.9) 0 2px,transparent 3px)}
-.pl-y2k .deco::before,.pl-y2k .deco::after{content:'✦';position:absolute;color:#fff;text-shadow:0 0 10px rgba(180,120,255,.8);font-size:34px}
-.pl-y2k .deco::before{top:92px;left:34px}
-.pl-y2k .deco::after{top:300px;right:30px;font-size:24px}
-.pl-y2k .cover{position:relative;z-index:1;width:250px;height:250px;margin:76px auto 0;border-radius:50%;padding:6px;background:conic-gradient(#FF9EE8,#9ED8FF,#B6FFB0,#FFF59E,#E0B0FF,#FF9EE8);box-shadow:0 24px 40px -20px rgba(120,60,180,.6)}
-.pl-y2k .cover img{border-radius:50%}
-.pl-y2k .cover::after{content:'';position:absolute;left:46px;top:30px;width:80px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-30deg);filter:blur(2px)}
-.pl-y2k .hd{text-align:center;display:flex;flex-direction:column;align-items:center;margin-top:-44px}
-.pl-y2k .logo{width:76px;height:76px;border-radius:50%;padding:4px;background:linear-gradient(180deg,#fff,#b9b9cc 45%,#7d7d96 52%,#eaeaf6 62%,#a3a3bd)}
-.pl-y2k .logo img{border-radius:50%}
-.pl-y2k h1{font:400 58px/1 'Bagel Fat One',sans-serif;margin-top:10px;background:linear-gradient(180deg,#ffffff 0%,#d9d9ea 30%,#8b88a8 48%,#f4f3ff 58%,#b5b2cf 80%,#6f6b90 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px #6A54A8;filter:drop-shadow(0 6px 8px rgba(106,84,168,.35))}
-.pl-y2k .about{max-width:320px;font-weight:500}
-.pl-y2k .st .rg{border:none;padding:3px;background:conic-gradient(#FF9EE8,#9ED8FF,#B6FFB0,#FFF59E,#E0B0FF,#FF9EE8)}
-.pl-y2k .pass{background:linear-gradient(120deg,#FFE3FA,#E0F1FF 35%,#F0FFE8 60%,#FFF1D6 80%,#F3DEFF);border:2px solid #fff;box-shadow:0 18px 30px -18px rgba(120,60,180,.6),inset 0 2px 0 #fff}
-.pl-y2k .pi{background:#3F2A73;color:#fff}
-.pl-y2k .pa{background:linear-gradient(180deg,#B98CFF,#7A4FE0);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.6)}
-.pl-y2k .dots i{color:#9B6BFF}
-.pl-y2k .row,.pl-y2k .tile,.pl-y2k .links{background:linear-gradient(180deg,#fff 0%,#FBEFFF 45%,#EDD6FF 100%);border:1.5px solid #fff;border-radius:999px;box-shadow:inset 0 3px 0 #fff,inset 0 -8px 14px rgba(160,90,220,.18),0 10px 20px -12px rgba(120,60,180,.55)}
-.pl-y2k .tile,.pl-y2k .links{border-radius:26px}
-.pl-y2k .links{overflow:hidden}
-.pl-y2k .ln+.ln{border-top:1px solid rgba(63,42,115,.1)}
-.pl-y2k .chip{border-radius:50%;background:conic-gradient(#FFC2F0,#C2E6FF,#D2FFCC,#FFF7C2,#EBCBFF,#FFC2F0)}
-.pl-y2k .so{background:linear-gradient(180deg,#B98CFF,#7A4FE0);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 8px 16px -8px rgba(120,60,180,.6)}
-.pl-y2k .pw{background:#3F2A73;color:#fff}
 
 /* Parts the real page has and the mock-ups did not */
 .pl .cover.empty{background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(0,0,0,.14))}

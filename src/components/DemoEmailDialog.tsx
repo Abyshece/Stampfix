@@ -217,7 +217,7 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
 
             {needsConsent && (
               <label className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-950 cursor-pointer" data-demo-email-consent>
-                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#37352F]" />
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mo-cb mt-0.5" />
                 <span>
                   <span className="font-medium">This shop agreed to get this demo by email</span> (in person, on the phone or by message).
                   <span className="block text-xs text-amber-900/80 mt-0.5">

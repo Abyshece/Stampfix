@@ -269,12 +269,15 @@ export async function getMerchantApproval(
 /** The counter poster's colours (Business page > QR code). */
 export interface CounterPosterColors { bg: string; circle: string; square: string; text: string }
 export const DEFAULT_COUNTER_POSTER: CounterPosterColors = { bg: '#FFF3E4', circle: '#FFD447', square: '#A8EFCB', text: '#1A1423' };
+/** The counter poster's layouts; 'page' is the first one ("Scan to see our page"). */
+export const COUNTER_POSTER_DESIGNS = ['page', 'reward', 'ticket', 'badge', 'hello', 'snapshot'] as const;
+export type CounterPosterDesign = typeof COUNTER_POSTER_DESIGNS[number];
+/** The design picked, and each design's own colours. */
+export interface CounterPosterSettings { design: CounterPosterDesign; colors: Record<CounterPosterDesign, CounterPosterColors> }
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
-/** Read on its own (not with the campaign), so the app works before the column exists: then the defaults. */
-export async function getCounterPosterColors(campaignId: string): Promise<CounterPosterColors> {
-  const { data, error } = await supabase.from('campaigns').select('counter_poster').eq('id', campaignId).maybeSingle();
-  const raw = !error && data ? (data as { counter_poster: unknown }).counter_poster : null;
+/** Hex colours from a saved object, the defaults for anything missing or not #RRGGBB. */
+function readColors(raw: unknown): CounterPosterColors {
   const out = { ...DEFAULT_COUNTER_POSTER };
   if (raw && typeof raw === 'object') {
     for (const k of Object.keys(out) as (keyof CounterPosterColors)[]) {
@@ -285,8 +288,23 @@ export async function getCounterPosterColors(campaignId: string): Promise<Counte
   return out;
 }
 
-export async function saveCounterPosterColors(campaignId: string, colors: CounterPosterColors): Promise<boolean> {
-  const { error } = await supabase.from('campaigns').update({ counter_poster: colors }).eq('id', campaignId);
+/**
+ * Read on its own (not with the campaign), so the app works before the column exists: then the defaults.
+ * Saved as {"design", "designs": {<design>: colours}}; the colours at the top are the first design's
+ * (how they were saved before there were several designs).
+ */
+export async function getCounterPosterColors(campaignId: string): Promise<CounterPosterSettings> {
+  const { data, error } = await supabase.from('campaigns').select('counter_poster').eq('id', campaignId).maybeSingle();
+  const raw = (!error && data ? (data as { counter_poster: unknown }).counter_poster : null) as Record<string, unknown> | null;
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const designs = (r.designs && typeof r.designs === 'object' ? r.designs : {}) as Record<string, unknown>;
+  const colors = Object.fromEntries(COUNTER_POSTER_DESIGNS.map((d) => [d, readColors(designs[d] ?? (d === 'page' ? r : null))])) as Record<CounterPosterDesign, CounterPosterColors>;
+  const design = (COUNTER_POSTER_DESIGNS as readonly unknown[]).includes(r.design) ? r.design as CounterPosterDesign : 'page';
+  return { design, colors };
+}
+
+export async function saveCounterPosterColors(campaignId: string, { design, colors }: CounterPosterSettings): Promise<boolean> {
+  const { error } = await supabase.from('campaigns').update({ counter_poster: { ...colors.page, design, designs: colors } }).eq('id', campaignId);
   return !error;
 }
 

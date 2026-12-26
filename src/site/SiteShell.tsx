@@ -1,13 +1,16 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Instagram, Linkedin } from 'lucide-react';
-import { Logo } from '../components/Logo';
+import { ArrowRight, ChevronDown, Instagram, Linkedin } from 'lucide-react';
+import { LiveLogo } from './LiveLogo';
+import { SpotsLeft } from '../components/FoundingNote';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { MobileNav } from '../components/MobileNav';
 import { PromoBannerBar } from '../components/PromoBannerBar';
-import { reopenCookieBanner } from '../lib/cookieConsent';
-import { useSiteInsightsPage } from '../lib/siteInsights';
 import { christmasOn, Snowfall, StringLights, SantaHat } from '../components/ChristmasDecor';
+import { reopenCookieBanner } from '../lib/cookieConsent';
+import { useFoundingOffer } from '../lib/foundingOffer';
+import { useSiteInsightsPage } from '../lib/siteInsights';
+import { PRODUCTS } from './products';
 import './site.css';
 
 export const BOOK_DEMO_URL = 'https://calendar.app.google/WCPgkaPjeoUbkQJq7';
@@ -32,36 +35,93 @@ export interface NavActions {
 
 export function SiteBar() {
   const { t } = useTranslation();
+  const offer = useFoundingOffer();
   return (
     <>
       <PromoBannerBar />
-      <div className="bar">
-        {t('site.bar.a', { defaultValue: 'Free until you have your first 50 customers.' })}{' '}
-        <b>{t('site.bar.b', { defaultValue: 'No app. No hardware. Just one QR code.' })}</b>
+      <div className={offer ? 'bar deal' : 'bar'}>
+        {offer ? (
+          <>
+            {t('site.bar.founding', { spots: offer.spots, defaultValue: 'First {{spots}} businesses: Pro for CA$9.99 or €9.99 a month.' })}{' '}
+            <SpotsLeft offer={offer} />
+            <a href="/?signup=1">{t('site.bar.grab', { defaultValue: 'Grab the deal today' })} <span aria-hidden="true">→</span></a>
+          </>
+        ) : (
+          <>
+            {t('site.bar.a', { defaultValue: 'Free until you have your first 50 customers.' })}{' '}
+            <b>{t('site.bar.b', { defaultValue: 'No app. No hardware. Just one QR code.' })}</b>
+          </>
+        )}
       </div>
     </>
   );
 }
 
 const NAV = [
-  { href: '/features', key: 'nav.features', en: 'Features' },
   { href: '/pricing', key: 'nav.pricing', en: 'Pricing' },
   { href: '/use-cases', key: 'footer.useCases', en: 'Use cases' },
   { href: '/deals', key: 'nav.deals', en: 'Deals' },
-  { href: '/about', key: 'nav.about', en: 'About' },
 ];
 
-/** The top nav. `button` is the colour class of the Start button, which changes with the band behind it. */
-export function SiteNav({ active, button = 'b-ink', actions, xmas }: { active?: string; button?: string; actions?: NavActions; xmas?: boolean }) {
+/** "Our products" in the nav: opens on hover with a mouse, and on click, tap or Enter. */
+function ProductsMenu({ active }: { active: boolean }) {
   const { t } = useTranslation();
-  const startText = t('nav.startFree', { defaultValue: 'Start free' });
-  const start = <><span className="hide-s">{startText}</span><span className="show-s">{t('nav.startFreeShort', { defaultValue: 'Start free' })}</span></>;
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const hovered = useRef(false); // opened by hovering: the click that often follows must not close it
+  const timer = useRef(0);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (box.current?.contains(document.activeElement)) box.current.querySelector('button')?.focus();
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return (
+    <div
+      ref={box}
+      className="products"
+      onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; clearTimeout(timer.current); if (!open) { hovered.current = true; setOpen(true); } }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') timer.current = window.setTimeout(() => setOpen(false), 180); }}
+      onBlur={(e) => { if (e.relatedTarget && !box.current?.contains(e.relatedTarget as Node)) setOpen(false); }}
+    >
+      <button type="button" className={active ? 'on' : ''} aria-expanded={open} onClick={() => { setOpen(hovered.current || !open); hovered.current = false; }}>
+        {t('nav.products', { defaultValue: 'Our products' })} <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="products-panel">
+          {PRODUCTS.map((p) => (
+            <a key={p.slug} href={`/products/${p.slug}`}>
+              <i><p.icon size={20} aria-hidden="true" /></i>
+              <span><b>{t(`products.${p.key}.name`, { defaultValue: p.name })}</b>{t(`products.${p.key}.line`, { defaultValue: p.line })}</span>
+            </a>
+          ))}
+          <a className="all" href="/features">{t('nav.allFeatures', { defaultValue: 'See all features' })} <ArrowRight size={16} aria-hidden="true" /></a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The top nav. */
+export function SiteNav({ active, actions, xmas }: { active?: string; actions?: NavActions; xmas?: boolean }) {
+  const { t } = useTranslation();
+  const start = t('nav.startFreeShort', { defaultValue: 'Start free' });
   return (
     <nav className="top">
       <a className="logo" href="/" aria-label="Stampfix home">
-        <span className="mark"><Logo className="" />{xmas && <SantaHat className="xmas-hat" />}</span><span className="word">stampfix</span>
+        <span className="mark"><LiveLogo hat={xmas && <SantaHat className="xmas-hat" />} /></span><span className="word">stampfix</span>
       </a>
-      <div className="links hide-s">
+      <div className="links nav-wide">
+        <ProductsMenu active={active === '/products' || active === '/features'} />
         {NAV.map((l) => (
           <a key={l.href} href={l.href} className={active === l.href ? 'on' : ''}>{t(l.key, { defaultValue: l.en })}</a>
         ))}
@@ -70,21 +130,23 @@ export function SiteNav({ active, button = 'b-ink', actions, xmas }: { active?: 
       <div className="right">
         <span className="sf-lang"><LanguageSwitcher compact /></span>
         {actions?.onDashboard ? (
-          <button type="button" className={`btn ${button}`} onClick={actions.onDashboard}>{t('nav.dashboard', { defaultValue: 'Go to dashboard' })}</button>
+          <button type="button" className="btn b-ink" onClick={actions.onDashboard}>{t('nav.dashboard', { defaultValue: 'Go to dashboard' })}</button>
         ) : (
           <>
             {actions?.onLogin
-              ? <button type="button" className="login hide-s" onClick={actions.onLogin}>{t('nav.login', { defaultValue: 'Log in' })}</button>
-              : <a className="hide-s" href="/?login=1">{t('nav.login', { defaultValue: 'Log in' })}</a>}
+              ? <button type="button" className="login nav-wide" onClick={actions.onLogin}>{t('nav.login', { defaultValue: 'Log in' })}</button>
+              : <a className="nav-wide" href="/?login=1">{t('nav.login', { defaultValue: 'Log in' })}</a>}
             {actions?.onStart
-              ? <button type="button" className={`btn ${button}`} onClick={actions.onStart}>{start}</button>
-              : <a className={`btn ${button}`} href="/?signup=1">{start}</a>}
+              ? <button type="button" className="btn b-ink" onClick={actions.onStart}>{start}</button>
+              : <a className="btn b-ink" href="/?signup=1">{start}</a>}
           </>
         )}
-        <span className="show-s">
+        <span className="nav-burger">
           <MobileNav
+            hideFrom="min-[1201px]:hidden"
             links={[
               { href: '/find-card', label: t('nav.myCard', { defaultValue: 'My loyalty card' }) },
+              ...PRODUCTS.map((p) => ({ href: `/products/${p.slug}`, label: t(`products.${p.key}.name`, { defaultValue: p.name }), group: t('nav.products', { defaultValue: 'Our products' }) })),
               { href: '/creator-rewards', label: t('nav.creatorRewardsMobile', { defaultValue: 'Creator rewards: up to €100' }) },
               { href: '/features', label: t('nav.features', { defaultValue: 'Features' }) },
               { href: '/pricing', label: t('nav.pricing', { defaultValue: 'Pricing' }) },
@@ -107,7 +169,7 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 /** Footer: the last call to action, then the site map. */
 export function SiteFooter({ actions }: { actions?: NavActions }) {
   const { t } = useTranslation();
-  const startLabel = t('hero.startFree', { defaultValue: 'Launch your store for free' });
+  const startLabel = <span className="mo-shimmer">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</span>;
   return (
     <footer className="site">
       <div className="wrap">
@@ -115,28 +177,29 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
           <div>
             <h2 className="display h3">
               {t('site.close.a', { defaultValue: 'One QR code.' })}<br />
-              <span className="c-butter">{t('site.close.b', { defaultValue: 'Every reason to come back.' })}</span>
+              <span className="c-lime">{t('site.close.b', { defaultValue: 'Every reason to come back.' })}</span>
             </h2>
-            <p className="lead mt-s" style={{ opacity: 0.85, maxWidth: 620 }}>
+            <p className="lead mt-s" style={{ maxWidth: 620 }}>
               {t('landing.close.sub', { defaultValue: 'Set up your loyalty card and business page in a few minutes. Free to start, no card needed.' })}
             </p>
           </div>
           <div className="btns">
             {actions?.onStart
-              ? <button type="button" className="btn b-butter" onClick={actions.onStart}>{startLabel}</button>
-              : <a className="btn b-butter" href="/?signup=1">{startLabel}</a>}
+              ? <button type="button" className="btn b-lime" onClick={actions.onStart}>{startLabel}</button>
+              : <a className="btn b-lime" href="/?signup=1">{startLabel}</a>}
             <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
           </div>
         </div>
         <div className="foot">
           <div>
-            <a className="logo" href="/"><Logo className="" />stampfix</a>
+            <a className="logo" href="/"><LiveLogo />stampfix</a>
             <p className="tag">{t('footer.tagline', { defaultValue: 'The all-in-one marketing and retention platform for local businesses. Turn first-time customers into regulars.' })}</p>
             {actions?.onStart
-              ? <button type="button" className="btn b-tomato sm" onClick={actions.onStart}>{t('nav.startFree', { defaultValue: 'Start free' })}</button>
-              : <a className="btn b-tomato sm" href="/?signup=1">{t('nav.startFree', { defaultValue: 'Start free' })}</a>}
+              ? <button type="button" className="btn b-ink sm" onClick={actions.onStart}>{t('nav.startFree', { defaultValue: 'Start free' })}</button>
+              : <a className="btn b-ink sm" href="/?signup=1">{t('nav.startFree', { defaultValue: 'Start free' })}</a>}
           </div>
-          <Col title={t('footer.product', { defaultValue: 'Product' })} links={[
+          <Col title={t('nav.products', { defaultValue: 'Our products' })} links={PRODUCTS.map((p) => [`/products/${p.slug}`, t(`products.${p.key}.name`, { defaultValue: p.name })])} />
+          <Col title={t('footer.explore', { defaultValue: 'Explore' })} links={[
             ['/features', t('nav.features', { defaultValue: 'Features' })],
             ['/deals', t('nav.deals', { defaultValue: 'Deals' })],
             ['/pricing', t('nav.pricing', { defaultValue: 'Pricing' })],
@@ -153,11 +216,13 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
             ['/about', t('nav.about', { defaultValue: 'About' })],
             ['/blog', t('footer.blog', { defaultValue: 'Blog' })],
             ['/creator-rewards', t('nav.creatorRewards', { defaultValue: 'Creator rewards' })],
+            ['/partners', t('footer.partners', { defaultValue: 'Partner program' })],
           ]} />
           <Col title={t('footer.compare', { defaultValue: 'Compare' })} links={[
             ['/compare/paper-punch-cards', t('footer.vsPaper', { defaultValue: 'vs paper punch cards' })],
             ['/compare/loopy-loyalty', t('footer.vsLoopy', { defaultValue: 'vs Loopy Loyalty' })],
             ['/compare/boomerangme', t('footer.vsBoomerangme', { defaultValue: 'vs Boomerangme' })],
+            ['/compare/candour', t('footer.vsCandour', { defaultValue: 'vs Candour' })],
           ]} />
           <Col title={t('footer.legal', { defaultValue: 'Legal' })} links={[
             ['/privacy', t('footer.privacy', { defaultValue: 'Privacy' })],
@@ -182,46 +247,9 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
   );
 }
 
-/**
- * On a phone, shrink a photo composition that is wider than its column so nothing runs off the
- * screen. Compositions are marked with .shot or data-fit; ones inside .scale-s scale with CSS.
- */
-export function useFitShots(deps: unknown[] = []) {
-  useEffect(() => {
-    const fit = () => {
-      document.querySelectorAll<HTMLElement>('.sf [data-fit], .sf .shot').forEach((el) => {
-        el.style.transform = ''; el.style.width = ''; el.style.marginBottom = ''; el.style.justifySelf = ''; el.style.marginLeft = '';
-      });
-      if (window.innerWidth > 760) return;
-      document.querySelectorAll<HTMLElement>('.sf [data-fit], .sf .shot').forEach((el) => {
-        if (el.closest('.scale-s') || el.parentElement?.closest('[data-fit]')) return;
-        const parent = el.parentElement; if (!parent) return;
-        const cs = getComputedStyle(parent);
-        const avail = parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        const box = el.getBoundingClientRect();
-        let right = box.right;
-        el.querySelectorAll('*').forEach((c) => { if (!c.classList.contains('back')) right = Math.max(right, c.getBoundingClientRect().right); });
-        const natural = right - box.left;
-        if (natural <= avail + 1) return;
-        const k = avail / natural;
-        Object.assign(el.style, { width: `${natural}px`, justifySelf: 'start', marginLeft: '0', transformOrigin: 'top left', transform: `scale(${k})`, marginBottom: `${el.offsetHeight * (k - 1)}px` });
-      });
-    };
-    const run = () => requestAnimationFrame(fit);
-    run();
-    window.addEventListener('resize', run);
-    window.addEventListener('load', run);
-    return () => { window.removeEventListener('resize', run); window.removeEventListener('load', run); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-}
-
-/**
- * The frame around every page of the new site: announcement bar, nav, the page, footer.
- * `band` is the colour class of the page's first band, which the nav sits on.
- */
-export function SiteShell({ active, band = 'cream', button = 'b-ink', children, actions, insightsPath, xmas }: {
-  active?: string; band?: string; button?: string; children: ReactNode; actions?: NavActions; insightsPath?: string | null;
+/** The frame around every page of the site: announcement bar, nav, the page, footer. */
+export function SiteShell({ active, children, actions, insightsPath, xmas }: {
+  active?: string; children: ReactNode; actions?: NavActions; insightsPath?: string | null;
   /** This page gets the Christmas snow, lights and Santa hat (only from 20 Nov to 6 Jan). */
   xmas?: boolean;
 }) {
@@ -231,8 +259,8 @@ export function SiteShell({ active, band = 'cream', button = 'b-ink', children, 
     <div className="sf">
       {festive && <Snowfall />}
       <SiteBar />
-      <div className={`band ${band}`} style={{ overflow: 'visible' }}>
-        <div className="wrap"><SiteNav active={active} button={button} actions={actions} xmas={festive} /></div>
+      <div className="nav-row">
+        <div className="wrap"><SiteNav active={active} actions={actions} xmas={festive} /></div>
         {festive && <div className="xmas-lights"><StringLights /></div>}
       </div>
       {children}

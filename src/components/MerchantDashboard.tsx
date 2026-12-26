@@ -1,10 +1,11 @@
+import { PanelSkeleton, PopNumber } from '../lib/motion';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
 import {
   ScanLine, Settings, Users, ChevronRight, Plus, Palette, Camera, X, Eye, Menu,
   BarChart3, TrendingUp, Award, Upload, History, LogOut, Trash2, Ban, Search, CheckCircle2,
-  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound, BookOpen, Loader2 } from 'lucide-react';
+  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, LifeBuoy, Info, AlertTriangle, Shield, Lock, Download, Megaphone, ClipboardList, Store, BadgePercent, Wallet, Stamp, CreditCard, KeyRound, BookOpen } from 'lucide-react';
 import { CampaignsPanel } from './CampaignsPanel';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
@@ -1100,6 +1101,8 @@ export function MerchantDashboard({
             never on the scanner screen. */}
         <MerchantDashboardBanner visible={!activeStaff && activeTab !== 'DASHBOARD'} onOpenTab={handleTabChange} />
 
+        {/* Each tab fades and rises in when you switch to it. */}
+        <div key={activeTab} className="mo-tab-in">
         {/* --- DASHBOARD / SCANNER --- */}
         {activeTab === 'DASHBOARD' && (
           <div className="flex flex-col scan-h md:space-y-3 relative">
@@ -2109,7 +2112,7 @@ export function MerchantDashboard({
         )}
 
         {activeTab === 'GUIDE' && (
-          <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>}>
+          <Suspense fallback={<PanelSkeleton />}>
             <GuidePanel
               onOpen={openTarget}
               canOpen={(to) => ('page' in to ? canSee('PAGE')
@@ -2119,6 +2122,7 @@ export function MerchantDashboard({
             />
           </Suspense>
         )}
+        </div>
       </main>
 
       {/* Mobile Bottom Nav */}
@@ -2266,7 +2270,7 @@ function MetricCard({ label, value, icon, color }: {
     <div className="p-6 border notion-border rounded-lg bg-white shadow-sm flex items-start justify-between">
       <div>
         <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{label}</p>
-        <h3 className="text-3xl font-serif-display font-semibold">{value}</h3>
+        <h3 className="text-3xl font-serif-display font-semibold"><PopNumber value={value} /></h3>
       </div>
       <div className={`w-10 h-10 rounded-full flex items-center justify-center ${color}`}>{icon}</div>
     </div>

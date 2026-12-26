@@ -28,8 +28,10 @@ const DealsPage = lazy(() => import('./components/marketing/DealsPage').then((m)
 const StampPage = lazy(() => import('./components/StampPage').then((m) => ({ default: m.StampPage })));
 const UseCasesPage = lazy(() => import('./components/marketing/UseCasesPage').then((m) => ({ default: m.UseCasesPage })));
 const BlogPage = lazy(() => import('./components/marketing/BlogPage').then((m) => ({ default: m.BlogPage })));
+const PartnersPage = lazy(() => import('./site/PartnersPage').then((m) => ({ default: m.PartnersPage })));
 const CreatorRewardsPage = lazy(() => import('./site/CreatorRewardsPage').then((m) => ({ default: m.CreatorRewardsPage })));
 const ComparePage = lazy(() => import('./site/ComparePage').then((m) => ({ default: m.ComparePage })));
+const ProductPage = lazy(() => import('./site/ProductPage').then((m) => ({ default: m.ProductPage })));
 const PaybackCalculatorPage = lazy(() => import('./components/marketing/PaybackCalculatorPage').then((m) => ({ default: m.PaybackCalculatorPage })));
 const CardRecovery = lazy(() => import('./components/CardRecovery').then((m) => ({ default: m.CardRecovery })));
 const OrderPage = lazy(() => import('./components/OrderPage').then((m) => ({ default: m.OrderPage })));
@@ -39,11 +41,15 @@ import { MyCardPage } from './components/MyCardPage';
 const AdminPanel = lazy(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 import { BrandLoading } from './components/BrandLoading';
 import { captureReferralFromUrl } from './lib/referrals';
+import { capturePartnerFromUrl } from './lib/partners';
+import { PRODUCTS } from './site/products';
 import { isGoogleUser, readGoogleIntent, clearGoogleIntent } from './lib/googleAuth';
 
 // A shop's invite link (stampfix.app/r/CODE or ?ref=CODE): remember the code
 // and open the sign-up form. Runs once, before App reads the address bar.
 captureReferralFromUrl();
+// A partner's link (stampfix.app/p/CODE or ?partner=CODE): remember the code for the sign-up.
+capturePartnerFromUrl();
 
 // Came from the "Set up my page" button of an outreach email (?r= is that email's
 // click code): count it like a demo pill, so Admin > Outreach shows the shop clicked it.
@@ -94,7 +100,15 @@ const PAGE_TITLES: Record<string, string> = {
   '/compare/paper-punch-cards': 'Stampfix vs paper punch cards | Stampfix',
   '/compare/loopy-loyalty': 'Stampfix vs Loopy Loyalty | Stampfix',
   '/compare/boomerangme': 'Stampfix vs Boomerangme | Stampfix',
+  '/compare/candour': 'Stampfix vs Candour | Stampfix',
+  '/products/stamp-cards': 'Digital stamp cards in Apple and Google Wallet | Stampfix',
+  '/products/campaigns': 'Campaigns: messages on your customers’ lock screen | Stampfix',
+  '/products/business-page': 'Business page: your shop behind one QR code | Stampfix',
+  '/products/deals': 'Deals: offers that new customers can find | Stampfix',
+  '/products/insights': 'Insights: see who comes back | Stampfix',
+  '/products/table-ordering': 'Table ordering with a QR code | Stampfix',
   '/creator-rewards': 'Creator rewards: get paid for videos about Stampfix | Stampfix',
+  '/partners': 'Partner program: earn 30% for every shop you bring | Stampfix',
   '/find-card': 'Find my card | Stampfix',
   '/privacy': 'Privacy policy | Stampfix',
   '/terms': 'Terms of service | Stampfix',
@@ -292,10 +306,13 @@ export default function App() {
   if (path === '/stamp') return <Suspense fallback={<BrandLoading />}><StampPage /></Suspense>;
   if (path === '/use-cases') return <Suspense fallback={<BrandLoading />}><UseCasesPage /></Suspense>;
   if (path === '/blog' || path.startsWith('/blog/')) return <Suspense fallback={<BrandLoading />}><BlogPage /></Suspense>;
-  if (['/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme'].includes(path)) return <Suspense fallback={<BrandLoading />}><ComparePage slug={path.slice('/compare/'.length)} /></Suspense>;
+  if (['/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme', '/compare/candour'].includes(path)) return <Suspense fallback={<BrandLoading />}><ComparePage slug={path.slice('/compare/'.length)} /></Suspense>;
+  const product = PRODUCTS.find((p) => path === `/products/${p.slug}`);
+  if (product) return <Suspense fallback={<BrandLoading />}><ProductPage slug={product.slug} /></Suspense>;
+  if (path === '/partners') return <Suspense fallback={<BrandLoading />}><PartnersPage /></Suspense>;
   if (path === '/creator-rewards') return <Suspense fallback={<BrandLoading />}><CreatorRewardsPage /></Suspense>;
   if (path === '/savings') return <Suspense fallback={<BrandLoading />}><PaybackCalculatorPage /></Suspense>;
-  if (path === '/find-card') return <Suspense fallback={<BrandLoading />}>{NEW_SITE ? <PlainFrame band="sky"><CardRecovery /></PlainFrame> : <CardRecovery />}</Suspense>;
+  if (path === '/find-card') return <Suspense fallback={<BrandLoading />}>{NEW_SITE ? <PlainFrame><CardRecovery /></PlainFrame> : <CardRecovery />}</Suspense>;
   if (path.startsWith('/order/')) return <Suspense fallback={<BrandLoading />}><OrderPage /></Suspense>;
   // A shop's Business page (its one QR code): stampfix.app/v/<address>.
   if (path.startsWith('/v/') && path.length > 3) return <Suspense fallback={<BrandLoading />}><BusinessPage /></Suspense>;
@@ -378,7 +395,7 @@ export default function App() {
     );
   }
 
-  if (path !== '/' && !MERCHANT_PATHS.includes(path)) return NEW_SITE ? <PlainFrame band="pink"><NotFound /></PlainFrame> : <NotFound />;
+  if (path !== '/' && !MERCHANT_PATHS.includes(path)) return NEW_SITE ? <PlainFrame><NotFound /></PlainFrame> : <NotFound />;
 
   // 4) Landing.
   return (

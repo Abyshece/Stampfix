@@ -1,3 +1,4 @@
+import { PopNumber } from '../lib/motion';
 import { PhoneField } from './PhoneField';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Loader2, LogOut } from 'lucide-react';
@@ -516,7 +517,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
                   type="checkbox"
                   checked={termsAccepted}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-[#37352F] flex-shrink-0"
+                  className="mo-cb mt-0.5 flex-shrink-0"
                 />
                 <span className="text-xs text-gray-600 leading-relaxed">
                   {t('cust.app.agreeA', { defaultValue: 'I agree to' })}{' '}
@@ -539,7 +540,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
                   type="checkbox"
                   checked={marketingOptIn}
                   onChange={(e) => setMarketingOptIn(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-[#37352F] flex-shrink-0"
+                  className="mo-cb mt-0.5 flex-shrink-0"
                 />
                 <span className="text-xs text-gray-500 leading-relaxed">
                   {t('cust.app.marketing', { name: campaign.businessName, defaultValue: 'Send me offers and news from {{name}} by email and as notifications on my wallet card (optional).' })}
@@ -638,11 +639,11 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
 
         <div className="mt-8 grid grid-cols-2 gap-4 w-full max-w-[340px] text-center">
           <div className="bg-white p-4 rounded-lg border notion-border shadow-sm">
-            <div className="font-bold text-2xl mb-1 text-[#37352F]">{card.currentStamps}</div>
+            <div className="font-bold text-2xl mb-1 text-[#37352F]"><PopNumber value={card.currentStamps} /></div>
             <div className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">{t('cust.app.stamps', { defaultValue: 'Stamps' })}</div>
           </div>
           <div className="bg-white p-4 rounded-lg border notion-border shadow-sm">
-            <div className="font-bold text-2xl mb-1 text-[#37352F]">{campaign.maxStamps - card.currentStamps}</div>
+            <div className="font-bold text-2xl mb-1 text-[#37352F]"><PopNumber value={campaign.maxStamps - card.currentStamps} /></div>
             <div className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">{t('cust.app.toGo', { defaultValue: 'To Go' })}</div>
           </div>
         </div>

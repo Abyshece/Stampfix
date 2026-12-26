@@ -1,3 +1,4 @@
+import { PanelSkeleton } from '../lib/motion';
 import { useEffect, useState } from 'react';
 import { LifeBuoy, Loader2, Check, AlertCircle, MessageSquare } from 'lucide-react';
 import { useAuth } from '../lib/auth';
@@ -203,7 +204,7 @@ export function GetHelpPanel() {
         </h2>
 
         {loadingHistory ? (
-          <div className="flex items-center justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>
+          <PanelSkeleton rows={2} />
         ) : myTickets.length === 0 ? (
           <div className="text-sm text-gray-400 text-center py-8">
             {t('dash.help.noneSent', { defaultValue: "You haven't sent us anything yet." })}

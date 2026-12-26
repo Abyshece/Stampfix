@@ -97,6 +97,7 @@ export async function signUpMerchant(
   marketingOptIn: boolean,
   phone?: string,
   referralCode?: string | null,
+  partnerCode?: string | null,
 ): Promise<{ needsEmailConfirmation: boolean }> {
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -114,6 +115,8 @@ export async function signUpMerchant(
         accepted_documents: ['terms', 'privacy', 'dpa'],
         // The shop that invited them (stampfix.app/r/CODE), if any.
         ...(referralCode ? { referral_code: referralCode } : {}),
+        // The partner who brought them (stampfix.app/p/CODE), if any. Wins over referral_code.
+        ...(partnerCode ? { partner_code: partnerCode } : {}),
       },
       emailRedirectTo: `${window.location.origin}/?confirmed=1`,
     },
@@ -133,6 +136,7 @@ export async function completeGoogleMerchantSignup(
   marketingOptIn: boolean,
   phone?: string,
   referralCode?: string | null,
+  partnerCode?: string | null,
 ): Promise<void> {
   // Saved first: the referral trigger on merchants reads referral_code from here.
   const { data, error: userErr } = await supabase.auth.updateUser({
@@ -145,6 +149,7 @@ export async function completeGoogleMerchantSignup(
       terms_accepted_at: new Date().toISOString(),
       accepted_documents: ['terms', 'privacy', 'dpa'],
       ...(referralCode ? { referral_code: referralCode } : {}),
+      ...(partnerCode ? { partner_code: partnerCode } : {}),
     },
   });
   if (userErr) throw userErr;

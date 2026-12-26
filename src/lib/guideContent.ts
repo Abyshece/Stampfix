@@ -73,7 +73,7 @@ const EN: Guide = {
           'Each visit earns a stamp. Your staff scan the card in the **Scanner**, or the guest collects the stamp on your page by scanning your stamp QR (self-serve).',
           'When the card is full, they show it at the counter and get the reward. The card starts again.',
         ),
-        example('Café Luna offers "a free coffee" after 8 stamps. Anna scans the QR code on her table, saves the card to her iPhone and orders a cappuccino from the menu. At the till the barista scans her card: 1 of 8. Two weeks later her card is full and her next coffee is free.'),
+        example('Koko Cafe offers "a free coffee" after 8 stamps. Anna scans the QR code on her table, saves the card to her iPhone and orders a cappuccino from the menu. At the till the barista scans her card: 1 of 8. Two weeks later her card is full and her next coffee is free.'),
         h('Your first five steps'),
         steps(
           '**Set your reward** in Settings › General, for example "a free coffee" after 8 stamps.',
@@ -313,7 +313,7 @@ const DE: Guide = {
           'Jeder Besuch bringt einen Stempel. Ihr Team scannt die Karte im **Scanner**, oder der Gast holt sich den Stempel auf Ihrer Seite, indem er Ihren Stempel-QR scannt (Selbstbedienung).',
           'Ist die Karte voll, zeigt der Gast sie an der Kasse und bekommt die Belohnung. Die Karte beginnt von vorn.',
         ),
-        example('Café Luna bietet „einen Gratis-Kaffee“ nach 8 Stempeln. Anna scannt den QR-Code an ihrem Tisch, speichert die Karte auf ihrem iPhone und bestellt einen Cappuccino über die Speisekarte. An der Kasse scannt die Barista ihre Karte: 1 von 8. Zwei Wochen später ist die Karte voll und der nächste Kaffee gratis.'),
+        example('Koko Cafe bietet „einen Gratis-Kaffee“ nach 8 Stempeln. Anna scannt den QR-Code an ihrem Tisch, speichert die Karte auf ihrem iPhone und bestellt einen Cappuccino über die Speisekarte. An der Kasse scannt die Barista ihre Karte: 1 von 8. Zwei Wochen später ist die Karte voll und der nächste Kaffee gratis.'),
         h('Ihre ersten fünf Schritte'),
         steps(
           '**Belohnung festlegen** unter Einstellungen › Allgemein, zum Beispiel „ein Gratis-Kaffee“ nach 8 Stempeln.',

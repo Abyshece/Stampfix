@@ -37,6 +37,21 @@ export function proMonthly(country: MerchantCountry): {
   return { amount: 29.99, symbol: 'CA$', vat: false };
 }
 
+/**
+ * Founding offer: the monthly Pro price for the first 50 businesses (see
+ * lib/foundingOffer). Must match PRICE_*_FOUNDING in
+ * supabase/functions/create-checkout-session. Like checkout, everyone outside Canada
+ * pays in euros.
+ */
+export function foundingPrice(country: MerchantCountry): {
+  amount: string;    // e.g. '€9.99'
+  regular: string;   // the regular price it replaces, e.g. '€19.99'
+  perMonth: string;  // e.g. '€9.99/mo incl. USt.'
+} {
+  if (country === 'CA') return { amount: 'CA$9.99', regular: 'CA$29.99', perMonth: 'CA$9.99/mo' };
+  return { amount: '€9.99', regular: '€19.99', perMonth: '€9.99/mo incl. USt.' };
+}
+
 export type BillingInterval = 'month' | 'year';
 
 /**
@@ -77,6 +92,32 @@ export function proYearly(country: MerchantCountry): {
         : 'Billed once a year in Canadian dollars — your bank converts to your local currency.',
   };
 }
+
+/** What each plan includes, in short: the pricing page, the home page and sign-up. Order matches pricing.free / pricing.pro in the locales. */
+export const FREE_PLAN = [
+  'Up to 50 customer cards',
+  '1 location',
+  'Apple Wallet & Google Wallet passes',
+  'Your phone or tablet as the scanner',
+  'Stamps, rewards & a QR signup poster',
+  'Your business page with one QR code',
+  'QR ordering with your menu or price list',
+  'Your deals on the Stampfix deals page',
+];
+
+export const PRO_PLAN = [
+  'Unlimited customer cards',
+  'Unlimited locations',
+  'Custom card branding + live preview',
+  'Analytics per location and per offer',
+  'Staff PINs, activity & permissions',
+  'Custom links on your cards',
+  'CSV export',
+  'Per-customer stamp limits',
+  'Custom-branded posters (3 sizes)',
+  'Customer segments & animated stamps',
+  'Your own page colours, stories and Google review button',
+];
 
 /** Canonical Pro feature list — used in Pricing, Account & Billing, and the upgrade modal. */
 export const PRO_FEATURES: string[] = [

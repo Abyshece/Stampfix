@@ -70,14 +70,14 @@ export function DigestSettingsPanel({ readOnly }: { readOnly: boolean }) {
       )}
       <div className="bg-white border notion-border rounded-lg p-5 space-y-4">
         <label className="flex items-start gap-3 cursor-pointer">
-          <input type="checkbox" checked={enabled} disabled={readOnly} onChange={(e) => setEnabled(e.target.checked)} className="mt-1" />
+          <input type="checkbox" checked={enabled} disabled={readOnly} onChange={(e) => setEnabled(e.target.checked)} className="mo-cb mt-1" />
           <span>
             <span className="block text-sm font-medium">Daily digest</span>
             <span className="block text-xs text-gray-500">Every morning around 7:00 (German time): new merchants and customers, stamps, rewards, and anything that needs you.</span>
           </span>
         </label>
         <label className="flex items-start gap-3 cursor-pointer">
-          <input type="checkbox" checked={alerts} disabled={readOnly} onChange={(e) => setAlerts(e.target.checked)} className="mt-1" />
+          <input type="checkbox" checked={alerts} disabled={readOnly} onChange={(e) => setAlerts(e.target.checked)} className="mo-cb mt-1" />
           <span>
             <span className="block text-sm font-medium">Alerts</span>
             <span className="block text-xs text-gray-500">Checked every hour: an email when 5+ Apple Wallet errors happen within an hour, or a scheduled job fails. At most one of each kind every 6 hours.</span>

@@ -1,9 +1,10 @@
+import { AvatarGroup, PopNumber, TableSkeleton } from '../lib/motion';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Users, UserCircle, MessageSquare, Mail, Search, Tag, Activity,
   LogOut, Loader2, Shield, ChevronRight, Menu, X,
   Ban, Snowflake, Trash2, RotateCcw, ArrowUpCircle, ArrowDownCircle, AlertCircle, CheckCircle2, Filter, FileText, Bell, Pencil, KeyRound,
-  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus, Wallet,
+  Download, Eye, Megaphone, Utensils, Send, MonitorSmartphone, MailPlus, Gift, BarChart3, CircleDot, BadgePercent, UserPlus, Wallet, Handshake,
 } from 'lucide-react';
 import { useAuth, signOut } from '../lib/auth';
 import { BlogAdmin } from './BlogAdmin';
@@ -34,6 +35,7 @@ import { OutreachAdmin } from './outreach/OutreachAdmin';
 import { DemoPagesAdmin } from './DemoPagesAdmin';
 import { ShopEmailsAdmin } from './ShopEmailsAdmin';
 import { ReferralsAdmin } from './ReferralsAdmin';
+import { PartnersAdmin } from './PartnersAdmin';
 import { adminListMenuUploads } from '../lib/ordering';
 import { setMerchantApproval, getMerchantApproval, setRejectionReason, getMerchantRejectionReason, getMerchantActivity, type MerchantActivityRow } from '../lib/db';
 import { fetchExtendedKPIs, type ExtendedKPIs } from '../lib/db';
@@ -42,7 +44,7 @@ import { SiteInsightsAdmin } from './SiteInsightsAdmin';
 import { SignupDropoffsAdmin } from './SignupDropoffsAdmin';
 import { FinancesAdmin } from './FinancesAdmin';
 
-type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
+type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'PARTNERS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
 
 export function AdminPanel({ onExit }: { onExit: () => void }) {
   const { user, loading: authLoading } = useAuth();
@@ -153,6 +155,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
             ['DEMOS', MonitorSmartphone, 'Demo pages'],
             ['SHOP_EMAILS', MailPlus, 'Email shops'],
             ['REFERRALS', Gift, 'Referrals'],
+            ['PARTNERS', Handshake, 'Partners'],
             ['OFFERS', Tag, 'Offers'],
             ['MERCHANT_BANNERS', Megaphone, 'Merchant Banners'],
             ['LOGS', Activity, 'Logs'],
@@ -216,6 +219,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
         {tab === 'DEMOS' && <DemoPagesAdmin readOnly={readOnly} />}
         {tab === 'SHOP_EMAILS' && <ShopEmailsAdmin readOnly={readOnly} />}
         {tab === 'REFERRALS' && <ReferralsAdmin readOnly={readOnly} />}
+        {tab === 'PARTNERS' && <PartnersAdmin readOnly={readOnly} />}
         {tab === 'LOGS' && <LogsTab readOnly={readOnly} />}
         {tab === 'FUNNEL' && <FunnelTab />}
         {tab === 'OFFERS' && <OffersTab />}
@@ -416,7 +420,7 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="bg-[#F7F7F5] border notion-border rounded-lg p-3">
       <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">{label}</div>
-      <div className="text-2xl font-bold mt-1">{typeof value === 'number' ? value.toLocaleString() : value}</div>
+      <div className="text-2xl font-bold mt-1"><PopNumber value={typeof value === 'number' ? value.toLocaleString() : value} /></div>
     </div>
   );
 }
@@ -435,7 +439,7 @@ function KPIContainer({ title, block, accent }: { title: string; block: KPIBlock
       <div className="flex items-start justify-between">
         <div>
           <div className={`inline-block text-[10px] uppercase tracking-widest font-bold px-1.5 py-0.5 rounded ${accent}`}>{title}</div>
-          <div className="text-3xl font-bold mt-2">{block.total.toLocaleString()}</div>
+          <div className="text-3xl font-bold mt-2"><PopNumber value={block.total.toLocaleString()} /></div>
         </div>
         {deltaPct !== null && (
           <div className={`text-xs font-medium ${
@@ -608,7 +612,15 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-serif-display font-semibold mb-1">B2B Clients</h1>
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <h1 className="text-3xl font-serif-display font-semibold mb-1">B2B Clients</h1>
+          {rows.length > 0 && (
+            <div className="flex items-center gap-2 text-xs text-gray-500" data-newest-shops>
+              <span>Newest shops</span>
+              <AvatarGroup names={[...rows].sort((a, b) => b.created_at.localeCompare(a.created_at)).map((m) => m.business_name || m.merchant_code)} />
+            </div>
+          )}
+        </div>
         <p className="text-gray-500 text-sm">All merchants. Click any row for full detail and admin notes.</p>
       </header>
 
@@ -1588,7 +1600,7 @@ function ContactStatusBadge({ status }: { status: string }) {
 }
 
 function Loader() {
-  return <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>;
+  return <TableSkeleton />;
 }
 
 function Empty({ msg }: { msg: string }) {
