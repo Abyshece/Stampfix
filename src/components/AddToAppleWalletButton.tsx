@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '../lib/supabase';
+import { WalletAddedModal, useWalletAdded } from './WalletAddedModal';
 
 /**
  * "Add to Apple Wallet" button. Shown on iOS / Mac.
@@ -19,11 +21,17 @@ import { useTranslation } from 'react-i18next';
 export function AddToAppleWalletButton({ cardId }: { cardId: string }) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
+  const { added, watch, dismiss } = useWalletAdded(async () => {
+    const { data } = await supabase.rpc('my_card_in_apple_wallet', { p_card: cardId });
+    return data === true;
+  });
 
   // Only show on iOS / iPadOS / Mac (Apple Wallet platforms).
   const isApple = typeof navigator !== 'undefined'
     && /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
   if (!isApple) return null;
+  // Macs and iPads have no Wallet app to open.
+  const isIPhone = /iPhone|iPod/i.test(navigator.userAgent);
 
   const handleAdd = () => {
     setLoading(true);
@@ -31,10 +39,12 @@ export function AddToAppleWalletButton({ cardId }: { cardId: string }) {
     const url = `${base}/functions/v1/generate-apple-pass?cardId=${encodeURIComponent(cardId)}`;
     // Direct navigation: Safari fetches the .pkpass and opens the Wallet sheet.
     window.location.href = url;
+    watch();
     setTimeout(() => setLoading(false), 3000);
   };
 
   return (
+    <>
     <button
       onClick={handleAdd}
       disabled={loading}
@@ -51,5 +61,15 @@ export function AddToAppleWalletButton({ cardId }: { cardId: string }) {
         </>
       )}
     </button>
+    {added && (
+      <WalletAddedModal
+        walletName="Wallet"
+        // Safari stays on this page after "Add". Apple has no official link to
+        // the Wallet app; shoebox:// is the app's own unofficial one.
+        openUrl={isIPhone ? 'shoebox://' : undefined}
+        onDismiss={dismiss}
+      />
+    )}
+    </>
   );
 }

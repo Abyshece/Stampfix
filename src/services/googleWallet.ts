@@ -40,6 +40,15 @@ export async function getSaveToWalletUrl(card: UserCard, campaign: Campaign): Pr
   return data.saveUrl;
 }
 
+/** True once the customer has saved this card to their Google Wallet. */
+export async function isInGoogleWallet(card: UserCard, campaign: Campaign): Promise<boolean> {
+  const { data } = await supabase.functions.invoke<{ saved?: boolean }>(
+    'generate-wallet-jwt',
+    { body: { cardId: card.id, campaignId: campaign.id, check: true } },
+  );
+  return data?.saved === true;
+}
+
 /**
  * Push the current card state to Google Wallet so any already-saved pass
  * reflects the new stamp count / status.

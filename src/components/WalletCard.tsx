@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'react-qr-code';
 import type { Campaign, UserCard } from '../types';
-import { getSaveToWalletUrl } from '../services/googleWallet';
+import { getSaveToWalletUrl, isInGoogleWallet } from '../services/googleWallet';
+import { WalletAddedModal, useWalletAdded } from './WalletAddedModal';
 import { issueStampToken } from '../services/stampToken';
 import { effectiveLogoColor } from '../lib/colors';
 import { Loader2, X, ShieldAlert } from 'lucide-react';
@@ -30,6 +31,8 @@ export function WalletCard({ card, campaign, disableSave, staticQR }: WalletCard
   const stamps = Array.from({ length: effectiveMaxStamps }, (_, i) => i + 1);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [saveUrl, setSaveUrl] = useState<string>();
+  const { added, watch, dismiss } = useWalletAdded(() => isInGoogleWallet(card, campaign));
 
   // Rotating stamp token. Refreshed every 30s while the wallet view is open.
   // We aim for a 60s token lifetime with 30s refresh interval so the
@@ -87,6 +90,8 @@ export function WalletCard({ card, campaign, disableSave, staticQR }: WalletCard
       const url = await getSaveToWalletUrl(card, campaign);
       // Open in a new tab; on Android this hands off to Google Wallet.
       window.open(url, '_blank', 'noopener,noreferrer');
+      setSaveUrl(url);
+      watch();
     } catch (e) {
       setErrorMsg(e instanceof Error ? e.message : t('cust.card.errPass', { defaultValue: 'Could not generate wallet pass' }));
     } finally {
@@ -123,6 +128,14 @@ export function WalletCard({ card, campaign, disableSave, staticQR }: WalletCard
 
   return (
     <div className="w-full space-y-4">
+      {added && (
+        <WalletAddedModal
+          walletName="Google Wallet"
+          // The card's own link: on Android it opens the Google Wallet app.
+          openUrl={/Android/i.test(navigator.userAgent) ? saveUrl : undefined}
+          onDismiss={dismiss}
+        />
+      )}
       {/* Error modal */}
       {errorMsg && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
