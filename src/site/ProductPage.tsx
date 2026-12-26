@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import { SiteShell, BOOK_DEMO_URL } from './SiteShell';
 import { GoogleOneTap } from '../components/GoogleOneTap';
+import { LockScreen } from './LockScreen';
 import { PRODUCTS } from './products';
 
 /**
@@ -20,8 +21,8 @@ interface Row { h: string; p: string; ticks: string[]; shot: Shot }
 interface Product {
   h1: string;
   sub: string;
-  /** The dashboard screen, and what the customer sees on top of it. */
-  hero: { screen: string; over: string; kind: 'phone' | 'card' | 'lock' };
+  /** The dashboard screen, and what the customer sees on top of it (a picture, or the drawn lock screen). */
+  hero: { screen: string; over?: string; kind: 'phone' | 'card' | 'lock' };
   rows: Row[];
   /** What is free and what is Pro. */
   plan: string;
@@ -47,7 +48,7 @@ const PAGES: Record<string, Product> = {
   campaigns: {
     h1: 'Bring customers back with one message',
     sub: 'Write a short message and it shows up on your customers’ lock screen, sent from their stamp card. No email list and no ad budget.',
-    hero: { screen: 'campaigns', over: 'lockscreen', kind: 'lock' },
+    hero: { screen: 'campaigns', kind: 'lock' },
     rows: [
       { h: 'Written and sent in a minute', p: 'Type up to 100 characters, choose who gets it, and send it now or at the time you want.',
         ticks: ['Send to everyone or to one group', 'Plan it for a quiet afternoon', 'See how many people it will reach before you send'], shot: { panel: 'campaign-edit' } },
@@ -142,7 +143,9 @@ export function ProductPage({ slug }: { slug: string }) {
           </div>
           <div className={`pp-stage ${page.hero.kind}-bg`}>
             <div className="pp-screen"><i /><i /><i /><img src={img(page.hero.screen)} width={1700} height={1062} alt={t('products.altScreen', { defaultValue: '{{name}} in the Stampfix dashboard', name })} /></div>
-            <div className={`pp-over ${page.hero.kind}`}><img src={img(page.hero.over)} alt={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })} /></div>
+            {page.hero.over
+              ? <div className={`pp-over ${page.hero.kind}`}><img src={img(page.hero.over)} alt={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })} /></div>
+              : <div className={`pp-over ${page.hero.kind}`} role="img" aria-label={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })}><LockScreen /></div>}
           </div>
           <p className="pp-note">{t('products.note', { defaultValue: 'Real Stampfix screens, shown with a sample café.' })}</p>
         </div>
