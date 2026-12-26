@@ -366,6 +366,27 @@ export async function fetchOrderStatus(token: string): Promise<GuestOrderStatus 
   };
 }
 
+export const ORDER_POLL_MS = 5000;
+
+/** The order this phone sent last, so the guest can come back to it. */
+const orderKey = (campaignId: string) => `sf_order_${campaignId}`;
+export function savedOrderToken(campaignId: string): string | null {
+  try { return localStorage.getItem(orderKey(campaignId)); } catch { return null; }
+}
+export function saveOrderToken(campaignId: string, token: string | null) {
+  try {
+    if (token) localStorage.setItem(orderKey(campaignId), token);
+    else localStorage.removeItem(orderKey(campaignId));
+  } catch { /* the status page then only lasts this visit */ }
+}
+
+/** Too old to show again: scanning the table later shows the menu, not yesterday's order. */
+export function isOldOrder(o: GuestOrderStatus): boolean {
+  const age = Date.now() - new Date(o.createdAt).getTime();
+  const done = o.status === 'completed' || o.status === 'rejected';
+  return age > 4 * 60 * 60 * 1000 || (done && age > 30 * 60 * 1000);
+}
+
 /** True for "4" or "12b" (shown as "Table 4"); false for names like "Terrace 1" (shown as they are). */
 export function isTableNumber(label: string): boolean {
   return /^\d{1,4}[a-zA-Z]?$/.test(label.trim());

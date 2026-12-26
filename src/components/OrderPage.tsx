@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, Minus, Plus, ShoppingBag, X, Check, ChefHat, BellRing, UtensilsCrossed, Info, ArrowRight, Wallet, Ticket, ChevronLeft } from 'lucide-react';
 import {
   fetchPublicMenu, placeOrder, fetchOrderStatus, menuMoney, isTableNumber, checkCoupon, couponDiscount, couponValueLabel, cleanCouponCode,
+  savedOrderToken, saveOrderToken, isOldOrder, ORDER_POLL_MS,
   type PublicMenu, type GuestOrderStatus, type PlaceOrderError, type PublicCoupon, type CouponProblem,
 } from '../lib/ordering';
 import { getCampaignById } from '../lib/db';
@@ -20,22 +21,10 @@ import type { Campaign } from '../types';
 // The menu is part of the shop's Business page: same header, colours and
 // headings (the page's look), and a link back to the page while it's on.
 
-const STATUS_POLL_MS = 5000;
-const storeKey = (campaignId: string) => `sf_order_${campaignId}`;
 const hideKey = (campaignId: string) => `sf_loyalty_hide_${campaignId}`;
 
 // Before the menu has loaded (the page's own look follows with it).
 const PAGE_BG = '#FAF7F2';
-
-function savedToken(campaignId: string): string | null {
-  try { return localStorage.getItem(storeKey(campaignId)); } catch { return null; }
-}
-function saveToken(campaignId: string, token: string | null) {
-  try {
-    if (token) localStorage.setItem(storeKey(campaignId), token);
-    else localStorage.removeItem(storeKey(campaignId));
-  } catch { /* the status page then only lasts this visit */ }
-}
 
 // ---- Colours ------------------------------------------------------------------------
 
@@ -133,7 +122,7 @@ export function OrderPage() {
   const [loadError, setLoadError] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [sheet, setSheet] = useState(false);
-  const [token, setToken] = useState<string | null>(() => savedToken(campaignId));
+  const [token, setToken] = useState<string | null>(() => savedOrderToken(campaignId));
   // The shop's stamp card, for the sign-up banner (only when the card is live).
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [loyaltyHidden, setLoyaltyHidden] = useState(() => { try { return localStorage.getItem(hideKey(campaignId)) === '1'; } catch { return false; } });
@@ -202,7 +191,7 @@ export function OrderPage() {
     return (
       <Shell {...shell}>
         <OrderStatusView token={token} money={money} accent={accent} banner={banner('after')}
-          onOrderMore={() => { saveToken(campaignId, null); setToken(null); setCart({}); loadMenu(); }} />
+          onOrderMore={() => { saveOrderToken(campaignId, null); setToken(null); setCart({}); loadMenu(); }} />
       </Shell>
     );
   }
@@ -239,7 +228,7 @@ export function OrderPage() {
         <CheckoutSheet menu={menu} lines={lines} total={total} money={money} accent={accent} urlTable={urlTable} campaignId={campaignId} locationId={locationId}
           deal={deal} couponLabel={couponLabel} onCoupon={setCoupon}
           onQty={setQty} onClose={() => setSheet(false)}
-          onPlaced={(tok) => { saveToken(campaignId, tok); setToken(tok); setSheet(false); setCart({}); setCoupon(null); }}
+          onPlaced={(tok) => { saveOrderToken(campaignId, tok); setToken(tok); setSheet(false); setCart({}); setCoupon(null); }}
           onMenuChanged={loadMenu} />
       )}
     </Shell>
@@ -590,6 +579,8 @@ function CheckoutSheet({ menu, lines, total, money, accent, urlTable, campaignId
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
   const [table, setTable] = useState('');
+  // Without a table code, the guest says where the order goes: a table, or the counter (sent without a table).
+  const [pickup, setPickup] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Coupon code field (only when the shop has coupons).
@@ -631,11 +622,15 @@ function CheckoutSheet({ menu, lines, total, money, accent, urlTable, campaignId
   };
 
   const send = async () => {
+    if (!urlTable && !pickup && !table.trim()) {
+      setError(t('order.errTable', { defaultValue: 'Please enter your table number, or choose to collect at the counter.' }));
+      return;
+    }
     setSending(true);
     setError(null);
     try {
       const r = await placeOrder({
-        campaignId, table: urlTable ?? (table.trim() || null), locationId, name, note,
+        campaignId, table: urlTable ?? (pickup ? null : table.trim()), locationId, name, note,
         items: lines.map(([id, qty]) => ({ id, qty })),
         // Below its minimum the coupon simply isn't used (the guest was told).
         coupon: coupon && short === 0 ? coupon.code : null,
@@ -747,8 +742,21 @@ function CheckoutSheet({ menu, lines, total, money, accent, urlTable, campaignId
           )}
 
           {!urlTable && (
-            <input value={table} maxLength={40} onChange={(e) => setTable(e.target.value)} className={field}
-              placeholder={t('order.tablePh', { defaultValue: 'Table number (optional)' })} />
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                {[false, true].map((counter) => (
+                  <button key={String(counter)} type="button" aria-pressed={pickup === counter} onClick={() => { setPickup(counter); setError(null); }}
+                    className="rounded-xl bg-white ring-1 ring-black/10 px-3 py-3 text-sm font-semibold leading-snug"
+                    style={pickup === counter ? { boxShadow: `0 0 0 2px ${accent.bg}` } : undefined}>
+                    {counter ? t('order.atCounter', { defaultValue: 'I’ll collect at the counter' }) : t('order.atTable', { defaultValue: 'I’m at a table' })}
+                  </button>
+                ))}
+              </div>
+              {!pickup && (
+                <input value={table} maxLength={40} onChange={(e) => { setTable(e.target.value); setError(null); }} className={field}
+                  placeholder={t('order.tablePh', { defaultValue: 'Your table number' })} />
+              )}
+            </div>
           )}
           <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoComplete="given-name" className={field}
             placeholder={t('order.namePh', { defaultValue: 'Your name (optional)' })} />
@@ -790,14 +798,12 @@ function OrderStatusView({ token, money, accent, banner, onOrderMore }: {
           // Scanning the table again later shows the menu, not yesterday's order.
           if (first) {
             first = false;
-            const age = s ? Date.now() - new Date(s.createdAt).getTime() : Infinity;
-            const done = s && (s.status === 'completed' || s.status === 'rejected');
-            if (!s || age > 4 * 60 * 60 * 1000 || (done && age > 30 * 60 * 1000)) { onOrderMore(); return; }
+            if (!s || isOldOrder(s)) { onOrderMore(); return; }
           }
           setSt(s);
-          if (s && (s.status === 'new' || s.status === 'accepted' || s.status === 'ready')) timer.current = setTimeout(poll, STATUS_POLL_MS);
+          if (s && (s.status === 'new' || s.status === 'accepted' || s.status === 'ready')) timer.current = setTimeout(poll, ORDER_POLL_MS);
         })
-        .catch(() => { if (live) timer.current = setTimeout(poll, STATUS_POLL_MS * 2); });
+        .catch(() => { if (live) timer.current = setTimeout(poll, ORDER_POLL_MS * 2); });
     };
     poll();
     return () => { live = false; if (timer.current) clearTimeout(timer.current); };
@@ -834,7 +840,7 @@ function OrderStatusView({ token, money, accent, banner, onOrderMore }: {
       <div className={`rounded-[28px] p-6 text-center ring-1 ${tone}`}>
         <div className="text-xs font-bold uppercase tracking-[0.14em] text-gray-500">{t('order.yourNumber', { defaultValue: 'Your order number' })}</div>
         <div className="text-7xl font-extrabold tracking-tight mt-1 tabular-nums">#{st.number}</div>
-        {st.table && <div className="text-sm text-gray-500 mt-1">{isTableNumber(st.table) ? t('order.tableN', { table: st.table, defaultValue: 'Table {{table}}' }) : st.table}</div>}
+        <div className="text-sm text-gray-500 mt-1">{!st.table ? t('order.collect', { defaultValue: 'Collect at the counter' }) : isTableNumber(st.table) ? t('order.tableN', { table: st.table, defaultValue: 'Table {{table}}' }) : st.table}</div>
         <p className="font-serif-display text-lg font-semibold mt-4">{headline}</p>
         {st.status === 'rejected' && st.rejectReason && <p className="text-sm text-gray-600 mt-1 break-words">{st.rejectReason}</p>}
 

@@ -849,6 +849,7 @@ const de = {
       invitedSignup: 'Eingeladen von {{name}}: Ihr zweiter Pro-Monat ist gratis',
     },
     orders: {
+      pickup: 'Abholung an der Theke',
       title: 'Bestellungen', sub: 'Bestellungen von Ihrer digitalen Speisekarte. Diese Seite aktualisiert sich selbst.',
       actErr: 'Die Bestellung konnte nicht aktualisiert werden. Bitte erneut versuchen.',
       justNow: 'gerade eben', minAgo: 'vor {{count}} Min.',
@@ -1614,6 +1615,7 @@ const de = {
   },
   order: {
     toPage: 'Zur Seite',
+    barTitle: 'Ihre Bestellung #{{number}}', barView: 'Ansehen',
     loadErr: 'Die Speisekarte konnte nicht geladen werden. Bitte erneut versuchen.',
     notFound: 'Diese Speisekarte gibt es nicht.', retry: 'Erneut versuchen', other: 'Weiteres',
     closed: 'Hier werden gerade keine Bestellungen angenommen. Bitte bestellen Sie an der Theke.',
@@ -1626,7 +1628,8 @@ const de = {
     errInvalid: 'Bitte prüfen Sie Ihre Bestellung und versuchen Sie es erneut.',
     errUnknown: 'Ihre Bestellung konnte nicht gesendet werden. Bitte erneut versuchen.',
     yourOrder: 'Ihre Bestellung', close: 'Schließen', total: 'Gesamt',
-    tablePh: 'Tischnummer (optional)', namePh: 'Ihr Name (optional)', notePh: 'Sonst noch etwas? (optional)',
+    tablePh: 'Ihre Tischnummer', atTable: 'Ich sitze am Tisch', atCounter: 'Ich hole an der Theke ab', collect: 'Abholung an der Theke',
+    errTable: 'Bitte geben Sie Ihre Tischnummer ein oder wählen Sie die Abholung an der Theke.', namePh: 'Ihr Name (optional)', notePh: 'Sonst noch etwas? (optional)',
     payAtCounter: 'Sie bezahlen wie gewohnt an der Theke.', send: 'Bestellung senden',
     privacy: 'Ihr Name und Ihr Hinweis werden nur mit diesem Geschäft geteilt, um Ihre Bestellung zuzubereiten.',
     statusGone: 'Diese Bestellung wurde nicht gefunden.', backToMenu: 'Zurück zur Speisekarte',

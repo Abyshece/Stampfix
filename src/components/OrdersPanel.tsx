@@ -107,7 +107,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
     <div key={o.id} className={`rounded-xl border bg-white p-4 shadow-sm ${fresh.has(o.id) ? 'border-amber-400 ring-2 ring-amber-200' : 'notion-border'}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-lg font-bold text-[#37352F]">#{o.number}{o.tableLabel ? <span className="font-semibold"> · {tableName(o.tableLabel)}</span> : null}</div>
+          <div className="text-lg font-bold text-[#37352F]">#{o.number}<span className="font-semibold"> · {o.tableLabel ? tableName(o.tableLabel) : t('dash.orders.pickup', { defaultValue: 'Counter pickup' })}</span></div>
           <div className="text-xs text-gray-500 mt-0.5">
             {clock(o.createdAt)} · {ago(o.createdAt)}{locName(o.locationId) ? ` · ${locName(o.locationId)}` : ''}
           </div>

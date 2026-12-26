@@ -8,6 +8,7 @@ import { CATEGORY_DEMO_PATH, categoryDemo, currentDemo, trackDemoClick } from '.
 import { menuMoney, type PublicMenu } from '../lib/ordering';
 import { BusinessPageView, pageTheme, pageAccent } from './BusinessPage';
 import { Shell, MenuView } from './OrderPage';
+import { OrderBar } from './OrderBar';
 import { Sheet } from './PageExtras';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
 
@@ -34,6 +35,8 @@ export function DemoPage() {
   const [cardOpen, setCardOpen] = useState(false);
   const [stamped, setStamped] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [ordered, setOrdered] = useState(false);
+  const [orderOpen, setOrderOpen] = useState(false);
   /** The dish tapped in a story, in the order when the menu opens. */
   const [firstDish, setFirstDish] = useState<string | null>(null);
   const pageScroll = useRef(0);
@@ -160,7 +163,7 @@ export function DemoPage() {
 
   if (menuOpen && menu) {
     return (
-      <DemoMenu menu={menu} code={demo.code} firstDish={firstDish} onBack={() => {
+      <DemoMenu menu={menu} code={demo.code} firstDish={firstDish} ordered={ordered} onOrdered={() => setOrdered(true)} onBack={() => {
         if ((window.history.state as { sfDemoMenu?: number } | null)?.sfDemoMenu) window.history.back();
         else setMenuOpen(false);
       }} />
@@ -188,6 +191,8 @@ export function DemoPage() {
     <div className="min-h-screen" style={{ background: theme.bg }} data-demo-page={demo.code}>
       <BusinessPageView page={page} hasCard={joined}
         demo={{ join: () => openCard(false), stamp: () => openCard(true), order: () => openMenu(), addDish: openMenu }} />
+      {ordered && <DemoOrderBar accent={accent} onOpen={() => setOrderOpen(true)} />}
+      {orderOpen && <DemoOrderSent accent={accent} onClose={() => setOrderOpen(false)} />}
       {cardOpen && (
         <DemoCardSheet name={demo.business_name} data={data} accent={accent} joined={joined} stamps={stamps} stamped={stamped}
           onJoin={() => setJoined(true)} onStamp={() => { setStamped(false); setStamps((n) => Math.min(data.maxStamps, n + 1)); }}
@@ -280,8 +285,33 @@ function DemoCardSheet({ name, data, accent, joined, stamps, stamped, onJoin, on
 
 const NO_DEAL = { coupon: null, discount: 0, short: 0 };
 
+/** What the guest sees after ordering on a demo. */
+function DemoOrderSent({ accent, onClose }: { accent: Accent; onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Sheet label={t('order.yourOrder', { defaultValue: 'Your order' })} onClose={onClose} testId="demo-order">
+      <div className="text-center py-4" data-demo-order-sent>
+        <span className="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: accent.bg, color: accent.ink }}><Check className="w-7 h-7" /></span>
+        <h2 className="text-xl font-semibold mb-1">{t('demo.orderSent', { defaultValue: 'Order sent!' })}</h2>
+        <p className="text-sm text-[#5B544D]">{t('demo.orderSentSub', { defaultValue: 'On the live page, the order goes straight to the Orders screen at the counter, and the guest sees when it is ready.' })}</p>
+        <button type="button" onClick={onClose} className="mt-6 w-full rounded-xl py-3.5 font-semibold" style={{ background: accent.bg, color: accent.ink }}>
+          {t('cust.page.done', { defaultValue: 'Done' })}
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+function DemoOrderBar({ accent, onOpen }: { accent: Accent; onOpen: () => void }) {
+  const { t } = useTranslation();
+  return <OrderBar number={1} status={t('order.stReceived', { defaultValue: 'Received' })} accent={accent} href="#"
+    onClick={(e) => { e.preventDefault(); onOpen(); }} />;
+}
+
 /** The real menu page, filled with the demo's menu. Sending an order only shows what happens next. */
-function DemoMenu({ menu, code, firstDish, onBack }: { menu: PublicMenu; code: string; firstDish: string | null; onBack: () => void }) {
+function DemoMenu({ menu, code, firstDish, ordered, onOrdered, onBack }: {
+  menu: PublicMenu; code: string; firstDish: string | null; ordered: boolean; onOrdered: () => void; onBack: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const [cart, setCart] = useState<Record<string, number>>(() => (firstDish ? { [firstDish]: 1 } : {}));
   useEffect(() => {
@@ -308,41 +338,30 @@ function DemoMenu({ menu, code, firstDish, onBack }: { menu: PublicMenu; code: s
         <MenuView menu={menu} cart={cart} money={money} accent={accent} dark={theme.dark} banner={null} deal={NO_DEAL} couponLabel={() => ''}
           onCoupon={() => { /* no coupons on demos */ }} onQty={setQty} onOpenCart={() => setCheckout(true)} sheetOpen={checkout} total={total} priceList={!menu.open} />
       </Shell>
-      {checkout && (
+      {ordered && lines.length === 0 && !checkout && <DemoOrderBar accent={accent} onOpen={() => { setSent(true); setCheckout(true); }} />}
+      {checkout && sent && <DemoOrderSent accent={accent} onClose={close} />}
+      {checkout && !sent && (
         <Sheet label={t('order.yourOrder', { defaultValue: 'Your order' })} onClose={close} testId="demo-order">
-          {sent ? (
-            <div className="text-center py-4" data-demo-order-sent>
-              <span className="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: accent.bg, color: accent.ink }}><Check className="w-7 h-7" /></span>
-              <h2 className="text-xl font-semibold mb-1">{t('demo.orderSent', { defaultValue: 'Order sent!' })}</h2>
-              <p className="text-sm text-[#5B544D]">{t('demo.orderSentSub', { defaultValue: 'On the live page, the order goes straight to the Orders screen at the counter, and the guest sees when it is ready.' })}</p>
-              <button type="button" onClick={close} className="mt-6 w-full rounded-xl py-3.5 font-semibold" style={{ background: accent.bg, color: accent.ink }}>
-                {t('cust.page.done', { defaultValue: 'Done' })}
-              </button>
-            </div>
-          ) : (
-            <>
-              <h2 className="text-xl font-semibold pr-10">{t('order.yourOrder', { defaultValue: 'Your order' })}</h2>
-              <ul className="mt-4 divide-y divide-black/5">
-                {lines.map(([id, q]) => {
-                  const it = byId.get(id)!;
-                  return (
-                    <li key={id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
-                      <span className="min-w-0 break-words"><span className="font-semibold tabular-nums">{q}×</span> {it.name}</span>
-                      <span className="shrink-0 tabular-nums">{money(it.price * q)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="mt-2 pt-3 border-t border-black/10 flex justify-between font-semibold">
-                <span>{t('order.total', { defaultValue: 'Total' })}</span><span className="tabular-nums">{money(total)}</span>
-              </div>
-              <button type="button" onClick={() => setSent(true)} disabled={lines.length === 0} data-demo-send
-                className="mt-5 w-full rounded-xl py-3.5 font-semibold disabled:opacity-40" style={{ background: accent.bg, color: accent.ink }}>
-                {t('order.send', { defaultValue: 'Send order' })}
-              </button>
-              <p className="text-xs text-center text-[#8A8178] mt-3">{t('order.payAtCounter', { defaultValue: 'You pay at the counter, as usual.' })}</p>
-            </>
-          )}
+          <h2 className="text-xl font-semibold pr-10">{t('order.yourOrder', { defaultValue: 'Your order' })}</h2>
+          <ul className="mt-4 divide-y divide-black/5">
+            {lines.map(([id, q]) => {
+              const it = byId.get(id)!;
+              return (
+                <li key={id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 break-words"><span className="font-semibold tabular-nums">{q}×</span> {it.name}</span>
+                  <span className="shrink-0 tabular-nums">{money(it.price * q)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-2 pt-3 border-t border-black/10 flex justify-between font-semibold">
+            <span>{t('order.total', { defaultValue: 'Total' })}</span><span className="tabular-nums">{money(total)}</span>
+          </div>
+          <button type="button" onClick={() => { setSent(true); onOrdered(); }} disabled={lines.length === 0} data-demo-send
+            className="mt-5 w-full rounded-xl py-3.5 font-semibold disabled:opacity-40" style={{ background: accent.bg, color: accent.ink }}>
+            {t('order.send', { defaultValue: 'Send order' })}
+          </button>
+          <p className="text-xs text-center text-[#8A8178] mt-3">{t('order.payAtCounter', { defaultValue: 'You pay at the counter, as usual.' })}</p>
         </Sheet>
       )}
     </div>
