@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BadgePercent, BookOpen, CreditCard, LifeBuoy, LogOut, Megaphone, Printer, Shield, Users } from 'lucide-react';
+import { BadgePercent, BookOpen, Settings, LifeBuoy, LogOut, Megaphone, Printer, Shield, Users } from 'lucide-react';
 import { EasyLink, EasyList, EasyTitle } from './easyUi';
 
 export type MoreItem = 'CUSTOMERS' | 'OFFERS' | 'DEALS' | 'QR' | 'SETTINGS' | 'GUIDE' | 'ADMIN';
@@ -18,7 +18,7 @@ export function MorePanel({ items, onOpen, onAsk, onLogout, children }: {
     ['OFFERS', Megaphone, '#DB2777', t('dash.easy.sendOffer', { defaultValue: 'Send an offer' })],
     ['DEALS', BadgePercent, '#EA580C', t('dash.nav.deals', { defaultValue: 'Deals' })],
     ['QR', Printer, '#7C3AED', t('dash.easy.qr', { defaultValue: 'Print my QR code' })],
-    ['SETTINGS', CreditCard, '#B45309', t('dash.easy.plan', { defaultValue: 'Plan and account' })],
+    ['SETTINGS', Settings, '#B45309', t('dash.easy.plan', { defaultValue: 'Settings' })],
     ['GUIDE', BookOpen, '#2563EB', t('dash.easy.guide', { defaultValue: 'How it works' })],
     ['ADMIN', Shield, '#475569', t('dash.nav.admin', { defaultValue: 'Admin' })],
   ] as const).filter(([id]) => items.includes(id));

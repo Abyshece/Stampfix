@@ -29,7 +29,7 @@ export function LookPicker({ value, onChange, disabled }: { value: LookId | null
     <div className="space-y-4" data-look-picker>
       {LOOK_GROUPS.map((g, i) => (
         <div key={g.id} data-look-group={g.id}>
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-1.5 px-0.5">
+          <div className="text-sm font-semibold mb-1.5 px-0.5">
             {t(`dash.page.lookGroups.${g.id}`, { defaultValue: g.name })}
           </div>
           <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }}>

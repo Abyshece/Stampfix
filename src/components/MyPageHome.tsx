@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Camera, Check, ChevronRight, Eye, Loader2, Palette, Stamp, Store, X } from 'lucide-react';
 import type { FeatureInfo, PageFeature } from '../lib/pageFeatures';
 import { Dialog } from './addonsUi';
-import { BackLink, BigSwitch, Chip, EasyLink, EasyList, EasyTitle, bigDark, bigLine } from './easyUi';
+import { BigSwitch, Chip, EasyLink, EasyList, EasyTitle, ProPill, bigDark, bigLine } from './easyUi';
 
 export interface FeatureState extends FeatureInfo { name: string; on: boolean; locked: boolean; loading: boolean }
 
@@ -44,7 +44,7 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
                   <Chip icon={f.icon} tint={f.tint} off={!f.on} />
                   <span className="min-w-0 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                     {label}<ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
-                    {f.locked && <span className="inline-flex items-center rounded-full bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5">Pro</span>}
+                    {f.locked && <ProPill />}
                     {f.key === 'feedback' && unread > 0 && (
                       <span className="rounded-full bg-amber-500 text-white text-[13px] font-bold px-2 py-0.5 whitespace-nowrap" data-feedback-badge>{t('dash.easy.nNew', { n: unread, defaultValue: '{{n}} new' })}</span>
                     )}

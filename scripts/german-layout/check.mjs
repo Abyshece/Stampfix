@@ -20,8 +20,8 @@ const WIDTHS = [360, 390, 768, 1024, 1280];
 const SHOTS = process.env.SHOTS;
 /** Letters come out a little wider on some machines (GitHub's included), so leave room for that here. */
 const ROOM = process.env.CI ? '' : '*{letter-spacing:.012em}';
-/** Written by the shop (story captions, dish names), or a tile made to hold several lines. */
-const SKIP = '.st, .looks-all, .looks-pick .nm, [data-menu-ordering] li';
+/** Written by the shop (story captions, order notes), or a tile made to hold several lines. */
+const SKIP = '.st, .looks-all, .looks-pick .nm, [data-order-note]';
 /** Every ready-made look of the Business page, at phone widths. */
 const LOOKS = [...fs.readFileSync(new URL('../../src/pageLooks/looks.ts', import.meta.url), 'utf8').match(/LOOK_IDS[^=]*=[\s\S]*?;/)[0].matchAll(/'([a-z0-9]+)'/g)].map((m) => `/v/koko-cafe?theme=${m[1]}`);
 
@@ -31,16 +31,23 @@ const PAGES = [
   ...['stamp-cards', 'campaigns', 'business-page', 'deals', 'insights', 'table-ordering'].map((s) => `/products/${s}`),
   ...['paper-punch-cards', 'loopy-loyalty', 'boomerangme', 'candour'].map((s) => `/compare/${s}`),
   '/v/koko-cafe', '/v/koko-cafe?classic=1', '/demo/restaurant', '/demo/bakery', '/demo/hair-salons', '/demo/nail-studios', '/demo/dog-groomers', '/try/cafe', `/order/${CID}?table=4`, `/?campaign=${CID}`,
-  '/scan', '/orders', '/customers', '/activity', '/insights', '/payback', '/campaigns', '/my-deals', '/help', '/guide', '/numbers', '/more',
+  '/scan', '/orders', '/customers', '/activity', '/insights', '/payback', '/campaigns', '/my-deals', '/help', '/guide', '/numbers', '/more', '/settings',
   '/business-page', ...['profile', 'look', 'stories', 'menu', 'card', 'wifi', 'review', 'website', 'instagram', 'qr', 'feedback'].map((s) => `/business-page/${s}`),
   ...['general', 'wallet', 'stamping', 'locations', 'staff', 'billing', 'account', 'privacy', 'danger'].map((s) => `/settings/${s}`),
   ...LOOKS,
-  // On the free plan, and with something opened ("page > what to click").
+  // On the free plan, and with something opened ("page > what to click > then this").
   '/scan?free=1', '/customers?free=1', '/campaigns?free=1', '/insights?free=1', '/settings/billing?free=1', '/settings/wallet?free=1', '/business-page/look?free=1',
   '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible',
   '/business-page?only=1', '/scan?only=1', '/v/koko-cafe?only=1', '/business-page > [data-switch=card]', '/business-page > [data-only-card]',
   ...[0, 1, 2].map((n) => `/scan?tour=${n} > [data-setup-pill-open]`),
-  '/campaigns > main button.bg-\\[\\#37352F\\] >> nth=0', '/campaigns > main button.bg-\\[\\#37352F\\] >> nth=1', '/campaigns > main button.underline >> nth=0',
+  '/campaigns > [data-offer=double]', '/campaigns > [data-offer=close]', '/campaigns > [data-offer=own]', '/campaigns > [data-easy=offer-auto]', '/campaigns > [data-easy=offer-list]',
+  '/customers > [data-customer-row]', '/customers > [data-customer-new]', '/my-deals > [data-deal-new]', '/my-deals > [data-deal-new] > [data-deal-type=percent]', '/guide > [data-easy=guide-menu]',
+  '/business-page/qr > [data-easy=print-table]', '/business-page/qr > [data-easy=print-poster]', '/business-page/stories > [data-stories-new]', '/business-page/stories > [data-story-open]',
+  '/business-page/menu > [data-easy=menu-tables]', '/business-page/menu > [data-easy=menu-coupons]', '/business-page/menu > [data-easy=menu-coupons] > [data-coupon-new]', '/business-page/menu > [data-menu-item] button', '/business-page/menu > [data-menu-cat]',
+  ...['checks', 'limit', 'log', 'owner', 'till'].map((s) => `/settings/staff > [data-easy=${s}]`), '/settings/staff > main button.bg-\\[\\#37352F\\]', '/settings/locations > main button.bg-\\[\\#37352F\\]',
+  ...['company', 'notice', 'data'].map((s) => `/settings/privacy > [data-more-options=${s}] summary`), ...['email', 'password'].map((s) => `/settings/account > [data-more-options=${s}] summary`),
+  '/scan?team=1', '/settings/billing?free=1 > [data-get-pro]', '/settings/staff?team=owner > [data-easy=person]',
+  '/scan > [data-quick-qr]', '/scan > [data-quick-poster]',
   '/my-deals > [data-deal-edit] >> nth=0', '/deals > [data-deal-open] >> nth=0', `/order/${CID}?table=4 > button:has(svg.lucide-plus) >> nth=0`,
 ];
 
@@ -142,12 +149,12 @@ await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => 
   const [en, de] = await Promise.all([open('en'), open('de')]);
   for (let url; (url = queue.shift());) {
     const widths = url.includes('?theme=') ? WIDTHS.slice(0, 2) : WIDTHS;
-    const [address, click] = url.split(/ > (.*)/s);
+    const [address, ...clicks] = url.split(' > ');
     const look = async (p) => {
       await p.setViewportSize({ width: WIDTHS[0], height: 900 }); await p.goto(base + address);
       await p.waitForFunction(() => document.querySelector('#root')?.innerText.trim().length > 10, null, { timeout: 15000 }).catch(() => console.error('nothing to see on', url));
       await p.waitForTimeout(700); await p.evaluate(() => document.fonts.ready); if (ROOM) await p.addStyleTag({ content: ROOM });
-      if (click) { await p.locator(click).first().click({ timeout: 3000 }).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
+      for (const click of clicks) { await p.locator(click).first().click({ timeout: 3000 }).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
       const res = [];
       for (const w of widths) {
         await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(150); res.push(await p.evaluate(measure, SKIP));

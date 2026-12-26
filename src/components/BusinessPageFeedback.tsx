@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, MessageSquareHeart, RefreshCw, Star, Trash2, MapPin, UtensilsCrossed } from 'lucide-react';
+import { Loader2, Star } from 'lucide-react';
 import type { Campaign } from '../types';
 import { deleteFeedback, getMyPageFeedback, markFeedbackRead, type PageFeedback } from '../lib/businessPage';
+import { EasyAsk, EasyList, bigDark } from './easyUi';
 
 // The Feedback tab: what guests sent from the page's feedback button.
 // Opening it marks everything as seen.
-
-const card = 'bg-white rounded-xl border notion-border p-5 sm:p-6';
-const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2 rounded-md text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
 
 function Stars({ n, size = 'w-4 h-4' }: { n: number; size?: string }) {
   return (
@@ -28,6 +26,7 @@ export function FeedbackTab({ campaign, feedbackOn, canEdit, onRead, onOpenProfi
   const [error, setError] = useState(false);
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
   const onReadRef = useRef(onRead);
   onReadRef.current = onRead;
 
@@ -46,10 +45,10 @@ export function FeedbackTab({ campaign, feedbackOn, canEdit, onRead, onOpenProfi
   }, [campaign.id, tick]);
 
   const remove = async (f: PageFeedback) => {
-    if (!window.confirm(t('dash.feedback.confirmDelete', { defaultValue: 'Delete this feedback?' }))) return;
     setBusy(f.id);
     const ok = await deleteFeedback(f.id);
     setBusy(null);
+    setAsking(null);
     if (ok) setItems((l) => (l ?? []).filter((x) => x.id !== f.id));
   };
 
@@ -61,67 +60,47 @@ export function FeedbackTab({ campaign, feedbackOn, canEdit, onRead, onOpenProfi
   const avg = items && items.length ? items.reduce((a, x) => a + x.rating, 0) / items.length : null;
 
   return (
-    <div className="space-y-5 max-w-3xl" data-feedback-tab>
-      <p className="text-sm text-gray-500">{t('dash.feedback.sub', { defaultValue: 'Guests tap "Give feedback" on your page. They stay anonymous, and only you see what they write.' })}</p>
+    <div className="space-y-5" data-feedback-tab>
       {feedbackOn === false && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex flex-wrap items-center gap-3" data-feedback-off>
-          <span className="flex-1 min-w-[200px]">{t('dash.feedback.off', { defaultValue: "The feedback button is switched off, so guests don't see it." })}</span>
-          {canEdit && <button type="button" className={btnLight} onClick={onOpenProfile}>{t('dash.feedback.switchOn', { defaultValue: 'Switch it on' })}</button>}
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-amber-900" data-feedback-off>
+          <p className="text-[15px] leading-snug">{t('dash.fb.off', { defaultValue: 'This is off, so customers can’t write to you.' })}</p>
+          {canEdit && <button type="button" className={`${bigDark} mt-3`} onClick={onOpenProfile}>{t('dash.feedback.switchOn', { defaultValue: 'Switch it on' })}</button>}
         </div>
       )}
       {error && !items ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex flex-wrap items-center gap-3">
-          <span className="flex-1">{t('dash.feedback.loadError', { defaultValue: "We couldn't load your feedback." })}</span>
-          <button type="button" className={btnLight} onClick={() => setTick((n) => n + 1)}><RefreshCw className="w-4 h-4" />{t('dash.page.retry', { defaultValue: 'Try again' })}</button>
-        </div>
+        <p className="text-sm text-red-700" role="alert">{t('dash.feedback.loadError', { defaultValue: "We couldn't load your feedback." })} <button type="button" className="font-medium underline" onClick={() => setTick((n) => n + 1)}>{t('dash.page.retry', { defaultValue: 'Try again' })}</button></p>
       ) : !items ? (
-        <div className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" />{t('dash.feedback.loading', { defaultValue: 'Loading feedback…' })}</div>
+        <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
       ) : items.length === 0 ? (
-        <div className={`${card} text-center py-10`} data-feedback-empty>
-          <MessageSquareHeart className="w-8 h-8 mx-auto text-gray-300 mb-3" />
-          <p className="font-medium">{t('dash.feedback.empty', { defaultValue: 'No feedback yet' })}</p>
-          <p className="text-sm text-gray-500 mt-1">{t('dash.feedback.emptyHint', { defaultValue: 'When guests send some, it shows up here.' })}</p>
-        </div>
+        <p className="rounded-2xl border notion-border bg-white px-5 py-6 text-[15px] text-gray-600" data-feedback-empty>{t('dash.feedback.empty', { defaultValue: 'No feedback yet' })}</p>
       ) : (
         <>
-          <div className={`${card} flex flex-wrap items-center gap-x-6 gap-y-2`} data-feedback-summary>
-            <div className="flex items-center gap-2">
-              <span className="text-3xl font-bold tabular-nums" data-feedback-avg>{avg!.toFixed(1).replace('.', i18n.language?.startsWith('de') ? ',' : '.')}</span>
-              <Stars n={Math.round(avg!)} size="w-5 h-5" />
-            </div>
-            <span className="text-sm text-gray-500">{t('dash.feedback.fromN', { count: items.length, defaultValue: items.length === 1 ? 'from 1 guest' : 'from {{count}} guests' })}</span>
+          <div className="flex items-center gap-3" data-feedback-summary>
+            <span className="text-2xl font-semibold tabular-nums" data-feedback-avg>{avg!.toFixed(1).replace('.', i18n.language?.startsWith('de') ? ',' : '.')}</span>
+            <Stars n={Math.round(avg!)} size="w-5 h-5" />
+            <span className="text-sm text-gray-600">{t('dash.feedback.fromN', { count: items.length, defaultValue: items.length === 1 ? 'from 1 guest' : 'from {{count}} guests' })}</span>
           </div>
-          <ul className="space-y-3" data-feedback-list>
-            {items.map((f) => (
-              <li key={f.id} className={`${card} !p-4 sm:!p-5 ${!f.read ? 'ring-1 ring-amber-300' : ''}`} data-feedback-item={f.id}>
-                <div className="flex items-start gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Stars n={f.rating} />
-                      {!f.read && <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">{t('dash.feedback.new', { defaultValue: 'New' })}</span>}
-                      <span className="text-xs text-gray-400">{fmt(f.createdAt)}</span>
-                    </div>
-                    {f.message
-                      ? <p className="mt-2 text-sm whitespace-pre-line break-words" data-feedback-text>{f.message}</p>
-                      : <p className="mt-2 text-sm text-gray-400 italic">{t('dash.feedback.starsOnly', { defaultValue: 'Stars only, no message.' })}</p>}
-                    {(f.table || f.locationName) && (
-                      <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-500">
-                        {f.locationName && <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" />{f.locationName}</span>}
-                        {f.table && <span className="inline-flex items-center gap-1"><UtensilsCrossed className="w-3 h-3" />{/^\d+$/.test(f.table) ? t('cust.page.tableN', { n: f.table, defaultValue: 'Table {{n}}' }) : f.table}</span>}
-                      </div>
-                    )}
+          <EasyList>
+            {items.map((f) => {
+              const where = [f.locationName, f.table && (/^\d+$/.test(f.table) ? t('cust.page.tableN', { n: f.table, defaultValue: 'Table {{n}}' }) : f.table)].filter(Boolean).join(' · ');
+              return (
+                <div key={f.id} className="px-4 py-3.5" data-feedback-item={f.id}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Stars n={f.rating} />
+                    {!f.read && <span className="rounded-full bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5">{t('dash.feedback.new', { defaultValue: 'New' })}</span>}
+                    <span className="ml-auto text-sm text-gray-600">{fmt(f.createdAt)}</span>
                   </div>
-                  {canEdit && (
-                    <button type="button" onClick={() => void remove(f)} disabled={busy !== null} data-feedback-delete
-                      aria-label={t('dash.stories.delete', { defaultValue: 'Delete' })}
-                      className="w-8 h-8 rounded-md flex items-center justify-center text-gray-400 hover:bg-[#F1F1EF] hover:text-red-600 shrink-0">
-                      {busy === f.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                    </button>
-                  )}
+                  {f.message && <p className="mt-2 text-[15px] leading-snug whitespace-pre-line break-words" data-feedback-text>{f.message}</p>}
+                  <div className="mt-1.5 flex items-center justify-between gap-3 text-sm text-gray-600">
+                    <span>{where}</span>
+                    {canEdit && asking !== f.id && <button type="button" onClick={() => setAsking(f.id)} data-feedback-delete className="font-medium text-red-600">{t('dash.stories.delete', { defaultValue: 'Delete' })}</button>}
+                  </div>
+                  {asking === f.id && <div className="mt-3"><EasyAsk testId="feedback" busy={busy !== null} title={t('dash.feedback.confirmDelete', { defaultValue: 'Delete this feedback?' })}
+                    yes={t('dash.stories.delete', { defaultValue: 'Delete' })} no={t('dash.easy.no', { defaultValue: 'No' })} onNo={() => setAsking(null)} onYes={() => void remove(f)} /></div>}
                 </div>
-              </li>
-            ))}
-          </ul>
+              );
+            })}
+          </EasyList>
         </>
       )}
     </div>

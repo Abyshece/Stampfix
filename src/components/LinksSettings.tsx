@@ -26,6 +26,13 @@ function normalize(v: string): string {
   return `https://${t}`;
 }
 
+/** Many people type only their name (kokocafe or @kokocafe) instead of a link. */
+const PROFILE: Record<string, string> = { instagram: 'instagram.com/', facebook: 'facebook.com/', tiktok: 'tiktok.com/@', linkedin: 'linkedin.com/company/' };
+function profileLink(key: string, v: string): string {
+  const name = v.trim().replace(/^@/, '');
+  return PROFILE[key] && name && !/[/:\s]/.test(name) && !/\.com$/i.test(name) ? `https://${PROFILE[key]}${name}` : normalize(v);
+}
+
 /** The link fields of one group (My page > Website, My page > Instagram). The page's own button saves. */
 export function LinksSettings({ campaign, onUpdated, keys, disabled, saveRef }: {
   campaign: Campaign;
@@ -44,7 +51,7 @@ export function LinksSettings({ campaign, onUpdated, keys, disabled, saveRef }: 
     try {
       const cleaned: Record<string, string> = {};
       for (const f of LINK_FIELDS) {
-        const v = normalize((keys.includes(f.key) ? links : campaign.socialLinks ?? {})[f.key] ?? '');
+        const v = profileLink(f.key, (keys.includes(f.key) ? links : campaign.socialLinks ?? {})[f.key] ?? '');
         if (v) cleaned[f.key] = v;
       }
       onUpdated(await updateCampaign(campaign.id, { socialLinks: cleaned }));

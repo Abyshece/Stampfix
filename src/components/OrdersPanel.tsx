@@ -1,9 +1,11 @@
 import { PanelSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, Loader2, Check, X, ChefHat, BellRing, ChevronDown, UtensilsCrossed, Ticket } from 'lucide-react';
+import { Loader2, Check, BellRing, ChevronDown, Ticket } from 'lucide-react';
 import type { Location } from '../types';
 import { useToast } from './ToastProvider';
+import { Dialog } from './addonsUi';
+import { EasyChoice, EasyTitle, bigBtn, bigDark, bigLine } from './easyUi';
 import { listOrders, setOrderStatus, menuMoney, isTableNumber, type Order, type OrderStatus } from '../lib/ordering';
 
 const POLL_MS = 5000;
@@ -104,20 +106,20 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
   const done = (orders ?? []).filter((o) => o.status === 'completed' || o.status === 'rejected');
 
   const card = (o: Order) => (
-    <div key={o.id} className={`rounded-xl border bg-white p-4 shadow-sm ${fresh.has(o.id) ? 'border-amber-400 ring-2 ring-amber-200' : 'notion-border'}`}>
+    <div key={o.id} className={`rounded-2xl border bg-white p-4 ${fresh.has(o.id) ? 'border-amber-400 ring-2 ring-amber-200' : 'notion-border'}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-lg font-bold text-[#37352F]">#{o.number}<span className="font-semibold"> · {o.tableLabel ? tableName(o.tableLabel) : t('dash.orders.pickup', { defaultValue: 'Counter pickup' })}</span></div>
-          <div className="text-xs text-gray-500 mt-0.5">
+          <div className="text-sm text-gray-600 mt-0.5">
             {clock(o.createdAt)} · {ago(o.createdAt)}{locName(o.locationId) ? ` · ${locName(o.locationId)}` : ''}
           </div>
           {o.customerName && <div className="text-sm text-[#37352F] mt-1 break-words">{o.customerName}</div>}
         </div>
         <div className="text-sm font-semibold text-[#37352F] shrink-0">{money(o.total)}</div>
       </div>
-      <ul className="mt-3 space-y-1">
+      <ul className="mt-3 space-y-1.5">
         {o.items.map((it, i) => (
-          <li key={i} className="flex justify-between gap-3 text-sm">
+          <li key={i} className="flex justify-between gap-3 text-[15px]">
             <span className="min-w-0 break-words"><span className="font-semibold">{it.quantity}×</span> {it.name}</span>
             <span className="text-gray-500 shrink-0">{money(it.price * it.quantity)}</span>
           </li>
@@ -135,36 +137,36 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
           </div>
         </div>
       )}
-      {o.note && <p className="mt-2 text-sm bg-amber-50 text-amber-900 rounded-lg px-3 py-2 break-words">“{o.note}”</p>}
+      {o.note && <p data-order-note className="mt-2 text-sm bg-amber-50 text-amber-900 rounded-2xl px-4 py-3 break-words">“{o.note}”</p>}
       <div className="flex gap-2 mt-3 flex-wrap">
         {o.status === 'new' && (
           <>
             <button disabled={busyId === o.id} onClick={() => void act(o, 'accepted')}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#2a2a28] disabled:opacity-50">
-              {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('dash.orders.accept', { defaultValue: 'Accept' })}
+              className={`${bigDark} flex-1 !w-auto`}>
+              {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('dash.ord.yes', { defaultValue: 'Accept' })}
             </button>
             <button disabled={busyId === o.id} onClick={() => setRejecting(o)}
-              className="flex-auto inline-flex items-center justify-center gap-1.5 border notion-border px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 disabled:opacity-50">
-              <X className="w-4 h-4" />{t('dash.orders.reject', { defaultValue: 'Reject' })}
+              className={`${bigBtn} !w-auto border border-[#E3E2DF] bg-white text-red-600 hover:bg-red-50`}>
+              {t('dash.ord.no', { defaultValue: 'No' })}
             </button>
           </>
         )}
         {o.status === 'accepted' && (
           <>
             <button disabled={busyId === o.id} onClick={() => void act(o, 'ready')}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 bg-green-600 text-white px-3 py-2.5 rounded-lg text-sm font-semibold hover:bg-green-700 disabled:opacity-50">
-              {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <BellRing className="w-4 h-4" />}{t('dash.orders.markReady', { defaultValue: 'Mark ready' })}
+              className={`${bigBtn} flex-1 !w-auto bg-green-600 text-white hover:bg-green-700`}>
+              {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <BellRing className="w-4 h-4" />}{t('dash.ord.ready', { defaultValue: 'It’s ready' })}
             </button>
             <button disabled={busyId === o.id} onClick={() => setRejecting(o)}
-              className="flex-auto inline-flex items-center justify-center gap-1.5 border notion-border px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 disabled:opacity-50">
-              <X className="w-4 h-4" />{t('dash.orders.reject', { defaultValue: 'Reject' })}
+              className={`${bigBtn} !w-auto border border-[#E3E2DF] bg-white text-red-600 hover:bg-red-50`}>
+              {t('dash.ord.no', { defaultValue: 'No' })}
             </button>
           </>
         )}
         {o.status === 'ready' && (
           <button disabled={busyId === o.id} onClick={() => void act(o, 'completed')}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 border notion-border bg-white px-3 py-2.5 rounded-lg text-sm font-semibold text-[#37352F] hover:bg-[#F7F7F5] disabled:opacity-50">
-            {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('dash.orders.collected', { defaultValue: 'Collected / served' })}
+            className={`${bigLine} flex-1 !w-auto`}>
+            {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('dash.ord.done', { defaultValue: 'Done' })}
           </button>
         )}
       </div>
@@ -173,20 +175,12 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
 
   return (
     <div className="max-w-7xl">
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <ClipboardList className="w-6 h-6 text-[#37352F]" />
-            <h1 className="text-2xl font-semibold text-[#37352F]">{t('dash.orders.title', { defaultValue: 'Orders' })}</h1>
-          </div>
-          <p className="text-gray-500">{t('dash.orders.sub', { defaultValue: 'Table orders from your digital menu. This page updates by itself.' })}</p>
-        </div>
-      </div>
+      <EasyTitle>{t('dash.orders.title', { defaultValue: 'Orders' })}</EasyTitle>
 
       {!orderingEnabled && (
-        <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap rounded-xl bg-amber-50 text-amber-900 px-4 py-3 mb-6 text-sm">
-          <span>{t('dash.orders.offNotice', { defaultValue: 'Table ordering is switched off, so guests can’t send new orders.' })}</span>
-          {onOpenMenu && <button onClick={onOpenMenu} className="inline-flex items-center gap-1.5 font-medium hover:underline"><UtensilsCrossed className="w-4 h-4" />{t('dash.orders.openMenu', { defaultValue: 'Open your menu' })}</button>}
+        <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap rounded-2xl bg-amber-50 text-amber-900 px-4 py-3 mb-6 text-[15px]">
+          <span>{t('dash.ord.off', { defaultValue: 'Table orders are off. Guests can’t order right now.' })}</span>
+          {onOpenMenu && <button onClick={onOpenMenu} className="inline-flex items-center gap-1.5 font-medium hover:underline">{t('dash.ord.openMenu', { defaultValue: 'Open my menu' })}</button>}
         </div>
       )}
 
@@ -195,18 +189,20 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
 
       {orders !== null && (
         <>
-          <div className="grid gap-4 lg:grid-cols-3">
+          {done.length === orders.length && (
+            <p className="lg:hidden rounded-2xl bg-[#F7F7F5] px-4 py-8 text-center text-[15px] text-gray-600" data-orders-none>{t('dash.ord.none', { defaultValue: 'No orders right now. New ones appear here by themselves, with a sound.' })}</p>
+          )}
+          <div className="grid gap-6 lg:gap-4 lg:grid-cols-3">
             {cols.map((c) => {
               const list = orders.filter((o) => o.status === c.key).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
               return (
-                <section key={c.key} className="rounded-2xl bg-[#F7F7F5] p-3 sm:p-4 min-w-0">
-                  <h2 className="flex items-center gap-2 font-semibold text-[#37352F] mb-3 px-1">
-                    {c.key === 'accepted' ? <ChefHat className="w-4 h-4" /> : c.key === 'ready' ? <BellRing className="w-4 h-4" /> : <ClipboardList className="w-4 h-4" />}
+                <section key={c.key} data-orders={c.key} className={`${list.length ? '' : 'hidden lg:block'} lg:rounded-2xl lg:bg-[#F7F7F5] lg:p-4 min-w-0`}>
+                  <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#37352F] mb-3 px-1">
                     {c.title}
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${c.key === 'new' && list.length ? 'bg-amber-500 text-white' : 'bg-white text-gray-500'}`}>{list.length}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${c.key === 'new' && list.length ? 'bg-amber-500 text-white' : 'bg-[#F1F1EF] lg:bg-white text-gray-600'}`}>{list.length}</span>
                   </h2>
                   <div className="space-y-3">
-                    {list.length === 0 ? <p className="text-sm text-gray-400 px-1 py-4">{c.empty}</p> : list.map(card)}
+                    {list.length === 0 ? <p className="text-sm text-gray-500 px-1 py-4">{c.empty}</p> : list.map(card)}
                   </div>
                 </section>
               );
@@ -217,12 +213,12 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
             <div className="mt-6">
               <button onClick={() => setShowDone((v) => !v)} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[#37352F]">
                 <ChevronDown className={`w-4 h-4 transition ${showDone ? 'rotate-180' : ''}`} />
-                {t('dash.orders.doneToday', { count: done.length, defaultValue: 'Finished in the last 12 hours ({{count}})' })}
+                {t('dash.ord.finished', { n: done.length, defaultValue: 'Finished today ({{n}})' })}
               </button>
               {showDone && (
-                <div className="mt-3 divide-y divide-gray-100 border notion-border rounded-xl bg-white">
+                <div className="mt-3 divide-y divide-gray-100 border notion-border rounded-2xl bg-white">
                   {done.map((o) => (
-                    <div key={o.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+                    <div key={o.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[15px]">
                       <span className="min-w-0 truncate">
                         <span className="font-semibold">#{o.number}</span>
                         {o.tableLabel ? ` · ${tableName(o.tableLabel)}` : ''} · {clock(o.createdAt)}
@@ -258,27 +254,17 @@ function RejectDialog({ order, busy, onCancel, onReject }: { order: Order; busy:
     t('dash.orders.rBusy', { defaultValue: 'Sorry, we’re too busy right now' }),
   ];
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={() => !busy && onCancel()} />
-      <div className="relative bg-white rounded-2xl p-5 sm:p-6 max-w-sm w-full shadow-xl">
-        <h3 className="text-lg font-semibold text-[#37352F]">{t('dash.orders.rejectTitle', { number: order.number, defaultValue: 'Reject order #{{number}}?' })}</h3>
-        <p className="text-sm text-gray-500 mt-1">{t('dash.orders.rejectBody', { defaultValue: 'The guest sees this on their phone. Add a short reason (optional).' })}</p>
-        <div className="flex flex-wrap gap-2 mt-3">
-          {quick.map((q) => (
-            <button key={q} onClick={() => setReason(q)} className={`text-xs px-2.5 py-1.5 rounded-full border ${reason === q ? 'bg-[#37352F] text-white border-[#37352F]' : 'notion-border text-gray-600 hover:bg-[#F7F7F5]'}`}>{q}</button>
-          ))}
-        </div>
-        <input value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)}
-          className="w-full border notion-border rounded-lg px-3 py-2 text-sm mt-3 focus:outline-none focus:ring-2 focus:ring-[#37352F]/10"
-          placeholder={t('dash.orders.reasonPh', { defaultValue: 'Reason (optional)' })} />
-        <div className="flex justify-end gap-2 mt-4">
-          <button onClick={onCancel} disabled={busy} className="px-4 py-2 rounded-lg text-sm text-gray-600 hover:bg-[#F7F7F5]">{t('dash.orders.cancel', { defaultValue: 'Cancel' })}</button>
-          <button onClick={() => onReject(reason.trim())} disabled={busy}
-            className="inline-flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-50">
-            {busy && <Loader2 className="w-4 h-4 animate-spin" />}{t('dash.orders.reject', { defaultValue: 'Reject' })}
+    <Dialog title={t('dash.ord.askNo', { n: order.number, defaultValue: 'Say no to order {{n}}?' })} onClose={() => !busy && onCancel()}>
+      <div className="px-5 pb-5 space-y-4" data-reject>
+        <EasyChoice value={reason} onChange={(r) => setReason(r === reason ? '' : r)} options={quick.map((q) => ({ id: q, label: q }))} />
+        <p className="text-sm text-gray-600">{t('dash.ord.sees', { defaultValue: 'The guest sees this on their phone.' })}</p>
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" onClick={onCancel} disabled={busy} className={bigLine}>{t('dash.orders.cancel', { defaultValue: 'Cancel' })}</button>
+          <button type="button" onClick={() => onReject(reason)} disabled={busy} data-reject-yes className={`${bigBtn} bg-red-600 text-white hover:bg-red-700`}>
+            {busy && <Loader2 className="w-5 h-5 animate-spin" />}{t('dash.ord.sayNo', { defaultValue: 'Say no' })}
           </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

@@ -6,12 +6,10 @@ import type { Campaign, Location } from '../types';
 import { businessPageUrl, pageIsOn, pagePhotoUrl, type MyBusinessPage } from '../lib/businessPage';
 import { STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, buildStickerHtml, downloadStickerPng, downloadStickerLabelSheet, prefetchStickerFonts } from '../services/tableSticker';
 import { LabelSheetPicker } from './LabelSheetPicker';
+import { EasyMore, EasyPills, bigDark, bigLine } from './easyUi';
 import { downloadTableQrPng } from '../services/posterImage';
 import { useStickerDesign } from './stickerShared';
 
-const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
-const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
-const seg = (on: boolean) => `px-3 py-1.5 rounded-md text-sm font-medium transition ${on ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`;
 
 /**
  * "Table QR" on the scanner page: the print-ready table sticker for the
@@ -105,10 +103,10 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
               <div className="flex-1 min-w-0">
                 <h2 id="quick-qr-title" className="font-serif-display text-xl font-semibold">{t('dash.quickQr.title', { defaultValue: 'QR code for your tables' })}</h2>
                 <p className="text-sm text-gray-500 mt-0.5">{stickerOn
-                  ? t('dash.quickQr.sub', { defaultValue: 'Guests scan it to open your page: stamp card, menu and links. Print-ready, in the design from your page.' })
+                  ? t('dash.quickQr.sub2', { defaultValue: 'Customers scan it to open your page.' })
                   : page
-                    ? t('dash.quickQr.subOff', { defaultValue: 'Your page is off, so for now this code takes guests to sign-up. Switch your page on and the same code opens your page. No need to print again.' })
-                    : t('dash.quickQr.subJoin', { defaultValue: 'Guests scan it to get your stamp card.' })}</p>
+                    ? t('dash.easy.pageOffHint', { defaultValue: 'Customers who scan your QR code only see the sign-up for your stamp card.' })
+                    : t('dash.quickQr.subJoin2', { defaultValue: 'Customers scan it to get your stamp card.' })}</p>
               </div>
               <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F7F7F5]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-qr-close>
                 <X className="w-5 h-5" />
@@ -140,38 +138,18 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
               )}
             </div>
 
+            <button type="button" className={bigDark} onClick={() => void download(stickerOn ? 'one' : 'plain')} disabled={busy !== null || (stickerOn && !sticker.loaded)} data-quick-qr-download={stickerOn ? 'one' : 'plain'}>
+              {busy === 'one' || busy === 'plain' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}{stickerOn ? t('dash.sticker.downloadOne', { defaultValue: 'Download sticker' }) : t('dash.qr.download', { defaultValue: 'Download QR code' })}
+            </button>
             {stickerOn && (
-              <div className="inline-flex bg-[#F1F1EF] rounded-lg p-1" role="group" aria-label={t('dash.sticker.language', { defaultValue: 'Language' })}>
-                {(['en', 'de'] as const).map((l) => (
-                  <button key={l} type="button" className={seg(lang === l)} onClick={() => setLang(l)} aria-pressed={lang === l} data-quick-qr-lang={l}>
-                    {l === 'en' ? 'English' : 'Deutsch'}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="grid gap-2 sm:grid-cols-2">
-              {stickerOn ? <>
-                <button type="button" className={btnDark} onClick={() => void download('one')} disabled={busy !== null || !sticker.loaded} data-quick-qr-download="one">
-                  {busy === 'one' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}{t('dash.sticker.downloadOne', { defaultValue: 'Download sticker' })}
+              <EasyMore label={t('dash.qr.other', { defaultValue: 'Language and paper' })} testId="quick-qr">
+                <EasyPills value={lang} onChange={setLang} label={t('dash.sticker.language', { defaultValue: 'Language' })} options={[['en', 'English'], ['de', 'Deutsch']]} testId="quick-qr-lang" />
+                <button type="button" className={bigLine} onClick={() => void download('sheet')} disabled={busy !== null || !sticker.loaded} data-quick-qr-download="sheet">
+                  {busy === 'sheet' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}{t('dash.sticker.downloadSheet', { defaultValue: 'A4 sheet (5 stickers)' })}
                 </button>
-                <button type="button" className={btnLight} onClick={() => void download('sheet')} disabled={busy !== null || !sticker.loaded} data-quick-qr-download="sheet">
-                  {busy === 'sheet' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}{t('dash.sticker.downloadSheet', { defaultValue: 'A4 sheet (5 stickers)' })}
-                </button>
-              </> : (
-                <button type="button" className={`${btnDark} sm:col-span-2`} onClick={() => void download('plain')} disabled={busy !== null} data-quick-qr-download="plain">
-                  {busy === 'plain' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}{t('dash.quickQr.downloadPlain', { defaultValue: 'Download table QR (PNG)' })}
-                </button>
-              )}
-            </div>
-
-            {stickerOn && (
-              <LabelSheetPicker stickerW={STICKER_W / 5} stickerH={STICKER_H / 5} disabled={busy !== null || !sticker.loaded}
-                onDownload={async (layout, offset) => { await downloadStickerLabelSheet(input, layout, offset, t('dash.labelSheet.error', { defaultValue: "Couldn't make the sheet. Please try again." })); onDownloaded(); }} />
-            )}
-            {stickerOn && <p className="text-xs text-gray-400">{t('dash.sticker.printHint', { defaultValue: 'PNG in print quality. Send the sticker to a print shop, or print the A4 sheet on sticker paper at 100% and cut along the lines.' })}</p>}
-            {stickerOn && orderingEnabled && (
-              <p className="text-xs text-gray-500" data-quick-qr-ordering>{t('dash.quickQr.orderingNote', { defaultValue: 'Taking orders at the table? The numbered table codes are in My page > Menu.' })}</p>
+                <LabelSheetPicker stickerW={STICKER_W / 5} stickerH={STICKER_H / 5} disabled={busy !== null || !sticker.loaded}
+                  onDownload={async (layout, offset) => { await downloadStickerLabelSheet(input, layout, offset, t('dash.labelSheet.error', { defaultValue: "Couldn't make the sheet. Please try again." })); onDownloaded(); }} />
+              </EasyMore>
             )}
 
             {onEditDesign && (

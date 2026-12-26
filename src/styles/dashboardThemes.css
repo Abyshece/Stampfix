@@ -39,6 +39,9 @@ html.sf-dark .bg-\[\#D9D8D5\]:not([data-theme-keep], [data-theme-keep] *, [data-
 html.sf-dark .bg-gray-400:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
   background-color: #5C5C5C !important;
 }
+@media (min-width: 1024px) {
+  html.sf-dark [data-orders], html.sf-dark [data-orders] > h2 > span:not(.bg-amber-500) { background-color: #232323 !important; }
+}
 html.sf-dark .bg-white\/95:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *),
 html.sf-dark .bg-white\/90:not([data-theme-keep], [data-theme-keep] *, [data-business-page], [data-business-page] *) {
   background-color: rgba(27, 27, 27, 0.92) !important;

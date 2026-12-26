@@ -870,7 +870,7 @@ function ShopFeatureSwitches({ merchantId }: { merchantId: string }) {
           {list('On their page', PAGE_FEATURES, true)}
           <div className="space-y-2">
             {list('In their dashboard', DASH_FEATURES, false)}
-            <p className="text-xs text-gray-500">Always there: Give a stamp, Customers, Plan and account, Help.</p>
+            <p className="text-xs text-gray-500">Always there: Give a stamp, Customers, Settings, Help.</p>
           </div>
         </div>
       )}

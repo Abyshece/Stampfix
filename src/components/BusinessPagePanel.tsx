@@ -1,11 +1,6 @@
-import { IconSwap, SwapText } from '../lib/motion';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import QRCode from 'react-qr-code';
-import {
-  Check, ChevronRight, Copy, ExternalLink, Loader2, RefreshCw, MapPin, Lock, UtensilsCrossed, Stamp,
-  Eye, X, Store, Link2, ImagePlus, Trash2, Palette,
-} from 'lucide-react';
+import { Loader2, RefreshCw, Lock, Eye, X, Store, Palette } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import type { OnboardingState } from '../lib/db';
 import {
@@ -20,15 +15,12 @@ import { StoriesTab } from './BusinessPageStories';
 import { FeedbackTab } from './BusinessPageFeedback';
 import { LinksSettings, normalizeLink } from './LinksSettings';
 import { MyPageList, type FeatureState } from './MyPageHome';
-import { BackLink, EasyLink, EasyList, bigDark, bigInput } from './easyUi';
-import { FEATURE_LINKS, PAGE_FEATURES, featuresOff, onlyStampCard, setPageFeature, shownLinks, shownPage, withFeature, type PageFeature } from '../lib/pageFeatures';
+import { BackLink, EasyField, EasyLink, EasyList, EasyMore, bigDark, bigInput, bigLine } from './easyUi';
+import { FEATURE_LINKS, PAGE_FEATURES, featuresOff, onlyStampCard, setPageFeature, shownLinks, withFeature, type PageFeature } from '../lib/pageFeatures';
 import { listMenu } from '../lib/ordering';
 import { useToast } from './ToastProvider';
-import { LoyaltyPosterCard } from './LoyaltyPosterCard';
-import { TableStickerDesigner } from './TableStickerDesigner';
-import { StampStickerCard } from './StampStickerCard';
-import { useStickerDesign } from './stickerShared';
-import { ProLockOverlay } from './ProLockOverlay';
+import { PrintPanel } from './PrintPanel';
+import { GetPro } from './SettingsPanel';
 import { MenuOrderingPanel, type MenuOrderingTab } from './MenuOrderingPanel';
 
 // My page in the dashboard. The first screen lists what customers get from the
@@ -70,22 +62,7 @@ interface Props {
   onMore: () => void;
 }
 
-const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
 const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
-function CopyButton({ text, label, testId, small }: { text: string; label: string; testId?: string; small?: boolean }) {
-  const { t } = useTranslation();
-  const [done, setDone] = useState(false);
-  const cls = `${btnLight} ${small ? '!px-2.5 !py-1.5 text-xs' : ''}`;
-  return (
-    <button type="button" data-copy={testId} className={done ? `${cls} !bg-green-50 !border-green-200 !text-green-700` : cls}
-      onClick={async () => {
-        try { await navigator.clipboard.writeText(text); } catch { /* clipboard may be blocked */ }
-        setDone(true); setTimeout(() => setDone(false), 2000);
-      }}>
-      <IconSwap on={done} off={<Copy className="w-4 h-4" />} onIcon={<Check className="w-4 h-4" />} /><SwapText>{done ? t('dash.page.copied', { defaultValue: 'Copied' }) : label}</SwapText>
-    </button>
-  );
-}
 
 function ReadOnlyNote() {
   const { t } = useTranslation();
@@ -371,16 +348,19 @@ export function BusinessPagePanel(props: Props) {
     home();
   };
 
-  const pro = (key: 'review' | 'website' | 'instagram', fields: ReactNode) => (
-    <ProLockOverlay locked={!isPro} title={t('dash.page.linksPro', { defaultValue: 'Links are a Pro feature' })} onUpgrade={onUpgrade}>
-      <div data-form={key}>{fields}</div>
-    </ProLockOverlay>
-  );
+  const pro = (key: 'review' | 'website' | 'instagram', fields: ReactNode) => (isPro ? <div data-form={key}>{fields}</div>
+    : <GetPro text={t('dash.basic.linksPro', { defaultValue: 'Show your Google reviews, Instagram and website on your page.' })} onUpgrade={onUpgrade} />);
   const linksForm = (key: 'website' | 'instagram') => pro(key, (
     <LinksSettings campaign={campaign} keys={FEATURE_LINKS[key]} disabled={!canEdit || !isPro} saveRef={linksSave}
       onUpdated={(updated) => onUpdateCampaign({ socialLinks: updated.socialLinks })} />
   ));
   const nameOf = (key: PageFeature) => t(`dash.easy.f.${key}`, { defaultValue: PAGE_FEATURES.find((f) => f.key === key)!.label });
+
+  const printProps = {
+    campaign: { ...campaign, socialLinks: shownLinks(campaign.socialLinks, off) }, locations: active, country: props.country, canEdit, isPro, orderingEnabled: shows('menu'), switching,
+    onTurnOn: () => void toggle(true), onUpgrade, joinUrlForLocation: props.joinUrlForLocation, stampUrlForLocation: props.stampUrlForLocation, onboarding, onMarkOnboardingStep,
+    back: t('dash.easy.more', { defaultValue: 'More' }), onBack: props.onMore,
+  };
 
   // Each form: its title, one line on what it does, the fields, and Save (without one it saves by itself).
   let form: { title: string; desc?: string; body: ReactNode; save?: () => Promise<void> } | null = null;
@@ -394,11 +374,8 @@ export function BusinessPagePanel(props: Props) {
         break;
       case 'look':
         form = { title: t('dash.easy.look', { defaultValue: 'Colours and design' }), save: isPro ? saveLook : undefined,
-          body: (
-            <ProLockOverlay locked={!isPro} title={t('dash.page.lookPro', { defaultValue: 'Looks and your own colours are a Pro feature' })} onUpgrade={onUpgrade}>
-              <LookFields campaign={campaign} draft={lookDraft} setDraft={(l) => { setLookDraft(l); setStepError(null); }} disabled={!canEdit || !isPro} />
-            </ProLockOverlay>
-          ) };
+          body: isPro ? <LookFields campaign={campaign} draft={lookDraft} setDraft={(l) => { setLookDraft(l); setStepError(null); }} disabled={!canEdit} />
+            : <GetPro text={t('dash.basic.lookPro', { defaultValue: 'Pick one of many ready designs, or use your own colours.' })} onUpgrade={onUpgrade} /> };
         break;
       case 'card':
         form = { title: nameOf('card'), desc: t('dash.easy.cardDesc', { defaultValue: 'What do customers get, and after how many stamps?' }), save: saveCard,
@@ -445,29 +422,27 @@ export function BusinessPagePanel(props: Props) {
         form = { title: nameOf('instagram'), desc: t('dash.easy.instagramDesc', { defaultValue: 'Your Instagram, and Facebook, TikTok or LinkedIn if you use them.' }), body: linksForm('instagram'), save: isPro ? () => saveLinks('instagram') : undefined };
         break;
       case 'stories':
-        form = { title: nameOf('stories'), desc: t('dash.page.dStories', { defaultValue: 'Short videos or photos in round bubbles at the top of your page, like Instagram. They stay until you delete them.' }),
-          body: <StoriesTab campaign={campaign} stories={stories} loadError={storiesError} onReload={() => setStoriesTick((n) => n + 1)}
+        form = { title: '',
+          body: <StoriesTab back={t('dash.easy.myPage', { defaultValue: 'My page' })} onBack={home} campaign={campaign} stories={stories} loadError={storiesError} onReload={() => setStoriesTick((n) => n + 1)}
             onChange={(list) => { setStories(list); if (list.length > (stories?.length ?? 0)) void turnOn('stories'); }} isPro={isPro} canEdit={canEdit} onUpgrade={onUpgrade} /> };
         break;
       case 'menu':
-        if (props.menu) form = { title: nameOf('menu'), body: (
+        if (props.menu) form = { title: '', body: (
           <MenuOrderingPanel campaignId={campaign.id} businessName={campaign.businessName} country={props.country} locations={locations}
-            onOrderingChanged={props.menu.onOrderingChanged} onOpenOrders={props.menu.onOpenOrders} takesOrders={!off.includes('orders')}
-            pageSlug={page.slug} pageOn={on} onOpenPageQr={() => onSection('qr')} startTab={menuTab} />
+            onOrderingChanged={props.menu.onOrderingChanged}
+            pageSlug={page.slug} startTab={menuTab} back={t('dash.easy.myPage', { defaultValue: 'My page' })} onBack={home} />
         ) };
         break;
       case 'feedback':
-        form = { title: nameOf('feedback'), body: (
+        form = { title: nameOf('feedback'), desc: t('dash.fb.sub', { defaultValue: 'Only you can read this. You don’t see who wrote it.' }), body: (
           <FeedbackTab campaign={campaign} feedbackOn={page.extras?.feedbackOn ?? null} canEdit={canEdit}
             onRead={props.onFeedbackRead} onOpenProfile={() => void switchFeature('feedback', true)} />
         ) };
         break;
       case 'qr':
-        form = { title: t('dash.easy.qr', { defaultValue: 'Print my QR code' }), body: (
-          <ShareStep {...props} campaign={{ ...campaign, socialLinks: shownLinks(campaign.socialLinks, off) }} page={shownPage(page)} orderingEnabled={shows('menu')}
-            preview={preview} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
-            onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined}
-            onTurnOn={() => void toggle(true)} />
+        form = { title: '', body: (
+          <PrintPanel {...printProps} page={page} preview={preview} on={on} hasSwitch={hasSwitch}
+            onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined} />
         ) };
         break;
       default:
@@ -476,8 +451,8 @@ export function BusinessPagePanel(props: Props) {
   }
   const locked = !!page?.featuresHidden?.includes(section);
   useEffect(() => { if (locked) onSection('home'); }, [locked]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The menu and the messages have the full width.
-  const wide = section === 'menu' || section === 'feedback';
+  // Beside these, a picture of the page doesn't help.
+  const wide = section === 'menu' || section === 'feedback' || section === 'qr';
 
   const previewPhone = preview && (
     <div className="mx-auto w-[300px] max-w-full h-[628px] max-h-[calc(100vh-7rem)] rounded-[40px] border-[10px] border-[#1F1F1F] bg-[#1F1F1F] shadow-xl overflow-hidden" data-page-preview>
@@ -499,7 +474,7 @@ export function BusinessPagePanel(props: Props) {
         <div className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" />{t('dash.page.loading', { defaultValue: 'Loading your page…' })}</div>
       )}
       {/* Without the page (it couldn't load) the classic QR codes are still here. */}
-      {pageError && !page && <ShareStep {...props} preview={null} active={active} pageUrl={null} on={false} hasSwitch={false} switching={false} onTurnOn={() => {}} />}
+      {pageError && !page && <PrintPanel {...printProps} page={null} preview={null} on={false} hasSwitch={false} />}
 
       {page && (
         <div className={wide ? '' : 'grid lg:grid-cols-[minmax(0,1fr)_300px] gap-10 items-start'}>
@@ -507,17 +482,22 @@ export function BusinessPagePanel(props: Props) {
             {switchError && <p className="text-sm text-red-600 mb-3" data-switch-error>{t('dash.page.switchError', { defaultValue: "Couldn't switch your page. Try again." })}</p>}
             {form ? (
               <div data-form-page={section}>
-                <BackLink label={section === 'qr' ? t('dash.easy.more', { defaultValue: 'More' }) : t('dash.easy.myPage', { defaultValue: 'My page' })} onClick={section === 'qr' ? props.onMore : home} />
-                <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">{form.title}</h1>
+                {/* The menu, stories and QR code have screens of their own, with their own way back. */}
+                {form.title && <BackLink label={t('dash.easy.myPage', { defaultValue: 'My page' })} onClick={home} />}
+                {form.title && <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">{form.title}</h1>}
                 {form.desc && <p className="mt-2 text-[15px] leading-snug text-gray-600 max-w-xl">{form.desc}</p>}
                 {!canEdit && section !== 'qr' && section !== 'feedback' && <div className="mt-4"><ReadOnlyNote /></div>}
-                <div className="mt-6">{form.body}</div>
+                <div className={form.title ? 'mt-6 max-w-xl' : ''}>{form.body}</div>
                 {form.save && canEdit && (
-                  <div className="mt-6 max-w-xl">
-                    {stepError && <p className="text-sm text-red-600 mb-2" role="alert" data-step-note="error">{stepError}</p>}
-                    <button type="button" className={bigDark} disabled={busy} onClick={() => void form.save!()} data-save>
-                      {busy && <Loader2 className="w-5 h-5 animate-spin" />}{t('dash.easy.save', { defaultValue: 'Save' })}
-                    </button>
+                  <div className={section === 'look' ? 'sticky bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-4 z-30 mt-6 max-w-xl' : 'mt-6 max-w-xl'}>
+                    {stepError && <p className={`text-sm text-red-600 mb-2 ${section === 'look' ? 'rounded-2xl border border-red-200 bg-white px-4 py-3 shadow-lg' : ''}`} role="alert" data-step-note="error">{stepError}</p>}
+                    <div className="flex gap-3">
+                      {/* Phones: the preview opens on top while choosing the design. */}
+                      {section === 'look' && <button type="button" onClick={() => setShowPreview(true)} data-preview-open className={`${bigLine} lg:hidden shadow-lg`}><Eye className="w-5 h-5" />{t('dash.page.previewBtn', { defaultValue: 'Preview' })}</button>}
+                      <button type="button" className={`${bigDark} ${section === 'look' ? 'shadow-lg' : ''}`} disabled={busy} onClick={() => void form.save!()} data-save>
+                        {busy && <Loader2 className="w-5 h-5 animate-spin" />}{t('dash.easy.save', { defaultValue: 'Save' })}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -538,11 +518,6 @@ export function BusinessPagePanel(props: Props) {
         </div>
       )}
 
-      {/* Phones: the preview opens on top while choosing the design. */}
-      {section === 'look' && <button type="button" onClick={() => setShowPreview(true)} data-preview-open
-        className="lg:hidden fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-[#37352F] text-white px-4 py-3 text-sm font-semibold shadow-lg">
-        <Eye className="w-4 h-4" />{t('dash.page.previewBtn', { defaultValue: 'Preview' })}
-      </button>}
       {showPreview && (
         <div className="lg:hidden fixed inset-0 z-[90] bg-black/70 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" data-preview-modal
           onClick={(e) => { if (e.target === e.currentTarget) setShowPreview(false); }}>
@@ -587,48 +562,27 @@ function BasicsFields({ campaign, page, slugDraft, setSlugDraft, aboutDraft, set
   const slugOk = validSlug(slug);
   return (
     <div className="space-y-6">
-      <div>
-        <label htmlFor="page-slug" className="text-sm font-medium">{t('dash.page.address', { defaultValue: 'Page address' })}</label>
-        <div className="mt-1.5 flex items-stretch rounded-lg border notion-border overflow-hidden focus-within:ring-2 focus-within:ring-[#37352F]/15">
-          <span className="bg-[#F7F7F5] text-gray-500 text-sm px-3 flex items-center border-r notion-border whitespace-nowrap">stampfix.app/v/</span>
-          <input id="page-slug" data-page-slug value={slugDraft} disabled={!canEdit} maxLength={40}
-            onChange={(e) => setSlugDraft(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-            className="flex-1 min-w-0 px-3 py-2.5 text-sm outline-none disabled:bg-white disabled:text-gray-500" />
-        </div>
-        <p className={`text-xs mt-1.5 ${slug && !slugOk ? 'text-amber-700' : 'text-gray-500'}`}>
-          {slug && !slugOk
-            ? t(SAVE_ERRORS.bad_slug[0], { defaultValue: SAVE_ERRORS.bad_slug[1] })
-            : slug !== page.slug
-              ? t('dash.page.addressChange', { defaultValue: 'Codes you already printed keep working after a change.' })
-              : t('dash.page.addressHint', { defaultValue: 'This is the link in your QR code.' })}
-        </p>
-      </div>
-      <div>
-        <label htmlFor="page-about" className="text-sm font-medium">{t('dash.page.about', { defaultValue: 'About your shop' })}</label>
-        <textarea id="page-about" data-page-about-input value={aboutDraft} disabled={!canEdit} maxLength={ABOUT_MAX} rows={3}
-          onChange={(e) => setAboutDraft(e.target.value)}
-          placeholder={t('dash.page.aboutPh', { defaultValue: 'e.g. Specialty coffee and homemade cakes, right by the park.' })}
-          className="mt-1.5 w-full border notion-border rounded-lg px-3 py-2.5 text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#37352F]/15 disabled:bg-white disabled:text-gray-500" />
-        <div className="text-xs text-gray-400 text-right">{aboutDraft.length}/{ABOUT_MAX}</div>
-      </div>
+      {canEdit && (
+        <EasyList>
+          <EasyLink icon={Store} tint="#7C3AED" label={t('dash.basic.name', { defaultValue: 'Shop name' })} text={campaign.businessName} onClick={() => onOpenSettings('general')} testId="basic-name" />
+          <EasyLink icon={Palette} tint="#B45309" label={t('dash.basic.logo', { defaultValue: 'Logo and colours' })} onClick={() => onOpenSettings('wallet')} testId="basic-logo" />
+        </EasyList>
+      )}
       {page.coverPath !== undefined && <PhotosFields campaign={campaign} page={page} canEdit={canEdit} onPageSaved={onPageSaved} />}
-      {/* What comes from the card, in one line. */}
-      <div className="rounded-xl bg-[#F7F7F5] p-4 flex flex-wrap items-center gap-3" data-from-card>
-        <span className="w-10 h-10 rounded-full bg-white border notion-border overflow-hidden flex items-center justify-center text-lg shrink-0">
-          {campaign.logoImage ? <img src={campaign.logoImage} alt="" className="w-full h-full object-contain p-1" />
-            : campaign.customIcon ? <span aria-hidden="true">{campaign.customIcon}</span> : <Store className="w-4 h-4 text-gray-500" />}
-        </span>
-        <div className="flex-1 min-w-[160px]">
-          <div className="text-sm font-medium truncate">{campaign.businessName}</div>
-          <div className="text-xs text-gray-500">{t('dash.page.fromCardShort', { defaultValue: 'Logo, name and reward come from your stamp card.' })}</div>
-        </div>
-        {canEdit && (
-          <div className="flex flex-wrap gap-1.5">
-            <button type="button" className={`${btnLight} !px-2.5 !py-1.5 text-xs`} onClick={() => onOpenSettings('general')}>{t('dash.page.editNameReward', { defaultValue: 'Name and reward' })}</button>
-            <button type="button" className={`${btnLight} !px-2.5 !py-1.5 text-xs`} onClick={() => onOpenSettings('wallet')}>{t('dash.page.editLogoColours', { defaultValue: 'Logo and colours' })}</button>
-          </div>
-        )}
-      </div>
+      <EasyField label={t('dash.basic.about', { defaultValue: 'A few words about my shop' })}>
+        <textarea id="page-about" data-page-about-input value={aboutDraft} disabled={!canEdit} maxLength={ABOUT_MAX} rows={3} onChange={(e) => setAboutDraft(e.target.value)}
+          placeholder={t('dash.page.aboutPh', { defaultValue: 'e.g. Specialty coffee and homemade cakes, right by the park.' })} className={`${bigInput} resize-none`} />
+      </EasyField>
+      <EasyMore label={t('dash.page.address', { defaultValue: 'Page address' })} testId="address">
+        <label className="flex items-center rounded-2xl border border-[#E3E2DF] bg-white overflow-hidden text-base md:text-[15px]">
+          <span className="pl-4 text-gray-600 whitespace-nowrap">stampfix.app/v/</span>
+          <input id="page-slug" data-page-slug value={slugDraft} disabled={!canEdit} maxLength={40} aria-label={t('dash.page.address', { defaultValue: 'Page address' })}
+            onChange={(e) => setSlugDraft(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} className="flex-1 min-w-0 pr-4 py-2.5 bg-transparent outline-none disabled:text-gray-500" />
+        </label>
+        {slug && !slugOk
+          ? <p className="text-sm text-amber-700">{t(SAVE_ERRORS.bad_slug[0], { defaultValue: SAVE_ERRORS.bad_slug[1] })}</p>
+          : <p className="text-sm leading-snug text-gray-600">{t('dash.page.addressChange', { defaultValue: 'Codes you already printed keep working after a change.' })}</p>}
+      </EasyMore>
     </div>
   );
 }
@@ -681,237 +635,36 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
 
   const cover = page.coverPath ? pagePhotoUrl(page.coverPath) : null;
   const avatar = page.avatarPath ? pagePhotoUrl(page.avatarPath) : null;
-  const small = `${btnLight} !px-2.5 !py-1.5 text-xs`;
   const spinner = <span className="absolute inset-0 bg-white/60 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#37352F]" /></span>;
-  const buttons = (kind: PagePhotoKind, has: boolean, ref: React.RefObject<HTMLInputElement | null>) => canEdit && (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <button type="button" className={small} disabled={!!busy} onClick={() => ref.current?.click()} data-photo-pick={kind}>
-        <ImagePlus className="w-3.5 h-3.5" />{has ? t('dash.page.photoChange', { defaultValue: 'Change' }) : t('dash.page.photoUpload', { defaultValue: 'Upload' })}
-      </button>
-      {has && (
-        <button type="button" className={`${small} !text-gray-500`} disabled={!!busy} onClick={() => void remove(kind)} data-photo-remove={kind}
-          aria-label={t('dash.page.photoRemove', { defaultValue: 'Remove' })}>
-          <Trash2 className="w-3.5 h-3.5" />{t('dash.page.photoRemove', { defaultValue: 'Remove' })}
-        </button>
-      )}
-    </div>
-  );
   const input = (kind: PagePhotoKind, ref: React.RefObject<HTMLInputElement | null>) => (
     <input ref={ref} type="file" accept="image/*" className="hidden" data-photo-file={kind}
       onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(kind, f); }} />
   );
 
-  return (
-    <div data-page-photos>
-      <div className="text-sm font-medium">{t('dash.page.photos', { defaultValue: 'Photos' })}</div>
-      <p className="text-xs text-gray-500 mt-0.5">{t('dash.page.photosHint', { defaultValue: 'Optional. They make your page feel like your place. They save straight away.' })}</p>
-      <div className="mt-3 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-5 items-start">
-        <div className="space-y-2 min-w-0" data-photo-slot="cover">
-          <div className="relative aspect-[3/1] rounded-xl overflow-hidden border notion-border">
-            {cover
-              ? <img src={cover} alt="" className="absolute inset-0 w-full h-full object-cover" data-photo-img="cover" />
-              : (
-                <div className="absolute inset-0 flex items-center justify-center" style={{ background: pageBanner(campaign.primaryColor) }}>
-                  <span className="text-[11px] font-medium text-white/90 bg-black/20 rounded-full px-2.5 py-1">{t('dash.page.coverNone', { defaultValue: 'Your colour shows until you add a photo' })}</span>
-                </div>
-              )}
-            {busy === 'cover' && spinner}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">{t('dash.page.cover', { defaultValue: 'Header photo' })}</div>
-              <div className="text-xs text-gray-500">{t('dash.page.coverHint', { defaultValue: 'A wide photo of your shop, your food or your team.' })}</div>
-            </div>
-            {buttons('cover', !!cover, coverRef)}
-          </div>
-          {input('cover', coverRef)}
-        </div>
-        <div className="space-y-2" data-photo-slot="avatar">
-          <div className="relative w-24 h-24 rounded-[22px] overflow-hidden border notion-border bg-white flex items-center justify-center text-3xl">
-            {avatar
-              ? <img src={avatar} alt="" className="w-full h-full object-cover" data-photo-img="avatar" />
-              : campaign.logoImage ? <img src={campaign.logoImage} alt="" className="w-full h-full object-contain p-2" />
-                : campaign.customIcon ? <span aria-hidden="true">{campaign.customIcon}</span> : <Store className="w-7 h-7 text-gray-400" />}
-            {busy === 'avatar' && spinner}
-          </div>
-          <div className="text-sm font-semibold">{t('dash.page.avatar', { defaultValue: 'Profile photo' })}</div>
-          <div className="text-xs text-gray-500 max-w-[200px]">{t('dash.page.avatarHint', { defaultValue: 'Square works best. Shows instead of your card logo.' })}</div>
-          {buttons('avatar', !!avatar, avatarRef)}
-          {input('avatar', avatarRef)}
-        </div>
-      </div>
-      {error && <p className="text-sm text-red-600 mt-2" role="alert" data-photo-error>{error}</p>}
+  const row = (kind: PagePhotoKind, src: string | null, ref: React.RefObject<HTMLInputElement | null>, label: string, picture: ReactNode) => (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5" data-photo-slot={kind}>
+      <span className="relative w-14 h-14 shrink-0 rounded-2xl overflow-hidden border notion-border bg-white flex items-center justify-center text-2xl">
+        {src ? <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover" data-photo-img={kind} /> : picture}
+        {busy === kind && spinner}
+      </span>
+      <span className="flex-1 min-w-[6rem] text-[15px] font-medium leading-snug">{label}
+        {canEdit && src && <button type="button" onClick={() => void remove(kind)} disabled={!!busy} data-photo-remove={kind} className="block mt-0.5 text-sm font-normal text-red-600">{t('dash.page.photoRemove', { defaultValue: 'Remove' })}</button>}
+      </span>
+      {canEdit && <button type="button" disabled={!!busy} onClick={() => ref.current?.click()} data-photo-pick={kind} className="rounded-full border border-[#37352F] px-3.5 min-h-[40px] text-sm font-medium disabled:opacity-50">
+        {src ? t('dash.page.photoChange', { defaultValue: 'Change' }) : t('dash.basic.add', { defaultValue: 'Add' })}
+      </button>}
+      {input(kind, ref)}
     </div>
   );
-}
-
-/** Last step: the QR code(s), posters, the stamp QR and the rest. */
-function ShareStep({ campaign, page, pageError, canEdit, isPro, orderingEnabled, onUpgrade, joinUrlForLocation, country,
-  stampUrlForLocation, onOpenSettings, onMarkOnboardingStep, onboarding, active, pageUrl, on, hasSwitch, switching, onTurnOn, onSection, onOpenTableCodes, preview }: Props & {
-    active: Location[]; pageUrl: string | null; on: boolean; hasSwitch: boolean; switching: boolean; onTurnOn: () => void;
-    /** The page as guests see it, for the counter poster's phone (null: no page). */
-    preview: PublicBusinessPage | null;
-    /** Opens the table codes in the menu step (not for staff who can't see it). */
-    onOpenTableCodes?: () => void;
-  }) {
-  const { t } = useTranslation();
-  const multi = active.length > 1;
-  const markPrinted = () => { if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true }); };
-  const selfServe = campaign.stampingMode === 'self_serve';
-  // With the page on, its QR code opens the page: the table sticker is the print
-  // for it. The loyalty posters (stamp card only) are for shops without the page.
-  const stickerOn = !!page && !!pageUrl && on;
-  // One sticker design for the table and stamp stickers (loaded when either shows).
-  const sticker = useStickerDesign(campaign.id, stickerOn || selfServe);
-  const box = 'rounded-xl border notion-border p-4 sm:p-5';
 
   return (
-    <div className="space-y-6" data-share-step>
-      {/* Where the code leads right now. */}
-      {page && hasSwitch && (on ? (
-        <div className="rounded-xl bg-green-50 text-green-900 text-sm px-4 py-3 flex items-start gap-2" data-share-status="on">
-          <Check className="w-4 h-4 mt-0.5 shrink-0" />{t('dash.page.shareOn', { defaultValue: 'Your page is on. Guests who scan this code see your page.' })}
-        </div>
-      ) : (
-        <div className="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 p-4 flex flex-wrap items-center gap-3" data-share-status="off">
-          <div className="flex-1 min-w-[220px] text-sm">
-            <div className="font-semibold">{t('dash.page.offTitle', { defaultValue: 'Your page is off' })}</div>
-            <p className="mt-0.5">{t('dash.page.offText', { defaultValue: 'For now this code takes guests straight to sign-up. Switch your page on and the same code opens your page. No need to print again.' })}</p>
-          </div>
-          {canEdit && (
-            <button type="button" className={btnDark} onClick={onTurnOn} disabled={switching} data-share-turn-on>
-              {switching && <Loader2 className="w-4 h-4 animate-spin" />}{t('dash.page.turnOn', { defaultValue: 'Switch my page on' })}
-            </button>
-          )}
-        </div>
-      ))}
-
-      {/* The one QR code (one per branch for shops with several). */}
-      <div className="space-y-3">
-        <p className="text-sm text-gray-500">{multi
-          ? t('dash.page.qrHintMulti', { defaultValue: 'One code per branch. Put it on tables, the door and the counter. Guests get your card, menu and links from it.' })
-          : t('dash.page.qrHint', { defaultValue: 'Put it on tables, the door and the counter. Guests get your card, menu and links from it.' })}</p>
-        {page || pageError ? (
-          <div className={`grid gap-4 ${multi ? 'sm:grid-cols-2' : ''}`}>
-            {(multi ? active : [active[0] ?? null]).map((loc) => {
-              // Without the page (it couldn't load), the classic join QR, exactly as before.
-              const url = page && pageUrl ? businessPageUrl(page.slug, { locationId: multi ? loc?.id : null }) : joinUrlForLocation(loc?.id ?? null);
-              return (
-                <div key={loc?.id ?? 'shop'} className={`${box} flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-5`} data-page-qr={loc?.id ?? 'shop'}>
-                  <div className="p-3 bg-white border border-dashed border-gray-200 rounded-xl shrink-0">
-                    <QRCode value={url} size={148} data-qr-value={url} />
-                  </div>
-                  <div className="flex-1 min-w-0 w-full space-y-3 text-center sm:text-left">
-                    <div>
-                      <h3 className="font-serif-display text-lg font-semibold">{campaign.businessName}</h3>
-                      {multi && loc && <p className="inline-flex items-center gap-1 text-xs font-medium text-gray-500"><MapPin className="w-3 h-3" />{loc.name}</p>}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 [&>*]:flex-1 whitespace-nowrap">
-                      <CopyButton text={url} label={t('dash.page.copyLink', { defaultValue: 'Copy link' })} testId={loc?.id ?? 'shop'} small />
-                      <a href={url} target="_blank" rel="noopener noreferrer" className={`${btnLight} !px-2.5 !py-1.5 text-xs`}><ExternalLink className="w-3.5 h-3.5" />{t('dash.page.open', { defaultValue: 'Open' })}</a>
-                    </div>
-                    <p className="text-[11px] text-gray-400 break-all">{url}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="text-sm text-gray-500">{t('dash.page.qrWaiting', { defaultValue: 'Your QR code shows here once your page has loaded.' })}</p>
-        )}
-      </div>
-
-      {/* The table sticker (page on). Off: a pointer to it; the posters below stay. */}
-      {stickerOn && page && (
-        <TableStickerDesigner sticker={sticker} campaign={campaign} page={page} orderingEnabled={orderingEnabled} canEdit={canEdit}
-          locations={multi ? active : []}
-          urlFor={(loc) => businessPageUrl(page.slug, { locationId: multi ? loc?.id : null })}
-          onDownloaded={markPrinted} onEditLogo={() => onSection('profile')} />
-      )}
-      {!stickerOn && page && hasSwitch && (
-        <div className="rounded-xl border border-dashed notion-border px-4 py-3 text-sm text-gray-500" data-sticker-off>
-          {t('dash.sticker.offNote', { defaultValue: 'Switch your page on to print the table sticker with your menu, Wi-Fi and more. Until then, the poster takes guests to sign-up.' })}
-        </div>
-      )}
-
-      {/* Stamping from the page. */}
-      <div className={`${box} space-y-3`} data-counter-card>
-        <div className="flex items-center gap-2"><Stamp className="w-5 h-5" /><h3 className="font-semibold">{t('dash.page.counterTitle', { defaultValue: 'Stamps from your page' })}</h3></div>
-        {selfServe ? (
-          <>
-            <p className="text-sm text-gray-500 max-w-2xl" data-stamp-scan-hint>{t('dash.page.scanHint', { defaultValue: 'Guests tap "Collect a stamp" on your page and scan your stamp QR with their camera. Keep the stamp sticker below at the till and show it to paying guests. We still check they are at your shop, and the usual daily limit applies.' })}</p>
-            {hasSwitch && !on && <p className="text-xs text-gray-400">{t('dash.page.counterOffNote', { defaultValue: 'Works once your page is on.' })}</p>}
-          </>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-gray-500 flex-1 min-w-[220px]">{t('dash.page.counterOff', { defaultValue: 'Your staff give stamps by scanning the guest’s card. To let guests collect a stamp from your page themselves, switch on self-serve stamping.' })}</p>
-            {canEdit && <button type="button" className={btnLight} onClick={() => onOpenSettings('stamping')}>{t('dash.page.stampingSettings', { defaultValue: 'Stamping settings' })}</button>}
-          </div>
-        )}
-      </div>
-
-      {/* Self-serve: the stamp sticker for the till (the counter stamp QR code). */}
-      {selfServe && (
-        <StampStickerCard sticker={sticker} canEdit={canEdit} campaign={campaign} locations={active} stampUrlFor={(loc) => stampUrlForLocation(loc?.id ?? null)} />
-      )}
-
-      {/* The loyalty poster for the counter or window, with its colours. */}
-      <LoyaltyPosterCard campaign={campaign} country={country} locations={active} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade}
-        urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)} page={preview}
-        onDownloaded={() => { markPrinted(); if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true }); }} />
-
-      {orderingEnabled && (
-        <div className={`${box} flex flex-wrap items-center gap-3`} data-table-codes>
-          <UtensilsCrossed className="w-5 h-5 shrink-0" />
-          <div className="flex-1 min-w-[200px]">
-            <h3 className="font-semibold">{t('dash.page.tablesTitle2', { defaultValue: 'Ordering at tables' })}</h3>
-            <p className="text-sm text-gray-500">{t('dash.page.tablesHint2', { defaultValue: 'This same QR code opens your menu. Guests add their table number at checkout. A code for each table is optional.' })}</p>
-          </div>
-          {onOpenTableCodes && <button type="button" className={btnLight} onClick={onOpenTableCodes}>{t('dash.page.tablesBtn2', { defaultValue: 'Table codes (optional)' })}<ChevronRight className="w-4 h-4" /></button>}
-        </div>
-      )}
-
-      {/* The links from before: they keep working, so they stay available. */}
-      <details className={`${box} group`} data-older-links>
-        <summary className="cursor-pointer select-none font-medium flex items-center gap-2">
-          <ChevronRight className="w-4 h-4 transition group-open:rotate-90" /><Link2 className="w-4 h-4 text-gray-400" />{t('dash.page.olderTitle', { defaultValue: 'Direct links (still work)' })}
-        </summary>
-        <div className="mt-4 space-y-4">
-          <p className="text-sm text-gray-500 max-w-2xl">{t('dash.page.olderHint', { defaultValue: 'These open the sign-up form or the stamp screen directly, without your page. Codes you printed with them keep working.' })}</p>
-          <div className="grid md:grid-cols-2 gap-4">
-            {(active.length > 0 ? active : [null]).map((loc) => {
-              const join = joinUrlForLocation(loc?.id ?? null);
-              const stampUrl = stampUrlForLocation(loc?.id ?? null);
-              return (
-                <div key={loc?.id ?? 'campaign-wide'} className="rounded-lg border notion-border p-4 space-y-4" data-older-loc={loc?.id ?? 'shop'}>
-                  {loc && active.length > 1 && <div className="text-xs font-medium uppercase tracking-wider text-gray-500 inline-flex items-center gap-1"><MapPin className="w-3 h-3" />{loc.name}</div>}
-                  <div className="flex items-start gap-4">
-                    <div className="p-2 bg-white border notion-border rounded-lg shrink-0"><QRCode value={join} size={96} /></div>
-                    <div className="space-y-2 min-w-0">
-                      <div className="text-sm font-medium">{t('dash.page.joinLink', { defaultValue: 'Join link' })}</div>
-                      <CopyButton text={join} label={t('dash.page.copyLink', { defaultValue: 'Copy link' })} testId={`join-${loc?.id ?? 'shop'}`} small />
-                      <div className="text-[10px] text-gray-400 break-all">{join}</div>
-                    </div>
-                  </div>
-                  {selfServe && (
-                    <div className="flex items-start gap-4 pt-3 border-t notion-border">
-                      <div className="p-2 bg-white border notion-border rounded-lg shrink-0"><QRCode value={stampUrl} size={96} /></div>
-                      <div className="space-y-2 min-w-0">
-                        <div className="text-sm font-medium">{t('dash.page.stampQr', { defaultValue: 'Counter stamp QR' })}</div>
-                        <p className="text-xs text-gray-500">{t('dash.page.stampQrHint', { defaultValue: 'Keep behind the counter and show it on request.' })}</p>
-                        <div className="flex flex-wrap gap-1.5">
-                          <CopyButton text={stampUrl} label={t('dash.page.copyStampLink', { defaultValue: 'Copy stamp link' })} testId={`stamp-${loc?.id ?? 'shop'}`} small />
-                        </div>
-                        <p className="text-xs text-gray-400">{t('dash.page.stampStickerAbove', { defaultValue: 'To print it, use the Stamp sticker above.' })}</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </details>
+    <div data-page-photos>
+      <EasyList>
+        {row('cover', cover, coverRef, t('dash.basic.cover', { defaultValue: 'Big photo at the top' }), <span className="absolute inset-0" style={{ background: pageBanner(campaign.primaryColor) }} />)}
+        {row('avatar', avatar, avatarRef, t('dash.basic.avatar', { defaultValue: 'Small round photo' }), campaign.logoImage ? <img src={campaign.logoImage} alt="" className="w-full h-full object-contain p-2" />
+          : campaign.customIcon ? <span aria-hidden="true">{campaign.customIcon}</span> : <Store className="w-6 h-6 text-gray-400" />)}
+      </EasyList>
+      {error && <p className="text-sm text-red-600 mt-2" role="alert" data-photo-error>{error}</p>}
     </div>
   );
 }

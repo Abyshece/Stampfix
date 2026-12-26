@@ -1,11 +1,12 @@
-import { PRO_FEATURES, proYearly, YEARLY_ENABLED, type BillingInterval } from '../lib/pricing';
+import { proYearly, YEARLY_ENABLED, type BillingInterval } from '../lib/pricing';
 import { BillingToggle } from './BillingToggle';
 import { useEffect, useState } from 'react';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';
-import { X, Check, Sparkles, Loader2 } from 'lucide-react';
+import { X, Check, Loader2 } from 'lucide-react';
 import { createCheckoutSession } from '../services/billing';
 import { useTranslation } from 'react-i18next';
+import { bigDark } from './easyUi';
 
 import { foundingPrice, proPrice } from '../lib/pricing';
 import { useFoundingOffer, type FoundingOffer } from '../lib/foundingOffer';
@@ -59,8 +60,10 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
 
   // Price shown in the currency the merchant is actually billed (see
   // create-checkout-session): CA → CAD, DE → EUR (incl. USt.).
+  const land = country === 'DE' ? 'DE' : 'CA';
   const pricing = proPrice(country);
   const yearly = proYearly(country);
+  const note = interval === 'year' ? t(`dash.upgrade.noteYear${land}`, { defaultValue: yearly.note }) : t(`dash.upgrade.noteMonth${land}`, { defaultValue: pricing.note });
 
   const handleStartCheckout = async () => {
     setError(null);
@@ -70,7 +73,7 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
       setClientSecret(secret);
       setView('checkout');
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('dash.upgrade.errCheckout', { defaultValue: 'Could not start checkout' }));
+      setError(e instanceof Error ? e.message : t('dash.upgrade.errCheckout', { defaultValue: 'That didn’t work. Please try again.' }));
     } finally {
       setLoading(false);
     }
@@ -84,7 +87,7 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upgrade-title"
@@ -111,7 +114,7 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
             interval={offer ? 'month' : interval}
             onInterval={setBillingInterval}
             monthlyPrice={pricing.amount}
-            monthlyNote={pricing.note}
+            note={note}
             yearly={yearly}
             loading={loading}
             error={error}
@@ -129,7 +132,7 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
 }
 
 function PricingView({
-  offer, founding, onRegularPlans, interval, onInterval, monthlyPrice, monthlyNote, yearly, loading, error, stripeAvailable, onUpgrade,
+  offer, founding, onRegularPlans, interval, onInterval, monthlyPrice, note, yearly, loading, error, stripeAvailable, onUpgrade,
 }: {
   offer: FoundingOffer | null;
   founding: ReturnType<typeof foundingPrice>;
@@ -137,7 +140,7 @@ function PricingView({
   interval: BillingInterval;
   onInterval: (v: BillingInterval) => void;
   monthlyPrice: string;
-  monthlyNote: string;
+  note: string;
   yearly: ReturnType<typeof proYearly>;
   loading: boolean;
   error: string | null;
@@ -147,90 +150,61 @@ function PricingView({
   const { t } = useTranslation();
   const isYear = interval === 'year';
   return (
-    <div className="overflow-y-auto">
-      <div className="bg-gradient-to-br from-[#37352F] to-[#1a1918] text-white px-8 pt-10 pb-12 text-center">
-        <div className="w-12 h-12 bg-white/10 rounded-full mx-auto flex items-center justify-center mb-4">
-          <Sparkles className="w-6 h-6 text-amber-300" />
+    <div className="overflow-y-auto p-5 sm:p-6 space-y-5">
+      <h2 id="upgrade-title" className="text-2xl font-serif-display font-semibold pr-8">{t('dash.upgrade.title', { defaultValue: 'Get Pro' })}</h2>
+      <div className="rounded-2xl border notion-border p-5 text-center">
+        {YEARLY_ENABLED && !offer && (
+          <div className="mb-4">
+            <BillingToggle value={interval} onChange={onInterval} savePct={yearly.savePct} />
+          </div>
+        )}
+        <div className="flex flex-wrap items-baseline justify-center gap-1">
+          <span className="text-3xl font-bold">{offer ? founding.amount : isYear ? yearly.amount : monthlyPrice}</span>
+          <span className="text-gray-600 text-sm">{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</span>
+          {offer && <s className="text-gray-500">{founding.regular}</s>}
         </div>
-        <h2 id="upgrade-title" className="text-2xl font-serif-display font-semibold mb-1">
-          {t('dash.upgrade.title', { defaultValue: 'Upgrade to Pro' })}
-        </h2>
-        <p className="text-sm text-gray-300">{t('dash.upgrade.subtitle', { defaultValue: 'Unlimited customers, no limits.' })}</p>
-      </div>
-
-      <div className="px-8 -mt-6">
-        <div className="bg-white border notion-border rounded-xl p-5 shadow-md text-center">
-          {YEARLY_ENABLED && !offer && (
-            <div className="mb-4">
-              <BillingToggle value={interval} onChange={onInterval} savePct={yearly.savePct} />
-            </div>
-          )}
-          <div className="flex flex-wrap items-baseline justify-center gap-1">
-            <span className="text-4xl font-bold">{offer ? founding.amount : isYear ? yearly.amount : monthlyPrice}</span>
-            <span className="text-gray-500 text-sm">{isYear ? t('pricing.year', { defaultValue: '/year' }) : t('pricing.month', { defaultValue: '/month' })}</span>
-            {offer && <s className="text-gray-400">{founding.regular}</s>}
-          </div>
-          {isYear && (
-            <p className="text-xs text-gray-500 mt-1">
-              {t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })}
-            </p>
-          )}
-          {offer
-            ? <FoundingNote offer={offer} className="text-xs text-gray-500 mt-2" />
-            : <p className="text-xs text-gray-400 mt-1">{isYear ? yearly.note : monthlyNote}</p>}
-        </div>
-      </div>
-
-      <div className="px-8 py-8 space-y-3">
-        {PRO_FEATURES.slice(0, 8).map((feature, i) => (
-          <div key={feature} className="flex items-start gap-2.5">
-            <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-              <Check className="w-3 h-3 text-green-600" strokeWidth={3} />
-            </div>
-            <span className="text-sm text-[#37352F]">{t(`dash.billing.feat${i}`, { defaultValue: feature })}</span>
-          </div>
-        ))}
-        <p className="text-xs text-gray-400 m-0 pl-[30px]">{t('dash.upgrade.andMore', { count: PRO_FEATURES.length - 8, defaultValue: 'and {{count}} more — see the full list in Settings → Billing.' })}</p>
-      </div>
-
-      <div className="px-8 pb-8 space-y-3">
-        {error && (
-          <div className="text-xs text-red-600 bg-red-50 border border-red-100 p-3 rounded">
-            {error}
-          </div>
+        {isYear && (
+          <p className="text-sm text-gray-600 mt-1">
+            {t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })}
+          </p>
         )}
-        {!stripeAvailable ? (
-          <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800 text-center">
-            <p className="font-semibold mb-1">{t('dash.upgrade.almostReady', { defaultValue: 'Almost ready!' })}</p>
-            <p>
-              {t('dash.upgrade.dropLineA', { defaultValue: 'Drop us a line at' })} <strong>hello@stampfix.app</strong> {t('dash.upgrade.dropLineB', { defaultValue: "and we'll personally set you up with the Pro plan today." })}
-            </p>
-          </div>
-        ) : (
-          <button
-            onClick={onUpgrade}
-            disabled={loading}
-            className="w-full bg-[#37352F] text-white py-3 rounded-lg font-medium hover:bg-opacity-90 transition flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <>{isYear
-                ? t('dash.upgrade.upgradeNowYear', { price: yearly.amount, defaultValue: 'Upgrade now — {{price}}/year' })
-                : t('dash.upgrade.upgradeNowPrice', { price: offer ? founding.amount : monthlyPrice, defaultValue: 'Upgrade now — {{price}}/mo' })} <Sparkles className="w-4 h-4" /></>
-            )}
-          </button>
-        )}
-        {offer && stripeAvailable && (
-          <button type="button" onClick={onRegularPlans} className="block mx-auto text-xs text-gray-500 underline underline-offset-2 hover:text-[#37352F]">
-            {t('dash.upgrade.haveCode', { defaultValue: 'Have a promo code? Use it on the regular price' })}
-          </button>
-        )}
-        <p className="text-[11px] text-center text-gray-400">
-          {t('dash.upgrade.securePayment', { defaultValue: 'Secure payment via Stripe. Cancel anytime from Settings.' })}
+        {offer
+          ? <FoundingNote offer={offer} className="text-sm text-gray-600 mt-2" />
+          : <p className="text-sm text-gray-600 mt-1">{note}</p>}
+      </div>
+      <ProPoints />
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {!stripeAvailable ? (
+        <p className="text-[15px] leading-snug">
+          {t('dash.upgrade.dropLineA', { defaultValue: 'Drop us a line at' })} <strong>hello@stampfix.app</strong> {t('dash.upgrade.dropLineB', { defaultValue: "and we'll personally set you up with the Pro plan today." })}
         </p>
-      </div>
+      ) : (
+        <button type="button" onClick={onUpgrade} disabled={loading} className={bigDark}>
+          {loading && <Loader2 className="w-5 h-5 animate-spin" />}{t('dash.upgrade.pay', { defaultValue: 'Pay now' })}
+        </button>
+      )}
+      {offer && stripeAvailable && (
+        <button type="button" onClick={onRegularPlans} className="block mx-auto text-sm text-gray-600 underline underline-offset-2 hover:text-[#37352F]">
+          {t('dash.upgrade.haveCode', { defaultValue: 'Have a promo code? Use it on the regular price' })}
+        </button>
+      )}
+      <p className="text-sm text-center text-gray-600">{t('dash.upgrade.securePayment', { defaultValue: 'Safe payment with Stripe. You can cancel at any time.' })}</p>
     </div>
+  );
+}
+
+/** What Pro gives, in four lines. */
+export function ProPoints() {
+  const { t } = useTranslation();
+  return (
+    <ul className="space-y-2.5 text-[15px]">
+      {[
+        t('dash.plan.p1', { defaultValue: 'As many customers as you like' }),
+        t('dash.plan.p2', { defaultValue: 'Your own logo and colours' }),
+        t('dash.plan.p3', { defaultValue: 'More than one shop' }),
+        t('dash.plan.p4', { defaultValue: 'A PIN for everyone in your team' }),
+      ].map((x) => <li key={x} className="flex items-start gap-2.5"><Check className="w-5 h-5 shrink-0 text-green-600" />{x}</li>)}
+    </ul>
   );
 }
 
@@ -245,9 +219,9 @@ function CheckoutView({
           onClick={onBack}
           className="text-sm text-gray-500 hover:text-[#37352F] transition"
         >
-          ← {t('dash.upgrade.backToPlans', { defaultValue: 'Back to plans' })}
+          ← {t('dash.upgrade.backToPlans', { defaultValue: 'Back' })}
         </button>
-        <h3 className="font-semibold">{t('dash.upgrade.complete', { defaultValue: 'Complete your upgrade' })}</h3>
+        <h3 className="font-semibold">{t('dash.upgrade.complete', { defaultValue: 'Pay' })}</h3>
         <div className="w-12" />
       </div>
       <div className="overflow-y-auto">
