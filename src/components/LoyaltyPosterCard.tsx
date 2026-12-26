@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Download, Loader2, MapPin, Printer, RotateCcw } from 'lucide-react';
+import { Check, Download, Loader2 } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import type { PublicBusinessPage } from '../lib/businessPage';
 import { COUNTER_POSTER_DESIGNS, DEFAULT_COUNTER_POSTER, getCounterPosterColors, logMerchantActivity, saveCounterPosterColors, type CounterPosterColors, type CounterPosterDesign } from '../lib/db';
 import { downloadNodePng } from '../services/posterImage';
-import { ProLockOverlay } from './ProLockOverlay';
+import { EasyField, EasyMore, EasyPills, bigDark, bigInput, bigLine } from './easyUi';
 import { CounterPoster, COUNTER_POSTER_H, COUNTER_POSTER_W } from './CounterPoster';
 
 /** Downloads at this pixel ratio, so they print sharp at full size. */
 const PRINT_RATIO = 3;
 /** The preview is shown at this width at most (the poster itself is A5). */
 const PREVIEW_MAX = 300;
-
-const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
 
 /**
  * The counter poster for the counter or window (Business page > QR code):
@@ -24,7 +22,7 @@ const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] te
  * shop picks its design (saved at once); Pro shops pick each design's four
  * colours: background, circle, square and text.
  */
-export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded, initialLocationId, bare }: {
+export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded, initialLocationId }: {
   campaign: Campaign;
   /** The shop's country: Canada prints on US Letter, everyone else on A4. */
   country: string | null;
@@ -41,8 +39,6 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   onDownloaded: () => void;
   /** The branch picked first (default: the first one). */
   initialLocationId?: string | null;
-  /** No frame or title: shown inside the scanner page's quick poster dialog. */
-  bare?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [lang, setLang] = useState<'en' | 'de'>(i18n.language?.startsWith('de') ? 'de' : 'en');
@@ -134,95 +130,56 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
     hello: t('dash.loyaltyPoster.dHello', { defaultValue: 'Say hi' }),
     snapshot: t('dash.loyaltyPoster.dSnapshot', { defaultValue: 'Photo' }),
   };
-  const seg = (on: boolean) => `px-3 py-1.5 rounded-md text-sm font-medium transition ${on ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`;
+  const label = 'mb-2 text-sm font-semibold';
 
   return (
-    <div className={bare ? 'space-y-4' : 'rounded-xl border notion-border p-4 sm:p-5 space-y-4'} data-loyalty-poster>
-      {!bare && <div className="flex items-start gap-2">
-        <Printer className="w-5 h-5 mt-0.5 shrink-0" />
-        <div>
-          <h3 className="font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Counter poster' })}</h3>
-          <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your page, in your look, and guests scan the code to open it.' })}</p>
-        </div>
-      </div>}
-
-      <div className="space-y-4">
-        <div className="rounded-xl bg-[#F1EFEC] p-3 sm:p-5" data-theme-keep>
-          <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
-            <div className="absolute left-0 top-0 rounded-md overflow-hidden shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)]" data-loyalty-poster-preview
-              style={{ width, height: COUNTER_POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-              <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} design={design} />
-            </div>
+    <div className="space-y-4" data-loyalty-poster>
+      <div className="rounded-2xl bg-[#F1EFEC] p-3 sm:p-5" data-theme-keep>
+        <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
+          <div className="absolute left-0 top-0 rounded-md overflow-hidden shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)]" data-loyalty-poster-preview
+            style={{ width, height: COUNTER_POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+            <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} design={design} />
           </div>
         </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('dash.loyaltyPoster.design', { defaultValue: 'Design' })} data-loyalty-poster-designs>
-          {COUNTER_POSTER_DESIGNS.map((d) => (
-            <button key={d} type="button" onClick={() => pickDesign(d)} aria-pressed={design === d} data-loyalty-poster-design={d}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium border transition ${design === d ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`}>
-              {designNames[d]}
-            </button>
-          ))}
-        </div>
-        {canEdit && (
-          <ProLockOverlay locked={!isPro} title={t('dash.loyaltyPoster.proTitle', { defaultValue: 'Poster colours are a Pro feature' })} onUpgrade={onUpgrade}>
-            <div className="space-y-3" data-loyalty-poster-colours>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(135px,1fr))] gap-2">
-                {swatches.map(([k, label]) => (
-                  <label key={k} className="flex items-center gap-2 rounded-lg border notion-border px-2.5 py-2 cursor-pointer hover:bg-[#F7F7F5]" data-poster-colour={k}>
-                    <input type="color" value={colors[k]} onChange={(e) => pick(k, e.target.value)}
-                      className="w-8 h-8 rounded-md border notion-border cursor-pointer p-0 bg-transparent shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium">{label}</span>
-                      <span className="block text-[11px] text-gray-400 font-mono">{colors[k]}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="button" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-[#37352F] px-1 py-2"
-                  onClick={() => setColors(DEFAULT_COUNTER_POSTER)} data-poster-colours-reset>
-                  <RotateCcw className="w-3.5 h-3.5" />{t('dash.loyaltyPoster.reset', { defaultValue: 'Stampfix colours' })}
-                </button>
-                <span className="flex-1" />
-                {saveError && <span className="text-xs text-red-600" role="alert">{t('dash.loyaltyPoster.saveError', { defaultValue: "Couldn't save your colours. Try again." })}</span>}
-                {savedTick && !dirty && <span className="inline-flex items-center gap-1 text-xs text-green-700"><Check className="w-3.5 h-3.5" />{t('dash.loyaltyPoster.saved', { defaultValue: 'Saved' })}</span>}
-                <button type="button" className={btnDark} onClick={() => void saveColors()} disabled={!dirty || saving} data-poster-colours-save>
-                  {saving && <Loader2 className="w-4 h-4 animate-spin" />}{t('dash.loyaltyPoster.save', { defaultValue: 'Save colours' })}
-                </button>
-              </div>
-            </div>
-          </ProLockOverlay>
-        )}
       </div>
-
-      <div className="flex flex-wrap items-center gap-2 pt-1 border-t notion-border">
-        <div className="inline-flex bg-[#F1F1EF] rounded-lg p-1" role="group" aria-label={t('dash.sticker.language', { defaultValue: 'Language' })}>
-          {(['en', 'de'] as const).map((l) => (
-            <button key={l} type="button" className={seg(lang === l)} onClick={() => setLang(l)} aria-pressed={lang === l} data-loyalty-poster-lang={l}>
-              {l === 'en' ? 'English' : 'Deutsch'}
-            </button>
-          ))}
+      <EasyPills value={design} onChange={pickDesign} label={t('dash.loyaltyPoster.design', { defaultValue: 'Design' })} testId="poster-design" options={COUNTER_POSTER_DESIGNS.map((d) => [d, designNames[d]])} />
+      {locations.length > 1 && (
+        <EasyField label={t('dash.qr.which', { defaultValue: 'For which branch?' })}>
+          <select value={loc?.id ?? ''} onChange={(e) => setLocId(e.target.value)} className={bigInput} data-loyalty-poster-location>
+            {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+        </EasyField>
+      )}
+      <button type="button" className={bigDark} onClick={() => void download()} disabled={busy} data-loyalty-poster-download>
+        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}{t('dash.loyaltyPoster.download', { defaultValue: 'Download poster' })}
+      </button>
+      {canEdit && isPro && (
+        <EasyMore label={t('dash.qr.colours', { defaultValue: 'Change the colours' })} testId="poster-colours">
+          <div className="grid grid-cols-2 gap-2.5">
+            {swatches.map(([k, text]) => (
+              <label key={k} className="flex items-center gap-3 rounded-2xl border border-[#E3E2DF] px-3 py-2.5 cursor-pointer text-sm font-medium" data-poster-colour={k}>
+                <input type="color" value={colors[k]} onChange={(e) => pick(k, e.target.value)} className="w-8 h-8 rounded-lg border notion-border cursor-pointer p-0 bg-transparent shrink-0" />{text}
+              </label>
+            ))}
+          </div>
+          {saveError && <p className="text-sm text-red-600" role="alert">{t('dash.loyaltyPoster.saveError', { defaultValue: "Couldn't save your colours. Try again." })}</p>}
+          <button type="button" className={bigLine} onClick={() => void saveColors()} disabled={!dirty || saving} data-poster-colours-save>
+            {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : savedTick && !dirty && <Check className="w-5 h-5 text-green-600" />}{savedTick && !dirty ? t('dash.loyaltyPoster.saved', { defaultValue: 'Saved' }) : t('dash.easy.save', { defaultValue: 'Save' })}
+          </button>
+          <button type="button" className="w-full text-sm font-medium text-gray-600" onClick={() => setColors(DEFAULT_COUNTER_POSTER)} data-poster-colours-reset>{t('dash.loyaltyPoster.reset', { defaultValue: 'Stampfix colours' })}</button>
+        </EasyMore>
+      )}
+      <EasyMore label={t('dash.qr.other', { defaultValue: 'Language and paper' })} testId="poster-paper">
+        <div>
+          <p className={label}>{t('dash.sticker.language', { defaultValue: 'Language' })}</p>
+          <EasyPills value={lang} onChange={setLang} label={t('dash.sticker.language', { defaultValue: 'Language' })} options={[['en', 'English'], ['de', 'Deutsch']]} testId="poster-lang" />
         </div>
-        <div className="inline-flex bg-[#F1F1EF] rounded-lg p-1" role="group" aria-label={t('dash.loyaltyPoster.paper', { defaultValue: 'Paper size' })}>
-          {(['a4', 'letter'] as const).map((pp) => (
-            <button key={pp} type="button" className={seg(paper === pp)} onClick={() => setPaper(pp)} aria-pressed={paper === pp} data-loyalty-poster-paper-btn={pp}>
-              {pp === 'a4' ? 'A4' : t('dash.loyaltyPoster.letter', { defaultValue: 'US Letter' })}
-            </button>
-          ))}
+        <div>
+          <p className={label}>{t('dash.loyaltyPoster.paper', { defaultValue: 'Paper size' })}</p>
+          <EasyPills value={paper} onChange={setPaper} label={t('dash.loyaltyPoster.paper', { defaultValue: 'Paper size' })} options={[['a4', 'A4'], ['letter', t('dash.loyaltyPoster.letter', { defaultValue: 'US Letter' })]]} testId="poster-paper" />
         </div>
-        {locations.length > 1 && (
-          <label className="inline-flex items-center gap-2 text-sm">
-            <MapPin className="w-4 h-4 text-gray-400" />
-            <select value={loc?.id ?? ''} onChange={(e) => setLocId(e.target.value)} className="border notion-border rounded-lg px-2 py-1.5 bg-white text-sm" data-loyalty-poster-location>
-              {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-            </select>
-          </label>
-        )}
-        <span className="flex-1" />
-        <button type="button" className={`${btnDark} w-full sm:w-auto`} onClick={() => void download()} disabled={busy} data-loyalty-poster-download>
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}{t('dash.loyaltyPoster.download', { defaultValue: 'Download poster' })}
-        </button>
-      </div>
+        {canEdit && !isPro && <button type="button" onClick={onUpgrade} className={bigLine}>{t('dash.loyaltyPoster.proTitle', { defaultValue: 'Poster colours are a Pro feature' })}</button>}
+      </EasyMore>
     </div>
   );
 }

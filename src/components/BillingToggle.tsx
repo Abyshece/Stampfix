@@ -23,7 +23,7 @@ export function BillingToggle({ value, onChange, savePct }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, i18n.language]);
   const btn = (v: BillingInterval) =>
-    `relative z-[1] px-4 py-1.5 rounded-md transition-colors duration-300 inline-flex items-center gap-2 ${value === v ? 'text-white font-medium' : 'text-gray-600 hover:text-[#37352F]'}`;
+    `relative z-[1] px-3 py-1.5 rounded-md transition-colors duration-300 inline-flex items-center gap-2 ${value === v ? 'text-white font-medium' : 'text-gray-600 hover:text-[#37352F]'}`;
   return (
     <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm" style={{ position: 'relative' }} role="group" aria-label={t('pricing.billing', { defaultValue: 'Billing period' })}>
       {pill && (
@@ -35,7 +35,7 @@ export function BillingToggle({ value, onChange, savePct }: {
       </button>
       <button ref={refs.year} type="button" className={btn('year')} aria-pressed={value === 'year'} onClick={() => onChange('year')}>
         {t('pricing.yearly', { defaultValue: 'Yearly' })}
-        <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full transition-colors duration-300 ${value === 'year' ? 'bg-green-400 text-[#1a1918]' : 'bg-green-100 text-green-700'}`}>
+        <span className={`text-[11px] font-semibold whitespace-nowrap px-1.5 py-0.5 rounded-full transition-colors duration-300 ${value === 'year' ? 'bg-green-400 text-[#1a1918]' : 'bg-green-100 text-green-700'}`}>
           {t('pricing.savePct', { pct: savePct, defaultValue: 'Save {{pct}}%' })}
         </span>
       </button>

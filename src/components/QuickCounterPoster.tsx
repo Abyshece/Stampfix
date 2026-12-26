@@ -56,15 +56,15 @@ export function QuickCounterPoster({ campaign, page, country, isPro, locations, 
             className="bg-white w-full md:max-w-xl rounded-t-2xl md:rounded-2xl shadow-xl p-5 md:p-6 space-y-4 max-h-[92vh] overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
-                <h2 id="quick-poster-title" className="font-serif-display text-xl font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Counter poster' })}</h2>
-                <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your page, in your look, and guests scan the code to open it.' })}</p>
+                <h2 id="quick-poster-title" className="font-serif-display text-xl font-semibold">{t('dash.qr.poster', { defaultValue: 'Poster' })}</h2>
+                <p className="text-sm text-gray-500 mt-0.5">{t('dash.qr.posterText', { defaultValue: 'Big, for the door or the wall' })}</p>
               </div>
               <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F7F7F5]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-poster-close>
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <LoyaltyPosterCard bare campaign={campaign} country={country} locations={locations} initialLocationId={locationId}
+            <LoyaltyPosterCard campaign={campaign} country={country} locations={locations} initialLocationId={locationId}
               canEdit={false} isPro={isPro} onUpgrade={() => {}} page={shown} onDownloaded={onDownloaded}
               urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)} />
 

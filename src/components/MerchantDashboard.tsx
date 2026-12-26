@@ -2,11 +2,8 @@ import { PanelSkeleton, PopNumber } from '../lib/motion';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
-import {
-  House, ScanLine, Settings, Users, Plus, Palette, X, Eye, Menu,
-  BarChart3, TrendingUp, Award, Upload, History, LogOut, Trash2, Ban, Search, CheckCircle2,
-  RotateCcw, Smile, ArrowRight, MapPin, Archive, Sparkles, Check, Info, AlertTriangle, Shield, Lock, Download, ClipboardList, Store, Wallet, Stamp, CreditCard, KeyRound } from 'lucide-react';
-import { CampaignsPanel } from './CampaignsPanel';
+import { House, ScanLine, Users, X, Menu, BarChart3, Ban, CheckCircle2, MapPin, AlertTriangle, ClipboardList, Store } from 'lucide-react';
+import { SendOffer } from './SendOffer';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
 import { useAuth } from '../lib/auth';
@@ -20,50 +17,35 @@ import { SupportModal } from './SupportModal';
 import { markApprovalBannerSeen, logMerchantActivity } from '../lib/db';
 import type { ScanOutcome } from '../lib/scanOutcome';
 import { useTranslation } from 'react-i18next';
-import { WalletCard } from './WalletCard';
 import { QRScanner, parseCardQRPayload } from './QRScanner';
 import { ReferralPill } from './ReferralPill';
 import { ScanCelebration } from './ScanCelebration';
 import { playScanSound } from '../lib/scanSounds';
 import { ScanRejection } from './ScanRejection';
-import { LocationsPanel } from './LocationsPanel';
-import { MerchantValueCalculator } from './MerchantValueCalculator';
-import { ResultsPanel } from './ResultsPanel';
 import { BusinessPagePanel, type PageSection } from './BusinessPagePanel';
 import { NumbersPanel } from './NumbersPanel';
 import { MorePanel, type MoreItem } from './MorePanel';
-import { BackLink } from './easyUi';
+import { BackLink, EasyTitle, bigLine } from './easyUi';
 import { featuresOff, shownLinks, shownPage } from '../lib/pageFeatures';
 import { ThemeSwitch } from './ThemeSwitch';
 import { applyDashTheme, readDashTheme, saveDashTheme, type DashTheme } from '../lib/dashboardTheme';
 import '../styles/dashboardThemes.css';
-import { getMyBusinessPage, countUnreadFeedback, pageIsOn, type MyBusinessPage } from '../lib/businessPage';
+import { getMyBusinessPage, countUnreadFeedback, type MyBusinessPage } from '../lib/businessPage';
 import { OrdersPanel } from './OrdersPanel';
 import { getOrderingSettings, countNewOrders, listOrders } from '../lib/ordering';
-import { StaffPanel } from './StaffPanel';
+import { GetPro, SettingsPanel, type SettingsSection } from './SettingsPanel';
 
-import { InfoHint } from './InfoHint';
-import { WalletLivePreview } from './WalletLivePreview';
 import { StaffGate } from './StaffGate';
 import { listStaff, getStaffSession, clearStaffSession, type StaffMember } from '../services/staff';
-import { ProLockOverlay } from './ProLockOverlay';
-import { isDarkColor } from '../lib/colors';
 import { UpgradeBanner } from './UpgradeBanner';
 import { UpgradeModal } from './UpgradeModal';
-import { AccountBilling } from './AccountBilling';
-import { AccountSecurity } from './AccountSecurity';
-import { ComplianceSettings } from './ComplianceSettings';
-import { CustomerPrivacyNoticePanel } from './CustomerPrivacyNoticePanel';
-import { DangerZonePanel } from './DangerZonePanel';
-import { DownloadMyDataButton } from './DownloadMyDataButton';
-import { InsightsPanel } from './InsightsPanel';
-import { RevealableEmail } from './RevealableEmail';
+import { CustomersPanel } from './CustomersPanel';
+import { AllNumbersPanel } from './AllNumbersPanel';
 import { GetHelpPanel } from './GetHelpPanel';
 import { SetupTour, SetupTourPill, type TourTarget } from './SetupTour';
 // The Guide is long text: loaded when it is opened.
 const GuidePanel = lazy(() => import('./GuidePanel').then((m) => ({ default: m.GuidePanel })));
 import { useToast } from './ToastProvider';
-import { supabase } from '../lib/supabase';
 
 interface MerchantDashboardProps {
   campaign: Campaign;
@@ -98,7 +80,6 @@ interface MerchantDashboardProps {
 }
 
 // Links & socials and Posters & print moved to the Business page.
-type SettingsSection = 'stamping' | 'general' | 'wallet' | 'locations' | 'staff' | 'billing' | 'account' | 'privacy' | 'danger';
 // 'SHARE' (the former Share & Promote) is only an old name: it opens the Business page's QR codes.
 type Tab = 'DASHBOARD' | 'ORDERS' | 'PAGE' | 'CUSTOMERS' | 'ACTIVITY' | 'ANALYTICS' | 'OFFERS' | 'DEALS' | 'VALUE' | 'STAFF' | 'PREVIEW' | 'SETTINGS' | 'SHARE' | 'HELP' | 'GUIDE' | 'NUMBERS' | 'MORE';
 
@@ -125,8 +106,10 @@ const TAB_PATH: Record<Tab, string> = {
 const SETTINGS_SECTIONS: SettingsSection[] = ['general', 'wallet', 'stamping', 'locations', 'staff', 'billing', 'account', 'privacy', 'danger'];
 /** Former tabs that now live in Settings: Staff, and Preview Card (the card preview is in Wallet & card). */
 const SETTINGS_ALIASES: Record<string, SettingsSection> = { '/staff': 'staff', '/preview-card': 'wallet' };
-/** Behind "See all numbers": Insights, Results and Activity, with pills to switch. */
+/** "See all numbers": one page (Insights, Results and Activity before), whose parts can be hidden from staff one by one. */
 const INSIGHT_TABS: Tab[] = ['ANALYTICS', 'VALUE', 'ACTIVITY'];
+/** These show their own way back. */
+const OWN_BACK: Tab[] = ['OFFERS', 'CUSTOMERS', 'DEALS', 'SETTINGS', 'GUIDE'];
 /** The dashboard's tabs behind the switches in Admin > B2B Clients. */
 const SHOP_FEATURE_TABS: Record<string, string[]> = {
   numbers: ['NUMBERS', 'ANALYTICS', 'VALUE', 'ACTIVITY'], offers: ['OFFERS'], deals: ['DEALS'], staff: ['STAFF'], locations: ['LOCATIONS'], menu: ['ORDERS'], orders: ['ORDERS'],
@@ -154,22 +137,10 @@ function pathToPageSection(path: string): PageSection {
 const pagePath = (s: PageSection) => (s === 'home' ? '/business-page' : `/business-page/${s}`);
 function pathToSection(path: string): SettingsSection | null {
   if (SETTINGS_ALIASES[path]) return SETTINGS_ALIASES[path];
+  if (path === '/settings') return 'home';
   const m = path.match(/^\/settings\/([a-z]+)$/);
   return m && (SETTINGS_SECTIONS as string[]).includes(m[1]) ? (m[1] as SettingsSection) : null;
 }
-
-const NOTION_COLORS = [
-  { name: 'Default', hex: '#37352F' },
-  { name: 'Gray', hex: '#9B9A97' },
-  { name: 'Brown', hex: '#64473A' },
-  { name: 'Orange', hex: '#D9730D' },
-  { name: 'Yellow', hex: '#DFAB01' },
-  { name: 'Green', hex: '#0F7B6C' },
-  { name: 'Blue', hex: '#0B6E99' },
-  { name: 'Purple', hex: '#6940A5' },
-  { name: 'Pink', hex: '#AD1A72' },
-  { name: 'Red', hex: '#E03E3E' },
-];
 
 const EMOJI_LIST = [
   '☕️', '🍔', '🍕', '🥗', '🍦', '🍩', '🍪', '🥐', '🥪', '🌮',
@@ -320,9 +291,6 @@ export function MerchantDashboard({
   const isStampfixAdmin = ['abyshece@gmail.com', 'ai4miketomar@gmail.com'].includes((user?.email ?? '').toLowerCase());
 
   // Buffered settings
-  const [tempSettings, setTempSettings] = useState<Campaign>(campaign);
-  const [settingsSaved, setSettingsSaved] = useState(false);
-  const [logoUploading, setLogoUploading] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   // Scanner state
@@ -372,10 +340,6 @@ export function MerchantDashboard({
 
   // Derived: non-archived locations, and the currently active one.
   const activeLocations = useMemo(() => locations.filter((l) => !l.archived), [locations]);
-  const activeLocation = useMemo(
-    () => activeLocations.find((l) => l.id === activeLocationId) ?? null,
-    [activeLocations, activeLocationId],
-  );
 
   // Upgrade UI state. The warning-state banner is dismissible per-session
   // (sessionStorage so it pops back if they refresh — they should see it
@@ -394,14 +358,6 @@ export function MerchantDashboard({
   const showBanner = billing.plan === 'free';
   const isPro = billing.plan === 'pro';
 
-  // Customer list state
-  const [customerSearch, setCustomerSearch] = useState('');
-  const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
-  const [newCustomerData, setNewCustomerData] = useState({ firstName: '', surname: '', email: '' });
-  const [confirmAction, setConfirmAction] = useState<{
-    type: 'DELETE' | 'BLOCK'; cardId: string; name: string;
-  } | null>(null);
-
   // Preview
   // Whether the merchant dismissed the green "approved" banner. Persisted
   // per-campaign so it doesn't reappear after they close it.
@@ -418,10 +374,7 @@ export function MerchantDashboard({
     if (to === 'PREVIEW') { openSettingsSection('wallet'); return; }
     // The old Share & Promote (banners, saved links) opens the Business page's QR codes.
     const tab: Tab = to === 'SHARE' ? 'PAGE' : to;
-    if (tab === 'SETTINGS') {
-      setTempSettings(campaign);
-      setSettingsSaved(false);
-    }
+    if (tab === 'SETTINGS') setSettingsSection('home');
     if (tab === 'PAGE') setPageSection(to === 'SHARE' ? 'qr' : 'home');
     setActiveTab(tab);
     if (tab === 'PAGE') {
@@ -437,11 +390,10 @@ export function MerchantDashboard({
     if (window.location.pathname !== pagePath(s)) window.history.pushState({}, '', pagePath(s));
   };
   const openSettingsSection = (sec: SettingsSection) => {
-    setTempSettings(campaign);
-    setSettingsSaved(false);
     setSettingsSection(sec);
     setActiveTab('SETTINGS');
-    window.history.pushState({}, '', `/settings/${sec}`);
+    const path = sec === 'home' ? '/settings' : `/settings/${sec}`;
+    if (window.location.pathname !== path) window.history.pushState({}, '', path);
   };
   /** A page named by the Guide or the setup steps. */
   const openTarget = (to: TourTarget) => {
@@ -572,97 +524,17 @@ export function MerchantDashboard({
     }
   };
 
-  const handleSaveSettings = async () => {
-    const saved = await onUpdateCampaign(tempSettings);
-    if (!saved) return; // the failure was already reported
-    setSettingsSaved(true);
-    toast.success('Settings saved');
-    setTimeout(() => setSettingsSaved(false), 3000);
-  };
-
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = ''; // allow re-selecting the same file later
-    if (!file) return;
-    if (file.type !== 'image/png') {
-      toast.error('Please upload a PNG image.');
-      return;
-    }
-    if (file.size > 1024 * 1024) {
-      toast.error('Logo is too large — please keep it under 1 MB.');
-      return;
-    }
-    // Enforce a minimum size so the logo isn't blurry on the pass.
-    let dims: { w: number; h: number };
-    try {
-      dims = await new Promise<{ w: number; h: number }>((resolve, reject) => {
-        const img = new Image();
-        const objUrl = URL.createObjectURL(file);
-        img.onload = () => { URL.revokeObjectURL(objUrl); resolve({ w: img.naturalWidth, h: img.naturalHeight }); };
-        img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error('decode failed')); };
-        img.src = objUrl;
-      });
-    } catch {
-      toast.error("Couldn't read that image — please try a different PNG.");
-      return;
-    }
-    if (dims.w < 200 || dims.h < 200) {
-      toast.error(`Logo is too small (${dims.w}×${dims.h}px). Please upload at least 200×200px.`);
-      return;
-    }
-    setLogoUploading(true);
-    try {
-      const path = `${campaign.id}/logo.png`;
-      const { error } = await supabase.storage
-        .from('merchant-logos')
-        .upload(path, file, { upsert: true, contentType: 'image/png', cacheControl: '3600' });
-      if (error) throw error;
-      const { data } = supabase.storage.from('merchant-logos').getPublicUrl(path);
-      // Cache-buster so Apple/Google/browsers re-fetch after a re-upload.
-      const url = `${data.publicUrl}?v=${Date.now()}`;
-      setTempSettings((prev) => ({ ...prev, logoImage: url }));
-      toast.success('Logo uploaded');
-    } catch (err) {
-      console.error('[logo upload] failed:', err);
-      toast.error('Logo upload failed. Please try again.');
-    } finally {
-      setLogoUploading(false);
-    }
-  };
-
-  const handleAddCustomerSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newCustomerData.firstName && newCustomerData.email) {
-      onAddCustomer(newCustomerData);
-      setNewCustomerData({ firstName: '', surname: '', email: '' });
-      setIsAddCustomerModalOpen(false);
-    }
-  };
-
-  const handleConfirmAction = () => {
-    if (!confirmAction) return;
-    if (confirmAction.type === 'DELETE') onDeleteCustomer(confirmAction.cardId);
-    else if (confirmAction.type === 'BLOCK') onBlockCustomer(confirmAction.cardId);
-    setConfirmAction(null);
-  };
-
-  /** Status filter for the Customers tab:
-   *    'active'  = ACTIVE cards (default)
-   *    'blocked' = BLOCKED cards (excluding those pending deletion)
-   *    'pending_deletion' = BLOCKED + deletion_requested_at set
-   *  No 'deleted' bucket because the cleanup job actually removes those rows.
-   */
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
     const fromPath = pathToSection(window.location.pathname);
     if (fromPath) return fromPath;
     const saved = sessionStorage.getItem('sf_active_tab');
-    return saved === 'STAFF' ? 'staff' : saved === 'PREVIEW' ? 'wallet' : 'general';
+    return saved === 'STAFF' ? 'staff' : saved === 'PREVIEW' ? 'wallet' : 'home';
   });
   // Someone on shift who may not see Staff does not get the staff section either.
   useEffect(() => {
     if ((settingsSection === 'staff' && staffHidden.includes('STAFF')) || (settingsSection === 'locations' && staffHidden.includes('LOCATIONS'))) {
-      setSettingsSection('general');
-      if (window.location.pathname === `/settings/${settingsSection}`) window.history.replaceState({}, '', '/settings/general');
+      setSettingsSection('home');
+      if (window.location.pathname === `/settings/${settingsSection}`) window.history.replaceState({}, '', '/settings');
     }
   }, [settingsSection, staffHidden]);
   // Keep the browser URL and the active tab in sync: normalize an unknown path
@@ -670,7 +542,7 @@ export function MerchantDashboard({
   useEffect(() => {
     const p = window.location.pathname;
     if (pathToTab(p) === null) {
-      window.history.replaceState({}, '', activeTab === 'SETTINGS' ? `/settings/${settingsSection}` : activeTab === 'PAGE' ? pagePath(pageSection) : TAB_PATH[activeTab]);
+      window.history.replaceState({}, '', activeTab === 'SETTINGS' ? (settingsSection === 'home' ? '/settings' : `/settings/${settingsSection}`) : activeTab === 'PAGE' ? pagePath(pageSection) : TAB_PATH[activeTab]);
     } else if (PAGE_ALIASES[p]) {
       // An old address (Share & Promote, Settings links or posters): show the new one.
       window.history.replaceState({}, '', pagePath(PAGE_ALIASES[p]));
@@ -689,155 +561,6 @@ export function MerchantDashboard({
     return () => window.removeEventListener('popstate', onPop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [customerStatusFilter, setCustomerStatusFilter] = useState<'active' | 'blocked' | 'pending_deletion'>('active');
-  // Extra customer filters: when they joined, how engaged they are, reward state.
-  const [joinedFilter, setJoinedFilter] = useState<'all' | '7' | '30' | '90' | 'custom'>('all');
-  const [joinedFrom, setJoinedFrom] = useState('');
-  const [joinedTo, setJoinedTo] = useState('');
-  const [engagementFilter, setEngagementFilter] = useState<'all' | 'active30' | 'dormant30' | 'never'>('all');
-  const [rewardFilter, setRewardFilter] = useState<'all' | 'ready' | 'close' | 'redeemed'>('all');
-  // One-tap customer segments (quick pills) for the questions merchants ask most.
-  const [segment, setSegment] = useState<'all' | 'top' | 'ready' | 'close' | 'new' | 'inactive'>('all');
-  // The Activity page lists the newest entries; the full history is loaded for Insights.
-  const [activityShown, setActivityShown] = useState(100);
-
-  /** Last stamp/redeem per card, derived from the activity log. */
-  const lastSeenByCard = useMemo(() => {
-    const m = new Map<string, number>();
-    activities.forEach((a) => {
-      if (!a.cardId) return;
-      if (a.type !== 'STAMP' && a.type !== 'REDEEM') return;
-      const t = a.timestamp.getTime();
-      if (t > (m.get(a.cardId) ?? 0)) m.set(a.cardId, t);
-    });
-    return m;
-  }, [activities]);
-
-  const filteredCards = useMemo(() => {
-    const q = customerSearch.trim().toLowerCase();
-    const now = Date.now();
-    const list = cards.filter((c) => {
-      // Status bucket
-      if (customerStatusFilter === 'active') {
-        if (c.status !== 'ACTIVE') return false;
-      } else if (customerStatusFilter === 'blocked') {
-        if (c.status !== 'BLOCKED') return false;
-        if (c.deletionRequestedAt) return false;
-      } else if (customerStatusFilter === 'pending_deletion') {
-        if (!c.deletionRequestedAt) return false;
-      }
-      // Search: by name OR customer code (intentionally NOT by email — staff
-      // shouldn't have to know customers' emails, and asking customers to
-      // dictate their email at a counter is awkward; the SF00XXX code is
-      // easier to read off a phone and faster to type).
-      // Joined date
-      if (joinedFilter !== 'all') {
-        const joined = c.joinedAt.getTime();
-        if (joinedFilter === 'custom') {
-          if (joinedFrom && joined < new Date(joinedFrom).setHours(0, 0, 0, 0)) return false;
-          if (joinedTo && joined > new Date(joinedTo).setHours(23, 59, 59, 999)) return false;
-        } else {
-          const days = Number(joinedFilter);
-          if (joined < Date.now() - days * 864e5) return false;
-        }
-      }
-      // Engagement, from the activity log
-      if (engagementFilter !== 'all') {
-        const last = lastSeenByCard.get(c.id);
-        const cutoff = Date.now() - 30 * 864e5;
-        if (engagementFilter === 'never' && last) return false;
-        if (engagementFilter === 'active30' && (!last || last < cutoff)) return false;
-        if (engagementFilter === 'dormant30' && (!last || last >= cutoff)) return false;
-      }
-      // Reward state
-      if (rewardFilter !== 'all') {
-        const goal = c.maxStampsSnapshot ?? campaign.maxStamps;
-        if (rewardFilter === 'ready' && c.currentStamps < goal) return false;
-        if (rewardFilter === 'close' && !(c.currentStamps === goal - 1 && goal > 1)) return false;
-        if (rewardFilter === 'redeemed' && c.rewardsRedeemed < 1) return false;
-      }
-      // Quick segment pill
-      if (segment !== 'all') {
-        const goal = c.maxStampsSnapshot ?? campaign.maxStamps;
-        const last = lastSeenByCard.get(c.id);
-        if (segment === 'top' && c.rewardsRedeemed < 1) return false;
-        if (segment === 'ready' && c.currentStamps < goal) return false;
-        if (segment === 'close' && !(c.currentStamps === goal - 1 && goal > 1)) return false;
-        if (segment === 'new' && c.joinedAt.getTime() < now - 7 * 864e5) return false;
-        // Signing up counts as a visit, so new members aren't "inactive".
-        if (segment === 'inactive' && Math.max(last ?? 0, c.joinedAt.getTime()) >= now - 30 * 864e5) return false;
-      }
-      if (!q) return true;
-      return c.customerName.toLowerCase().includes(q)
-        || (c.customerCode ?? '').toLowerCase().includes(q);
-    });
-    // "Top spenders" ranks by rewards earned (the loyalty proxy for spend).
-    if (segment === 'top') list.sort((a, b) => b.rewardsRedeemed - a.rewardsRedeemed);
-    return list;
-  }, [cards, customerSearch, customerStatusFilter, joinedFilter, joinedFrom, joinedTo,
-      engagementFilter, rewardFilter, segment, lastSeenByCard, campaign.maxStamps]);
-
-  // Live counts for each quick-segment pill (over active customers).
-  const segCounts = useMemo(() => {
-    const now = Date.now();
-    const c30 = now - 30 * 864e5;
-    const c7 = now - 7 * 864e5;
-    const cnt = { all: 0, top: 0, ready: 0, close: 0, new: 0, inactive: 0 };
-    for (const c of cards) {
-      if (c.status !== 'ACTIVE') continue;
-      cnt.all++;
-      const goal = c.maxStampsSnapshot ?? campaign.maxStamps;
-      if (c.rewardsRedeemed >= 1) cnt.top++;
-      if (c.currentStamps >= goal) cnt.ready++;
-      if (c.currentStamps === goal - 1 && goal > 1) cnt.close++;
-      if (c.joinedAt.getTime() >= c7) cnt.new++;
-      const last = lastSeenByCard.get(c.id);
-      if (Math.max(last ?? 0, c.joinedAt.getTime()) < c30) cnt.inactive++;
-    }
-    return cnt;
-  }, [cards, lastSeenByCard, campaign.maxStamps]);
-
-  /** Download exactly what's on screen as a CSV. */
-  const exportCustomersCsv = () => {
-    const esc = (v: unknown) => {
-      const s = v === null || v === undefined ? '' : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const header = [
-      'Customer ID', 'Name', 'Email', 'Status', 'Joined', 'Stamps', 'Goal',
-      'Rewards redeemed', 'Last activity', 'Location',
-    ];
-    const rows = filteredCards.map((c) => {
-      const last = lastSeenByCard.get(c.id);
-      const loc = locations.find((l) => l.id === c.joinedAtLocationId)?.name ?? '';
-      return [
-        c.customerCode ?? '', c.customerName, c.email,
-        c.deletionRequestedAt ? 'Pending deletion' : c.status,
-        c.joinedAt.toISOString().slice(0, 10),
-        c.currentStamps, c.maxStampsSnapshot ?? campaign.maxStamps,
-        c.rewardsRedeemed,
-        last ? new Date(last).toISOString().slice(0, 10) : '',
-        loc,
-      ].map(esc).join(',');
-    });
-    const csv = [header.join(','), ...rows].join('\n');
-    // BOM so Excel opens UTF-8 names (Müller) correctly.
-    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `customers-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  // Counts per bucket so the chips can show "(N)" badges.
-  const bucketCounts = useMemo(() => ({
-    active: cards.filter((c) => c.status === 'ACTIVE').length,
-    blocked: cards.filter((c) => c.status === 'BLOCKED' && !c.deletionRequestedAt).length,
-    pending_deletion: cards.filter((c) => !!c.deletionRequestedAt).length,
-  }), [cards]);
-
   /** Per-location signup URL. The customer signup page reads ?location= and
    *  records it on their new card. The base ?campaign= alone still works
    *  and creates location-less signups. */
@@ -882,75 +605,6 @@ export function MerchantDashboard({
 
   return (
     <div className="flex min-h-screen bg-white text-[#37352F] font-sans" data-dash-shell>
-      {/* Confirmation Modal */}
-      {confirmAction && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-white/80 backdrop-blur-md" onClick={() => setConfirmAction(null)} />
-          <div className="relative bg-white border notion-border shadow-xl rounded-xl p-8 max-w-sm w-full text-center space-y-6 animate-in zoom-in-95 duration-200">
-            <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${
-              confirmAction.type === 'DELETE' ? 'bg-red-50 text-red-500' : 'bg-orange-50 text-orange-500'
-            }`}>
-              {confirmAction.type === 'DELETE' ? <Trash2 className="w-8 h-8" /> : <Ban className="w-8 h-8" />}
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-xl font-serif-display font-semibold">Are you sure?</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                {confirmAction.type === 'DELETE'
-                  ? `You are about to permanently delete ${confirmAction.name}. This cannot be undone.`
-                  : `You are about to ${cards.find((c) => c.id === confirmAction.cardId)?.status === 'BLOCKED' ? 'unblock' : 'block'} ${confirmAction.name}.`}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => setConfirmAction(null)} className="px-4 py-2.5 border notion-border rounded-md text-sm font-medium hover:bg-gray-50">Cancel</button>
-              <button onClick={handleConfirmAction} className={`px-4 py-2.5 rounded-md text-sm font-medium text-white shadow-sm ${
-                confirmAction.type === 'DELETE' ? 'bg-red-600 hover:bg-red-700' : 'bg-orange-600 hover:bg-orange-700'
-              }`}>
-                {confirmAction.type === 'DELETE' ? 'Yes, Delete' : 'Confirm'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Add Customer Modal */}
-      {isAddCustomerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setIsAddCustomerModalOpen(false)}></div>
-          <div className="relative bg-white rounded-lg shadow-xl border notion-border w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-4 border-b notion-border flex justify-between items-center bg-[#F7F7F5]">
-              <h3 className="font-semibold text-sm">Add New Customer</h3>
-              <button onClick={() => setIsAddCustomerModalOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <form onSubmit={handleAddCustomerSubmit} className="p-6 space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold uppercase text-gray-400 tracking-wider">First Name</label>
-                <input autoFocus value={newCustomerData.firstName}
-                  onChange={(e) => setNewCustomerData({ ...newCustomerData, firstName: e.target.value })}
-                  className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold uppercase text-gray-400 tracking-wider">Surname</label>
-                <input value={newCustomerData.surname}
-                  onChange={(e) => setNewCustomerData({ ...newCustomerData, surname: e.target.value })}
-                  className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold uppercase text-gray-400 tracking-wider">Email</label>
-                <input type="email" value={newCustomerData.email}
-                  onChange={(e) => setNewCustomerData({ ...newCustomerData, email: e.target.value })}
-                  className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300" />
-              </div>
-              <button type="submit" disabled={!newCustomerData.firstName || !newCustomerData.email}
-                className="w-full bg-[#37352F] text-white py-2.5 rounded text-sm font-medium hover:bg-opacity-90 transition disabled:opacity-50">
-                Add Customer
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Sidebar */}
       <aside className="w-64 bg-[#F7F7F5] border-r notion-border hidden md:flex flex-col fixed inset-y-0 left-0 z-40" data-dash-sidebar>
         <div className="p-4 flex items-center gap-2 font-semibold text-sm border-b notion-border h-[60px]">
@@ -973,23 +627,7 @@ export function MerchantDashboard({
          *  the same UpgradeModal used elsewhere. */}
         {billing.plan === 'free' && (
           <div className="px-3 pb-3">
-            <button
-              onClick={() => setShowUpgradeModal(true)}
-              className="w-full text-left group bg-gradient-to-br from-[#37352F] to-[#1a1918] text-white rounded-lg p-3.5 shadow-sm hover:shadow-md transition-all hover:scale-[1.02]"
-            >
-              <div className="flex items-center gap-2 mb-1.5">
-                <div className="w-6 h-6 rounded-full bg-amber-400/20 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                </div>
-                <span className="text-sm font-semibold">{t('dash.nav.upgradeTitle', { defaultValue: 'Upgrade to Pro' })}</span>
-              </div>
-              <p className="text-[11px] text-gray-300 leading-snug">
-                {t('dash.nav.upgradeBody', { defaultValue: 'Unlock unlimited customers and unlock more.' })}
-              </p>
-              <div className="mt-2 text-[10px] font-medium text-amber-300 group-hover:text-amber-200 inline-flex items-center gap-0.5">
-                {t('dash.nav.seePlans', { defaultValue: 'See plans' })} <ArrowRight className="w-3 h-3" />
-              </div>
-            </button>
+            <button type="button" onClick={() => setShowUpgradeModal(true)} className={bigLine}>{t('dash.nav.upgradeTitle', { defaultValue: 'Get Pro' })}</button>
           </div>
         )}
 
@@ -1008,31 +646,7 @@ export function MerchantDashboard({
         {!tourOpen && !activeStaff && !isScannerOpen && (tourParked || (!onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined)) && (
           <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={() => tourClose()} />
         )}
-        {backTo && <BackLink label={backTo[1]} onClick={() => handleTabChange(backTo[0])} />}
-
-        {/* Insights, Results and Activity: one place, three views. */}
-        {INSIGHT_TABS.includes(activeTab) && insightTabs.length > 1 && (
-          <div className="mb-6 flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1" role="tablist" aria-label={t('dash.nav.insights', { defaultValue: 'Insights' })} data-insights-tabs>
-            {insightTabs.map((id) => {
-              const meta = {
-                ANALYTICS: { icon: BarChart3, label: t('dash.insights.tabOverview', { defaultValue: 'Overview' }), tint: '#2563EB' },
-                VALUE: { icon: TrendingUp, label: t('dash.insights.tabResults', { defaultValue: 'Results' }), tint: '#16A34A' },
-                ACTIVITY: { icon: History, label: t('dash.insights.tabActivity', { defaultValue: 'Activity' }), tint: '#7C3AED' },
-              }[id as 'ANALYTICS' | 'VALUE' | 'ACTIVITY'];
-              const on = activeTab === id;
-              return (
-                <button key={id} type="button" role="tab" aria-selected={on} onClick={() => handleTabChange(id)} data-insights-tab={id}
-                  className={`shrink-0 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${on ? 'border-[#37352F] bg-[#37352F] text-white' : 'notion-border bg-white text-gray-600 hover:bg-[#F7F7F5]'}`}>
-                  <span className="w-5 h-5 rounded-full flex items-center justify-center" style={on ? { background: 'rgba(255,255,255,0.18)' } : { background: `${meta.tint}1A`, color: meta.tint }}>
-                    <meta.icon className="w-3 h-3" />
-                  </span>
-                  {meta.label}
-                  {id === 'ANALYTICS' && !isPro && <Lock className="w-3 h-3 opacity-60" />}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {backTo && !OWN_BACK.includes(activeTab) && <BackLink label={backTo[1]} onClick={() => handleTabChange(backTo[0])} />}
 
         {/* Account approval status banner */}
         {campaign.approvalStatus === 'pending' && (
@@ -1086,7 +700,7 @@ export function MerchantDashboard({
                 action (scan) and the merchant uses it dozens of times a day.
                 Total vertical footprint above the scanner: ~60px on mobile. */}
             <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-3 mb-2 md:mb-0 flex-shrink-0">
-              <div className="min-w-0">
+              <div className="min-w-0 xl:shrink-0 xl:max-w-[40%]">
                 <h1 className="text-xl md:text-2xl font-serif-display font-semibold truncate">{t('dash.scan.hi', { defaultValue: 'Hi,' })} {campaign.businessName || t('dash.scan.there', { defaultValue: 'there' })}</h1>
                 <p className="text-[11px] md:text-xs text-gray-400 truncate">{t('dash.scan.loggedInAs', { defaultValue: 'You are logged in as' })} {user?.email ?? '—'}</p>
               </div>
@@ -1236,7 +850,7 @@ export function MerchantDashboard({
         {activeTab === 'NUMBERS' && (
           <NumbersPanel campaignId={campaign.id} activities={activities} showOrders={ordersOn}
             onOpenFeedback={canSee('PAGE') && !shopHidden.includes('feedback') ? () => openPageSection('feedback') : undefined}
-            onSeeAll={() => handleTabChange(isPro ? insightTabs[0] : insightTabs.find((x) => x !== 'ANALYTICS') ?? 'ANALYTICS')} />
+            onSeeAll={() => handleTabChange(insightTabs[0] ?? 'ANALYTICS')} />
         )}
 
         {/* --- MORE --- */}
@@ -1249,390 +863,20 @@ export function MerchantDashboard({
           </MorePanel>
         )}
 
-        {/* --- ACTIVITY --- */}
-        {activeTab === 'ACTIVITY' && (
-          <div className="space-y-6">
-            <header>
-              <h1 className="text-3xl md:text-4xl font-serif-display font-semibold mb-2">{t('dash.activity.title', { defaultValue: 'Recent Activity' })}</h1>
-              <p className="text-gray-500 text-sm md:text-base">{t('dash.activity.sub', { defaultValue: 'History of recent stamps, redemptions, and new members.' })}</p>
-            </header>
-            <div className="border notion-border rounded-lg bg-white">
-              {activities.length === 0 ? (
-                <div className="text-sm text-gray-400 italic p-8 text-center">{t('dash.activity.empty', { defaultValue: 'No activity recorded yet.' })}</div>
-              ) : (
-                <div className="divide-y notion-border">
-                  {activities.slice(0, activityShown).map((act) => (
-                    <div key={act.id} className="flex items-center justify-between p-4 hover:bg-[#F7F7F5] transition">
-                      <div className="flex items-center gap-4">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
-                          act.type === 'STAMP' ? 'bg-blue-50 text-blue-600' :
-                          act.type === 'REDEEM' ? 'bg-green-50 text-green-600' :
-                          act.type === 'JOIN' ? 'bg-gray-100 text-gray-600' :
-                          'bg-orange-50 text-orange-600'
-                        }`}>
-                          {act.type === 'STAMP' ? '+' :
-                            act.type === 'REDEEM' ? '★' :
-                            act.type === 'JOIN' ? '👋' :
-                            act.type === 'BLOCK' ? '🚫' : '✓'}
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900 flex items-center gap-2 flex-wrap">
-                            <span>
-                              {act.type === 'STAMP' ? t('dash.activity.stamped', { name: act.customerName, defaultValue: 'Stamped {{name}}' }) :
-                                act.type === 'REDEEM' ? t('dash.activity.redeemed', { name: act.customerName, defaultValue: 'Reward claimed by {{name}}' }) :
-                                act.type === 'JOIN' ? t('dash.activity.joined', { name: act.customerName, defaultValue: '{{name}} joined the program' }) :
-                                act.type === 'BLOCK' ? t('dash.activity.blocked', { name: act.customerName, defaultValue: 'Blocked {{name}}' }) :
-                                t('dash.activity.unblocked', { name: act.customerName, defaultValue: 'Unblocked {{name}}' })}
-                            </span>
-                            {act.source && (
-                              <span className={`text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded ${
-                                act.source === 'qr' || act.source === 'self_serve' ? 'bg-green-50 text-green-700' :
-                                act.source === 'manual_dashboard' ? 'bg-amber-50 text-amber-700' :
-                                'bg-gray-100 text-gray-600'
-                              }`} title={
-                                act.source === 'qr' ? t('dash.activity.srcQrTitle', { defaultValue: 'Triggered by a real QR scan' })
-                                  : act.source === 'manual_dashboard' ? t('dash.activity.srcManualTitle', { defaultValue: 'Manually clicked in the dashboard' })
-                                  : act.source === 'self_serve' ? t('dash.activity.srcSelfTitle', { defaultValue: 'The customer scanned your stamp QR at the shop (location-checked)' })
-                                  : act.source
-                              }>
-                                {act.source === 'qr' ? t('dash.activity.srcQr', { defaultValue: 'QR scan' })
-                                  : act.source === 'manual_dashboard' ? t('dash.activity.srcManual', { defaultValue: 'Manual' })
-                                  : act.source === 'self_serve' ? t('dash.activity.srcSelf', { defaultValue: 'Self-serve' })
-                                  : act.source}
-                              </span>
-                            )}
-                            {act.locationName && (
-                              <span className="text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">
-                                {act.locationName}
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-gray-500">{act.timestamp.toLocaleString()}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  {activities.length > activityShown && (
-                    <button type="button" onClick={() => setActivityShown((n) => n + 100)}
-                      className="w-full p-3 text-sm font-medium text-gray-500 hover:text-[#37352F] hover:bg-[#F7F7F5] transition">
-                      {t('dash.activity.showMore', { defaultValue: 'Show older activity' })}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
         {/* --- CUSTOMERS --- */}
         {activeTab === 'CUSTOMERS' && (
-          <div className="space-y-6">
-            <header className="flex justify-between items-end gap-4 md:flex-wrap xl:flex-nowrap">
-              <div>
-                <h1 className="text-3xl md:text-4xl font-serif-display font-semibold mb-2">{t('dash.customers.title', { defaultValue: 'Customers' })}</h1>
-                <p className="text-gray-500 text-sm md:text-base">{t('dash.customers.sub', { defaultValue: 'Search by name or customer ID (SF00XXX). Toggle to view blocked or pending-deletion accounts.' })}</p>
-              </div>
-              <div className="flex flex-wrap xl:flex-nowrap items-center gap-3">
-                <div className="relative hidden md:block">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input type="text" placeholder={t('dash.customers.searchPh', { defaultValue: 'Name or SF00001...' })} value={customerSearch}
-                    onChange={(e) => setCustomerSearch(e.target.value)}
-                    className="pl-9 pr-4 py-1.5 bg-white border notion-border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-gray-300 w-64" />
-                </div>
-                <button
-                  onClick={exportCustomersCsv}
-                  disabled={filteredCards.length === 0}
-                  title="Download the filtered list as CSV"
-                  className="text-sm px-3 py-2 rounded border notion-border hover:bg-[#F7F7F5] disabled:opacity-40 flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <Download className="w-4 h-4" /> <span className="hidden sm:inline">{t('dash.customers.exportCsv', { defaultValue: 'Export CSV' })}</span>
-                </button>
-                <button onClick={() => setIsAddCustomerModalOpen(true)} className="text-sm text-white px-3 py-2 rounded hover:bg-opacity-90 flex items-center gap-1 shadow-sm"
-                  style={{ backgroundColor: campaign.primaryColor }}>
-                  <Plus className="w-4 h-4" /> {t('dash.customers.new', { defaultValue: 'New' })}
-                </button>
-              </div>
-            </header>
-            <div className="md:hidden mb-4 relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input type="text" placeholder={t('dash.customers.searchPh', { defaultValue: 'Name or SF00001...' })} value={customerSearch}
-                onChange={(e) => setCustomerSearch(e.target.value)}
-                className="pl-9 pr-4 py-2.5 bg-white border notion-border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-gray-300 w-full" />
-            </div>
-
-            {/* Quick segment pills */}
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              {([
-                ['all', t('dash.customers.segAll', { defaultValue: 'All' }), segCounts.all],
-                ['top', t('dash.customers.segTop', { defaultValue: 'Top spenders' }), segCounts.top],
-                ['ready', t('dash.customers.segReady', { defaultValue: 'Reward ready' }), segCounts.ready],
-                ['close', t('dash.customers.segClose', { defaultValue: 'One away' }), segCounts.close],
-                ['new', t('dash.customers.segNew', { defaultValue: 'New this week' }), segCounts.new],
-                ['inactive', t('dash.customers.segInactive', { defaultValue: 'Inactive 30d+' }), segCounts.inactive],
-              ] as const).map(([id, label, count]) => (
-                <button
-                  key={id}
-                  onClick={() => setSegment(id)}
-                  className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition ${
-                    segment === id ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-gray-600 hover:bg-[#F7F7F5]'
-                  }`}
-                >
-                  {label}
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${segment === id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'}`}>{count}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Joined / engagement / reward filters */}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <select
-                value={joinedFilter}
-                onChange={(e) => setJoinedFilter(e.target.value as typeof joinedFilter)}
-                className="bg-white border notion-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-gray-300"
-                title="Filter by when they joined"
-              >
-                <option value="all">{t('dash.customers.joinedAny', { defaultValue: 'Joined: any time' })}</option>
-                <option value="7">{t('dash.customers.joined7', { defaultValue: 'Joined: last 7 days' })}</option>
-                <option value="30">{t('dash.customers.joined30', { defaultValue: 'Joined: last 30 days' })}</option>
-                <option value="90">{t('dash.customers.joined90', { defaultValue: 'Joined: last 90 days' })}</option>
-                <option value="custom">{t('dash.customers.joinedCustom', { defaultValue: 'Joined: custom range…' })}</option>
-              </select>
-              {joinedFilter === 'custom' && (
-                <>
-                  <input type="date" value={joinedFrom} onChange={(e) => setJoinedFrom(e.target.value)}
-                    className="bg-white border notion-border rounded-md px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-gray-300" />
-                  <span className="text-gray-400">{t('dash.customers.to', { defaultValue: 'to' })}</span>
-                  <input type="date" value={joinedTo} onChange={(e) => setJoinedTo(e.target.value)}
-                    className="bg-white border notion-border rounded-md px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-gray-300" />
-                </>
-              )}
-              <select
-                value={engagementFilter}
-                onChange={(e) => setEngagementFilter(e.target.value as typeof engagementFilter)}
-                className="bg-white border notion-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-gray-300"
-                title="Based on the last stamp or redemption"
-              >
-                <option value="all">{t('dash.customers.actAll', { defaultValue: 'Activity: all' })}</option>
-                <option value="active30">{t('dash.customers.actActive', { defaultValue: 'Active (last 30 days)' })}</option>
-                <option value="dormant30">{t('dash.customers.actDormant', { defaultValue: 'Dormant (30+ days)' })}</option>
-                <option value="never">{t('dash.customers.actNever', { defaultValue: 'Never stamped' })}</option>
-              </select>
-              <select
-                value={rewardFilter}
-                onChange={(e) => setRewardFilter(e.target.value as typeof rewardFilter)}
-                className="bg-white border notion-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-gray-300"
-                title="Where they are on the card"
-              >
-                <option value="all">{t('dash.customers.rewAll', { defaultValue: 'Reward: all' })}</option>
-                <option value="ready">{t('dash.customers.rewReady', { defaultValue: 'Reward ready to claim' })}</option>
-                <option value="close">{t('dash.customers.rewClose', { defaultValue: 'One stamp away' })}</option>
-                <option value="redeemed">{t('dash.customers.rewRedeemed', { defaultValue: 'Has redeemed before' })}</option>
-              </select>
-              {(joinedFilter !== 'all' || engagementFilter !== 'all' || rewardFilter !== 'all' || segment !== 'all') && (
-                <button
-                  onClick={() => { setJoinedFilter('all'); setJoinedFrom(''); setJoinedTo(''); setEngagementFilter('all'); setRewardFilter('all'); setSegment('all'); }}
-                  className="px-2.5 py-1.5 rounded-md border notion-border text-gray-500 hover:bg-[#F7F7F5]"
-                >
-                  {t('dash.customers.clearFilters', { defaultValue: 'Clear filters' })}
-                </button>
-              )}
-              <span className="text-gray-400 ml-auto">{filteredCards.length} {t('dash.customers.shown', { defaultValue: 'shown' })}</span>
-            </div>
-
-            {/* Status filter chips — Active | Blocked | Pending deletion */}
-            <div className="flex flex-wrap gap-2">
-              {([
-                ['active',           t('dash.customers.active', { defaultValue: 'Active' }),           bucketCounts.active,           'bg-green-50 text-green-700 border-green-200'],
-                ['blocked',          t('dash.customers.blocked', { defaultValue: 'Blocked' }),          bucketCounts.blocked,          'bg-red-50 text-red-700 border-red-200'],
-                ['pending_deletion', t('dash.customers.pendingDeletion', { defaultValue: 'Pending deletion' }), bucketCounts.pending_deletion, 'bg-amber-50 text-amber-700 border-amber-200'],
-              ] as const).map(([id, label, count, activeStyle]) => {
-                const isActive = customerStatusFilter === id;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => setCustomerStatusFilter(id)}
-                    className={`text-xs px-3 py-1.5 rounded-md border transition flex items-center gap-1.5 ${
-                      isActive ? activeStyle : 'bg-white notion-border hover:bg-[#F7F7F5] text-gray-600'
-                    }`}
-                  >
-                    <span className="font-medium">{label}</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/60' : 'bg-gray-100'}`}>{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="border notion-border rounded-lg overflow-x-auto bg-white">
-              {/* Mobile list */}
-              <div className="md:hidden divide-y notion-border">
-                {filteredCards.map((card) => (
-                  <div key={card.id} className="p-4 flex items-center justify-between">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-medium text-sm">{card.customerName}</span>
-                        <span className="text-[10px] font-mono text-gray-400">{card.customerCode ?? ''}</span>
-                      </div>
-                      <div className="text-xs text-gray-500"><RevealableEmail email={card.email} /></div>
-                      <div className="text-[11px] text-gray-400">{t('dash.customers.joinedLabel', { defaultValue: 'Joined' })} {card.joinedAt.toLocaleDateString()}</div>
-                      <div className="flex gap-1 flex-wrap">
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                          card.status === 'BLOCKED' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600'
-                        }`}>{card.currentStamps} {t('dash.customers.stamps', { defaultValue: 'Stamps' })}</span>
-                        {card.deletionRequestedAt && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 uppercase">{t('dash.customers.pendingDeletion', { defaultValue: 'Pending deletion' })}</span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {card.status !== 'BLOCKED' && (
-                        card.currentStamps >= (card.maxStampsSnapshot ?? campaign.maxStamps) ? (
-                          <button onClick={() => void runCardAction(card.id, () => onResetCard(card.id))} disabled={busyCards.has(card.id)} className="px-3 h-8 rounded-full bg-green-50 text-green-600 text-xs font-semibold flex items-center justify-center disabled:opacity-50">
-                            {t('dash.customers.redeem', { defaultValue: 'Redeem' })}
-                          </button>
-                        ) : (
-                          <button onClick={() => void runCardAction(card.id, () => onStampCard(card.id))} disabled={busyCards.has(card.id)} className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center disabled:opacity-50">
-                            <Plus className="w-4 h-4" />
-                          </button>
-                        )
-                      )}
-                      <button onClick={() => setConfirmAction({ type: 'BLOCK', cardId: card.id, name: card.customerName })}
-                        className="w-8 h-8 rounded-full bg-gray-50 text-gray-400 active:text-orange-500 flex items-center justify-center"
-                        title={card.status === 'BLOCKED' ? t('dash.customers.unblock', { defaultValue: 'Unblock' }) : t('dash.customers.block', { defaultValue: 'Block' })}
-                        aria-label={card.status === 'BLOCKED' ? t('dash.customers.unblock', { defaultValue: 'Unblock' }) : t('dash.customers.block', { defaultValue: 'Block' })}>
-                        <Ban className="w-4 h-4" />
-                      </button>
-                      <button onClick={() => setConfirmAction({ type: 'DELETE', cardId: card.id, name: card.customerName })}
-                        className="w-8 h-8 rounded-full bg-gray-50 text-gray-400 active:text-red-500 flex items-center justify-center"
-                        title={t('dash.customers.delete', { defaultValue: 'Delete' })}
-                        aria-label={t('dash.customers.delete', { defaultValue: 'Delete' })}>
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-                {filteredCards.length === 0 && (
-                  <div className="p-8 text-center text-gray-400 italic text-sm">{customerStatusFilter === "blocked" ? t('dash.customers.noBlocked', { defaultValue: 'No blocked customers.' }) : customerStatusFilter === "pending_deletion" ? t('dash.customers.noPending', { defaultValue: 'No customers are pending deletion.' }) : t('dash.customers.noFound', { defaultValue: 'No customers found.' })}</div>
-                )}
-              </div>
-
-              {/* Desktop table */}
-              <table className="w-full text-sm text-left min-w-[820px] hidden md:table">
-                <thead className="bg-[#F7F7F5] text-gray-500 font-medium">
-                  <tr>
-                    <th className="px-4 py-3 border-b notion-border w-24">{t('dash.customers.colId', { defaultValue: 'ID' })}</th>
-                    <th className="px-4 py-3 border-b notion-border">{t('dash.customers.colName', { defaultValue: 'Name' })}</th>
-                    <th className="px-4 py-3 border-b notion-border">{t('dash.customers.colEmail', { defaultValue: 'Email' })}</th>
-                    <th className="px-4 py-3 border-b notion-border">{t('dash.customers.colJoined', { defaultValue: 'Joined on' })}</th>
-                    <th className="px-4 py-3 border-b notion-border">{t('dash.customers.colOffer', { defaultValue: 'Campaign offer' })}</th>
-                    <th className="px-4 py-3 border-b notion-border">{t('dash.customers.colProgress', { defaultValue: 'Progress' })}</th>
-                    <th className="px-4 py-3 border-b notion-border">{t('dash.customers.colRedeemed', { defaultValue: 'Redeemed' })}</th>
-                    <th className="px-4 py-3 border-b notion-border">{t('dash.customers.colStatus', { defaultValue: 'Status' })}</th>
-                    <th className="px-4 py-3 border-b notion-border w-28">{t('dash.customers.colAction', { defaultValue: 'Action' })}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y notion-border">
-                  {filteredCards.map((card) => {
-                    // Each card holds a snapshot of the offer the customer
-                    // joined under. If the merchant has since changed the
-                    // campaign, existing customers keep their original
-                    // offer — we show the snapshot here, with a "(was)"
-                    // hint when it differs from the current campaign.
-                    const cardOffer = card.offerTitleSnapshot ?? campaign.offerTitle;
-                    const cardMax = card.maxStampsSnapshot ?? campaign.maxStamps;
-                    const isStale = !!card.offerTitleSnapshot && card.offerTitleSnapshot !== campaign.offerTitle;
-                    return (
-                    <tr key={card.id} className="hover:bg-[#F7F7F5]">
-                      <td className="px-4 py-3 font-mono text-xs text-gray-500">{card.customerCode ?? '—'}</td>
-                      <td className="px-4 py-3 font-medium">{card.customerName}</td>
-                      <td className="px-4 py-3 text-gray-500"><RevealableEmail email={card.email || ''} /></td>
-                      <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">{card.joinedAt.toLocaleDateString()}</td>
-                      <td className="px-4 py-3 text-xs">
-                        <div className="text-gray-700 truncate max-w-[180px]" title={cardOffer}>{cardOffer}</div>
-                        {isStale && (
-                          <div className="text-[10px] text-amber-600 mt-0.5" title={t('dash.customers.wasMigrateTitle', { defaultValue: "The merchant has changed the offer since this customer joined. They'll migrate to the new offer when they redeem." })}>{t('dash.customers.wasMigrate', { defaultValue: '(was — auto-migrates on redeem)' })}</div>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <div className="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div className="h-full" style={{
-                              width: `${(card.currentStamps / cardMax) * 100}%`,
-                              backgroundColor: card.status === 'BLOCKED' ? '#ccc' : campaign.primaryColor,
-                            }} />
-                          </div>
-                          <span className="text-xs text-gray-400">{card.currentStamps}/{cardMax}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-gray-600 font-mono">{card.rewardsRedeemed}</td>
-                      <td className="px-4 py-3">
-                        {card.deletionRequestedAt ? (
-                          <span className="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider" title={t('dash.customers.pendingDeletionTitle', { defaultValue: 'Customer requested deletion. Will be removed within 24 hours.' })}>{t('dash.customers.pendingDeletion', { defaultValue: 'Pending deletion' })}</span>
-                        ) : card.status === 'BLOCKED' ? (
-                          <span className="bg-red-100 text-red-600 px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider">{t('dash.customers.blocked', { defaultValue: 'Blocked' })}</span>
-                        ) : card.currentStamps >= cardMax ? (
-                          <span className="bg-green-100 text-green-700 px-1.5 py-0.5 rounded text-xs font-medium">{t('dash.customers.rewardReady', { defaultValue: 'Reward Ready' })}</span>
-                        ) : (
-                          <span className="bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded text-xs">{t('dash.customers.collecting', { defaultValue: 'Collecting' })}</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          {card.status !== 'BLOCKED' && (
-                            <>
-                              {card.currentStamps >= cardMax ? (
-                                <button onClick={() => void runCardAction(card.id, () => onResetCard(card.id))} disabled={busyCards.has(card.id)} className="text-green-600 hover:underline text-xs font-medium disabled:opacity-50">{t('dash.customers.redeem', { defaultValue: 'Redeem' })}</button>
-                              ) : (
-                                <button onClick={() => void runCardAction(card.id, () => onStampCard(card.id))} disabled={busyCards.has(card.id)} className="text-blue-600 hover:underline text-xs font-medium disabled:opacity-50">{t('dash.customers.addStamp', { defaultValue: '+Stamp' })}</button>
-                              )}
-                              <div className="h-4 w-px bg-gray-200 mx-1"></div>
-                            </>
-                          )}
-                          <button onClick={() => setConfirmAction({ type: 'BLOCK', cardId: card.id, name: card.customerName })}
-                            className="text-gray-400 hover:text-orange-500 transition" title={card.status === 'BLOCKED' ? t('dash.customers.unblock', { defaultValue: 'Unblock' }) : t('dash.customers.block', { defaultValue: 'Block' })}>
-                            <Ban className="w-4 h-4" />
-                          </button>
-                          <button onClick={() => setConfirmAction({ type: 'DELETE', cardId: card.id, name: card.customerName })}
-                            className="text-gray-400 hover:text-red-500 transition" title={t('dash.customers.delete', { defaultValue: 'Delete' })}>
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );})}
-                  {filteredCards.length === 0 && (
-                    <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400 italic">
-                      {customerStatusFilter === 'blocked' ? t('dash.customers.noBlocked', { defaultValue: 'No blocked customers.' })
-                        : customerStatusFilter === 'pending_deletion' ? t('dash.customers.noPending', { defaultValue: 'No customers are pending deletion.' })
-                        : t('dash.customers.noFound', { defaultValue: 'No customers found.' })}
-                    </td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <CustomersPanel cards={cards} activities={activities} locations={locations} maxStamps={campaign.maxStamps} busy={busyCards}
+            onStamp={(id) => void runCardAction(id, () => onStampCard(id))} onReward={(id) => void runCardAction(id, () => onResetCard(id))}
+            onBlock={onBlockCustomer} onDelete={onDeleteCustomer} onAdd={onAddCustomer}
+            back={backTo?.[1]} onBack={() => handleTabChange(backTo?.[0] ?? 'MORE')} />
         )}
 
-        {/* --- ANALYTICS --- */}
-        {activeTab === 'ANALYTICS' && (
-          billing.plan === 'pro' ? (
-            <InsightsPanel
-              campaign={campaign}
-              cards={cards}
-              activities={activities}
-              locations={locations}
-              country={country ?? null}
-              pageOn={bizPage ? pageIsOn(bizPage) : false}
-              onOpenPage={staffHidden.includes('PAGE') ? undefined : () => openPageSection('home')}
-              onOpenFeedback={staffHidden.includes('PAGE') ? undefined : () => openPageSection('feedback')}
-            />
-          ) : (
-            <ProFeatureLock
-              title="Insights is a Pro feature"
-              description="See which branches and rewards actually drive repeat visits, with per-location and per-offer analytics."
-              bullets={['Repeat-visit & retention trends', 'Per-location performance', 'Per-offer breakdowns']}
-              onUpgrade={() => setShowUpgradeModal(true)}
-            />
-          )
+        {/* --- ALL NUMBERS --- */}
+        {INSIGHT_TABS.includes(activeTab) && (
+          <AllNumbersPanel campaignId={campaign.id} cards={cards} activities={activities} locations={locations} country={country ?? null}
+            show={{ numbers: canSee('ANALYTICS'), money: canSee('VALUE'), latest: canSee('ACTIVITY') }}
+            isPro={isPro} onUpgrade={() => setShowUpgradeModal(true)}
+            onOpenFeedback={canSee('PAGE') && !shopHidden.includes('feedback') ? () => openPageSection('feedback') : undefined} />
         )}
 
         {/* --- PREVIEW --- */}
@@ -1668,454 +912,41 @@ export function MerchantDashboard({
 
         {/* --- SETTINGS --- */}
         {activeTab === 'OFFERS' && (
-          <CampaignsPanel
-            campaignId={campaign.id} businessName={campaign.businessName} locations={locations}
-            showIntro={!onboarding.campaigns_intro_done}
+          <SendOffer
+            campaignId={campaign.id}
             onIntroDone={() => void onMarkOnboardingStep({ campaigns_intro_done: true })}
+            back={backTo?.[1]} onBack={() => handleTabChange(backTo?.[0] ?? 'MORE')}
           />
         )}
         {activeTab === 'DEALS' && (
-          <DealsPanel campaign={campaign} country={country ?? null} locations={locations} />
+          <DealsPanel campaign={campaign} country={country ?? null} locations={locations} back={backTo?.[1]} onBack={() => handleTabChange(backTo?.[0] ?? 'MORE')} />
         )}
         {activeTab === 'ORDERS' && (
           <OrdersPanel campaignId={campaign.id} country={country ?? null} locations={locations}
             orderingEnabled={ordersOn || !orderingKnown} onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')} onNewCount={setNewOrders} />
         )}
 
-        {activeTab === 'VALUE' && (
-          <div className="space-y-12">
-            <ResultsPanel campaignId={campaign.id} activities={activities} country={country ?? null}
-              onOpenCampaigns={() => handleTabChange('OFFERS')} />
-            <MerchantValueCalculator country={country ?? null} businessName={campaign.businessName} />
-          </div>
-        )}
-
         {activeTab === 'SETTINGS' && (
-          <div className="space-y-8">
-            <header className="flex justify-between items-start">
-              <div>
-                <h1 className="text-3xl md:text-4xl font-serif-display font-semibold mb-2">{t('dash.settings.pageTitle', { defaultValue: 'Settings' })}</h1>
-                <p className="text-gray-500 text-sm md:text-base">{t('dash.settings.pageSub', { defaultValue: 'Configure campaign, branding, and integrations.' })}</p>
-              </div>
-              {settingsSaved && (
-                <div className="flex items-center gap-2 text-green-600 bg-green-50 px-3 py-1.5 rounded-full text-sm font-medium animate-in fade-in slide-in-from-top-2">
-                  <CheckCircle2 className="w-4 h-4" /> {t('dash.settings.savedBadge', { defaultValue: 'Saved' })}
-                </div>
-              )}
-            </header>
-            <div className="flex flex-col lg:flex-row gap-6 items-start">
-              {/* Settings sub-navigation */}
-              <nav className="w-full lg:w-52 flex-shrink-0 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
-                {([
-                  ['general',   t('dash.settings.general', { defaultValue: 'General' })],
-                  ['wallet',    t('dash.settings.wallet', { defaultValue: 'Wallet & card' })],
-                  ['locations', t('dash.settings.locations', { defaultValue: 'Locations' })],
-                  ['stamping',  t('dash.settings.stamping', { defaultValue: 'Stamping mode' })],
-                  ['staff',     t('dash.settings.staff', { defaultValue: 'Staff' })],
-                  ['billing',   t('dash.settings.billing', { defaultValue: 'Account & billing' })],
-                  ['account',   t('dash.settings.account', { defaultValue: 'Login & security' })],
-                  ['privacy',   t('dash.settings.privacy', { defaultValue: 'Privacy & data' })],
-                  ['danger',    t('dash.settings.danger', { defaultValue: 'Danger zone' })],
-                ] as const).filter(([id]) => (id !== 'staff' || !staffHidden.includes('STAFF')) && (id !== 'locations' || !staffHidden.includes('LOCATIONS'))).map(([id, label]) => {
-                  const look = ({
-                    general: [Settings, '#64748B'], wallet: [Wallet, '#2563EB'], locations: [MapPin, '#16A34A'], stamping: [Stamp, '#0EA5E9'],
-                    staff: [Users, '#7C3AED'], billing: [CreditCard, '#EA580C'], account: [KeyRound, '#CA8A04'], privacy: [Shield, '#0F766E'], danger: [AlertTriangle, '#DC2626'],
-                  } as const)[id];
-                  const SIcon = look[0];
-                  return (
-                  <button
-                    key={id} data-settings-nav={id}
-                    onClick={() => { setSettingsSection(id); window.history.pushState({}, '', `/settings/${id}`); }}
-                    className={`text-left text-sm px-3 py-2 rounded-md whitespace-nowrap transition ${
-                      settingsSection === id
-                        ? 'bg-[#37352F] text-white font-medium'
-                        : id === 'danger'
-                          ? 'text-red-600 hover:bg-red-50'
-                          : 'text-gray-600 hover:bg-[#F7F7F5]'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
-                        style={settingsSection === id ? { background: 'rgba(255,255,255,0.18)', color: 'inherit' } : { background: `${look[1]}1A`, color: look[1] }}>
-                        <SIcon className="w-3 h-3" />
-                      </span>
-                      {label}{id === 'staff' && !isPro && <Lock className="inline w-3 h-3 -mt-0.5 opacity-50" />}
-                    </span>
-                  </button>
-                  );
-                })}
-              </nav>
-              <div className="flex-1 min-w-0 w-full space-y-8">
-              {(() => {
-                const meta: Record<SettingsSection, { title: string; hint: string }> = {
-                  general:   { title: t('dash.settings.generalTitle', { defaultValue: 'General' }), hint: t('dash.settings.generalHint', { defaultValue: 'Your business name, the reward you offer, and how many stamps a customer needs. These appear on every card you issue, so changing them updates what new customers see.' }) },
-                  wallet:    { title: t('dash.settings.walletTitle', { defaultValue: 'Customise your wallet' }), hint: t('dash.settings.walletHint', { defaultValue: 'Controls how the loyalty card looks inside Apple Wallet and Google Wallet — colours, text colour, and the logo at the top. The previews update live; nothing is applied until you press Save.' }) },
-                  locations: { title: t('dash.settings.locationsTitle', { defaultValue: 'Locations' }), hint: t('dash.settings.locationsHint', { defaultValue: 'Add each branch so stamps are recorded against the right shop. The Scan screen lets staff pick which location they are working at, and Insights breaks results down per branch.' }) },
-                  staff:     { title: t('dash.settings.staffTitle', { defaultValue: 'Staff' }), hint: t('dash.settings.staffHint', { defaultValue: 'Give your team their own PINs, see who stamped what, and choose what each person can see.' }) },
-                  stamping: { title: t('dash.settings.stampingTitle', { defaultValue: 'Stamping mode' }), hint: t('dash.settings.stampingHint', { defaultValue: 'Choose how customers collect stamps — staff scanner, or self-serve where the customer scans your counter QR (device-free, location-checked).' }) },
-                  billing:   { title: t('dash.settings.billingTitle', { defaultValue: 'Account & billing' }), hint: t('dash.settings.billingHint', { defaultValue: 'Your plan, invoices, and payment method. The free plan covers your first 50 customers; Pro removes that limit and unlocks branding and multi-location features.' }) },
-                  account:   { title: t('dash.settings.accountTitle', { defaultValue: 'Login & security' }), hint: t('dash.settings.accountHint', { defaultValue: 'Change the email address and password you use to sign in. Changing your email requires clicking a confirmation link we send to both your old and new address.' }) },
-                  privacy:   { title: t('dash.settings.privacyTitle', { defaultValue: 'Privacy & data' }), hint: t('dash.settings.privacyHint', { defaultValue: 'Your business registration details (needed for GDPR and your Impressum), the privacy notice your customers see at signup, and a full export of your data.' }) },
-                  danger:    { title: t('dash.settings.dangerTitle', { defaultValue: 'Danger zone' }), hint: t('dash.settings.dangerHint', { defaultValue: 'Permanent actions. Deleting your account removes your cards, customers, and history — this cannot be undone.' }) },
-                };
-                const m = meta[settingsSection];
-                return (
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-semibold text-[#37352F]">{m.title}</h2>
-                    <InfoHint text={m.hint} label={m.title} />
-                  </div>
-                );
-              })()}
-
-            {settingsSection === 'stamping' && (
-              <div className="bg-white rounded-lg border notion-border p-6 space-y-5 max-w-2xl">
-                <div>
-                  <h3 className="text-lg font-semibold">{t('dash.set.stampingH3', { defaultValue: 'Stamping mode' })}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{t('dash.set.stampingSub', { defaultValue: 'Choose how customers collect stamps.' })}</p>
-                </div>
-                <div className="space-y-3">
-                  {([
-                    ['scanner', t('dash.set.modeScanner', { defaultValue: 'Scanner (staff scans)' }), t('dash.set.modeScannerDesc', { defaultValue: 'A staff member scans the customer\u2019s wallet QR to give a stamp. Needs a phone at the counter.' })],
-                    ['self_serve', t('dash.set.modeSelf', { defaultValue: 'Self-serve (customer scans)' }), t('dash.set.modeSelfDesc', { defaultValue: 'No device needed at the counter. The customer scans your printed stamp QR on their own phone; a location check confirms they\u2019re at the shop.' })],
-                  ] as const).map(([mode, title, desc]) => (
-                    <button
-                      key={mode}
-                      onClick={() => setTempSettings({ ...tempSettings, stampingMode: mode })}
-                      className={`w-full text-left p-4 rounded-lg border transition ${
-                        (tempSettings.stampingMode ?? 'scanner') === mode ? 'border-[#37352F] bg-[#F7F7F5]' : 'notion-border hover:border-gray-300'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${(tempSettings.stampingMode ?? 'scanner') === mode ? 'border-[#37352F] bg-[#37352F]' : 'border-gray-300'}`} />
-                        <span className="font-medium text-sm">{title}</span>
-                      </div>
-                      <p className="text-xs text-gray-500 mt-1 ml-6">{desc}</p>
-                    </button>
-                  ))}
-                </div>
-                {(tempSettings.stampingMode ?? 'scanner') === 'self_serve' && (
-                  <div className="space-y-4 pt-2 border-t notion-border">
-                    {(() => {
-                      // Self-serve checks the customer is near the location, so
-                      // a location without a map position can't give stamps.
-                      const unmapped = activeLocations.filter((l) => l.latitude == null || l.longitude == null);
-                      return unmapped.length > 0 && (
-                        <div className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-md px-3 py-2">
-                          {t('dash.set.unmappedLocations', {
-                            names: unmapped.map((l) => l.name).join(', '),
-                            defaultValue: 'Self-serve stamps won’t work at {{names}} yet: add the street address in Settings \u203a Locations so we can check customers are there.',
-                          })}
-                        </div>
-                      );
-                    })()}
-                    <div>
-                      <label className="text-sm font-medium">{t('dash.set.radiusLabel', { defaultValue: 'Location radius (metres)' })}</label>
-                      <p className="text-xs text-gray-500 mb-2">{t('dash.set.radiusHint', { defaultValue: 'Customers must be within this distance of the shop to get a stamp. 100m recommended (GPS is fuzzy indoors).' })}</p>
-                      <input type="number" min={30} max={1000} value={tempSettings.selfServeRadius ?? 100}
-                        onChange={(e) => setTempSettings({ ...tempSettings, selfServeRadius: Math.max(30, Math.min(1000, Number(e.target.value) || 100)) })}
-                        className="w-32 bg-white border notion-border rounded px-3 py-2 text-sm" />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium">{t('dash.set.codeLabel', { defaultValue: 'Stamp code (4 digits)' })}</label>
-                      <p className="text-xs text-gray-500 mb-2">{t('dash.set.codeHint2', { defaultValue: 'Give it to a customer who bought more than one item, so they can add the extra stamps (it also lets them go past the daily limit). Keep it private; it is not printed on the poster.' })}</p>
-                      <input value={tempSettings.stampCode ?? ''} maxLength={4} inputMode="numeric" placeholder={t('dash.set.codePh', { defaultValue: 'e.g. 4821' })}
-                        onChange={(e) => setTempSettings({ ...tempSettings, stampCode: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })}
-                        className="w-32 bg-white border notion-border rounded px-3 py-2 text-sm tracking-widest" />
-                    </div>
-                  </div>
-                )}
-                <div className="flex justify-end pt-2">
-                  <button onClick={handleSaveSettings} className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 transition">{t('dash.set.save', { defaultValue: 'Save' })}</button>
-                </div>
-              </div>
-            )}
-            {settingsSection === 'account' && (
-              <AccountSecurity currentEmail={user?.email ?? ''} />
-            )}
-
-            {settingsSection === 'billing' && (
-            <div id="billing-section">
-              <AccountBilling
-                billing={billing}
-                country={country}
-                cards={cards}
-              />
-            </div>
-            )}
-
-            {settingsSection === 'locations' && (
-            <LocationsPanel
-              locations={locations}
-              activeLocationId={activeLocationId}
-              onAdd={onAddLocation}
-              onUpdate={onUpdateLocation}
-              isPro={isPro}
-              onUpgrade={() => setShowUpgradeModal(true)}
-            />
-            )}
-
-            {settingsSection === 'privacy' && (
-            <ComplianceSettings merchantId={campaign.merchantId} />
-            )}
-
-            {settingsSection === 'privacy' && (
-            <CustomerPrivacyNoticePanel
-              campaign={campaign}
-              onUpdated={(updated) => onUpdateCampaign({ customerPrivacyNotice: updated.customerPrivacyNotice })}
-            />
-            )}
-
-            {/* Data export — GDPR Art. 20 portability + PIPEDA Principle 9.
-                Lets the merchant download a full JSON snapshot of their
-                account, customers, and activity history. */}
-            {settingsSection === 'privacy' && (
-            <div className="bg-white rounded-lg border notion-border p-6 space-y-2">
-              <h3 className="text-base font-semibold">{t('dash.set.dataH3', { defaultValue: 'Your data' })}</h3>
-              <p className="text-sm text-gray-500">
-                {t('dash.set.dataBody', { defaultValue: 'Download a complete JSON copy of your account, customers, locations, and activity log.' })}
-              </p>
-              <DownloadMyDataButton variant="merchant" />
-            </div>
-            )}
-
-            {settingsSection === 'staff' && !staffHidden.includes('STAFF') && (
-          !isPro ? (
-            <ProFeatureLock
-              title="Staff management is a Pro feature"
-              description="Give your team their own PINs, see who stamped what, and control what each person can access."
-              bullets={['Individual staff PINs', 'Activity tracked per staff member', 'Hide sections from staff', 'Owner-PIN protected settings']}
-              onUpgrade={() => setShowUpgradeModal(true)}
-            />
-          ) : (
-            <StaffPanel embedded campaignId={campaign.id} onSwitchStaff={() => setShowStaffGate(true)} />
-          )
-        )}
-
-            {settingsSection === 'danger' && (
-            <DangerZonePanel
-              businessName={campaign.businessName}
-              billing={billing}
-              onGoToBilling={() => {
-                document.getElementById('billing-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-            />
-            )}
-
-            {(settingsSection === 'general' || settingsSection === 'wallet') && (
-            <div className="border notion-border rounded-lg p-6 space-y-8">
-            {settingsSection === 'general' && (
-              <div>
-                <h3 className="font-medium mb-4 flex items-center gap-2"><Settings className="w-4 h-4" /> {t('dash.set.genH3', { defaultValue: 'General Configuration' })}</h3> <InfoHint text={t('dash.set.genInfo', { defaultValue: 'Existing cards keep the offer they were issued with. Changing the offer or stamp count affects new cards, and existing ones update after their next reward.' })} label="general configuration" />
-                <div className="bg-blue-50 border border-blue-100 rounded-md p-3 mb-4 text-xs text-blue-800 leading-relaxed">
-                  <strong>{t('dash.set.offerChTitle', { defaultValue: 'How offer changes work:' })}</strong> {t('dash.set.offerChA', { defaultValue: 'When you change the offer title or required stamps, only' })} <strong>{t('dash.set.offerChBold', { defaultValue: 'new customers' })}</strong> {t('dash.set.offerChB', { defaultValue: 'get the updated offer. Existing customers keep working toward the offer they originally signed up for. Once they redeem their reward, their next cycle automatically uses your current offer.' })}
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.businessName', { defaultValue: 'Business Name' })}</label>
-                    <input value={tempSettings.businessName}
-                      onChange={(e) => setTempSettings({ ...tempSettings, businessName: e.target.value })}
-                      className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm" />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.offerTitle', { defaultValue: 'Offer Title' })}</label>
-                    <input value={tempSettings.offerTitle}
-                      onChange={(e) => setTempSettings({ ...tempSettings, offerTitle: e.target.value })}
-                      className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm" />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.primaryColor', { defaultValue: 'Primary Color' })}</label>
-                    <select value={tempSettings.primaryColor}
-                      onChange={(e) => setTempSettings({ ...tempSettings, primaryColor: e.target.value })}
-                      className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm">
-                      {NOTION_COLORS.map((c) => <option key={c.hex} value={c.hex}>{t(`dash.color.${c.name.toLowerCase()}`, { defaultValue: c.name })}</option>)}
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.maxStamps', { defaultValue: 'Max Stamps' })}</label>
-                    <select value={tempSettings.maxStamps}
-                      onChange={(e) => setTempSettings({ ...tempSettings, maxStamps: parseInt(e.target.value) })}
-                      className="w-full bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm">
-                      {[...new Set([4, 5, 6, 7, 8, tempSettings.maxStamps])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n}</option>)}
-                    </select>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {settingsSection === 'wallet' && (
-              <div className="border-t notion-border pt-6">
-                <h3 className="font-medium mb-4 flex items-center gap-2"><Palette className="w-4 h-4" /> {t('dash.set.walletH3', { defaultValue: 'Customise your wallet' })}</h3> <InfoHint text={t('dash.set.walletInfo', { defaultValue: "Colours apply to the card in the customer's wallet — not to your posters. Text colour is picked automatically for contrast unless you override it." })} label="wallet colours" />
-                <WalletLivePreview
-                  settings={{
-                    businessName: tempSettings.businessName,
-                    offerTitle: tempSettings.offerTitle,
-                    maxStamps: tempSettings.maxStamps,
-                    backgroundColor: tempSettings.backgroundColor,
-                    cardTextColor: tempSettings.cardTextColor,
-                    logoColor: tempSettings.logoColor,
-                    logoText: tempSettings.logoText,
-                    logoImage: tempSettings.logoImage,
-                    logoMode: tempSettings.logoMode ?? 'stampfix',
-                  }}
-                />
-                <ProLockOverlay locked={!isPro} title={t('dash.set.proTitle', { defaultValue: 'Card colour & custom branding are Pro features' })} onUpgrade={() => setShowUpgradeModal(true)}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.cardColor', { defaultValue: 'Card Color' })}</label>
-                    <div className="flex gap-2 items-center">
-                      <input type="color" value={tempSettings.backgroundColor || '#f0ece1'}
-                        onChange={(e) => setTempSettings({ ...tempSettings, backgroundColor: e.target.value })}
-                        className="h-9 w-12 shrink-0 rounded border notion-border bg-white cursor-pointer p-0.5" />
-                      <input type="text" value={tempSettings.backgroundColor || '#f0ece1'}
-                        onChange={(e) => setTempSettings({ ...tempSettings, backgroundColor: e.target.value })}
-                        className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
-                    </div>
-                    <p className="text-[11px] text-gray-400">{t('dash.set.cardColorHint', { defaultValue: 'Background of the wallet card on Apple & Google.' })}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.textColor', { defaultValue: 'Text Color' })}</label>
-                    <div className="flex gap-2 items-center">
-                      <input type="color" value={tempSettings.cardTextColor || '#1d3458'}
-                        onChange={(e) => setTempSettings({ ...tempSettings, cardTextColor: e.target.value })}
-                        className="h-9 w-12 shrink-0 rounded border notion-border bg-white cursor-pointer p-0.5" />
-                      <input type="text" value={tempSettings.cardTextColor || '#1d3458'}
-                        onChange={(e) => setTempSettings({ ...tempSettings, cardTextColor: e.target.value })}
-                        className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
-                    </div>
-                    <div className="mt-1.5 flex items-start gap-2 bg-red-50 border border-red-200 rounded-md px-3 py-2 text-[11px] text-red-700 leading-relaxed">
-                      <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                      <span>{t('dash.set.textColorWarn', { defaultValue: "Applies to Apple Wallet only. Google Wallet (Android) picks the text color automatically for contrast, so this won't affect the Android card." })}</span>
-                    </div>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.logoColor', { defaultValue: 'Logo Color' })}</label>
-                    <div className="flex gap-2 items-center">
-                      <input type="color"
-                        value={tempSettings.logoColor || (isDarkColor(tempSettings.backgroundColor || '#f0ece1') ? '#FFFFFF' : '#111827')}
-                        onChange={(e) => setTempSettings({ ...tempSettings, logoColor: e.target.value })}
-                        className="h-9 w-12 shrink-0 rounded border notion-border bg-white cursor-pointer p-0.5" />
-                      <input type="text"
-                        value={tempSettings.logoColor || (isDarkColor(tempSettings.backgroundColor || '#f0ece1') ? '#FFFFFF' : '#111827')}
-                        onChange={(e) => setTempSettings({ ...tempSettings, logoColor: e.target.value })}
-                        className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-3 py-2 text-sm font-mono" />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setTempSettings({ ...tempSettings, logoColor: null })}
-                      className="inline-flex items-center gap-1.5 text-[11px] text-gray-500 hover:text-[#37352F] transition"
-                    >
-                      <RotateCcw className="w-3 h-3" /> {t('dash.set.logoColorReset', { defaultValue: 'Back to default color (black)' })}
-                    </button>
-                    {!tempSettings.logoColor && isDarkColor(tempSettings.backgroundColor || '#f0ece1') && (
-                      <div className="mt-1.5 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 text-[11px] text-amber-700 leading-relaxed">
-                        <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                        <span>{t('dash.set.logoColorAuto', { defaultValue: 'Colour automatically switched to a light logo because your card colour is dark.' })}</span>
-                      </div>
-                    )}
-                    <p className="text-[11px] text-gray-400">{t('dash.set.logoColorHint', { defaultValue: 'The square / circle / cross mark on your card.' })}</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setTempSettings({ ...tempSettings, backgroundColor: '#f0ece1', cardTextColor: '#1d3458' })}
-                  className="mb-6 inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#37352F] transition"
-                >
-                  <RotateCcw className="w-3 h-3" /> {t('dash.set.resetColors', { defaultValue: 'Reset to default colors' })}
-                </button>
-                <div className="space-y-3 max-w-xl">
-                  <label className="text-xs font-bold text-gray-400 uppercase">{t('dash.set.cardLogo', { defaultValue: 'Card logo' })}</label> <InfoHint label="the card logo" text={t('dash.set.cardLogoInfo', { defaultValue: "Upload a square PNG, about 512×512px (at least ~200×200px), with a transparent background and under 1 MB. Apple Wallet shows it small in the card's top-left; Google Wallet crops it to a circle — so a square, transparent logo looks best on both." })} />
-                  <p className="text-xs text-gray-400 -mt-1">{t('dash.set.cardLogoSub', { defaultValue: 'What appears at the top of the wallet card, next to your name.' })}</p>
-                  <div className="grid sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2">
-                    {([
-                      ['stampfix', t('dash.set.logoStampfix', { defaultValue: 'Stampfix mark' }), t('dash.set.logoStampfixDesc', { defaultValue: 'The \u25aa\u25cf\u2715 symbol' })],
-                      ['custom',   t('dash.set.logoCustom', { defaultValue: 'Your own logo' }), t('dash.set.logoCustomDesc', { defaultValue: 'Upload an image' })],
-                      ['none',     t('dash.set.logoNone', { defaultValue: 'Text only' }), t('dash.set.logoNoneDesc', { defaultValue: 'No logo at all' })],
-                    ] as const).map(([mode, title, hint]) => {
-                      const on = (tempSettings.logoMode ?? 'stampfix') === mode;
-                      return (
-                        <button
-                          key={mode}
-                          onClick={() => setTempSettings({ ...tempSettings, logoMode: mode })}
-                          className={`text-left p-3 rounded-lg border-2 transition ${on ? 'border-[#37352F] bg-[#F7F7F5]' : 'border-gray-200 bg-white hover:border-gray-300'}`}
-                        >
-                          <div className="text-sm font-medium">{title}</div>
-                          <div className="text-xs text-gray-400 mt-0.5">{hint}</div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {(tempSettings.logoMode ?? 'stampfix') === 'custom' && (
-                    <div className="space-y-1 pt-1">
-                      <div className="flex items-start gap-2 text-xs text-red-700 bg-red-50 border border-red-100 rounded-md p-2.5">
-                        <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                        <span>{t('dash.set.logoReq', { defaultValue: 'Requirements: PNG, square, at least 200×200px, and under 1 MB. Files outside these limits are rejected.' })}</span>
-                      </div>
-                      <div className="flex gap-2 items-center">
-                        <label className="flex-1 cursor-pointer bg-[#F7F7F5] border notion-border border-dashed rounded h-10 flex items-center justify-center text-xs text-gray-500 hover:bg-gray-100 transition">
-                          <Upload className="w-3 h-3 mr-2" />
-                          {logoUploading ? t('dash.set.uploading', { defaultValue: 'Uploading…' }) : tempSettings.logoImage ? t('dash.set.changeFile', { defaultValue: 'Change file' }) : t('dash.set.chooseFile', { defaultValue: 'Choose file' })}
-                          <input type="file" className="hidden" accept="image/png" onChange={handleLogoUpload} />
-                        </label>
-                        {tempSettings.logoImage && (
-                          <button onClick={() => setTempSettings({ ...tempSettings, logoImage: null })}
-                            className="h-10 px-3 bg-red-50 text-red-500 rounded border border-red-100 text-xs hover:bg-red-100">
-                            <X className="w-3 h-3" />
-                          </button>
-                        )}
-                      </div>
-                      {!tempSettings.logoImage && (
-                        <p className="text-xs text-amber-700">{t('dash.set.noImage', { defaultValue: 'No image uploaded yet — the card shows your text until you add one.' })}</p>
-                      )}
-                    </div>
-                  )}
-                </div>
-                </ProLockOverlay>
-              </div>
-            )}
-
-              <div className="flex justify-end gap-3 pt-4 border-t notion-border">
-                <button onClick={() => setTempSettings(campaign)}
-                  className="px-4 py-2 text-sm text-gray-500 hover:text-gray-900 transition font-medium border border-transparent hover:border-gray-200 rounded">
-                  {t('dash.set.cancel', { defaultValue: 'Cancel' })}
-                </button>
-                <button onClick={handleSaveSettings}
-                  className="px-4 sm:px-6 py-2 bg-[#37352F] text-white rounded text-sm font-medium hover:bg-opacity-90 transition shadow-sm whitespace-nowrap">
-                  {t('dash.set.saveChanges', { defaultValue: 'Save Changes' })}
-                </button>
-              </div>
-
-              <div className="border-t notion-border pt-6 flex justify-between items-center">
-                <div className="text-xs text-gray-400 flex items-center gap-2">
-                  <RotateCcw className="w-3 h-3" /> {t('dash.set.synced', { defaultValue: 'Data synced to Supabase' })}
-                </div>
-                <button onClick={onLogout} className="text-red-500 text-sm hover:underline flex items-center gap-1">
-                  <LogOut className="w-3 h-3" /> {t('dash.set.signOut', { defaultValue: 'Sign out' })}
-                </button>
-              </div>
-            </div>
-            )}
-              </div>
-            </div>
-          </div>
+          <SettingsPanel section={settingsSection} onSection={openSettingsSection} onBack={() => handleTabChange('MORE')} hidden={staffHidden}
+            campaign={campaign} onUpdateCampaign={onUpdateCampaign} locations={locations} activeLocationId={activeLocationId}
+            onAddLocation={onAddLocation} onUpdateLocation={onUpdateLocation} billing={billing} country={country ?? null} cards={cards} email={user?.email ?? ''}
+            onUpgrade={() => setShowUpgradeModal(true)} onSwitchStaff={() => setShowStaffGate(true)} />
         )}
 
         {activeTab === 'HELP' && (
           billing.plan === 'pro' ? (
             <GetHelpPanel />
           ) : (
-            <ProFeatureLock
-              title="Priority support is a Pro feature"
-              description="Pro merchants get priority email support — real help from us, fast, whenever you need it."
-              bullets={['Priority email support', 'Setup & wallet troubleshooting', 'A direct line to the team']}
-              onUpgrade={() => setShowUpgradeModal(true)}
-            />
+            <div className="max-w-xl">
+              <EasyTitle>{t('dash.easy.doIt', { defaultValue: 'Do it for me' })}</EasyTitle>
+              <GetPro text={t('dash.ask.pro', { defaultValue: 'With Pro, you write to us and we do it for you.' })} onUpgrade={() => setShowUpgradeModal(true)} />
+            </div>
           )
         )}
 
         {activeTab === 'GUIDE' && (
           <Suspense fallback={<PanelSkeleton />}>
-            <GuidePanel
+            <GuidePanel back={backTo?.[1]} onBack={() => handleTabChange(backTo?.[0] ?? 'MORE')}
               onOpen={openTarget}
               canOpen={(to) => ('page' in to ? canSee('PAGE')
                 : 'settings' in to ? canSee('SETTINGS') && !(to.settings === 'staff' && !canSee('STAFF')) && !(to.settings === 'locations' && !canSee('LOCATIONS'))
@@ -2235,37 +1066,3 @@ function ActivityBars({ activities }: { activities: ActivityItem[] }) {
     </div>
   );
 }
-
-/**
- * Full-panel lock shown in place of a Pro-only section (Insights, Get
- * help) when the merchant is on the free plan. One-tap upgrade opens the
- * same UpgradeModal used everywhere else.
- */
-function ProFeatureLock({
-  title, description, bullets, onUpgrade,
-}: { title: string; description: string; bullets: string[]; onUpgrade: () => void }) {
-  return (
-    <div className="max-w-md mx-auto mt-10 md:mt-20 text-center px-6">
-      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 flex items-center justify-center mx-auto mb-4">
-        <Lock className="w-6 h-6 text-amber-600" />
-      </div>
-      <h2 className="text-xl font-serif-display font-semibold mb-2">{title}</h2>
-      <p className="text-sm text-gray-500 mb-5">{description}</p>
-      <div className="bg-[#F7F7F5] border notion-border rounded-lg p-4 text-left space-y-2 mb-6">
-        {bullets.map((b) => (
-          <div key={b} className="flex items-center gap-2 text-sm">
-            <Check className="w-3.5 h-3.5 text-green-600 flex-shrink-0" strokeWidth={3} />
-            <span>{b}</span>
-          </div>
-        ))}
-      </div>
-      <button
-        onClick={onUpgrade}
-        className="inline-flex items-center gap-2 bg-[#37352F] text-white px-5 py-2.5 rounded-lg font-medium text-sm hover:bg-opacity-90 transition"
-      >
-        <Sparkles className="w-4 h-4" /> Upgrade to Pro
-      </button>
-    </div>
-  );
-}
-

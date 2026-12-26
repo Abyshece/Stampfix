@@ -125,7 +125,7 @@ const q = new URLSearchParams(location.search);
 const RPC: Record<string, unknown> = {
   my_business_page: page, business_page: publicPage, my_page_stories: stories, my_page_feedback: feedback, page_feedback_unread: 2, my_insights: insights, my_deals: deals, my_page_story_items: {},
   public_deals: { total: publicDeals.length, deals: publicDeals }, public_deal_filters: { total: publicDeals.length, countries: [], cities: [], categories: [], types: [] },
-  marketing_estimate: 118, marketing_reach_breakdown: { total: 148, eligible: 118, no_consent: 19, no_wallet: 11, inactive: 0 }, marketing_delivery_summary: summary, marketing_campaign_returns: returns,
+  marketing_estimate: 118, launch_marketing_campaign: 118, save_deal: deals[0], set_deal_status: deals[0], marketing_reach_breakdown: { total: 148, eligible: 118, no_consent: 19, no_wallet: 11, inactive: 0 }, marketing_delivery_summary: summary, marketing_campaign_returns: returns,
   marketing_campaign_recipients: recips, marketing_recipient_returns: recips.slice(6, 15).map((r, i) => ({ card_id: r.card_id, returned_at: iso(now - i * 0.35 * D) })),
   my_dashboard_banners: [], campaign_average_spend: L(9, 8), my_page_sticker: null, my_referral: null, page_story_dishes: null, mark_page_feedback_read: null, track_page_event: null,
   public_menu: { business_name: NAME, logo_image: null, primary_color: '#637BEC', country: L('CA', 'DE'), open: true, note: L('We bring everything to your table.', 'Wir bringen alles an deinen Tisch.'), categories: cats, items, coupons_on: true, coupons: [], custom_icon: '☕️', card_color: '#637BEC', page: { slug: page.slug, look: { ...LOOK, theme: null, accent_color: '#637BEC', background: 'white', heading_style: 'sans' }, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp' } },
@@ -136,7 +136,7 @@ const RPC: Record<string, unknown> = {
 if (q.has('only')) { Object.assign(page, { feedback_enabled: false, game_enabled: false }); Object.assign(publicPage, { ordering_open: false, menu_open: false, wifi: null, links: {}, stories: [], feedback_on: false, game_on: false }); }
 if (q.has('classic')) (publicPage as { look: unknown }).look = { ...LOOK, theme: null, theme_colors: null };
 if (q.has('theme')) (publicPage as { look: unknown }).look = { ...LOOK, theme: q.get('theme'), theme_colors: null };
-const TABLE: Record<string, unknown[]> = { notifications: [], notification_reads: [], staff: [], promo_banners: [], menu_uploads: [], campaigns: [row], marketing_campaigns: camps, menu_categories: cats, menu_items: items, orders, ordering_settings: [{ enabled: !q.has('only'), tables: Array.from({ length: 12 }, (_, i) => String(i + 1)), note: RPC.public_menu && (RPC.public_menu as { note: string }).note }] };
+const TABLE: Record<string, unknown[]> = { notifications: [], notification_reads: [], staff: q0.has('team') ? [{ id: uid(700), name: 'Lena', active: true, last_login_at: iso(now - 0.2 * D), created_at: iso(now - 60 * D), hidden_sections: [] }] : [], promo_banners: [], menu_uploads: [], campaigns: [row], marketing_campaigns: camps, menu_categories: cats, menu_items: items, orders, ordering_settings: [{ enabled: !q.has('only'), tables: Array.from({ length: 12 }, (_, i) => String(i + 1)), note: RPC.public_menu && (RPC.public_menu as { note: string }).note }] };
 const real = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -160,6 +160,8 @@ window.fetch = async (input, init) => {
   return json({});
 };
 
+// ?team: a shop with one more person; ?team=owner: past the PIN.
+if (q.get('team') === 'owner') sessionStorage.setItem('sf_staff_session', JSON.stringify({ id: 'owner', name: 'Owner', campaignId: CID }));
 const noop = async () => {};
 const ok = async (id: string) => { const c = cards.find((x) => x.id === id) ?? cards[0]; return { ok: true, message: L('Stamp added', 'Stempel hinzugefügt'), card: { id: c.id, customerName: c.customerName, currentStamps: Math.min(8, c.currentStamps + 1), maxStamps: 8, rewardsRedeemed: c.rewardsRedeemed, status: 'ACTIVE' } } as never; };
 const p = location.pathname;

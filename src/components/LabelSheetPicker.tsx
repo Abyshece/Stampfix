@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, LayoutGrid, Loader2 } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import { LABEL_PRESETS, labelCells, stickerFit, type LabelLayout, type PageSize } from '../services/labelSheet';
+import { bigDark, bigInput, bigLine } from './easyUi';
 
 const STORE = 'stampfix.labelSheet';
 const CUSTOM = 'custom';
@@ -13,7 +14,6 @@ function loadSaved(): Saved {
   try { return { ...base, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { return base; }
 }
 
-const input = 'w-full border notion-border rounded-lg px-2 py-1.5 bg-white text-sm';
 
 /**
  * "Pre-cut sticker sheet": pick the label sheet the shop bought (2 x 4 and
@@ -53,9 +53,9 @@ export function LabelSheetPicker({ stickerW, stickerH, disabled, onDownload, cla
   };
   const setCustom = (patch: Partial<LabelLayout>) => update({ custom: { ...saved.custom, ...patch } });
   const numField = (key: keyof Omit<LabelLayout, 'page'>, label: string, step = 0.1) => (
-    <label className="block text-xs text-gray-500 space-y-1">
+    <label className="block text-sm font-semibold space-y-1.5 [&>:not(span)]:font-normal">
       <span>{label}</span>
-      <input type="number" inputMode="decimal" min={0} step={step} className={input} value={saved.custom[key]} data-label-sheet-field={key}
+      <input type="number" inputMode="decimal" min={0} step={step} className={bigInput} value={saved.custom[key]} data-label-sheet-field={key}
         onChange={(e) => setCustom({ [key]: Math.max(0, Number(e.target.value) || 0) })} />
     </label>
   );
@@ -73,17 +73,17 @@ export function LabelSheetPicker({ stickerW, stickerH, disabled, onDownload, cla
   return (
     <div className={className}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-label-sheet-toggle
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#37352F] underline underline-offset-2">
-        <LayoutGrid className="w-3.5 h-3.5" />{t('dash.labelSheet.toggle', { defaultValue: 'Print on a pre-cut sticker sheet' })}
+        className={bigLine}>
+        {t('dash.labelSheet.toggle', { defaultValue: 'Print on a pre-cut sticker sheet' })}
       </button>
 
       {open && (
-        <div className="mt-3 rounded-xl border notion-border p-3 sm:p-4 space-y-3 text-left" data-label-sheet>
+        <div className="mt-4 space-y-4 text-left" data-label-sheet>
           <div className="flex gap-4 items-start">
             <div className="flex-1 min-w-0 space-y-3">
-              <label className="block text-xs text-gray-500 space-y-1">
+              <label className="block text-sm font-semibold space-y-1.5 [&>:not(span)]:font-normal">
                 <span>{t('dash.labelSheet.sheet', { defaultValue: 'Your sticker sheet' })}</span>
-                <select className={input} value={preset ? preset.id : CUSTOM} onChange={(e) => update({ id: e.target.value })} data-label-sheet-select>
+                <select className={bigInput} value={preset ? preset.id : CUSTOM} onChange={(e) => update({ id: e.target.value })} data-label-sheet-select>
                   {(['a4', 'letter'] as const).map((pg) => (
                     <optgroup key={pg} label={pg === 'a4' ? 'A4' : 'Letter'}>
                       {LABEL_PRESETS.filter((p) => p.page === pg).map((p) => <option key={p.id} value={p.id}>{presetLabel(p)}</option>)}
@@ -92,7 +92,7 @@ export function LabelSheetPicker({ stickerW, stickerH, disabled, onDownload, cla
                   <option value={CUSTOM}>{t('dash.labelSheet.custom', { defaultValue: 'Other size: enter it' })}</option>
                 </select>
               </label>
-              <p className="text-xs text-gray-400">{t('dash.labelSheet.matchHint', { defaultValue: 'Match the label size printed on the pack (for example "99.1 x 67.7 mm" or the code L7165).' })}</p>
+              <p className="text-sm leading-snug text-gray-600">{t('dash.labelSheet.matchHint', { defaultValue: 'Match the label size printed on the pack (for example "99.1 x 67.7 mm" or the code L7165).' })}</p>
             </div>
             <svg viewBox={`-2 -2 ${page.w + 4} ${page.h + 4}`} className="w-16 sm:w-20 flex-none" aria-hidden="true" data-label-sheet-preview>
               <rect x={0} y={0} width={page.w} height={page.h} fill="#fff" stroke="#C9C4BD" strokeWidth={1.2} />
@@ -107,9 +107,9 @@ export function LabelSheetPicker({ stickerW, stickerH, disabled, onDownload, cla
 
           {!preset && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" data-label-sheet-custom>
-              <label className="block text-xs text-gray-500 space-y-1">
+              <label className="block text-sm font-semibold space-y-1.5 [&>:not(span)]:font-normal">
                 <span>{t('dash.labelSheet.page', { defaultValue: 'Paper' })}</span>
-                <select className={input} value={saved.custom.page} onChange={(e) => setCustom({ page: e.target.value as PageSize })} data-label-sheet-field="page">
+                <select className={bigInput} value={saved.custom.page} onChange={(e) => setCustom({ page: e.target.value as PageSize })} data-label-sheet-field="page">
                   <option value="a4">A4</option>
                   <option value="letter">Letter</option>
                 </select>
@@ -127,24 +127,24 @@ export function LabelSheetPicker({ stickerW, stickerH, disabled, onDownload, cla
             <p className="text-sm text-red-600" role="alert" data-label-sheet-error>{t('dash.labelSheet.tooBig', { defaultValue: "Those labels don't fit on the page. Check the size and how many go across and down." })}</p>
           )}
 
-          <details className="text-xs text-gray-500">
+          <details className="text-sm text-gray-600">
             <summary className="cursor-pointer">{t('dash.labelSheet.nudge', { defaultValue: 'Print a little off? Move it' })}</summary>
             <div className="grid grid-cols-2 gap-2 mt-2 max-w-xs">
               <label className="block space-y-1"><span>{t('dash.labelSheet.right', { defaultValue: 'Right (mm, minus for left)' })}</span>
-                <input type="number" step={0.5} className={input} value={saved.offset.x} data-label-sheet-offset="x"
+                <input type="number" step={0.5} className={bigInput} value={saved.offset.x} data-label-sheet-offset="x"
                   onChange={(e) => update({ offset: { ...saved.offset, x: Number(e.target.value) || 0 } })} /></label>
               <label className="block space-y-1"><span>{t('dash.labelSheet.down', { defaultValue: 'Down (mm, minus for up)' })}</span>
-                <input type="number" step={0.5} className={input} value={saved.offset.y} data-label-sheet-offset="y"
+                <input type="number" step={0.5} className={bigInput} value={saved.offset.y} data-label-sheet-offset="y"
                   onChange={(e) => update({ offset: { ...saved.offset, y: Number(e.target.value) || 0 } })} /></label>
             </div>
           </details>
 
           <button type="button" onClick={() => void go()} disabled={disabled || busy || !cells} data-label-sheet-download
-            className="inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50">
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            className={bigDark}>
+            {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
             {t('dash.labelSheet.download', { count: cells?.length ?? 0, defaultValue: 'Download PDF ({{count}} stickers)' })}
           </button>
-          <p className="text-xs text-gray-400">{t('dash.labelSheet.printHint', { defaultValue: 'Print at 100% ("Actual size"), not "Fit to page". Tip: print one page on plain paper first and hold it against the sticker sheet up to the light.' })}</p>
+          <p className="text-sm leading-snug text-gray-600">{t('dash.labelSheet.printHint', { defaultValue: 'Print at 100% ("Actual size"), not "Fit to page". Tip: print one page on plain paper first and hold it against the sticker sheet up to the light.' })}</p>
         </div>
       )}
     </div>

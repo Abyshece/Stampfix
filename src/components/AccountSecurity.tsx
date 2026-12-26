@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Mail, Lock, Loader2, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { EasyField, EasyMore, bigDark, bigInput } from './easyUi';
 
 type Msg = { ok: boolean; text: string } | null;
 
@@ -38,7 +38,7 @@ export function AccountSecurity({ currentEmail }: { currentEmail: string }) {
       if (error) throw error;
       setEmailMsg({
         ok: true,
-        text: t('dash.security.emailSent', { email, current: currentEmail, defaultValue: "Almost done — we've emailed a confirmation link to {{email}} (and to your current address). Click it to finish switching. You stay signed in with {{current}} until then." }),
+        text: t('dash.security.emailSent2', { email, current: currentEmail, defaultValue: "Almost done. We sent an email to {{email}} and to {{current}}. Tap the link in it to finish." }),
       });
       setNewEmail('');
     } catch (err) {
@@ -72,59 +72,25 @@ export function AccountSecurity({ currentEmail }: { currentEmail: string }) {
     }
   };
 
-  const inputCls =
-    'w-full bg-[#F7F7F5] border notion-border rounded-md px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20';
-  const btnCls =
-    'bg-[#37352F] text-white text-sm px-4 py-2 rounded-md hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2';
-
+  const note = (m: Msg) => m && <p className={`text-sm leading-snug ${m.ok ? 'text-green-700' : 'text-red-600'}`} role="status">{m.text}</p>;
   return (
-    <div className="space-y-8 max-w-xl">
-      {/* Email */}
-      <div className="space-y-3">
-        <div>
-          <h3 className="font-medium flex items-center gap-2"><Mail className="w-4 h-4" /> {t('dash.security.emailAddress', { defaultValue: 'Email address' })}</h3>
-          <p className="text-xs text-gray-400 mt-1">
-            {t('dash.security.signedInAs', { defaultValue: "You're signed in as" })} <span className="font-medium text-gray-600">{currentEmail || '—'}</span>.
-          </p>
-        </div>
-        <input
-          type="email"
-          value={newEmail}
-          onChange={(e) => setNewEmail(e.target.value)}
-          placeholder={t('dash.security.newEmailPh', { defaultValue: 'new@email.com' })}
-          autoComplete="email"
-          className={inputCls}
-        />
-        {emailMsg && <p className={`text-xs ${emailMsg.ok ? 'text-green-600' : 'text-red-600'}`}>{emailMsg.text}</p>}
-        <button onClick={changeEmail} disabled={emailBusy || !newEmail.trim()} className={btnCls}>
-          {emailBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {t('dash.security.updateEmail', { defaultValue: 'Update email' })}
-        </button>
-      </div>
-
-      {/* Password */}
-      <div className="space-y-3 pt-6 border-t notion-border">
-        <h3 className="font-medium flex items-center gap-2"><Lock className="w-4 h-4" /> {t('dash.security.password', { defaultValue: 'Password' })}</h3>
-        <input
-          type="password"
-          value={pw}
-          onChange={(e) => setPw(e.target.value)}
-          placeholder={t('dash.security.newPwPh', { defaultValue: 'New password (at least 8 characters)' })}
-          autoComplete="new-password"
-          className={inputCls}
-        />
-        <input
-          type="password"
-          value={pw2}
-          onChange={(e) => setPw2(e.target.value)}
-          placeholder={t('dash.security.confirmPwPh', { defaultValue: 'Confirm new password' })}
-          autoComplete="new-password"
-          className={inputCls}
-        />
-        {pwMsg && <p className={`text-xs ${pwMsg.ok ? 'text-green-600' : 'text-red-600'}`}>{pwMsg.text}</p>}
-        <button onClick={changePassword} disabled={pwBusy || !pw || !pw2} className={btnCls}>
-          {pwBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} {t('dash.security.updatePw', { defaultValue: 'Update password' })}
-        </button>
-      </div>
+    <div className="space-y-3">
+      <p className="pb-2 text-[15px] leading-snug text-gray-600">{t('dash.sec.now', { email: currentEmail, defaultValue: 'You sign in with {{email}}.' })}</p>
+      <EasyMore label={t('dash.sec.email', { defaultValue: 'Change my email' })} testId="email">
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); changeEmail(); }}>
+          <EasyField label={t('dash.sec.newEmail', { defaultValue: 'New email' })}><input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} autoComplete="email" className={bigInput} /></EasyField>
+          {note(emailMsg)}
+          <button type="submit" disabled={emailBusy || !newEmail.trim()} className={bigDark}>{t('dash.easy.save', { defaultValue: 'Save' })}</button>
+        </form>
+      </EasyMore>
+      <EasyMore label={t('dash.sec.pw', { defaultValue: 'Change my password' })} testId="password">
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); changePassword(); }}>
+          <EasyField label={t('dash.sec.newPw', { defaultValue: 'New password' })} hint={t('dash.sec.pwHint', { defaultValue: 'At least 8 letters or numbers.' })}><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" className={bigInput} /></EasyField>
+          <EasyField label={t('dash.sec.again', { defaultValue: 'Type it again' })}><input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" className={bigInput} /></EasyField>
+          {note(pwMsg)}
+          <button type="submit" disabled={pwBusy || !pw || !pw2} className={bigDark}>{t('dash.easy.save', { defaultValue: 'Save' })}</button>
+        </form>
+      </EasyMore>
     </div>
   );
 }

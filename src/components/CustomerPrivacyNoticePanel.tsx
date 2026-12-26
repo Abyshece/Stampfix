@@ -1,10 +1,9 @@
-import { SaveLabel } from '../lib/motion';
 import { useState } from 'react';
-import { Shield, Check } from 'lucide-react';
 import type { Campaign } from '../types';
 import { updateCampaign } from '../lib/db';
 import { useToast } from './ToastProvider';
 import { useTranslation } from 'react-i18next';
+import { bigDark, bigInput } from './easyUi';
 
 interface CustomerPrivacyNoticeProps {
   campaign: Campaign;
@@ -28,7 +27,6 @@ export function CustomerPrivacyNoticePanel({ campaign, onUpdated }: CustomerPriv
   const { t } = useTranslation();
   const [text, setText] = useState(campaign.customerPrivacyNotice ?? '');
   const [saving, setSaving] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
   const toast = useToast();
 
   const handleSave = async () => {
@@ -38,57 +36,20 @@ export function CustomerPrivacyNoticePanel({ campaign, onUpdated }: CustomerPriv
         customerPrivacyNotice: text.trim() || null,
       });
       onUpdated(updated);
-      setSavedAt(Date.now());
-      toast.success(t('dash.privacyNotice.toastSaved', { defaultValue: 'Privacy notice saved' }));
-      setTimeout(() => setSavedAt(null), 3000);
+      toast.success(t('dash.easy.saved', { defaultValue: 'Saved' }));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t('dash.privacyNotice.errSave', { defaultValue: 'Could not save' }));
+      toast.error(e instanceof Error ? e.message : t('dash.easy.saveError', { defaultValue: 'That didn’t save. Please try again.' }));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="bg-white rounded-lg border notion-border p-6 space-y-4">
-      <div>
-        <h3 className="text-lg font-semibold flex items-center gap-2">
-          <Shield className="w-5 h-5 text-gray-500" /> {t('dash.privacyNotice.title', { defaultValue: 'Customer privacy notice' })}
-        </h3>
-        <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-          {t('dash.privacyNotice.sub', { defaultValue: "This is YOUR privacy notice to your customers. Under GDPR, you're the data controller for the customers who join your loyalty program. They'll see this when they sign up. If left blank, customers see a generic notice pointing to Stampfix's general policy." })}
-        </p>
-      </div>
-
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={t('dash.privacyNotice.placeholder', { defaultValue: "Example:\n\nWe collect your name and email to operate our loyalty program. We use it to track your stamps, notify you when you've earned a reward, and (with your consent) send occasional marketing emails. We don't share your data with third parties. You can request deletion of your data at any time by emailing privacy@yourshop.com." })}
-        rows={10}
-        className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20 resize-none font-mono leading-relaxed"
-      />
-
-      <div className="text-xs text-gray-400 -mt-2">
-        {text.length} {t('dash.privacyNotice.chars', { defaultValue: 'characters. Plain text. Links and line breaks are preserved.' })}
-      </div>
-
-      <div className="flex items-center justify-between pt-2 border-t notion-border">
-        <div className="text-xs">
-          {savedAt ? (
-            <span className="text-green-600 flex items-center gap-1">
-              <Check className="w-3 h-3" /> {t('dash.privacyNotice.saved', { defaultValue: 'Saved' })}
-            </span>
-          ) : (
-            <span className="text-gray-400">{t('dash.privacyNotice.immediate', { defaultValue: 'Changes show to new customers immediately.' })}</span>
-          )}
-        </div>
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2"
-        >
-          <SaveLabel saving={saving} label={t('dash.privacyNotice.save', { defaultValue: 'Save' })} />
-        </button>
-      </div>
-    </div>
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+      <p className="text-sm leading-snug text-gray-600">{t('dash.notice.text', { defaultValue: 'Customers can read this when they join. Leave it empty and we show our own text.' })}</p>
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} aria-label={t('dash.st.notice', { defaultValue: 'Privacy text for my customers' })}
+        placeholder={t('dash.notice.ph', { defaultValue: 'We use your name and email for our stamp card. We don’t give them to anyone else. Write to us to have them deleted.' })} className={`${bigInput} resize-none leading-relaxed`} />
+      <button type="submit" disabled={saving} data-save className={bigDark}>{t('dash.easy.save', { defaultValue: 'Save' })}</button>
+    </form>
   );
 }

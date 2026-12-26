@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import i18n from '../i18n';
 
 /**
  * Staff anomaly detection.
@@ -14,7 +15,6 @@ export interface Flag {
   severity: Severity;
   staffName: string;
   title: string;
-  detail: string;
   at: Date;
 }
 
@@ -39,7 +39,7 @@ export async function detectAnomalies(campaignId: string, days = 7): Promise<Fla
   if (error) throw error;
   const rows = (data as Row[]).map((r) => ({ ...r, at: new Date(r.created_at) }));
   const flags: Flag[] = [];
-  const who = (r: { staff_name: string | null }) => r.staff_name ?? 'Unattributed';
+  const who = (r: { staff_name: string | null }) => r.staff_name ?? i18n.t('dash.flag.nobody', { defaultValue: 'Nobody signed in' });
 
   // 1. Rapid-fire stamping — many stamps in a tight window by one person.
   const stamps = rows.filter((r) => r.type === 'STAMP').sort((a, b) => +a.at - +b.at);
@@ -51,8 +51,7 @@ export async function detectAnomalies(campaignId: string, days = 7): Promise<Fla
       if (+b.at - +a.at <= BURST_MIN * 60000) {
         flags.push({
           id: `burst-${name}-${a.id}`, severity: 'high', staffName: name,
-          title: `${BURST_N} stamps in ${BURST_MIN} minutes`,
-          detail: 'A rapid burst of stamps by one person is unusual for normal counter service.',
+          title: i18n.t('dash.flag.burst', { n: BURST_N, min: BURST_MIN, defaultValue: '{{n}} stamps in {{min}} minutes' }),
           at: b.at,
         });
         i += BURST_N; // don't re-report the same burst
@@ -71,8 +70,7 @@ export async function detectAnomalies(campaignId: string, days = 7): Promise<Fla
     if (v.n >= 4) {
       flags.push({
         id: `repeat-${key}`, severity: 'high', staffName: v.staff,
-        title: `${v.n} stamps to ${key.split('|')[0]} in one day`,
-        detail: 'One customer receiving many stamps in a single day can mean a card is being padded.',
+        title: i18n.t('dash.flag.repeat', { n: v.n, name: key.split('|')[0], defaultValue: '{{name}} got {{n}} stamps in one day' }),
         at: v.last,
       });
     }
@@ -89,8 +87,7 @@ export async function detectAnomalies(campaignId: string, days = 7): Promise<Fla
     if (v.n > OVERRIDE_LIMIT) {
       flags.push({
         id: `override-${key}`, severity: 'medium', staffName: v.staff,
-        title: `${v.n} daily-cap overrides in one day`,
-        detail: 'Overriding the daily limit repeatedly may mean the cap is too low — or that it is being worked around.',
+        title: i18n.t('dash.flag.override', { n: v.n, defaultValue: 'Went over the daily limit {{n}} times in one day' }),
         at: v.last,
       });
     }
@@ -102,8 +99,7 @@ export async function detectAnomalies(campaignId: string, days = 7): Promise<Fla
     if (h >= HOUR_LATE || h < HOUR_EARLY) {
       flags.push({
         id: `hours-${r.id}`, severity: 'medium', staffName: who(r),
-        title: `${r.type === 'STAMP' ? 'Stamp' : 'Redemption'} at ${r.at.getHours()}:${String(r.at.getMinutes()).padStart(2, '0')}`,
-        detail: 'Activity outside normal trading hours is worth a second look.',
+        title: i18n.t('dash.flag.hours', { time: `${r.at.getHours()}:${String(r.at.getMinutes()).padStart(2, '0')}`, defaultValue: 'A stamp or reward at {{time}}' }),
         at: r.at,
       });
     }
@@ -123,8 +119,7 @@ export async function detectAnomalies(campaignId: string, days = 7): Promise<Fla
     if (v.total >= 10 && v.manual / v.total > 0.6) {
       flags.push({
         id: `manual-${name}`, severity: 'low', staffName: name,
-        title: `${Math.round((v.manual / v.total) * 100)}% of stamps added manually`,
-        detail: 'Most stamps should come from scanning the customer\u2019s code. A high manual share is worth asking about.',
+        title: i18n.t('dash.flag.manual', { n: Math.round((v.manual / v.total) * 100), defaultValue: '{{n}}% of stamps given without scanning' }),
         at: v.last,
       });
     }
