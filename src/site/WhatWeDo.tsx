@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { RevealText } from '../lib/motion';
 import { CardSlider } from './CardSlider';
+import { LockScreen } from './LockScreen';
 import { PRODUCTS } from './products';
 
-/** Each product's tile: its picture in public/products/{en,de} (stamp cards show sliding sample cards instead), colour, whether it starts free, and its pills. */
+/** Each product's tile: its picture in public/products/{en,de} (stamp cards show sliding sample cards and campaigns a lock screen instead), colour, whether it starts free, and its pills. */
 const TILES: Record<string, { img?: string; tone: 'ink' | 'lime' | 'blue'; pro?: boolean; pills: string[] }> = {
   stamps: { tone: 'ink', pills: ['Apple Wallet', 'Google Wallet'] },
-  campaigns: { img: 'lockscreen', tone: 'lime', pills: ['Lock screen', 'Win-back offers'] },
+  campaigns: { tone: 'lime', pills: ['Lock screen', 'Win-back offers'] },
   page: { img: 'page', tone: 'blue', pills: ['One QR code', 'Ready-made looks'] },
   deals: { img: 'deals-phone', tone: 'blue', pills: ['2 for 1', 'Happy hour'] },
   insights: { img: 'insights-phone', tone: 'ink', pro: true, pills: ['Your regulars', 'Busy days'] },
@@ -32,7 +33,7 @@ export function WhatWeDo() {
                   <i aria-hidden="true">0{i + 1}</i>
                   <span className="wd-plan">{pro ? t('site.what.pro', { defaultValue: 'Part of Pro' }) : t('site.what.free', { defaultValue: 'Free to start' })}</span>
                 </span>
-                <span className={`wd-shot ${key}`} aria-hidden="true">{img ? <img src={`/products/${lang}/${img}.webp`} alt="" loading="lazy" /> : <CardSlider />}</span>
+                <span className={`wd-shot ${key}`} aria-hidden="true">{img ? <img src={`/products/${lang}/${img}.webp`} alt="" loading="lazy" /> : key === 'stamps' ? <CardSlider /> : <LockScreen />}</span>
                 <h3 className="h4">{t(`products.${key}.name`, { defaultValue: name })}</h3>
                 <p>{t(`products.${key}.line`, { defaultValue: line })}</p>
                 <span className="wd-pills">{pills.map((p, n) => <span key={p}>{t(`site.what.${key}${n}`, { defaultValue: p })}</span>)}</span>
