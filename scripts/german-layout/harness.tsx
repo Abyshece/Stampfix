@@ -76,9 +76,11 @@ const orders = [
 const LOOK = { theme: 'bold', theme_colors: { bg: '#B7F535' }, accent_color: null, background: 'cream', heading_style: 'serif' };
 const story = (n: number, f: string, label: string) => ({ id: uid(300 + n), kind: 'photo', media_path: `${f}.webp`, poster_path: `${f}.webp`, label, duration_ms: null, has_sound: false, hidden: false });
 const stories = [story(1, 'baker-oven', L('Fresh', 'Frisch')), story(2, 'woman-pizza', L('Lunch', 'Mittags')), story(3, 'friends-phone', L('Guests', 'Gäste')), story(4, 'chef', 'Team')];
+// ?only: a shop that wants nothing but the stamp card.
+const q0 = new URLSearchParams(location.search);
 const extras = { wifi_ssid: L('Koko-Guests', 'Koko-Gäste'), wifi_password: 'flatwhite', feedback_enabled: true, game_enabled: true };
-const page = { slug: 'koko-cafe', about: cat.text[de ? 'de' : 'en'].about, enabled: true, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp', ...LOOK, ...extras };
-const publicPage = { ...row, offer_title: L('a free coffee', 'einen Kaffee gratis'), campaign_id: CID, merchant_id: MID, slug: page.slug, about: page.about, card_color: '#637BEC', links: row.social_links, approved: true, available: true, self_serve: true, ordering_open: true, locations: [],
+const page = { slug: 'koko-cafe', about: cat.text[de ? 'de' : 'en'].about, enabled: true, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp', ...LOOK, ...extras, features_off: q0.has('only') ? ['menu', 'orders', 'wifi', 'feedback', 'game', 'review', 'website', 'instagram', 'stories'] : [] as string[], features_hidden: [] as string[] };
+const publicPage = { ...row, offer_title: L('a free coffee', 'einen Kaffee gratis'), campaign_id: CID, merchant_id: MID, slug: page.slug, about: page.about, card_color: '#637BEC', links: row.social_links, approved: true, available: true, self_serve: true, ordering_open: true, menu_open: true, card_on: true, locations: [],
   look: LOOK, stories, wifi: { ssid: extras.wifi_ssid, password: 'flatwhite' }, feedback_on: true, game_on: true, enabled: true, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp' };
 const feedback = [
   [5, L('Best cappuccino in town and lovely staff.', 'Der beste Cappuccino der Stadt und super nettes Team.'), '4', 0.05, false], [4, L('Great food. The wait was a little long though.', 'Tolles Essen. Die Wartezeit war nur etwas lang.'), '9', 0.8, false],
@@ -127,12 +129,14 @@ const RPC: Record<string, unknown> = {
   marketing_campaign_recipients: recips, marketing_recipient_returns: recips.slice(6, 15).map((r, i) => ({ card_id: r.card_id, returned_at: iso(now - i * 0.35 * D) })),
   my_dashboard_banners: [], campaign_average_spend: L(9, 8), my_page_sticker: null, my_referral: null, page_story_dishes: null, mark_page_feedback_read: null, track_page_event: null,
   public_menu: { business_name: NAME, logo_image: null, primary_color: '#637BEC', country: L('CA', 'DE'), open: true, note: L('We bring everything to your table.', 'Wir bringen alles an deinen Tisch.'), categories: cats, items, coupons_on: true, coupons: [], custom_icon: '☕️', card_color: '#637BEC', page: { slug: page.slug, look: { ...LOOK, theme: null, accent_color: '#637BEC', background: 'white', heading_style: 'sans' }, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp' } },
+  shop_feature_on: true, set_business_page_enabled: { ok: true, enabled: false },
   place_order: { token: 'tok', number: 48, total: 11 },
   order_status: { number: 48, status: 'accepted', reject_reason: null, table: '4', table_label: '4', total: items[0].price * 2 + items[5].price, subtotal: items[0].price * 2 + items[5].price, discount: 0, coupon_code: null, created_at: iso(now - 2 * 60e3), business_name: NAME, country: L('CA', 'DE'), items: [it(0, 2), it(5, 1)] },
 };
+if (q.has('only')) { Object.assign(page, { feedback_enabled: false, game_enabled: false }); Object.assign(publicPage, { ordering_open: false, menu_open: false, wifi: null, links: {}, stories: [], feedback_on: false, game_on: false }); }
 if (q.has('classic')) (publicPage as { look: unknown }).look = { ...LOOK, theme: null, theme_colors: null };
 if (q.has('theme')) (publicPage as { look: unknown }).look = { ...LOOK, theme: q.get('theme'), theme_colors: null };
-const TABLE: Record<string, unknown[]> = { notifications: [], notification_reads: [], staff: [], promo_banners: [], menu_uploads: [], campaigns: [row], marketing_campaigns: camps, menu_categories: cats, menu_items: items, orders, ordering_settings: [{ enabled: true, tables: Array.from({ length: 12 }, (_, i) => String(i + 1)), note: RPC.public_menu && (RPC.public_menu as { note: string }).note }] };
+const TABLE: Record<string, unknown[]> = { notifications: [], notification_reads: [], staff: [], promo_banners: [], menu_uploads: [], campaigns: [row], marketing_campaigns: camps, menu_categories: cats, menu_items: items, orders, ordering_settings: [{ enabled: !q.has('only'), tables: Array.from({ length: 12 }, (_, i) => String(i + 1)), note: RPC.public_menu && (RPC.public_menu as { note: string }).note }] };
 const real = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -140,6 +144,11 @@ window.fetch = async (input, init) => {
   const u = new URL(url); const json = (b: unknown, h = {}) => new Response(JSON.stringify(b), { status: 200, headers: { 'content-type': 'application/json', ...h } });
   if (u.pathname === '/auth/v1/settings') return json({ external: { google: true } });
   const rpc = /\/rpc\/(\w+)/.exec(u.pathname)?.[1];
+  if (rpc === 'set_page_feature') { // remembers it, like the database
+    const { p_key, p_on } = JSON.parse(String(init?.body)) as { p_key: string; p_on: boolean };
+    if (!['menu', 'feedback', 'game'].includes(p_key)) page.features_off = [...page.features_off.filter((k) => k !== p_key), ...(p_on ? [] : [p_key])];
+    return json({ ok: true, features_off: page.features_off });
+  }
   if (rpc) { if (!(rpc in RPC)) console.log('MISSING rpc', rpc); return json(RPC[rpc] ?? null); }
   const tb = /\/rest\/v1\/(\w+)/.exec(u.pathname)?.[1];
   if (tb) {
@@ -154,13 +163,13 @@ window.fetch = async (input, init) => {
 const noop = async () => {};
 const ok = async (id: string) => { const c = cards.find((x) => x.id === id) ?? cards[0]; return { ok: true, message: L('Stamp added', 'Stempel hinzugefügt'), card: { id: c.id, customerName: c.customerName, currentStamps: Math.min(8, c.currentStamps + 1), maxStamps: 8, rewardsRedeemed: c.rewardsRedeemed, status: 'ACTIVE' } } as never; };
 const p = location.pathname;
-const guest = !/^\/(scan|orders|business-page|customers|activity|insights|campaigns|my-deals|payback|settings|help|guide)(\/|$)/.test(p);
+const guest = !/^\/(scan|orders|business-page|customers|activity|insights|campaigns|my-deals|payback|settings|help|guide|numbers|more)(\/|$)/.test(p);
 const HERO = { bg: '#B7F535' };
 const el = q.has('look') ? <LookPhone look={q.get('look') as never} colours={q.has('hero') ? HERO : undefined} /> : q.has('applecard') ? (
   <div style={{ padding: 20, width: 380 }} id="card"><AppleCard s={{ ...campaign, businessName: NAME, stamps: 5 } as never} /></div>
 ) : guest ? <App /> : (
   <MerchantDashboard campaign={campaign} cards={cards} activities={activities} locations={[{ id: uid(9), campaignId: CID, name: L('Main Street', 'Hauptstraße'), archived: false }]} activeLocationId={null} billing={{ plan: q.has('free') ? 'free' : 'pro' }} country={de ? 'DE' : 'CA'}
-    onboarding={{ campaigns_opened: true, campaigns_intro_done: true, page_opened: true, deals_opened: true, results_opened: true, addons_opened: true, setup_tour_done: true, wizard_dismissed: true, checklist_dismissed: true, poster_downloaded: true, test_signup_done: true, first_stamp_given: true, page_previewed: true, page_qr_downloaded: true }}
+    onboarding={{ campaigns_opened: true, campaigns_intro_done: true, page_opened: true, deals_opened: true, results_opened: true, addons_opened: true, setup_tour_done: !q.has('tour'), ...(q.has('tour') ? { setup_tour_step: Number(q.get('tour')) } : {}), wizard_dismissed: true, checklist_dismissed: true, poster_downloaded: true, test_signup_done: true, first_stamp_given: true, page_previewed: true, page_qr_downloaded: true }}
     onSetActiveLocation={() => {}} onAddLocation={noop} onUpdateLocation={noop} onStampCard={ok} onResetCard={ok} onScanCard={ok} onRedeemToken={ok} onUpdateCampaign={async () => true} onAddCustomer={() => {}} onDeleteCustomer={() => {}} onBlockCustomer={() => {}} onMarkOnboardingStep={noop} onLogout={() => {}} />
 );
 ReactDOM.createRoot(document.getElementById('root')!).render(<ToastProvider>{el}</ToastProvider>);

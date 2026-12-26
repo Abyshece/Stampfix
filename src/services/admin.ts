@@ -277,6 +277,14 @@ export async function setMerchantPlan(merchantId: string, plan: 'free' | 'pro'):
   if (error) throw error;
 }
 
+/** Shows or hides one feature for one shop (src/lib/pageFeatures.ts). Returns what is hidden now. */
+export async function setShopFeature(merchantId: string, key: string, on: boolean): Promise<string[]> {
+  await assertNotReadOnly();
+  const { data, error } = await supabase.rpc('admin_set_shop_feature', { p_merchant: merchantId, p_key: key, p_on: on });
+  if (error) throw error;
+  return (data ?? []) as string[];
+}
+
 export async function setMerchantNotes(merchantId: string, notes: string): Promise<void> {
   await assertNotReadOnly();
   const { error } = await supabase.rpc('admin_set_merchant_notes', {

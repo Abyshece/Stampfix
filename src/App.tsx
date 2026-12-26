@@ -86,7 +86,7 @@ type View = 'landing' | 'merchant';
 const HEATMAP_PREVIEW = new URLSearchParams(window.location.search).get('heatmap') === '1' && window.top !== window;
 
 /** Merchant dashboard pages that open the merchant flow on a deep link / refresh. */
-const MERCHANT_PATHS = ['/scan', '/orders', '/business-page', '/addons', '/customers', '/activity', '/insights', '/campaigns', '/offers', '/my-deals', '/payback', '/staff', '/preview-card', '/settings', '/promote', '/help', '/guide'];
+const MERCHANT_PATHS = ['/scan', '/orders', '/business-page', '/addons', '/customers', '/activity', '/insights', '/campaigns', '/offers', '/my-deals', '/payback', '/staff', '/preview-card', '/settings', '/promote', '/help', '/guide', '/numbers', '/more'];
 
 const DEFAULT_TITLE = 'Stampfix | All-in-one Marketing and Retention for Local Businesses';
 const PAGE_TITLES: Record<string, string> = {

@@ -31,13 +31,15 @@ const PAGES = [
   ...['stamp-cards', 'campaigns', 'business-page', 'deals', 'insights', 'table-ordering'].map((s) => `/products/${s}`),
   ...['paper-punch-cards', 'loopy-loyalty', 'boomerangme', 'candour'].map((s) => `/compare/${s}`),
   '/v/koko-cafe', '/v/koko-cafe?classic=1', '/demo/restaurant', '/demo/bakery', '/demo/hair-salons', '/demo/nail-studios', '/demo/dog-groomers', '/try/cafe', `/order/${CID}?table=4`, `/?campaign=${CID}`,
-  '/scan', '/orders', '/customers', '/activity', '/insights', '/payback', '/campaigns', '/my-deals', '/help', '/guide',
-  '/business-page', ...['look', 'stories', 'buttons', 'menu', 'links', 'qr', 'feedback'].map((s) => `/business-page/${s}`),
+  '/scan', '/orders', '/customers', '/activity', '/insights', '/payback', '/campaigns', '/my-deals', '/help', '/guide', '/numbers', '/more',
+  '/business-page', ...['add', 'profile', 'look', 'stories', 'menu', 'card', 'wifi', 'review', 'website', 'instagram', 'qr', 'feedback'].map((s) => `/business-page/${s}`),
   ...['general', 'wallet', 'stamping', 'locations', 'staff', 'billing', 'account', 'privacy', 'danger'].map((s) => `/settings/${s}`),
   ...LOOKS,
   // On the free plan, and with something opened ("page > what to click").
   '/scan?free=1', '/customers?free=1', '/campaigns?free=1', '/insights?free=1', '/settings/billing?free=1', '/settings/wallet?free=1', '/business-page/look?free=1',
-  '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible', '/scan > button:has(svg.lucide-menu):visible',
+  '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible',
+  '/business-page?only=1', '/business-page/add?only=1', '/scan?only=1', '/v/koko-cafe?only=1', '/business-page > [data-switch=card]',
+  ...[0, 1, 2].map((n) => `/scan?tour=${n} > [data-setup-pill-open]`),
   '/campaigns > main button.bg-\\[\\#37352F\\] >> nth=0', '/campaigns > main button.bg-\\[\\#37352F\\] >> nth=1', '/campaigns > main button.underline >> nth=0',
   '/my-deals > [data-deal-edit] >> nth=0', '/deals > [data-deal-open] >> nth=0', `/order/${CID}?table=4 > button:has(svg.lucide-plus) >> nth=0`,
 ];

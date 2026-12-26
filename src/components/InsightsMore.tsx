@@ -217,7 +217,7 @@ export function StampChannelsCard({ channels, selfServeShop }: { channels: Stamp
       <div>
         <h3 className="font-semibold text-lg">{t('dash.insights.channels', { defaultValue: 'How stamps were given' })}</h3>
         <p className="text-xs text-gray-500">{selfServeShop
-          ? t('dash.insights.channelsSubSelf', { defaultValue: 'By your staff, or by guests with the stamp QR code or your Business page.' })
+          ? t('dash.insights.channelsSubSelf', { defaultValue: 'By your staff, or by guests with the stamp QR code or your page.' })
           : t('dash.insights.channelsSub', { defaultValue: 'Scanned with the scanner, or typed in by hand.' })}</p>
       </div>
       {total === 0 ? <Empty>{t('dash.insights.noStamps', { defaultValue: 'No stamps in this period.' })}</Empty> : (
@@ -386,17 +386,17 @@ export function PageSection({ data, from, to, pageOn, branchNote, onOpenPage }: 
   if (branchNote) notes.push(t('dash.insights.pageWholeShop', { defaultValue: 'For the whole shop, not one branch.' }));
   return (
     <InsightsSection id="page" icon={<Globe className="w-5 h-5" />} tint={PAGE}
-      title={t('dash.insights.pageTitle', { defaultValue: 'Business page' })}
+      title={t('dash.insights.pageTitle', { defaultValue: 'My page' })}
       sub={t('dash.insights.pageSub', { defaultValue: 'How many guests open your page, and what they tap. Counted without cookies; nothing about the guest is stored.' })}
       note={notes.length ? notes.join(' ') : undefined}>
       {!since ? (
         <div className={`${card} flex flex-col sm:flex-row sm:items-center gap-3`} data-insights-page-empty>
           <p className="text-sm text-gray-600 flex-1">{pageOn
             ? t('dash.insights.pageCounting', { defaultValue: 'Counting has started. Visits and taps show here as soon as guests open your page.' })
-            : t('dash.insights.pageOff', { defaultValue: 'Your Business page is off. Turn it on to see how many guests open it and what they tap.' })}</p>
+            : t('dash.insights.pageOff', { defaultValue: 'Your page is off. Turn it on to see how many guests open it and what they tap.' })}</p>
           {!pageOn && onOpenPage && (
             <button type="button" onClick={onOpenPage} className="inline-flex items-center gap-1 text-sm font-semibold text-[#37352F] whitespace-nowrap" data-insights-open-page>
-              {t('dash.insights.openPage', { defaultValue: 'Open Business page' })}<ChevronRight className="w-4 h-4" />
+              {t('dash.insights.openPage', { defaultValue: 'Open my page' })}<ChevronRight className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -467,7 +467,7 @@ export function FeedbackSection({ data, onOpenInbox }: { data: ShopInsights['fee
   return (
     <InsightsSection id="feedback" icon={<MessageSquareHeart className="w-5 h-5" />} tint={STARS}
       title={t('dash.insights.feedbackTitle', { defaultValue: 'Guest feedback' })}
-      sub={t('dash.insights.feedbackSub', { defaultValue: 'Anonymous ratings from your Business page.' })}>
+      sub={t('dash.insights.feedbackSub', { defaultValue: 'Anonymous ratings from your page.' })}>
       {data.count === 0 ? (
         <div className={card}><Empty>{t('dash.insights.noFeedback', { defaultValue: 'No feedback in this period.' })}</Empty></div>
       ) : (

@@ -253,6 +253,8 @@ export interface PublicMenu {
   primaryColor: string | null;
   country: string | null;
   open: boolean;
+  /** The menu is only for reading: the shop takes no orders from it. */
+  menuOnly?: boolean;
   note: string | null;
   categories: Array<{ id: string; name: string }>;
   items: Array<{ id: string; categoryId: string | null; name: string; description: string | null; price: number } & ItemDetails>;
@@ -281,7 +283,7 @@ export async function fetchPublicMenu(campaignId: string): Promise<PublicMenu | 
   if (!data) return null;
   const d = data as {
     business_name: string; logo_image: string | null; primary_color: string | null; country: string | null;
-    open: boolean; note: string | null; categories: Array<{ id: string; name: string }> | null;
+    open: boolean; menu_only?: boolean; note: string | null; categories: Array<{ id: string; name: string }> | null;
     items: Array<{ id: string; category_id: string | null; name: string; description: string | null; price: number | string;
       diet?: unknown; spice?: unknown; labels?: unknown; allergens?: unknown }> | null;
     coupons_on?: boolean; coupons?: Array<{ code: string; title: string | null; kind: CouponKind; value: number | string; min_order: number | string | null; ends_on: string | null }> | null;
@@ -292,7 +294,7 @@ export async function fetchPublicMenu(campaignId: string): Promise<PublicMenu | 
   const p = d.page;
   return {
     businessName: d.business_name, logoImage: d.logo_image, primaryColor: d.primary_color, country: d.country,
-    open: d.open === true, note: d.note, categories: d.categories ?? [],
+    open: d.open === true, menuOnly: d.menu_only === true, note: d.note, categories: d.categories ?? [],
     items: (d.items ?? []).map((i) => ({ id: i.id, categoryId: i.category_id, name: i.name, description: i.description, price: Number(i.price), ...parseDetails(i) })),
     couponsOn: d.coupons_on === true,
     coupons: (d.coupons ?? []).map((c) => ({

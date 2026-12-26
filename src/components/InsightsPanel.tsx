@@ -354,7 +354,7 @@ export function InsightsPanel({ campaign, cards, activities, locations, country 
             {([
               ['loyalty', t('dash.insights.loyaltyTitle', { defaultValue: 'Loyalty card' }), true],
               ['orders', t('dash.insights.ordersTitle', { defaultValue: 'Orders and sales' }), hasOrders],
-              ['page', t('dash.insights.pageTitle', { defaultValue: 'Business page' }), pageLive],
+              ['page', t('dash.insights.pageTitle', { defaultValue: 'My page' }), pageLive],
               ['feedback', t('dash.insights.feedbackTitle', { defaultValue: 'Guest feedback' }), hasFeedback],
             ] as const).filter(([, , on]) => on).map(([id, lbl]) => (
               <button key={id} type="button" onClick={() => jump(id)} data-insights-jump-to={id}

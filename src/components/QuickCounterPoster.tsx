@@ -57,7 +57,7 @@ export function QuickCounterPoster({ campaign, page, country, isPro, locations, 
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
                 <h2 id="quick-poster-title" className="font-serif-display text-xl font-semibold">{t('dash.loyaltyPoster.title', { defaultValue: 'Counter poster' })}</h2>
-                <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your Business page, in your look, and guests scan the code to open it.' })}</p>
+                <p className="text-sm text-gray-500 mt-0.5">{t('dash.loyaltyPoster.sub', { defaultValue: 'A poster for your counter or window, in A4 or US Letter. It shows your page, in your look, and guests scan the code to open it.' })}</p>
               </div>
               <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F7F7F5]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-poster-close>
                 <X className="w-5 h-5" />

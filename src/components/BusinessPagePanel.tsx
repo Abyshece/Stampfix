@@ -3,22 +3,27 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import {
-  Check, Copy, ExternalLink, Loader2, RefreshCw, Download, ChevronRight, ChevronLeft, MapPin, Lock, UtensilsCrossed, Stamp,
-  Eye, X, Store, MessageSquareHeart, Settings2, Link2, ImagePlus, Trash2,
+  Check, ChevronRight, Copy, ExternalLink, Loader2, RefreshCw, MapPin, Lock, UtensilsCrossed, Stamp,
+  Eye, X, Store, Link2, ImagePlus, Trash2, Palette,
 } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import type { OnboardingState } from '../lib/db';
 import {
   businessPageUrl, saveBusinessPage, setBusinessPageEnabled, savePageLook, savePageTheme, savePageExtras, getMyPageStories, validSlug, pageIsOn,
   setPagePhoto, pagePhotoUrl, ABOUT_MAX, DEFAULT_LOOK,
-  type MyBusinessPage, type PublicBusinessPage, type SavePageError, type MyPageStory, type PageLook, type PageExtras, type PagePhotoKind,
+  type MyBusinessPage, type PublicBusinessPage, type SavePageError, type MyPageStory, type PageLook, type PagePhotoKind,
 } from '../lib/businessPage';
 import { preparePagePhoto, PagePhotoPrepFailed } from '../lib/pagePhoto';
 import { BusinessPageView, pageTheme, pageBanner } from './BusinessPage';
-import { ButtonsFields, LookFields, sameColours, sameExtras, sameLook, sameThemeColours, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
+import { LookFields, sameColours, sameThemeColours, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
 import { StoriesTab } from './BusinessPageStories';
 import { FeedbackTab } from './BusinessPageFeedback';
 import { LinksSettings, normalizeLink } from './LinksSettings';
+import { MyPageList, AddSomething, type FeatureState } from './MyPageHome';
+import { BackLink, EasyLink, EasyList, bigDark, bigInput } from './easyUi';
+import { FEATURE_LINKS, PAGE_FEATURES, featuresOff, onlyStampCard, setPageFeature, shownLinks, shownPage, withFeature, type PageFeature } from '../lib/pageFeatures';
+import { listMenu } from '../lib/ordering';
+import { useToast } from './ToastProvider';
 import { LoyaltyPosterCard } from './LoyaltyPosterCard';
 import { TableStickerDesigner } from './TableStickerDesigner';
 import { StampStickerCard } from './StampStickerCard';
@@ -26,15 +31,13 @@ import { useStickerDesign } from './stickerShared';
 import { ProLockOverlay } from './ProLockOverlay';
 import { MenuOrderingPanel, type MenuOrderingTab } from './MenuOrderingPanel';
 
-// Business page in the dashboard. One card at the top says whether the page
-// is on (guests who scan see it) or off (guests go straight to sign-up, as
-// before), with the switch. Below, the page is set up in clear steps, one at
-// a time, with a live preview beside it (a Preview button on phones):
-//   1 Basics  2 Look  3 Stories  4 Buttons  5 Menu  6 Links  7 QR code
-// The menu (with table ordering, table codes and coupons) is optional and
-// has the full width. Feedback from guests has its own view.
+// My page in the dashboard. The first screen lists what customers get from the
+// page, each with an on/off switch; tapping a name opens its own small form.
+// Beside it is a live preview (a Preview button on phones for the design).
+// "Add something" shows what the page doesn't have yet. What Stampfix hid from
+// this shop (Admin > B2B Clients) isn't shown anywhere.
 
-export type PageSection = 'profile' | 'look' | 'stories' | 'buttons' | 'menu' | 'links' | 'qr' | 'feedback';
+export type PageSection = 'home' | 'add' | 'profile' | 'look' | 'stories' | 'menu' | 'card' | 'wifi' | 'review' | 'website' | 'instagram' | 'qr' | 'feedback';
 
 interface Props {
   campaign: Campaign;
@@ -63,12 +66,12 @@ interface Props {
   /** Feedback guests sent that the owner hasn't seen (for the badge). */
   unreadFeedback: number;
   onFeedbackRead: () => void;
+  /** Back to the More screen (the QR code is opened from there). */
+  onMore: () => void;
 }
 
 const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
 const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
-const DEFAULT_EXTRAS: PageExtras = { wifiSsid: null, wifiPassword: null, feedbackOn: true, gameOn: true };
-
 function CopyButton({ text, label, testId, small }: { text: string; label: string; testId?: string; small?: boolean }) {
   const { t } = useTranslation();
   const [done, setDone] = useState(false);
@@ -101,70 +104,6 @@ const SAVE_ERRORS: Record<SavePageError, [string, string]> = {
   no_page: ['dash.page.errNoPage', "Your page isn't ready yet. Reload and try again."],
   network: ['dash.page.errNetwork', "Couldn't save. Check your connection and try again."],
 };
-
-/** The on/off switch for the whole page. */
-function PageSwitch({ on, busy, disabled, onToggle }: { on: boolean; busy: boolean; disabled: boolean; onToggle: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <button type="button" role="switch" aria-checked={on} disabled={disabled || busy} onClick={onToggle} data-page-switch={on ? 'on' : 'off'}
-      aria-label={t('dash.page.switchAria', { defaultValue: 'Show my Business page to guests' })}
-      className={`inline-flex items-center gap-3 rounded-full pl-4 pr-1.5 py-1.5 border text-sm font-semibold transition shrink-0 disabled:opacity-60 ${
-        on ? 'bg-green-50 border-green-200 text-green-800' : 'bg-[#F7F7F5] notion-border text-gray-600 hover:bg-[#EFEFEE]'}`}>
-      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-      {on ? t('dash.page.on', { defaultValue: 'On' }) : t('dash.page.off', { defaultValue: 'Off' })}
-      <span className={`relative w-12 h-7 rounded-full transition ${on ? 'bg-green-600' : 'bg-gray-300'}`}>
-        <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
-      </span>
-    </button>
-  );
-}
-
-/** A step: where it is, what it is for, its fields, and Back / Continue. */
-function StepShell({ n, total, title, desc, pro, children, footer, testId }: {
-  n: number; total: number; title: string; desc: string; pro?: boolean; children: ReactNode; footer?: ReactNode; testId: string;
-}) {
-  const { t } = useTranslation();
-  return (
-    <section className="bg-white rounded-2xl border notion-border overflow-hidden" data-step-card={testId}>
-      <header className="px-5 sm:px-7 pt-5 sm:pt-6 pb-5">
-        <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
-          <span>{t('dash.page.stepOf', { n, total, defaultValue: 'Step {{n}} of {{total}}' })}</span>
-          {pro && <span className="text-[10px] font-bold uppercase bg-amber-100 text-amber-800 rounded px-1.5 py-0.5">Pro</span>}
-        </div>
-        <h2 className="mt-1.5 text-xl font-semibold leading-snug">{title}</h2>
-        <p className="text-sm text-gray-500 mt-1 max-w-xl">{desc}</p>
-      </header>
-      <div className="px-5 sm:px-7 pb-6">{children}</div>
-      {footer && <footer className="px-5 sm:px-7 py-4 border-t notion-border bg-[#FBFBFA]">{footer}</footer>}
-    </section>
-  );
-}
-
-function StepFooter({ onBack, primary, onPrimary, busy, disabled, note, error }: {
-  onBack?: () => void; primary?: string; onPrimary?: () => void; busy?: boolean; disabled?: boolean; note?: string | null; error?: string | null;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="w-full space-y-2">
-      {(error || note) && (
-        <p className={`text-xs sm:text-right ${error ? 'text-red-600' : 'text-gray-500'}`} data-step-note={error ? 'error' : 'note'}>{error ?? note}</p>
-      )}
-      <div className="flex items-center gap-3">
-        {onBack ? (
-          <button type="button" onClick={onBack} data-step-back className="inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-[#37352F] px-1 py-2">
-            <ChevronLeft className="w-4 h-4" />{t('dash.page.back', { defaultValue: 'Back' })}
-          </button>
-        ) : null}
-        <span className="flex-1" />
-        {primary && onPrimary && (
-          <button type="button" className={btnDark} disabled={busy || disabled} onClick={onPrimary} data-step-next>
-            {busy && <Loader2 className="w-4 h-4 animate-spin" />}{primary}<ChevronRight className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
 
 /** Width of a real phone screen. The preview draws the page at this width and shrinks it to fit. */
 const PHONE_W = 390;
@@ -204,13 +143,11 @@ export function BusinessPagePanel(props: Props) {
   } = props;
   const { t } = useTranslation();
   const active = useMemo(() => locations.filter((l) => !l.archived), [locations]);
-  const topRef = useRef<HTMLDivElement>(null);
-  const pillsRef = useRef<HTMLElement>(null);
+  const toast = useToast();
   const pageUrl = page ? businessPageUrl(page.slug) : null;
   const on = pageIsOn(page);
   const hasSwitch = page?.enabled !== undefined;
   const hasStories = !!page?.look;
-  const hasExtras = !!page?.extras;
 
   // The on/off switch.
   const [switching, setSwitching] = useState(false);
@@ -246,72 +183,71 @@ export function BusinessPagePanel(props: Props) {
   const [lookDraft, setLookDraft] = useState<PageLook>(page?.look ?? DEFAULT_LOOK);
   const lookKey = page?.look ? `${page.look.accentColor}|${page.look.background}|${page.look.headingStyle}|${page.look.theme}` : '';
   useEffect(() => { if (page?.look) setLookDraft(page.look); }, [lookKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [extrasDraft, setExtrasDraft] = useState<PageExtras>(page?.extras ?? DEFAULT_EXTRAS);
-  const extrasKey = page?.extras ? JSON.stringify(page.extras) : '';
-  useEffect(() => { if (page?.extras) setExtrasDraft(page.extras); }, [extrasKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [wifiDraft, setWifiDraft] = useState({ ssid: '', password: '' });
+  useEffect(() => { setWifiDraft({ ssid: page?.extras?.wifiSsid ?? '', password: page?.extras?.wifiPassword ?? '' }); }, [page?.extras?.wifiSsid, page?.extras?.wifiPassword]);
   const reviewSaved = (campaign.socialLinks?.googleReview ?? '').trim();
   const [reviewDraft, setReviewDraft] = useState(reviewSaved);
   useEffect(() => { setReviewDraft(reviewSaved); }, [reviewSaved]);
-  const [linksDirty, setLinksDirty] = useState(false);
+  const [rewardDraft, setRewardDraft] = useState({ offer: campaign.offerTitle, stamps: campaign.maxStamps });
+  useEffect(() => { setRewardDraft({ offer: campaign.offerTitle, stamps: campaign.maxStamps }); }, [campaign.offerTitle, campaign.maxStamps]);
   const linksSave = useRef<(() => Promise<boolean>) | null>(null);
 
-  const otherLinks = Object.entries(campaign.socialLinks ?? {}).some(([k, v]) => k !== 'googleReview' && typeof v === 'string' && v.trim() !== '');
-  const steps: { id: PageSection; label: string; title: string; desc: string; pro?: boolean; optional?: boolean; done: boolean }[] = [
-    { id: 'profile', label: t('dash.page.sBasics', { defaultValue: 'Basics' }), done: !!page?.about,
-      title: t('dash.page.tBasics', { defaultValue: 'Your page address and a hello' }),
-      desc: t('dash.page.dBasics', { defaultValue: 'Choose the address in your QR code and say a few words about your shop.' }) },
-    ...(hasStories ? [
-      { id: 'look' as const, label: t('dash.page.sLook', { defaultValue: 'Look' }), pro: true, done: !!page?.look && !sameLook(page.look, DEFAULT_LOOK),
-        title: t('dash.page.tLook', { defaultValue: 'Make it look like you' }),
-        desc: t('dash.page.dLook', { defaultValue: 'Pick a ready-made look, or your own button colour, background and headings. Your logo and name come from your stamp card.' }) },
-      { id: 'stories' as const, label: t('dash.page.sStories', { defaultValue: 'Stories' }), pro: true, done: (stories?.length ?? 0) > 0,
-        title: t('dash.page.tStories', { defaultValue: 'Add stories' }),
-        desc: t('dash.page.dStories', { defaultValue: 'Short videos or photos in round bubbles at the top of your page, like Instagram. They stay until you delete them.' }) },
-    ] : []),
-    ...(hasExtras ? [
-      { id: 'buttons' as const, label: t('dash.page.sButtons', { defaultValue: 'Buttons' }), done: !!reviewSaved || !!page?.extras?.wifiSsid,
-        title: t('dash.page.tButtons', { defaultValue: 'Choose your buttons' }),
-        desc: t('dash.page.dButtons', { defaultValue: 'Big buttons under your stamp card. Switch on the ones you want.' }) },
-    ] : []),
-    // Optional (shops without a menu skip it), so it doesn't count towards "done".
-    ...(props.menu ? [
-      { id: 'menu' as const, label: t('dash.page.sMenu', { defaultValue: 'Menu' }), optional: true, done: orderingEnabled,
-        title: t('dash.page.tMenu', { defaultValue: 'Menu & table ordering' }),
-        desc: t('dash.page.dMenu', { defaultValue: 'Put your menu online. Guests order from their table and pay at the counter. Ordering works even while your page is off.' }) },
-    ] : []),
-    { id: 'links', label: t('dash.page.sLinks', { defaultValue: 'Links' }), pro: true, done: otherLinks,
-      title: t('dash.page.tLinks', { defaultValue: 'Add your links' }),
-      desc: t('dash.page.dLinks', { defaultValue: 'Your website, Instagram, delivery and more. They also show on the back of your wallet card.' }) },
-    { id: 'qr', label: t('dash.page.sQr', { defaultValue: 'QR code' }), done: !!onboarding.page_qr_downloaded,
-      title: t('dash.page.tQr', { defaultValue: 'Print your QR code' }),
-      desc: t('dash.page.dQr', { defaultValue: 'One code for your tables, door and counter. Guests scan it to reach you.' }) },
-  ];
-  const mode: 'setup' | 'feedback' = section === 'feedback' ? 'feedback' : 'setup';
-  const idx = Math.max(0, steps.findIndex((s) => s.id === section));
-  const step = steps[idx];
-  const doneCount = steps.filter((s) => s.done && !s.optional).length;
-  const totalCount = steps.filter((s) => !s.optional).length;
-  // The menu step has the full width (no preview beside it).
-  const wide = step?.id === 'menu';
-  // Which tab the menu step opens on (the QR code step links to its table codes).
+  // ---- What the page shows, one switch each ----
+  const off = featuresOff(page);
+  const menuOn = !!props.menu && orderingEnabled;
+  const link = (k: keyof typeof FEATURE_LINKS) => FEATURE_LINKS[k].some((x) => (campaign.socialLinks?.[x] ?? '').trim() !== '');
+  /** The page has what it needs to show this (Wi-Fi name, a link, a photo). */
+  const ready: Record<PageFeature, boolean> = {
+    card: true, menu: menuOn, orders: menuOn, wifi: !!page?.extras?.wifiSsid, feedback: !!page?.extras?.feedbackOn, game: !!page?.extras?.gameOn,
+    stories: (stories?.length ?? 0) > 0, review: link('review'), website: link('website'), instagram: link('instagram'),
+  };
+  const features: FeatureState[] = PAGE_FEATURES
+    .filter((f) => !page?.featuresHidden?.includes(f.key))
+    .filter((f) => (f.key !== 'menu' && f.key !== 'orders') || !!props.menu)
+    .filter((f) => f.key !== 'orders' || (menuOn && !page?.featuresHidden?.includes('menu')))
+    .map((f) => ({ ...f, name: t(`dash.easy.f.${f.key}`, { defaultValue: f.label }), on: ready[f.key] && !off.includes(f.key), locked: !!f.pro && !isPro }));
+  const shows = (k: PageFeature) => features.some((f) => f.key === k && f.on);
+
+  const [featureBusy, setFeatureBusy] = useState<string | null>(null);
+  const switchFeature = async (key: PageFeature, next: boolean): Promise<MyBusinessPage | null> => {
+    if (!page) return null;
+    setFeatureBusy(key);
+    const r = await setPageFeature(campaign.id, key, next);
+    setFeatureBusy(null);
+    if (!r) { toast.error(t('dash.page.errNetwork', { defaultValue: "Couldn't save. Check your connection and try again." })); return null; }
+    if (key === 'menu') props.menu?.onOrderingChanged(next);
+    const saved = withFeature(page, key, next, r);
+    onPageSaved(saved);
+    return saved;
+  };
+  const onlyCard = async () => {
+    if (!page) return;
+    setFeatureBusy('only');
+    const r = await onlyStampCard(campaign.id, page, orderingEnabled);
+    setFeatureBusy(null);
+    onPageSaved(r.page);
+    if (r.ok) props.menu?.onOrderingChanged(false); else toast.error(t('dash.page.errNetwork', { defaultValue: "Couldn't save. Check your connection and try again." }));
+  };
+  const openFeature = (key: PageFeature) => {
+    if (key === 'orders') { setMenuTab('tables'); onSection('menu'); } else if (key !== 'game') onSection(key);
+  };
+  /** Add something: straight on when it has what it needs, else its form first. */
+  const addFeature = async (f: FeatureState) => {
+    if (f.locked) { onUpgrade(); return; }
+    let can = ready[f.key] || f.key === 'feedback' || f.key === 'game';
+    if (f.key === 'menu') {
+      setFeatureBusy('menu');
+      can = await listMenu(campaign.id).then((m) => m.items.some((i) => i.available)).catch(() => false);
+      setFeatureBusy(null);
+    }
+    if (!can) { openFeature(f.key); return; }
+    if (await switchFeature(f.key, true)) onSection('home');
+  };
+
+  // Which tab the menu opens on (orders and the QR code link to its table codes).
   const [menuTab, setMenuTab] = useState<MenuOrderingTab>('menu');
   useEffect(() => { if (section !== 'menu') setMenuTab('menu'); }, [section]);
-  // Keep the current step's pill in view when the row scrolls (phones).
-  useEffect(() => {
-    const nav = pillsRef.current;
-    const pill = nav?.querySelector<HTMLElement>(`[data-step-pill="${step?.id}"]`);
-    if (!nav || !pill || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollTo({ left: Math.max(0, pill.offsetLeft - (nav.clientWidth - pill.offsetWidth) / 2), behavior: 'smooth' });
-  }, [step?.id, mode]);
-  const go = (i: number) => {
-    const s = steps[Math.max(0, Math.min(steps.length - 1, i))];
-    onSection(s.id);
-    // Bring the step into view on phones (it starts below the top card).
-    requestAnimationFrame(() => {
-      const el = topRef.current;
-      if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  };
+  useEffect(() => { window.scrollTo(0, 0); }, [section]);
 
   const openPage = () => {
     if (!pageUrl) return;
@@ -322,47 +258,43 @@ export function BusinessPagePanel(props: Props) {
   // The preview shows the drafts, as guests would see them.
   const preview: PublicBusinessPage | null = page ? {
     campaignId: campaign.id, merchantId: campaign.merchantId, slug: page.slug, businessName: campaign.businessName,
-    offerTitle: campaign.offerTitle || null, maxStamps: campaign.maxStamps || null, logoImage: campaign.logoImage ?? null,
+    offerTitle: rewardDraft.offer.trim() || null, maxStamps: rewardDraft.stamps || null, logoImage: campaign.logoImage ?? null,
     logoMode: campaign.logoMode ?? null, customIcon: campaign.customIcon || null, primaryColor: campaign.primaryColor || null,
     cardColor: null, cardTextColor: campaign.cardTextColor ?? null, about: aboutDraft.trim() || null,
-    links: Object.fromEntries(Object.entries({ ...(campaign.socialLinks ?? {}), googleReview: isPro ? reviewDraft.trim() : reviewSaved })
+    links: Object.fromEntries(Object.entries(shownLinks({ ...(campaign.socialLinks ?? {}), googleReview: isPro ? reviewDraft.trim() : reviewSaved }, section === 'review' ? off.filter((k) => k !== 'review') : off))
       .filter(([, v]) => typeof v === 'string' && v.trim() !== '')) as Record<string, string>,
     approved: true, available: true, selfServe: campaign.stampingMode === 'self_serve',
-    orderingOpen: orderingEnabled, locations: active.map((l) => ({ id: l.id, name: l.name })),
+    orderingOpen: shows('orders'), menuOnly: shows('menu') && !shows('orders'), cardOn: shows('card'), locations: active.map((l) => ({ id: l.id, name: l.name })),
     look: isPro && page.look ? lookDraft : null,
-    stories: isPro ? (stories ?? []).filter((s) => !s.hidden) : [],
-    wifi: extrasDraft.wifiSsid?.trim() ? { ssid: extrasDraft.wifiSsid.trim(), password: extrasDraft.wifiPassword || null } : null,
-    feedbackOn: hasExtras && extrasDraft.feedbackOn,
-    gameOn: hasExtras && extrasDraft.gameOn,
+    stories: isPro && (section === 'stories' || !off.includes('stories')) ? (stories ?? []).filter((s) => !s.hidden) : [],
+    wifi: (section === 'wifi' || shows('wifi')) && wifiDraft.ssid.trim() ? { ssid: wifiDraft.ssid.trim(), password: wifiDraft.password || null } : null,
+    feedbackOn: shows('feedback'),
+    gameOn: shows('game'),
     enabled: true,
     coverImage: page.coverPath ? pagePhotoUrl(page.coverPath) : null,
     avatarImage: page.avatarPath ? pagePhotoUrl(page.avatarPath) : null,
   } : null;
   const [showPreview, setShowPreview] = useState(false);
 
-  // ---- Saving each step ----
+  // ---- Saving each form, then back to the list ----
   const [busy, setBusy] = useState(false);
   const [stepError, setStepError] = useState<string | null>(null);
   useEffect(() => { setStepError(null); }, [section]);
-  const next = () => go(idx + 1);
-  const back = idx > 0 ? () => go(idx - 1) : undefined;
+  const home = () => onSection('home');
   const fail = (pair: [string, string]) => setStepError(t(pair[0], { defaultValue: pair[1] }));
 
   const slug = slugDraft.trim().toLowerCase();
   const basicsDirty = !!page && (slug !== page.slug || (aboutDraft.trim() || null) !== (page.about ?? null));
-  const lookDirty = !!page?.look && !sameLook(lookDraft, page.look);
-  const extrasDirty = !!page?.extras && !sameExtras(extrasDraft, page.extras);
-  const reviewDirty = isPro && normalizeLink(reviewDraft) !== normalizeLink(reviewSaved);
-
   const saveBasics = async () => {
     if (!page) return;
+    if (!basicsDirty) { home(); return; }
     if (!validSlug(slug)) { fail(SAVE_ERRORS.bad_slug); return; }
     setBusy(true);
     const r = await saveBusinessPage(campaign.id, slug, aboutDraft.trim() || null);
     setBusy(false);
     if (!r.ok) { fail(SAVE_ERRORS[r.error]); return; }
-    onPageSaved({ ...page, ...r.page });
-    next();
+    onPageSaved({ ...page, slug: r.page.slug, about: r.page.about });
+    home();
   };
   const saveLook = async () => {
     if (!page?.look) return;
@@ -381,102 +313,159 @@ export function BusinessPagePanel(props: Props) {
     }
     setBusy(false);
     onPageSaved({ ...page, look: saved });
-    next();
+    home();
   };
-  const saveButtons = async () => {
+  /** A link or Wi-Fi was just filled in: make sure it shows. */
+  const turnOn = async (key: PageFeature) => { if (page?.featuresOff?.includes(key)) await switchFeature(key, true); };
+  const saveWifi = async () => {
     if (!page?.extras) return;
     setBusy(true);
-    if (extrasDirty) {
-      const r = await savePageExtras(campaign.id, { ...extrasDraft, wifiSsid: extrasDraft.wifiSsid?.trim() || null });
-      if (!r.ok) { setBusy(false); fail(EXTRA_ERRORS[r.error]); return; }
-      onPageSaved({ ...page, extras: r.extras });
-      setExtrasDraft(r.extras);
-    }
-    if (reviewDirty) {
-      const links = { ...(campaign.socialLinks ?? {}) };
-      const v = normalizeLink(reviewDraft);
-      if (v) links.googleReview = v; else delete links.googleReview;
-      const ok = await Promise.resolve(onUpdateCampaign({ socialLinks: links }));
-      if (ok === false) { setBusy(false); fail(['dash.page.errNetwork', "Couldn't save. Check your connection and try again."]); return; }
+    const r = await savePageExtras(campaign.id, { ...page.extras, wifiSsid: wifiDraft.ssid.trim() || null, wifiPassword: wifiDraft.password || null });
+    if (!r.ok) { setBusy(false); fail(EXTRA_ERRORS[r.error]); return; }
+    const saved = { ...page, extras: r.extras };
+    onPageSaved(saved);
+    if (r.extras.wifiSsid && page.featuresOff?.includes('wifi')) {
+      const list = await setPageFeature(campaign.id, 'wifi', true);
+      if (list) onPageSaved({ ...saved, featuresOff: list });
     }
     setBusy(false);
-    next();
+    home();
   };
-  const saveLinks = async () => {
-    if (!linksSave.current) { next(); return; }
+  const saveReview = async () => {
     setBusy(true);
-    const ok = await linksSave.current();
+    const links = { ...(campaign.socialLinks ?? {}) };
+    const v = normalizeLink(reviewDraft);
+    if (v) links.googleReview = v; else delete links.googleReview;
+    const ok = await Promise.resolve(onUpdateCampaign({ socialLinks: links }));
+    if (ok !== false && v) await turnOn('review');
     setBusy(false);
-    if (ok) next();
+    if (ok === false) { fail(SAVE_ERRORS.network); return; }
+    home();
+  };
+  const saveLinks = async (key: 'website' | 'instagram') => {
+    setBusy(true);
+    const ok = await linksSave.current?.();
+    if (ok) await turnOn(key);
+    setBusy(false);
+    if (ok) home();
+  };
+  const saveCard = async () => {
+    const offer = rewardDraft.offer.trim();
+    if (!offer) { setStepError(t('dash.easy.needReward', { defaultValue: 'Write what customers get.' })); return; }
+    setBusy(true);
+    const ok = await Promise.resolve(onUpdateCampaign({ offerTitle: offer, maxStamps: rewardDraft.stamps }));
+    setBusy(false);
+    if (ok === false) { fail(SAVE_ERRORS.network); return; }
+    home();
   };
 
-  const unsaved = t('dash.page.unsaved', { defaultValue: 'Unsaved changes' });
-  const cont = t('dash.page.continue', { defaultValue: 'Continue' });
-  const saveCont = t('dash.page.saveContinue', { defaultValue: 'Save and continue' });
+  const pro = (key: 'review' | 'website' | 'instagram', fields: ReactNode) => (
+    <ProLockOverlay locked={!isPro} title={t('dash.page.linksPro', { defaultValue: 'Links are a Pro feature' })} onUpgrade={onUpgrade}>
+      <div data-form={key}>{fields}</div>
+    </ProLockOverlay>
+  );
+  const linksForm = (key: 'website' | 'instagram') => pro(key, (
+    <LinksSettings campaign={campaign} keys={FEATURE_LINKS[key]} disabled={!canEdit || !isPro} saveRef={linksSave}
+      onUpdated={(updated) => onUpdateCampaign({ socialLinks: updated.socialLinks })} />
+  ));
+  const nameOf = (key: PageFeature) => t(`dash.easy.f.${key}`, { defaultValue: PAGE_FEATURES.find((f) => f.key === key)!.label });
 
-  let body: ReactNode = null;
-  let footer: ReactNode = null;
-  if (page && step) {
-    switch (step.id) {
+  // Each form: its title, one line on what it does, the fields, and Save (without one it saves by itself).
+  let form: { title: string; desc?: string; body: ReactNode; save?: () => Promise<void> } | null = null;
+  if (page) {
+    switch (section) {
       case 'profile':
-        body = <BasicsFields campaign={campaign} page={page} slugDraft={slugDraft} setSlugDraft={(v) => { setSlugDraft(v); setStepError(null); }}
-          aboutDraft={aboutDraft} setAboutDraft={(v) => { setAboutDraft(v); setStepError(null); }} canEdit={canEdit} onOpenSettings={onOpenSettings}
-          onPageSaved={onPageSaved} />;
-        footer = <StepFooter onBack={back} primary={canEdit && basicsDirty ? saveCont : cont} onPrimary={canEdit && basicsDirty ? () => void saveBasics() : next}
-          busy={busy} error={stepError} note={canEdit && basicsDirty ? unsaved : null} />;
+        form = { title: t('dash.easy.basics', { defaultValue: 'Name, photo and text' }), save: saveBasics,
+          body: <BasicsFields campaign={campaign} page={page} slugDraft={slugDraft} setSlugDraft={(v) => { setSlugDraft(v); setStepError(null); }}
+            aboutDraft={aboutDraft} setAboutDraft={(v) => { setAboutDraft(v); setStepError(null); }} canEdit={canEdit} onOpenSettings={onOpenSettings}
+            onPageSaved={onPageSaved} /> };
         break;
       case 'look':
-        body = (
-          <ProLockOverlay locked={!isPro} title={t('dash.page.lookPro', { defaultValue: 'Looks and your own colours are a Pro feature' })} onUpgrade={onUpgrade}>
-            <LookFields campaign={campaign} draft={lookDraft} setDraft={(l) => { setLookDraft(l); setStepError(null); }} disabled={!canEdit || !isPro} />
-          </ProLockOverlay>
-        );
-        footer = (
-          <StepFooter onBack={back} primary={isPro && canEdit && lookDirty ? saveCont : cont} onPrimary={isPro && canEdit && lookDirty ? () => void saveLook() : next}
-            busy={busy} error={stepError} note={isPro && canEdit && lookDirty ? unsaved : null} />
-        );
+        form = { title: t('dash.easy.look', { defaultValue: 'Colours and design' }), save: isPro ? saveLook : undefined,
+          body: (
+            <ProLockOverlay locked={!isPro} title={t('dash.page.lookPro', { defaultValue: 'Looks and your own colours are a Pro feature' })} onUpgrade={onUpgrade}>
+              <LookFields campaign={campaign} draft={lookDraft} setDraft={(l) => { setLookDraft(l); setStepError(null); }} disabled={!canEdit || !isPro} />
+            </ProLockOverlay>
+          ) };
+        break;
+      case 'card':
+        form = { title: nameOf('card'), desc: t('dash.easy.cardDesc', { defaultValue: 'What do customers get, and after how many stamps?' }), save: saveCard,
+          body: (
+            <div className="space-y-5">
+              <label className="block text-[17px] font-bold">{t('dash.tour.rewardLabel', { defaultValue: 'Reward' })}
+                <input value={rewardDraft.offer} disabled={!canEdit} maxLength={60} data-reward placeholder={t('dash.tour.rewardPh', { defaultValue: 'a free coffee' })}
+                  className={`${bigInput} mt-2 font-normal`} onChange={(e) => { setRewardDraft({ ...rewardDraft, offer: e.target.value }); setStepError(null); }} />
+              </label>
+              <StampCounts value={rewardDraft.stamps} disabled={!canEdit} onChange={(stamps) => setRewardDraft({ ...rewardDraft, stamps })} />
+              {canEdit && <EasyList><EasyLink icon={Palette} tint="#B45309" label={t('dash.easy.cardLook', { defaultValue: 'Logo and card colours' })} onClick={() => onOpenSettings('wallet')} /></EasyList>}
+            </div>
+          ) };
+        break;
+      case 'wifi':
+        form = { title: nameOf('wifi'), desc: t('dash.easy.wifiDesc', { defaultValue: 'Customers copy the password with one tap. Use your guest network: anyone with your page link can see it.' }), save: saveWifi,
+          body: (
+            <div className="space-y-4">
+              <label className="block text-[15px] font-semibold">{t('dash.easy.wifiName', { defaultValue: 'Wi-Fi name' })}
+                <input value={wifiDraft.ssid} disabled={!canEdit} maxLength={32} data-wifi-ssid autoComplete="off" className={`${bigInput} mt-1.5 font-normal`}
+                  onChange={(e) => { setWifiDraft({ ...wifiDraft, ssid: e.target.value }); setStepError(null); }} />
+              </label>
+              <label className="block text-[15px] font-semibold">{t('dash.easy.wifiPassword', { defaultValue: 'Password' })}
+                <input value={wifiDraft.password} disabled={!canEdit} maxLength={63} data-wifi-password autoComplete="off" spellCheck={false} className={`${bigInput} mt-1.5 font-normal`}
+                  onChange={(e) => { setWifiDraft({ ...wifiDraft, password: e.target.value }); setStepError(null); }} />
+              </label>
+            </div>
+          ) };
+        break;
+      case 'review':
+        form = { title: nameOf('review'), desc: t('dash.easy.reviewDesc', { defaultValue: 'A button that opens your Google reviews.' }), save: isPro ? saveReview : undefined,
+          body: pro('review', (
+            <label className="block text-[15px] font-semibold">{t('dash.easy.reviewLink', { defaultValue: 'Your Google review link' })}
+              <input value={reviewDraft} disabled={!canEdit || !isPro} inputMode="url" data-review-input className={`${bigInput} mt-1.5 font-normal`}
+                onChange={(e) => { setReviewDraft(e.target.value); setStepError(null); }} />
+              <span className="block mt-2 text-[15px] font-normal text-gray-600">{t('dash.page.reviewHow', { defaultValue: 'In your Google Business Profile, tap "Ask for reviews" and copy the link.' })}</span>
+            </label>
+          )) };
+        break;
+      case 'website':
+        form = { title: nameOf('website'), desc: t('dash.easy.websiteDesc', { defaultValue: 'Your website, online orders and delivery.' }), body: linksForm('website'), save: isPro ? () => saveLinks('website') : undefined };
+        break;
+      case 'instagram':
+        form = { title: nameOf('instagram'), desc: t('dash.easy.instagramDesc', { defaultValue: 'Your Instagram, and Facebook, TikTok or LinkedIn if you use them.' }), body: linksForm('instagram'), save: isPro ? () => saveLinks('instagram') : undefined };
         break;
       case 'stories':
-        body = <StoriesTab campaign={campaign} stories={stories} loadError={storiesError} onReload={() => setStoriesTick((n) => n + 1)}
-          onChange={setStories} isPro={isPro} canEdit={canEdit} onUpgrade={onUpgrade} />;
-        footer = <StepFooter onBack={back} primary={cont} onPrimary={next} />;
-        break;
-      case 'buttons':
-        body = <ButtonsFields draft={extrasDraft} setDraft={(x) => { setExtrasDraft(x); setStepError(null); }} review={reviewDraft}
-          setReview={(v) => { setReviewDraft(v); setStepError(null); }} isPro={isPro} canEdit={canEdit} onUpgrade={onUpgrade} />;
-        footer = <StepFooter onBack={back} primary={canEdit && (extrasDirty || reviewDirty) ? saveCont : cont}
-          onPrimary={canEdit && (extrasDirty || reviewDirty) ? () => void saveButtons() : next}
-          busy={busy} error={stepError} note={canEdit && (extrasDirty || reviewDirty) ? unsaved : null} />;
-        break;
-      case 'links':
-        body = canEdit ? (
-          <ProLockOverlay locked={!isPro} title={t('dash.page.linksPro', { defaultValue: 'Links are a Pro feature' })} onUpgrade={onUpgrade}>
-            <LinksSettings campaign={campaign} exclude={['googleReview']} saveRef={linksSave} onDirty={setLinksDirty}
-              onUpdated={(updated) => onUpdateCampaign({ socialLinks: updated.socialLinks })} />
-          </ProLockOverlay>
-        ) : <ReadOnlyNote />;
-        footer = <StepFooter onBack={back} primary={isPro && canEdit && linksDirty ? saveCont : cont}
-          onPrimary={isPro && canEdit && linksDirty ? () => void saveLinks() : next} busy={busy} note={isPro && canEdit && linksDirty ? unsaved : null} />;
+        form = { title: nameOf('stories'), desc: t('dash.page.dStories', { defaultValue: 'Short videos or photos in round bubbles at the top of your page, like Instagram. They stay until you delete them.' }),
+          body: <StoriesTab campaign={campaign} stories={stories} loadError={storiesError} onReload={() => setStoriesTick((n) => n + 1)}
+            onChange={(list) => { setStories(list); if (list.length > (stories?.length ?? 0)) void turnOn('stories'); }} isPro={isPro} canEdit={canEdit} onUpgrade={onUpgrade} /> };
         break;
       case 'menu':
-        body = props.menu && (
+        if (props.menu) form = { title: nameOf('menu'), body: (
           <MenuOrderingPanel campaignId={campaign.id} businessName={campaign.businessName} country={props.country} locations={locations}
-            onOrderingChanged={props.menu.onOrderingChanged} onOpenOrders={props.menu.onOpenOrders}
+            onOrderingChanged={props.menu.onOrderingChanged} onOpenOrders={props.menu.onOpenOrders} takesOrders={!off.includes('orders')}
             pageSlug={page.slug} pageOn={on} onOpenPageQr={() => onSection('qr')} startTab={menuTab} />
-        );
-        footer = <StepFooter onBack={back} primary={cont} onPrimary={next} />;
+        ) };
+        break;
+      case 'feedback':
+        form = { title: nameOf('feedback'), body: (
+          <FeedbackTab campaign={campaign} feedbackOn={page.extras?.feedbackOn ?? null} canEdit={canEdit}
+            onRead={props.onFeedbackRead} onOpenProfile={() => void switchFeature('feedback', true)} />
+        ) };
         break;
       case 'qr':
-        body = <ShareStep {...props} preview={preview} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
-          onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined}
-          onTurnOn={() => void toggle(true)} />;
-        footer = <StepFooter onBack={back} primary={hasSwitch && !on && canEdit ? t('dash.page.turnOn', { defaultValue: 'Switch my page on' }) : undefined}
-          onPrimary={() => void toggle(true)} busy={switching} />;
+        form = { title: t('dash.easy.qr', { defaultValue: 'Print my QR code' }), body: (
+          <ShareStep {...props} campaign={{ ...campaign, socialLinks: shownLinks(campaign.socialLinks, off) }} page={shownPage(page)} orderingEnabled={shows('menu')}
+            preview={preview} active={active} pageUrl={pageUrl} on={on} hasSwitch={hasSwitch} switching={switching}
+            onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined}
+            onTurnOn={() => void toggle(true)} />
+        ) };
         break;
       default:
         break;
     }
   }
+  const locked = !!page?.featuresHidden?.includes(section);
+  useEffect(() => { if (locked) onSection('home'); }, [locked]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The menu and the messages have the full width.
+  const wide = section === 'menu' || section === 'feedback';
 
   const previewPhone = preview && (
     <div className="mx-auto w-[300px] max-w-full h-[628px] max-h-[calc(100vh-7rem)] rounded-[40px] border-[10px] border-[#1F1F1F] bg-[#1F1F1F] shadow-xl overflow-hidden" data-page-preview>
@@ -487,37 +476,10 @@ export function BusinessPagePanel(props: Props) {
   );
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-500" data-business-panel>
-      {/* The page, on or off. */}
-      <section className="rounded-2xl border notion-border bg-white p-5 sm:p-6" data-page-hero>
-        <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-          <div className="flex-1 min-w-[220px]">
-            <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">{t('dash.page.title', { defaultValue: 'Business page' })}</h1>
-            <p className="text-gray-500 text-sm mt-1 max-w-2xl">{t('dash.page.sub', { defaultValue: 'One page and one QR code for your shop. Guests get your stamp card, your menu and your links from it.' })}</p>
-          </div>
-          {page && hasSwitch && <PageSwitch on={on} busy={switching} disabled={!canEdit} onToggle={() => void toggle()} />}
-        </div>
-        {page && hasSwitch && (
-          <div className={`mt-4 rounded-xl px-4 py-3 text-sm flex items-start gap-2.5 ${on ? 'bg-green-50 text-green-900' : 'bg-[#F7F7F5] text-gray-700'}`} data-page-status={on ? 'on' : 'off'}>
-            <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${on ? 'bg-green-600' : 'bg-gray-400'}`} />
-            <span>{on
-              ? t('dash.page.statusOn', { defaultValue: 'Live. Guests who scan your QR code see this page.' })
-              : t('dash.page.statusOff', { defaultValue: 'Off. Guests who scan your QR code go straight to sign-up, like before. Set up your page, then switch it on.' })}</span>
-          </div>
-        )}
-        {switchError && <p className="text-sm text-red-600 mt-2" data-switch-error>{t('dash.page.switchError', { defaultValue: "Couldn't switch your page. Try again." })}</p>}
-        {page && pageUrl && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <code className="text-sm bg-[#F7F7F5] border notion-border rounded-lg px-3 py-2 break-all" data-page-url>{pageUrl.replace(/^https?:\/\//, '')}</code>
-            <CopyButton text={pageUrl} label={t('dash.page.copyLink', { defaultValue: 'Copy link' })} testId="page" />
-            <button type="button" className={btnLight} onClick={openPage} data-open-page><ExternalLink className="w-4 h-4" />{t('dash.page.openPage', { defaultValue: 'Open page' })}</button>
-          </div>
-        )}
-      </section>
-
+    <div className="animate-in fade-in duration-500" data-business-panel={section}>
       {pageError && !page && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 flex flex-wrap items-center gap-3" data-page-error>
-          <span className="flex-1 min-w-[200px]">{t('dash.page.loadError', { defaultValue: "We couldn't load your Business page. Your QR posters still work with your direct join link." })}</span>
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 mb-5 text-sm text-amber-900 flex flex-wrap items-center gap-3" data-page-error>
+          <span className="flex-1 min-w-[200px]">{t('dash.page.loadError', { defaultValue: "We couldn't load your page. Your QR posters still work with your direct join link." })}</span>
           <button type="button" className={btnLight} onClick={onRetryPage}><RefreshCw className="w-4 h-4" />{t('dash.page.retry', { defaultValue: 'Try again' })}</button>
         </div>
       )}
@@ -528,88 +490,79 @@ export function BusinessPagePanel(props: Props) {
       {pageError && !page && <ShareStep {...props} preview={null} active={active} pageUrl={null} on={false} hasSwitch={false} switching={false} onTurnOn={() => {}} />}
 
       {page && (
-        <>
-          <div ref={topRef} className="flex flex-wrap items-center justify-between gap-3 scroll-mt-4">
-            <div className="inline-flex rounded-full bg-[#F1F1EF] p-1" role="tablist">
-              <button type="button" role="tab" aria-selected={mode === 'setup'} data-page-mode="setup"
-                onClick={() => { if (mode !== 'setup') onSection('profile'); }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${mode === 'setup' ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`}>
-                <Settings2 className="w-4 h-4" />{t('dash.page.modeSetup', { defaultValue: 'Set up your page' })}
-              </button>
-              {hasExtras && (
-                <button type="button" role="tab" aria-selected={mode === 'feedback'} data-page-mode="feedback" onClick={() => onSection('feedback')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${mode === 'feedback' ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500 hover:text-[#37352F]'}`}>
-                  <MessageSquareHeart className="w-4 h-4" />{t('dash.page.modeFeedback', { defaultValue: 'Feedback' })}
-                  {props.unreadFeedback > 0 && (
-                    <span className="text-[10px] font-bold bg-amber-500 text-white min-w-[18px] h-[18px] px-1 rounded-full inline-flex items-center justify-center" data-feedback-badge>{props.unreadFeedback}</span>
-                  )}
-                </button>
-              )}
-            </div>
-            {mode === 'setup' && <span className="text-xs font-medium text-gray-500" data-page-progress>{t('dash.page.progress', { done: doneCount, total: totalCount, defaultValue: '{{done}} of {{total}} done' })}</span>}
-          </div>
-
-          {mode === 'feedback' ? (
-            <FeedbackTab campaign={campaign} feedbackOn={page.extras?.feedbackOn ?? null} canEdit={canEdit}
-              onRead={props.onFeedbackRead} onOpenProfile={() => onSection('buttons')} />
-          ) : (
-            <>
-              {!canEdit && <ReadOnlyNote />}
-              {/* The steps, as pills. */}
-              <nav ref={pillsRef} className="relative -mx-1 px-1 overflow-x-auto no-scrollbar" aria-label={t('dash.page.stepsAria', { defaultValue: 'Steps' })}>
-                <ol className="flex items-center gap-1.5 w-max pb-1">
-                  {steps.map((s, i) => (
-                    <li key={s.id} className="flex items-center gap-1.5">
-                      <button type="button" onClick={() => go(i)} data-step-pill={s.id} data-done={s.done ? '1' : '0'} aria-current={i === idx ? 'step' : undefined}
-                        className={`inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-sm font-medium border transition whitespace-nowrap ${
-                          i === idx ? 'bg-[#37352F] text-white border-[#37352F] shadow-sm' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`}>
-                        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                          s.done ? 'bg-green-600 text-white' : i === idx ? 'bg-white/20 text-white' : 'bg-[#F1F1EF] text-gray-600'}`}>
-                          {s.done ? <Check className="w-3.5 h-3.5" /> : i + 1}
-                        </span>
-                        {s.label}
-                        {s.pro && !isPro && <Lock className="w-3 h-3 opacity-60" />}
-                      </button>
-                      {i < steps.length - 1 && <span className="w-3 h-px bg-[#D9D8D5]" aria-hidden="true" />}
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-
-              <div className={wide ? '' : 'grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start'}>
-                {step && (
-                  <StepShell n={idx + 1} total={steps.length} title={step.title} desc={step.desc} pro={step.pro} footer={footer} testId={step.id}>
-                    {body}
-                  </StepShell>
-                )}
-                {!wide && <aside className="hidden lg:block lg:sticky lg:top-6 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gray-400 px-1">
-                    <span>{t('dash.page.preview', { defaultValue: 'Preview' })}</span>
-                    {hasSwitch && !on && <span className="normal-case tracking-normal font-medium text-gray-400">{t('dash.page.previewOffShort', { defaultValue: 'Guests see it once it is on' })}</span>}
+        <div className={wide ? '' : 'grid lg:grid-cols-[minmax(0,1fr)_300px] gap-10 items-start'}>
+          <div className="min-w-0">
+            {switchError && <p className="text-sm text-red-600 mb-3" data-switch-error>{t('dash.page.switchError', { defaultValue: "Couldn't switch your page. Try again." })}</p>}
+            {section === 'add' ? (
+              <AddSomething items={features.filter((f) => !f.on)} busy={featureBusy} onPick={(f) => void addFeature(f)} onBack={home} />
+            ) : form ? (
+              <div data-form-page={section}>
+                <BackLink label={section === 'qr' ? t('dash.easy.more', { defaultValue: 'More' }) : t('dash.easy.myPage', { defaultValue: 'My page' })} onClick={section === 'qr' ? props.onMore : home} />
+                <h1 className="text-3xl md:text-4xl font-serif-display font-semibold">{form.title}</h1>
+                {form.desc && <p className="mt-2 text-[17px] leading-snug text-gray-600 max-w-xl">{form.desc}</p>}
+                {!canEdit && section !== 'qr' && section !== 'feedback' && <div className="mt-4"><ReadOnlyNote /></div>}
+                <div className="mt-6">{form.body}</div>
+                {form.save && canEdit && (
+                  <div className="mt-6 max-w-xl">
+                    {stepError && <p className="text-[15px] text-red-600 mb-2" role="alert" data-step-note="error">{stepError}</p>}
+                    <button type="button" className={bigDark} disabled={busy} onClick={() => void form.save!()} data-save>
+                      {busy && <Loader2 className="w-5 h-5 animate-spin" />}{t('dash.easy.save', { defaultValue: 'Save' })}
+                    </button>
                   </div>
-                  {previewPhone}
-                </aside>}
+                )}
               </div>
-
-              {/* Phones: the preview opens on top. */}
-              {!wide && <button type="button" onClick={() => setShowPreview(true)} data-preview-open
-                className="lg:hidden fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-[#37352F] text-white px-4 py-3 text-sm font-semibold shadow-lg">
-                <Eye className="w-4 h-4" />{t('dash.page.previewBtn', { defaultValue: 'Preview' })}
-              </button>}
-              {showPreview && (
-                <div className="lg:hidden fixed inset-0 z-[90] bg-black/70 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" data-preview-modal
-                  onClick={(e) => { if (e.target === e.currentTarget) setShowPreview(false); }}>
-                  <button type="button" onClick={() => setShowPreview(false)} aria-label={t('dash.page.closePreview', { defaultValue: 'Close preview' })} data-preview-close
-                    className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 text-white px-4 py-2 text-sm font-medium">
-                    <X className="w-4 h-4" />{t('dash.page.closePreview', { defaultValue: 'Close preview' })}
-                  </button>
-                  <div className="max-h-[calc(100vh-7rem)] overflow-hidden">{previewPhone}</div>
-                </div>
-              )}
-            </>
+            ) : (
+              <MyPageList items={features} busy={featureBusy} canEdit={canEdit} unread={props.unreadFeedback}
+                pageOn={hasSwitch ? on : null} pageBusy={switching} onTogglePage={() => void toggle()}
+                onToggle={(key, next) => void switchFeature(key, next)} onOpen={openFeature}
+                onOnlyCard={() => void onlyCard()} onAdd={features.some((f) => !f.on) ? () => onSection('add') : null} onSee={openPage}
+                onLook={hasStories ? () => onSection('look') : null} onBasics={() => onSection('profile')} />
+            )}
+          </div>
+          {!wide && (
+            <aside className="hidden lg:block lg:sticky lg:top-6">
+              <div className="text-center text-[15px] font-semibold mb-3">{t('dash.easy.customersSee', { defaultValue: 'Customers see this' })}</div>
+              {previewPhone}
+            </aside>
           )}
-        </>
+        </div>
       )}
+
+      {/* Phones: the preview opens on top while choosing the design. */}
+      {section === 'look' && <button type="button" onClick={() => setShowPreview(true)} data-preview-open
+        className="lg:hidden fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-[#37352F] text-white px-4 py-3 text-sm font-semibold shadow-lg">
+        <Eye className="w-4 h-4" />{t('dash.page.previewBtn', { defaultValue: 'Preview' })}
+      </button>}
+      {showPreview && (
+        <div className="lg:hidden fixed inset-0 z-[90] bg-black/70 flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" data-preview-modal
+          onClick={(e) => { if (e.target === e.currentTarget) setShowPreview(false); }}>
+          <button type="button" onClick={() => setShowPreview(false)} aria-label={t('dash.page.closePreview', { defaultValue: 'Close preview' })} data-preview-close
+            className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 text-white px-4 py-2 text-sm font-medium">
+            <X className="w-4 h-4" />{t('dash.page.closePreview', { defaultValue: 'Close preview' })}
+          </button>
+          <div className="max-h-[calc(100vh-7rem)] overflow-hidden">{previewPhone}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const STAMP_COUNTS = [5, 8, 10, 12];
+
+/** After how many stamps: tap a number (also in the setup). */
+export function StampCounts({ value, disabled, onChange }: { value: number; disabled?: boolean; onChange: (n: number) => void }) {
+  const { t } = useTranslation();
+  const counts = STAMP_COUNTS.includes(value) || value < 1 ? STAMP_COUNTS : [...STAMP_COUNTS, value].sort((a, b) => a - b);
+  const label = t('dash.easy.howManyStamps', { defaultValue: 'After how many stamps?' });
+  return (
+    <div>
+      <div className="text-[17px] font-bold mb-2">{label}</div>
+      <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={label}>
+        {counts.map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={n === value} disabled={disabled} onClick={() => onChange(n)} data-stamps={n}
+            className={`flex-1 min-w-[52px] h-[58px] rounded-2xl border-2 text-[21px] font-bold transition ${n === value ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white'}`}>{n}</button>
+        ))}
+      </div>
     </div>
   );
 }

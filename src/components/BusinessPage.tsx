@@ -116,7 +116,7 @@ export function pageTargets(page: PublicBusinessPage, opts: { locationId?: strin
     `/stamp?campaign=${encodeURIComponent(page.campaignId)}&location=${encodeURIComponent(locationId)}&via=page`
     + (opts.here ? `&back=${encodeURIComponent(opts.here)}` : '');
   // Same as the table codes in the menu step: the branch only for shops with several.
-  const order = page.orderingOpen ? orderUrl(page.campaignId, opts.table || null, page.locations.length > 1 ? loc?.id ?? null : null, '') : null;
+  const order = page.orderingOpen || page.menuOnly ? orderUrl(page.campaignId, opts.table || null, page.locations.length > 1 ? loc?.id ?? null : null, '') : null;
   return { loc, join, stamp, order };
 }
 
@@ -209,6 +209,8 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
     .filter((l): l is T & { href: string } => !!l.href);
   const rows = withHref(LINK_ROWS.filter((l) => l.key !== 'googleReview' || !reviewHref)); // the review link gets its own button
   const socials = withHref(SOCIALS);
+  // The stamp card is off: only guests who already have one see it.
+  const showCard = page.cardOn !== false || !!hasCard;
   const tableLabel = table ? (isTableNumber(table) ? t('cust.page.tableN', { n: table, defaultValue: 'Table {{n}}' }) : table) : null;
   const banner = pageBanner(page.look?.accentColor ?? page.primaryColor ?? page.cardColor);
 
@@ -243,7 +245,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
     }
   };
   // Dishes the shop linked to its stories (only while ordering is on; a demo page brings its own).
-  const wantDishes = !!order && !page.storyDishes && !page.priceList && page.stories.length > 0;
+  const wantDishes = page.orderingOpen && !page.storyDishes && !page.priceList && page.stories.length > 0;
   const [loadedDishes, setStoryDishes] = useState<{ country: string | null; stories: Record<string, StoryDish[]> } | null>(null);
   useEffect(() => {
     if (!wantDishes) { setStoryDishes(null); return; }
@@ -270,7 +272,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
   const rowCls = `flex items-center gap-3 w-full rounded-2xl border shadow-sm px-4 py-3.5 font-semibold text-left hover:bg-[color:var(--pg-soft)] ${press}`;
 
   // At a table: a big button first. Otherwise: a row under the card.
-  const orderButton = order && (tableLabel ? (
+  const orderButton = order && (tableLabel && !page.menuOnly ? (
     <a href={order} onClick={via(demo?.order)} data-page-order
       className={`flex items-center gap-3 w-full rounded-2xl px-5 py-4 font-semibold shadow-sm ${press}`}
       style={{ background: accent.bg, color: accent.ink }}>
@@ -283,6 +285,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
       <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={chip(TINT.order)}>{page.priceList ? <Tag className="w-5 h-5" /> : <UtensilsCrossed className="w-5 h-5" />}</span>
       <span className="flex-1 text-left leading-snug">{page.priceList
         ? t('cust.page.priceList', { defaultValue: 'See services and prices' })
+        : page.menuOnly ? t('cust.page.menuOnly', { defaultValue: 'See the menu' })
         : t('cust.page.menuOrder', { defaultValue: 'See the menu and order' })}</span>
       <ChevronRight className="w-5 h-5 shrink-0" style={{ color: theme.line }} />
     </a>
@@ -339,7 +342,8 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
     return (
       <>
         <ThemedPage look={page.look.theme} page={page} preview={preview} hasCard={hasCard} join={join} onJoin={via(demo?.join)}
-          onStamp={page.selfServe && page.locations.length > 0 ? (demo ? demo.stamp : () => setSheet('stamp')) : null}
+          showCard={showCard}
+          onStamp={showCard && page.selfServe && page.locations.length > 0 ? (demo ? demo.stamp : () => setSheet('stamp')) : null}
           order={order ? { href: order, onClick: via(demo?.order) } : null} tableLabel={tableLabel}
           branch={loc && page.locations.length > 1 ? loc.name : null} tiles={tiles}
           links={rows.map(({ key, icon, en, tkey, href }) => ({ key, icon, label: t(tkey, { defaultValue: en }), href }))}
@@ -373,7 +377,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
             {tableLabel && orderButton}
 
             {/* The stamp card: one row like the others, in the shop's colour. */}
-            <div className="space-y-2" data-page-card>
+            {showCard && <div className="space-y-2" data-page-card>
               <a href={join} onClick={via(demo?.join)} data-page-join
                 className={`flex items-center gap-3 w-full rounded-2xl px-4 py-3.5 shadow-sm ${press}`}
                 style={{ background: accent.bg, color: accent.ink }}>
@@ -393,10 +397,10 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
               {!hasCard && (
                 <p className="text-xs text-center" style={{ color: theme.faint }}>{t('cust.page.noApp', { defaultValue: 'No app needed. It goes in Apple or Google Wallet.' })}</p>
               )}
-            </div>
+            </div>}
 
             {/* Self-serve: the guest scans the shop's stamp QR (the branch comes from the code). */}
-            {page.selfServe && page.locations.length > 0 && (
+            {showCard && page.selfServe && page.locations.length > 0 && (
               <button type="button" onClick={demo ? demo.stamp : () => setSheet('stamp')} data-page-stamp className={rowCls} style={cardStyle}>{stampRow}</button>
             )}
 

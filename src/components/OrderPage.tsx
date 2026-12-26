@@ -460,7 +460,7 @@ export function MenuView({ menu, cart, money, accent, dark, banner, deal, coupon
       {menu.open && menu.coupons.length > 0 && (
         <CouponStrip coupons={menu.coupons} applied={deal.coupon} accent={accent} money={money} label={couponLabel} onToggle={onCoupon} />
       )}
-      {!menu.open && !priceList && (
+      {!menu.open && !menu.menuOnly && !priceList && (
         <div className="mx-5 mt-4 rounded-2xl bg-amber-50 text-amber-900 ring-1 ring-amber-200/60 px-4 py-3 text-sm">
           {t('order.closed', { defaultValue: 'The shop isn’t taking orders here right now. Please order at the counter.' })}
         </div>

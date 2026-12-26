@@ -21,6 +21,8 @@ export interface ThemedPageProps {
   /** The dashboard preview and demo pages: nothing navigates. */
   preview?: boolean;
   hasCard?: boolean;
+  /** False: the shop's stamp card is off. */
+  showCard?: boolean;
   join: string;
   onJoin: (e: MouseEvent) => void;
   /** Self-serve stamps: opens the scanner. */
@@ -115,6 +117,7 @@ export function ThemedPage(p: ThemedPageProps) {
     : t('cust.page.rewardPlain', { defaultValue: 'Collect stamps and get a reward' });
   const menuLabel = page.priceList
     ? t('cust.page.priceList', { defaultValue: 'See services and prices' })
+    : page.menuOnly ? t('cust.page.menuOnly', { defaultValue: 'See the menu' })
     : t('cust.page.menuOrder', { defaultValue: 'See the menu and order' });
   const own = colourProps(page.look?.themeColors);
   const rootStyle = { '--wall': photo ? `url("${photo}")` : 'none', ...own.style } as CSSProperties;
@@ -122,7 +125,7 @@ export function ThemedPage(p: ThemedPageProps) {
   const orderRow = p.order && (
     <a className={`row r-menu${p.tableLabel ? ' at-table' : ''}`} href={p.order.href} onClick={p.order.onClick} data-page-order>
       <span className="chip">{page.priceList && !p.tableLabel ? <Tag className="i" /> : <UtensilsCrossed className="i" />}</span>
-      <span className="lb">{p.tableLabel ? t('cust.page.orderAt', { table: p.tableLabel, defaultValue: 'Order at {{table}}' }) : menuLabel}</span>
+      <span className="lb">{p.tableLabel && !page.menuOnly ? t('cust.page.orderAt', { table: p.tableLabel, defaultValue: 'Order at {{table}}' }) : menuLabel}</span>
       <ChevronRight className="i chev" />
     </a>
   );
@@ -157,7 +160,7 @@ export function ThemedPage(p: ThemedPageProps) {
 
           {p.tableLabel && orderRow}
 
-          <div data-page-card>
+          {p.showCard !== false && <div data-page-card>
             <a className="pass" href={p.join} onClick={p.onJoin} data-page-join>
               <div className="pt">
                 <span className="pi"><Wallet className="i" /></span>
@@ -172,7 +175,7 @@ export function ThemedPage(p: ThemedPageProps) {
               </div>
             </a>
             {!p.hasCard && <p className="noapp">{t('cust.page.noApp', { defaultValue: 'No app needed. It goes in Apple or Google Wallet.' })}</p>}
-          </div>
+          </div>}
 
           {p.onStamp && (
             <button type="button" className="row r-stamp" onClick={p.onStamp} data-page-stamp>
