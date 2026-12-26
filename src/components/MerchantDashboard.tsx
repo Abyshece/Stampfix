@@ -14,6 +14,7 @@ import { NotificationBell } from './NotificationBell';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { QuickTableQr } from './QuickTableQr';
 import { QuickCounterPoster } from './QuickCounterPoster';
+import { QuickPrinter } from './QuickPrinter';
 import { SupportModal } from './SupportModal';
 import { markApprovalBannerSeen, logMerchantActivity } from '../lib/db';
 import type { ScanOutcome } from '../lib/scanOutcome';
@@ -1116,9 +1117,9 @@ export function MerchantDashboard({
                 <p className="text-[11px] md:text-xs text-gray-400 truncate">{t('dash.scan.loggedInAs', { defaultValue: 'You are logged in as' })} {user?.email ?? '—'}</p>
               </div>
               <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
-              {/* Table QR and the counter poster: reprint them from the page everyone opens first.
-                  On phones the two share a full-width row, so both are easy to tap. */}
-              <div className="flex items-center gap-2 w-full md:w-auto" data-quick-prints>
+              {/* Table QR, the counter poster and the receipt printer, on the page everyone opens first.
+                  On phones they share a full-width row, so all are easy to tap. */}
+              <div className="flex items-center gap-1.5 md:gap-2 w-full md:w-auto" data-quick-prints>
               <QuickTableQr campaign={campaign} page={bizPage} orderingEnabled={orderingEnabled}
                 locations={activeLocations} locationId={activeLocationId ?? null} joinUrlFor={joinUrlForLocation}
                 onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
@@ -1132,6 +1133,9 @@ export function MerchantDashboard({
                 onDownloaded={() => {
                   if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true });
                 }} />
+              <QuickPrinter campaignId={campaign.id} orderingEnabled={orderingEnabled} locations={activeLocations}
+                onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')}
+                onContact={() => setShowSupport(true)} />
               </div>
               <LanguageSwitcher />
               <NotificationBell />
