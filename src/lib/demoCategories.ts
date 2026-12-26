@@ -1,10 +1,14 @@
 import type { PageLook, PageStory } from './businessPage';
 import type { DemoData } from './demoPages';
+import type { LookId } from '../pageLooks/looks';
+import { CAFE_KINDS, RESTAURANT_KINDS, SERVICE_KINDS } from './demoKinds';
 
 // Admin > Demo pages: picking a kind of shop fills the general parts of a
-// demo (text, reward, colours, buttons, Wi-Fi, menu and the links that work
-// for any shop). Photos and videos are never touched. The categories match
-// the ones on Outreach leads.
+// demo (text, reward, look, colours, buttons, Wi-Fi, menu and the links that
+// work for any shop) and adds stock videos, with two of their pictures as
+// header and profile photo. The shop's own photos and videos are never
+// touched. The ten categories below match the ones on Outreach leads; more
+// kinds of shop are in lib/demoKinds.
 
 type Lang = 'de' | 'en';
 
@@ -14,6 +18,10 @@ export interface DemoCategory {
   icon: string;
   cardColor: string;
   look: Pick<PageLook, 'background' | 'headingStyle'>;
+  /** The look that suits it, and which of its stock videos (from 1) give the header and profile photo. */
+  page: { theme: LookId; cover: number; avatar: number };
+  /** The shop's name on the sample page. */
+  sample: Record<Lang, string>;
   maxStamps: number;
   /** The menu is a price list guests can't order from (service shops); food places get order and delivery links. */
   services: boolean;
@@ -36,9 +44,10 @@ export interface DemoFill {
 
 export const EMPTY_FILL: DemoFill = { about: '', offer: '', menu: '', wifi: null, googleReview: '', facebook: '', tiktok: '', order: '', delivery: '' };
 
-export const DEMO_CATEGORIES: DemoCategory[] = [
+const OUTREACH_CATEGORIES: DemoCategory[] = [
   {
     id: 'bakeries', label: 'Bakery', icon: '🥐', cardColor: '#B5651D', look: { background: 'cream', headingStyle: 'serif' },
+    page: { theme: 'typewriter', cover: 1, avatar: 6 }, sample: { en: 'Golden Crust Bakery', de: 'Bäckerei Korn' },
     maxStamps: 8, services: false,
     text: {
       en: {
@@ -71,6 +80,7 @@ Cappuccino; 2,90; veg`,
   },
   {
     id: 'cafes', label: 'Café', icon: '☕', cardColor: '#6F4E37', look: { background: 'cream', headingStyle: 'serif' },
+    page: { theme: 'chalkboard', cover: 3, avatar: 1 }, sample: { en: 'Koko Cafe', de: 'Koko Cafe' },
     maxStamps: 8, services: false,
     text: {
       en: {
@@ -103,6 +113,7 @@ Käsekuchen; 4,20; veg`,
   },
   {
     id: 'dog-groomers', label: 'Dog groomer', icon: '🐶', cardColor: '#1565C0', look: { background: 'white', headingStyle: 'sans' },
+    page: { theme: 'playful', cover: 6, avatar: 1 }, sample: { en: 'Happy Paws', de: 'Pfotenglück' },
     maxStamps: 6, services: true,
     text: {
       en: { about: 'Baths, haircuts and nail trims for dogs of every size. Gentle hands, calm rooms and treats included.', offer: 'a free bath', menu: `# Grooming
@@ -127,6 +138,7 @@ Fellwechsel-Behandlung; 20,00; Weniger Haare auf dem Sofa` },
   },
   {
     id: 'florists', label: 'Florist', icon: '💐', cardColor: '#2E7D32', look: { background: 'cream', headingStyle: 'serif' },
+    page: { theme: 'aura', cover: 5, avatar: 1 }, sample: { en: 'Flora Flowers', de: 'Blumen Flora' },
     maxStamps: 6, services: true,
     text: {
       en: { about: 'Fresh seasonal flowers, bouquets tied by hand and arrangements for every occasion.', offer: 'a free bouquet', menu: `# Bouquets
@@ -151,6 +163,7 @@ Geschenkverpackung; 3,00; Papier und Schleife` },
   },
   {
     id: 'hair-salons', label: 'Hair salon', icon: '💇', cardColor: '#111827', look: { background: 'white', headingStyle: 'sans' },
+    page: { theme: 'night', cover: 1, avatar: 5 }, sample: { en: 'Cut & Co', de: 'Schnittwerk' },
     maxStamps: 6, services: true,
     text: {
       en: { about: 'Cuts, colour and styling by a friendly team. Walk in or book your next appointment with us.', offer: 'a free hair treatment', menu: `# Women
@@ -175,6 +188,7 @@ Kinderhaarschnitt; 18,00; Bis 12 Jahre` },
   },
   {
     id: 'ice-cream-shops', label: 'Ice cream shop', icon: '🍦', cardColor: '#E85D8C', look: { background: 'white', headingStyle: 'sans' },
+    page: { theme: 'candy', cover: 1, avatar: 3 }, sample: { en: 'Sweet Scoops', de: 'Eisdiele Sonnenschein' },
     maxStamps: 8, services: false,
     text: {
       en: {
@@ -205,6 +219,7 @@ Spaghetti-Eis; 6,50; Der Klassiker; veg`,
   },
   {
     id: 'nail-studios', label: 'Nail studio', icon: '💅', cardColor: '#C2185B', look: { background: 'white', headingStyle: 'serif' },
+    page: { theme: 'jelly', cover: 2, avatar: 1 }, sample: { en: 'Rosé Nail Studio', de: 'Nagelstudio Rosé' },
     maxStamps: 6, services: true,
     text: {
       en: { about: 'Manicures, pedicures, gel and nail art in a calm, spotless studio. Walk-ins welcome when a seat is free.', offer: 'free nail art', menu: `# Hands
@@ -227,6 +242,7 @@ Gel-Pediküre; 45,00; popular` },
   },
   {
     id: 'pizzerias', label: 'Pizzeria', icon: '🍕', cardColor: '#C62828', look: { background: 'white', headingStyle: 'sans' },
+    page: { theme: 'gingham', cover: 4, avatar: 6 }, sample: { en: 'Stone Oven Pizza', de: 'Pizzahaus am Markt' },
     maxStamps: 8, services: false,
     text: {
       en: {
@@ -259,6 +275,7 @@ Limonade; 3,20; vegan`,
   },
   {
     id: 'restaurants', label: 'Restaurant', icon: '🍽️', cardColor: '#1F3A2E', look: { background: 'stone', headingStyle: 'serif' },
+    page: { theme: 'editorial', cover: 6, avatar: 1 }, sample: { en: 'The Garden Table', de: 'Gasthaus zur Linde' },
     maxStamps: 6, services: false,
     text: {
       en: {
@@ -289,6 +306,7 @@ Steak Frites; 24,90; Rumpsteak, Pommes, Kräuterbutter; nonveg`,
   },
   {
     id: 'snack-bars', label: 'Snack bar', icon: '🌯', cardColor: '#E65100', look: { background: 'white', headingStyle: 'sans' },
+    page: { theme: 'sticker', cover: 2, avatar: 1 }, sample: { en: 'Corner Burger', de: 'Burger Eck' },
     maxStamps: 8, services: false,
     text: {
       en: {
@@ -321,6 +339,15 @@ Ayran; 2,00; veg`,
   },
 ];
 
+const pick = (...ids: string[]) => OUTREACH_CATEGORIES.filter((c) => ids.includes(c.id));
+/** The category picker's sections. */
+export const DEMO_GROUPS: { name: string; categories: DemoCategory[] }[] = [
+  { name: 'Restaurants and takeaways', categories: [...pick('restaurants', 'pizzerias', 'snack-bars'), ...RESTAURANT_KINDS] },
+  { name: 'Cafés, sweets, drinks and delis', categories: [...pick('cafes', 'bakeries', 'ice-cream-shops'), ...CAFE_KINDS] },
+  { name: 'Services and shops', categories: [...pick('hair-salons', 'nail-studios', 'florists', 'dog-groomers'), ...SERVICE_KINDS] },
+];
+export const DEMO_CATEGORIES: DemoCategory[] = DEMO_GROUPS.flatMap((g) => g.categories);
+
 /**
  * The typed parts a category fills for this shop: the Google review link is a
  * the shop's own Google Maps link when there is one, else a Google Maps search
@@ -352,6 +379,8 @@ export function categoryFill(c: DemoCategory, lang: Lang, name: string, city: st
 
 /** Stories from the library have ids starting with this; they are never the demo's own files. */
 export const LIBRARY_PREFIX = 'lib-';
+/** Whether a header or profile photo is a stock video's picture. */
+export const isLibraryUrl = (url: string) => url.includes('/demo-pages/library/');
 
 /** Per category: [German label, English label, length in ms] for videos 1 to 6. */
 const LIBRARY: Record<string, Array<[string, string, number]>> = {
@@ -367,17 +396,62 @@ const LIBRARY: Record<string, Array<[string, string, number]>> = {
   'dog-groomers': [['Pflege', 'Grooming', 10000], ['Verwöhnt', 'Pampered', 10000], ['Schnitt', 'Trim', 10000], ['Bürsten', 'Brushing', 10000], ['Gleich dran', 'Next up', 10000], ['Glücklicher Hund', 'Happy dog', 10000]],
 };
 
+/**
+ * Kinds of shop without videos of their own use fitting ones from above: "restaurants-1" is that
+ * category's first video. Kinds in neither list start without stories.
+ */
+const SHARED: Record<string, string[]> = {
+  'indian-restaurants': ['restaurants-6', 'restaurants-5', 'restaurants-4'],
+  'italian-restaurants': ['restaurants-1', 'restaurants-2', 'pizzerias-1', 'pizzerias-2', 'restaurants-3', 'restaurants-6'],
+  'chinese-restaurants': ['restaurants-6', 'restaurants-5'],
+  'thai-restaurants': ['restaurants-6', 'restaurants-5'],
+  'korean-restaurants': ['restaurants-4', 'restaurants-6', 'restaurants-5'],
+  'mexican-restaurants': ['snack-bars-5', 'restaurants-6', 'restaurants-4'],
+  'greek-restaurants': ['restaurants-4', 'restaurants-6', 'restaurants-3', 'restaurants-5'],
+  'turkish-restaurants': ['restaurants-4', 'restaurants-6', 'restaurants-5'],
+  'lebanese-restaurants': ['restaurants-6', 'restaurants-4', 'restaurants-5'],
+  'tapas-bars': ['restaurants-3', 'restaurants-6', 'restaurants-5', 'restaurants-4'],
+  'french-bistros': ['restaurants-6', 'restaurants-3', 'restaurants-4', 'bakeries-1'],
+  'german-restaurants': ['restaurants-6', 'restaurants-4'],
+  'burger-restaurants': ['snack-bars-2', 'snack-bars-3', 'snack-bars-1', 'snack-bars-4', 'restaurants-4'],
+  steakhouses: ['restaurants-4', 'restaurants-6', 'restaurants-3'],
+  'bbq-restaurants': ['restaurants-4', 'snack-bars-2', 'snack-bars-1'],
+  'chicken-shops': ['snack-bars-3', 'snack-bars-1', 'snack-bars-4'],
+  'sandwich-shops': ['bakeries-1', 'cafes-5', 'cafes-4'],
+  'brunch-cafes': ['cafes-3', 'cafes-5', 'cafes-2', 'cafes-1', 'cafes-6'],
+  'modern-pastry-cafes': ['bakeries-5', 'cafes-6', 'cafes-1', 'cafes-3', 'cafes-5'],
+  'croissant-cafes': ['cafes-2', 'cafes-1', 'cafes-3', 'cafes-5', 'bakeries-6', 'cafes-4'],
+  'coffee-roasters': ['cafes-4', 'cafes-1', 'cafes-5', 'cafes-3'],
+  'donut-shops': ['bakeries-4', 'bakeries-3', 'cafes-5'],
+  'cake-shops': ['cafes-6', 'bakeries-5', 'bakeries-3', 'cafes-5'],
+  'crepe-waffle-shops': ['ice-cream-shops-4', 'ice-cream-shops-1', 'ice-cream-shops-2'],
+  'frozen-yogurt-shops': ['ice-cream-shops-1', 'ice-cream-shops-2', 'ice-cream-shops-4'],
+  'chocolate-shops': ['ice-cream-shops-4', 'cafes-6', 'bakeries-5'],
+  delis: ['restaurants-2', 'restaurants-3', 'bakeries-1'],
+  'wine-bars': ['restaurants-3', 'restaurants-6', 'restaurants-2'],
+  pubs: ['snack-bars-2', 'snack-bars-1', 'restaurants-6'],
+  barbershops: ['hair-salons-1', 'hair-salons-5', 'hair-salons-2', 'hair-salons-4', 'hair-salons-3'],
+  spas: ['nail-studios-6', 'nail-studios-4', 'nail-studios-5'],
+  'beauty-studios': ['nail-studios-3', 'nail-studios-5', 'nail-studios-4'],
+  'pet-shops': ['dog-groomers-6', 'dog-groomers-5', 'dog-groomers-2'],
+};
+
 /** The category's stock videos as stories; url turns a Storage path into its web address. */
 export function libraryStories(categoryId: string, lang: Lang, url: (path: string) => string): PageStory[] {
-  return (LIBRARY[categoryId] ?? []).map(([de, en, ms], i) => ({
-    id: `${LIBRARY_PREFIX}${categoryId}-${i + 1}`,
-    kind: 'video',
-    mediaUrl: url(`library/${categoryId}/${i + 1}.mp4`),
-    posterUrl: url(`library/${categoryId}/${i + 1}.jpg`),
-    label: lang === 'de' ? de : en,
-    durationMs: ms,
-    hasSound: false,
-  }));
+  const videos = LIBRARY[categoryId]?.map((_, i) => `${categoryId}-${i + 1}`) ?? SHARED[categoryId] ?? [];
+  return videos.map((v) => {
+    const [category, n] = [v.slice(0, -2), Number(v.slice(-1))];
+    const [de, en, ms] = LIBRARY[category][n - 1];
+    return {
+      id: `${LIBRARY_PREFIX}${v}`,
+      kind: 'video',
+      mediaUrl: url(`library/${category}/${n}.mp4`),
+      posterUrl: url(`library/${category}/${n}.jpg`),
+      label: lang === 'de' ? de : en,
+      durationMs: ms,
+      hasSound: false,
+    };
+  });
 }
 
 /** A library story's label in the other language (null for the demo's own stories). */

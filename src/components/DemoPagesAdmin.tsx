@@ -10,14 +10,14 @@ import { BusinessPageView, pageTheme } from './BusinessPage';
 import { PhoneScreen } from './BusinessPagePanel';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
 import { listLeads, igProfileUrl, type Lead } from '../lib/outreach';
-import { DEMO_CATEGORIES, EMPTY_FILL, LIBRARY_PREFIX, categoryFill, libraryLabel, libraryStories, type DemoFill } from '../lib/demoCategories';
+import { DEMO_CATEGORIES, DEMO_GROUPS, EMPTY_FILL, LIBRARY_PREFIX, categoryFill, isLibraryUrl, libraryLabel, libraryStories, type DemoFill } from '../lib/demoCategories';
 import { sameCity, sameName, sameSite, type InstaShop, type MapsShop, type ShopSite } from '../lib/demoImport';
 import { DemoImport } from './DemoImport';
 import { DemoEmailDialog } from './DemoEmailDialog';
 import { DemoStories } from './DemoStories';
 import { DemoMenuEditor } from './DemoMenuEditor';
 import { LookColourFields } from './BusinessPageLook';
-import { currentDemo } from '../lib/categoryDemos';
+import { MORE_SAMPLES, currentDemo } from '../lib/categoryDemos';
 import { DEMO_PILLS, demoPillUrl } from '../../supabase/functions/outreach-send/render';
 import { demoEmailLog, type DemoEmailLogLine } from '../lib/demoEmail';
 import { loadHiddenDemoPills, saveHiddenDemoPills } from '../lib/demoPills';
@@ -220,6 +220,22 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
             </div>
           </div>
         )}
+        <div className="mt-3 pt-3 border-t notion-border" data-demo-more-samples>
+          <div className="text-xs text-gray-500 mb-1.5">More kinds of shop, not in outreach emails:</div>
+          <div className="flex flex-wrap gap-1.5">
+            {MORE_SAMPLES.map((p) => (
+              <span key={p.slug} className="inline-flex items-center rounded-full border notion-border bg-white text-xs font-medium text-[#37352F]">
+                <a href={`/demo/${p.slug}`} target="_blank" rel="noreferrer" className={`py-1 hover:underline ${readOnly ? 'px-3' : 'pl-3 pr-1'}`}>{p.icon} {p.label}</a>
+                {!readOnly && (
+                  <button type="button" disabled={opening !== null} onClick={() => void openSample(p.slug, p.label)} data-demo-sample-open={p.slug}
+                    className="mr-1 rounded-full p-1 text-gray-500 hover:bg-black/5 disabled:opacity-40" title={`Change the ${p.label} sample page`} aria-label={`Change the ${p.label} sample page`}>
+                    {opening === p.slug ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pencil className="w-3 h-3" />}
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
 
       {loadError ? (
@@ -480,21 +496,29 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
       img.src = lib[0].posterUrl;
     });
     if (libraryFor.current !== id) return;
-    if (!ready) toast.error("This category's stock videos aren't in Storage yet (demo-pages/library). Upload the folder from the zip first.");
-    setD((x) => ({ ...x, stories: [...x.stories.filter((s) => !s.id.startsWith(LIBRARY_PREFIX)), ...(ready ? lib : [])].slice(0, DEMO_MAX_STORIES) }));
+    if (!ready) toast.error("This category's stock videos aren't in Storage yet (demo-pages/library).");
+    // Header and profile photo from the stock videos too, unless the shop's own are there.
+    const c = DEMO_CATEGORIES.find((x) => x.id === id);
+    const picture = (now: string | null, n: number | undefined) => (now && !isLibraryUrl(now) ? now : (ready && n ? lib[n - 1]?.posterUrl : null) ?? null);
+    setD((x) => ({ ...x, cover: picture(x.cover, c?.page.cover), avatar: picture(x.avatar, c?.page.avatar), stories: [...x.stories.filter((s) => !s.id.startsWith(LIBRARY_PREFIX)), ...(ready ? lib : [])].slice(0, DEMO_MAX_STORIES) }));
   };
   /** Stock video labels in the page's language. */
   const relabelLibrary = (forLang: 'de' | 'en') =>
     setD((x) => ({ ...x, stories: x.stories.map((s) => { const l = libraryLabel(s.id, forLang); return l ? { ...s, label: l } : s; }) }));
 
   const pickCategory = (id: string) => {
+    const before = DEMO_CATEGORIES.find((x) => x.id === category);
     setCategory(id);
     void attachLibrary(id, lang);
     const c = DEMO_CATEGORIES.find((x) => x.id === id);
     if (c) {
       setD((x) => ({
         ...x, icon: c.icon, cardColor: c.cardColor, cardTextColor: null, maxStamps: c.maxStamps,
-        look: { ...x.look, background: c.look.background, headingStyle: c.look.headingStyle },
+        // A look picked by hand stays.
+        look: {
+          ...x.look, background: c.look.background, headingStyle: c.look.headingStyle,
+          ...(!x.look.theme || x.look.theme === before?.page.theme ? { theme: c.page.theme, themeColors: null } : {}),
+        },
         feedbackOn: true, gameOn: true, stampOn: true, services: c.services,
       }));
     }
@@ -730,11 +754,15 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
               <label className={label} htmlFor="demo-category">Category</label>
               <select id="demo-category" value={category} onChange={(e) => pickCategory(e.target.value)} className={inputCls} data-demo-category>
                 <option value="">Choose a category</option>
-                {DEMO_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
+                {DEMO_GROUPS.map((g) => (
+                  <optgroup key={g.name} label={g.name}>
+                    {g.categories.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.label}</option>)}
+                  </optgroup>
+                ))}
               </select>
               <p className="text-[11px] text-gray-500 mt-1">
-                Fills the about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google review, Facebook, TikTok, order and delivery links for this kind of shop,
-                and adds its 6 stock videos as stories (after the shop's own). Your own photos and videos stay, and anything you typed yourself is kept.
+                Fills the look, header and profile photo, about text, reward, card colour, buttons, Wi-Fi, menu or services, and the Google review, Facebook, TikTok, order and delivery links for this kind of shop,
+                and adds its stock videos as stories (after the shop's own). Then change the name and header photo. Your own photos and videos stay, and anything you typed yourself is kept.
               </p>
             </div>
             <DemoImport lead={lead} onUnlinkLead={() => setLead(null)} website={d.links.website ?? ''} onInstagram={onInstagram} onPlace={onPlace} onSite={onSite}
