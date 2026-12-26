@@ -33,7 +33,7 @@ const PAGES: Record<string, Product> = {
   stamps: {
     h1: 'The stamp card that never gets lost',
     sub: 'Your loyalty card sits in Apple Wallet or Google Wallet, next to the bank cards. Customers scan one QR code and start collecting.',
-    hero: { screen: 'wallet-settings', over: 'wallet-card', kind: 'card' },
+    hero: { screen: 'card-settings', over: 'wallet-card', kind: 'card' },
     rows: [
       { h: 'Customers join in seconds', p: 'They scan your QR code, sign up with Google or their email, and add the card. There is no app to download.',
         ticks: ['Works on iPhone and Android', 'One QR code for the counter, the table or the window', 'Lost phone? They can get their card back'], shot: { phones: ['join'] } },
@@ -52,9 +52,9 @@ const PAGES: Record<string, Product> = {
     rows: [
       { h: 'Written and sent in a minute', p: 'Type up to 100 characters, choose who gets it, and send it now or at the time you want.',
         ticks: ['Send to everyone or to one group', 'Plan it for a quiet afternoon', 'See how many people it will reach before you send'], shot: { panel: 'campaign-edit' } },
-      { h: 'Messages that send themselves', p: 'Choose a trigger once. Stampfix then writes to each customer at the right moment.',
-        ticks: ['When someone hasn’t visited for a while', 'When a reward is ready, or only a stamp or two away', 'Some days after they joined'], shot: { panel: 'campaign-auto' } },
-      { h: 'See who came back', p: 'Every campaign has its own report, so you know which messages are worth sending again.',
+      { h: 'Messages that send themselves', p: 'Switch one on, and each customer gets it once, at the right moment.',
+        ticks: ['When someone hasn’t visited for a while', 'When only one stamp is missing', 'When a reward is ready'], shot: { panel: 'campaign-auto' } },
+      { h: 'See who came back', p: 'Every message you sent stays in your list with its result, so you know which ones are worth sending again.',
         ticks: ['How many customers it was sent to', 'How many came back within 7 days'], shot: { panel: 'campaign-report' } },
     ],
     plan: 'Campaigns are included on every plan, also on Free. They reach customers who have your card in Apple Wallet and agreed to receive marketing.',
@@ -80,7 +80,7 @@ const PAGES: Record<string, Product> = {
     sub: 'Put a deal online in two minutes. It shows on the Stampfix deals page, where people look for offers in their city.',
     hero: { screen: 'deals-mine', over: 'deals-phone', kind: 'phone' },
     rows: [
-      { h: 'You decide what, when and for how long', p: 'Fill in one form and see the finished deal beside it while you type.',
+      { h: 'You decide what, when and for how long', p: 'Answer a few short questions, then check the finished deal before it goes online.',
         ticks: ['Percent off, money off, a free item or 2 for 1', 'Only on some days or hours, like a happy hour', 'It ends by itself on the date you set'], shot: { panel: 'deals-form' } },
       { h: 'Shown to people nearby', p: 'Anyone can open the deals page, also people who have never heard of your shop.',
         ticks: ['They search by city and kind of business', 'No account needed to look'], shot: { panel: 'deals-public' } },
@@ -96,7 +96,7 @@ const PAGES: Record<string, Product> = {
     hero: { screen: 'insights', over: 'insights-phone', kind: 'phone' },
     rows: [
       { h: 'Is it worth it? Look here first', p: 'Your results show how many customers came back and what those visits are roughly worth.',
-        ticks: ['This month, last month or the last 30 days', 'You enter your average sale, and only you can see it'], shot: { phones: ['results-phone'] } },
+        ticks: ['This week, this month or this year', 'You enter your average sale, and only you can see it'], shot: { phones: ['results-phone'] } },
       { h: 'Know your busy days', p: 'See how your loyalty card grows, and when people collect stamps.',
         ticks: ['New members, stamps and rewards', 'Compared with the period before'], shot: { panel: 'ins-loyalty' } },
       { h: 'What sells, and when', p: 'If guests order at the table, you see your orders and sales here too.',
@@ -111,7 +111,7 @@ const PAGES: Record<string, Product> = {
     rows: [
       { h: 'Simple for your guests', p: 'They pick, check and send. After that they can follow the order on their phone.',
         ticks: ['No app and no account', 'Notes for the kitchen', 'Guests pay at the counter, as they do now'], shot: { phones: ['order-cart', 'order-status'] } },
-      { h: 'A menu you can change in seconds', p: 'Upload the menu you already have or add items by hand. Sold out? Switch the item off.',
+      { h: 'A menu you can change in seconds', p: 'Send us the menu you already have and we type it in, or add items yourself. Sold out? Switch the item off.',
         ticks: ['Categories, prices and descriptions', 'Coupons for your guests'], shot: { panel: 'menu' } },
       { h: 'Print a code for every table', p: 'With a code per table, the table number is already on the order. One code for the whole shop works too.',
         ticks: ['Number your tables or give them names', 'Print all the codes at once'], shot: { panel: 'tables' } },
