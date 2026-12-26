@@ -169,10 +169,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
       {/* One QR code */}
       <section className="band cream pad" data-home="qr">
         <div className="wrap split">
-          <div className="h-panel h-panel-blue h-panel-duo">
-            <img className="h-person" src={`${P}/phone-cream.webp`} alt="" />
-            <div className="phone"><img src="/brand/pages/florist-bold.webp" alt={t('site.home.altPage2', { defaultValue: 'A florist Business page on a phone' })} /></div>
-          </div>
           <div>
             <h2 className="display h2"><RevealText text={t('landing.qr.h2', { defaultValue: 'One QR code. Everything your customers need.' })} /></h2>
             <p className="lead mt">{t('landing.qr.sub', { defaultValue: 'Put one QR code on your counter, in your window or wherever customers wait. They land on your own page, and you can change what is on it any time, without reprinting.' })}</p>
@@ -180,21 +176,9 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
               {QR_ITEMS.map(([k, en]) => <li key={k}>{t(`landing.qr.${k}`, { defaultValue: en })}</li>)}
             </ul>
           </div>
-        </div>
-      </section>
-
-      {/* Try it: a phone opens the page, a computer shows the code to scan */}
-      <section className="band cream pad" data-home="demo">
-        <div className="wrap split">
-          <div>
-            <h2 className="display h2"><RevealText text={t('site.home.demoH', { defaultValue: 'See it the way your customers will.' })} /></h2>
-            <p className="lead mt">{t('site.home.demoSub', { defaultValue: 'This is a sample restaurant. Look at the menu, get the stamp card and leave some feedback.' })}</p>
-            <p className="mt-s hide-s" style={{ fontWeight: 600 }}>{t('landing.ret.demo.how', { defaultValue: 'Open your camera, hold it over the code and tap the link that appears.' })}</p>
-            <div className="btns mt"><a className="btn b-ink" href={HOMEPAGE_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('landing.ret.demo.open', { defaultValue: 'Open the demo page' })} <span className="arr" aria-hidden="true">→</span></a></div>
-          </div>
-          <div className="h-panel h-panel-lime hide-s">
-            <div className="qrbig"><QRCode value={HOMEPAGE_DEMO_URL} size={248} fgColor="#373942" bgColor="#FBFBFD" /></div>
-            <div className="h-plus">{t('site.home.try1', { defaultValue: 'Try it' })}<br />{t('site.home.try2', { defaultValue: 'now' })}</div>
+          <div className="h-panel h-panel-blue h-panel-duo">
+            <img className="h-person" src={`${P}/phone-cream.webp`} alt="" />
+            <div className="phone"><img src="/brand/pages/florist-bold.webp" alt={t('site.home.altPage2', { defaultValue: 'A florist Business page on a phone' })} /></div>
           </div>
         </div>
       </section>
