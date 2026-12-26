@@ -21,7 +21,7 @@ export function PriceGuide({ onStart }: { onStart: () => void }) {
   const [picked, setPicked] = useState<'CA' | 'DE' | null>(null);
   const country = picked ?? (i18n.language === 'de' ? 'DE' : 'CA');
   const [interval, setInterval] = useState<BillingInterval>('month');
-  const [customers, setCustomers] = useState(200);
+  const [customers, setCustomers] = useState(FREE_CARDS); // opens on the free price
   const [many, setMany] = useState(false);
   const [extras, setExtras] = useState<string[]>([]);
   const offer = useFoundingOffer();
