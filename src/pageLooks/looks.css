@@ -55,7 +55,8 @@
 .pl .ln .chip{width:36px;height:36px;border-radius:11px}
 .pl .socials{display:flex;justify-content:center;gap:12px;margin-top:22px}
 .pl .so{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.pl .ft{margin-top:26px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+/* Badge and links share a row when they fit; otherwise the badge gets its own row, both centred (German is longer). */
+.pl .ft{margin-top:26px;display:flex;flex-wrap:wrap;justify-content:space-around;align-items:center;gap:12px;font-size:12.5px}
 .pl .pw{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;font-weight:700}
 .pl .pw .mk{height:11px;width:auto}
 .pl .fr{display:flex;gap:12px;align-items:center;opacity:.8}
