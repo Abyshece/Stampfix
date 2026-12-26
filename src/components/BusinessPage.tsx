@@ -12,6 +12,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { StoryRail, StoryViewer, readSeen, writeSeen } from './PageStories';
 import { FeedbackSheet, WifiSheet } from './PageExtras';
 import { PageStampScan } from './PageStampScan';
+import { ActiveOrderBar } from './OrderBar';
 import { ThemedPage } from '../pageLooks/ThemedPage';
 import { pageTapKind, trackPageEvent, type PageTapKind } from '../lib/pageStats';
 
@@ -601,6 +602,8 @@ export function BusinessPage() {
       ) : null}
       <BusinessPageView page={page} locationId={locationId} table={table} hasCard={hasCard}
         here={`/v/${page.slug}${window.location.search}`} />
+      <ActiveOrderBar page={page} locationId={locationId} table={table}
+        accent={pageAccent(page.look?.accentColor ?? page.primaryColor, pageTheme(page.look?.background).dark)} />
     </div>
   );
 }

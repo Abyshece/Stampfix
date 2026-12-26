@@ -8,6 +8,11 @@
 .pl .stories::-webkit-scrollbar{display:none}
 .pl .i{width:20px;height:20px;flex:none}
 .pl{position:relative;min-height:100%;padding-bottom:30px;overflow:hidden;background:var(--bg);color:var(--ink)}
+/* The guest's order bar (OrderBar.tsx) covers the bottom of the page: its room is part of the look, in the look's colour. */
+@supports selector(:has(*)){
+.pl.pl-full:has(~ .order-room){padding-bottom:126px}
+.pl-full ~ .order-room{display:none}
+}
 .pl.pl-full{min-height:100vh}
 .pl .cover{position:relative;overflow:hidden}
 .pl .cover img{width:100%;height:100%;object-fit:cover;display:block}

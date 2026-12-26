@@ -1614,6 +1614,7 @@ const de = {
   },
   order: {
     toPage: 'Zur Seite',
+    barTitle: 'Ihre Bestellung #{{number}}', barView: 'Ansehen',
     loadErr: 'Die Speisekarte konnte nicht geladen werden. Bitte erneut versuchen.',
     notFound: 'Diese Speisekarte gibt es nicht.', retry: 'Erneut versuchen', other: 'Weiteres',
     closed: 'Hier werden gerade keine Bestellungen angenommen. Bitte bestellen Sie an der Theke.',
