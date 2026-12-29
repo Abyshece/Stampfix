@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { SIGNUP_PREVIEW } from './signupPreview';
 
 export type GoogleIntent =
   | { kind: 'merchant' }
@@ -32,6 +33,7 @@ export function clearGoogleIntent(): void {
 
 /** Leaves for Google's sign-in page; Google sends the person back to `returnPath`. */
 export async function startGoogleSignIn(intent: GoogleIntent, returnPath: string): Promise<void> {
+  if (SIGNUP_PREVIEW) throw new Error('Google sign-in is not part of this preview. Use an email instead.');
   saveIntent(intent);
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
