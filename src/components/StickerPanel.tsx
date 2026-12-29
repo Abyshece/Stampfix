@@ -70,7 +70,7 @@ export function StickerPanel({ kind, sticker, campaign, page, orderingEnabled, c
 
   return (
     <div className="space-y-4" data-sticker={kind}>
-      <div className="rounded-2xl bg-[#F1EFEC] p-3 sm:p-5">
+      <div className="rounded-2xl bg-[#EEF0F6] p-3 sm:p-5">
         <StickerPreview html={html} />
       </div>
       {locations.length > 1 && (

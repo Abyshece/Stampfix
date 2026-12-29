@@ -85,7 +85,7 @@ export function GetHelpPanel() {
                 <p className="text-[15px] leading-snug break-words">{m.subject}</p>
                 <p className="mt-0.5 text-sm text-gray-600">{new Date(m.created_at).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' })} · {m.status === 'resolved' || m.status === 'dismissed'
                   ? <span className="font-medium text-green-700">{t('dash.ask.done', { defaultValue: 'Done' })}</span> : t('dash.ask.open', { defaultValue: 'We’re on it' })}</p>
-                {m.admin_notes && <p className="mt-2 rounded-xl bg-[#F7F7F5] px-3 py-2.5 text-sm leading-snug whitespace-pre-wrap break-words">{m.admin_notes}</p>}
+                {m.admin_notes && <p className="mt-2 rounded-xl bg-[#F4F5F9] px-3 py-2.5 text-sm leading-snug whitespace-pre-wrap break-words">{m.admin_notes}</p>}
               </div>
             ))}
           </EasyList>

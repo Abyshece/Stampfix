@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
   Ban, Bike, CalendarDays, ClipboardList, Clock, Coins, Eye, Facebook, Footprints, Gift, Linkedin, Lock, MapPin, MessageSquareHeart, Music2, Receipt, RefreshCw,
@@ -28,9 +29,9 @@ const TAP_LOOK: Record<string, Look> = {
   instagram: featureLook('instagram'), facebook: [Facebook, '#2563EB'], tiktok: [Music2, '#475569'], linkedin: [Linkedin, '#0369A1'],
 };
 
-export function Box({ title, id, children }: { title: string; id: string; children: ReactNode }) {
+function Box({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border notion-border bg-white px-5 py-4 min-w-0" data-all={id}>
+    <section className="rounded-3xl border notion-border bg-white px-5 py-4 min-w-0" data-all={id}>
       <h2 className="text-base font-semibold mb-1">{title}</h2>
       {children}
     </section>
@@ -41,9 +42,9 @@ const DISH = ['#EA580C', '#16A34A', '#7C3AED', '#0EA5E9', '#DB2777'];
 
 type Row = [label: string, value: ReactNode, look: Look];
 /** "New customers … 12", each with its coloured icon. */
-export function Rows({ rows }: { rows: Row[] }) {
+function Rows({ rows }: { rows: Row[] }) {
   return (
-    <dl className="divide-y divide-[#EFEEEC]">
+    <dl className="divide-y divide-[#ECEDF2]">
       {rows.map(([k, v, [icon, tint]], i) => (
         <div key={`${k}${i}`} className="flex items-center justify-between gap-4 py-2 text-[15px]">
           <dt className="min-w-0 flex items-center gap-3 text-gray-700"><Chip small icon={icon} tint={tint} /><span className="min-w-0 break-words leading-snug">{k}</span></dt>
@@ -115,10 +116,10 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
   return (
     <div className="max-w-3xl" data-all-page>
       <EasyTitle right={numbers && (
-        <div className="flex w-full sm:w-auto rounded-2xl bg-[#F1F1EF] p-1" role="tablist">
+        <div className="flex w-full sm:w-auto rounded-full bg-[#F0F1F6] p-1" role="tablist">
           {([['week', t('dash.easy.week', { defaultValue: 'Week' })], ['month', t('dash.easy.month', { defaultValue: 'Month' })], ['year', t('dash.all.year', { defaultValue: 'Year' })]] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={period === id} onClick={() => setPeriod(id)} data-period={id}
-              className={`flex-1 sm:flex-none sm:px-6 min-h-[44px] rounded-xl text-sm font-semibold transition ${period === id ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-600'}`}>{label}</button>
+              className={`flex-1 sm:flex-none sm:px-6 min-h-[42px] rounded-full text-sm font-semibold transition ${period === id ? 'bg-[#373942] text-white' : 'text-gray-600'}`}>{label}</button>
           ))}
         </div>
       )}>{t('dash.all.title', { defaultValue: 'All numbers' })}</EasyTitle>
@@ -132,7 +133,7 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
 
       <div className="space-y-3">
         {show.numbers && !isPro && (
-          <button type="button" onClick={onUpgrade} className="w-full flex items-center gap-3.5 rounded-2xl border notion-border bg-white px-5 py-4 text-left" data-all-upgrade>
+          <button type="button" onClick={onUpgrade} className="w-full flex items-center gap-3.5 rounded-3xl border notion-border bg-white px-5 py-4 text-left" data-all-upgrade>
             <Lock className="w-5 h-5 text-amber-600 shrink-0" />
             <span className="text-[15px] font-medium">{t('dash.all.pro', { defaultValue: 'More numbers come with Pro. See the plans.' })}</span>
           </button>
@@ -164,7 +165,7 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
                     [t('dash.all.stars', { defaultValue: 'Stars' }), <span key="s" className="inline-flex items-center gap-1">{feedback.avg.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}<Star className="w-4 h-4 text-amber-500 fill-current" /></span>, [Star, '#F59E0B']],
                     [t('dash.all.ratings', { defaultValue: 'Ratings' }), feedback.count, [MessageSquareHeart, '#2563EB']],
                   ]} />
-                  {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="py-1 text-sm font-semibold text-[#2F5BD8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
+                  {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="py-1 text-sm font-semibold text-[#4058C8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
                 </Box>
               )}
             </div>
@@ -210,18 +211,20 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
 
 const LOOK = { STAMP: [Stamp, '#0EA5E9'], REDEEM: [Gift, '#16A34A'], JOIN: [UserPlus, '#7C3AED'], BLOCK: [Ban, '#D97706'], UNBLOCK: [Ban, '#64748B'] } as const;
 
-/** The latest stamps, rewards and new customers. brief: only the newest four, for Home. */
-export function Latest({ activities, brief = false }: { activities: ActivityItem[]; brief?: boolean }) {
-  const { t, i18n } = useTranslation();
-  const [shown, setShown] = useState(brief ? 4 : 5);
-  const what = (a: ActivityItem) => (a.type === 'STAMP' ? t('dash.all.gotStamp', { defaultValue: 'Got a stamp' })
+/** What a customer did, in two or three words. */
+export const eventText = (t: TFunction, a: ActivityItem) => (a.type === 'STAMP' ? t('dash.all.gotStamp', { defaultValue: 'Got a stamp' })
     : a.type === 'REDEEM' ? t('dash.all.gotReward', { defaultValue: 'Got the reward' })
       : a.type === 'JOIN' ? t('dash.all.joined', { defaultValue: 'New customer' })
         : a.type === 'BLOCK' ? t('dash.all.blocked', { defaultValue: 'Blocked' }) : t('dash.all.unblocked', { defaultValue: 'Unblocked' }));
+
+/** The latest stamps, rewards and new customers. */
+function Latest({ activities }: { activities: ActivityItem[] }) {
+  const { t, i18n } = useTranslation();
+  const [shown, setShown] = useState(5);
   return (
     <Box id="latest" title={t('dash.all.latest', { defaultValue: 'What happened' })}>
       {activities.length === 0 && <p className="py-2 text-sm text-gray-600">{t('dash.easy.quiet', { defaultValue: 'Nothing here yet' })}</p>}
-      <ul className="divide-y divide-[#EFEEEC]">
+      <ul className="divide-y divide-[#ECEDF2]">
         {activities.slice(0, shown).map((a) => {
           const [Icon, tint] = LOOK[a.type as keyof typeof LOOK] ?? LOOK.STAMP;
           return (
@@ -229,16 +232,16 @@ export function Latest({ activities, brief = false }: { activities: ActivityItem
               <Chip icon={Icon} tint={tint} />
               <span className="flex-1 min-w-0">
                 <span className="block text-[15px] font-medium truncate">{a.customerName || '–'}</span>
-                <span className="block text-sm text-gray-600">{what(a)}{a.source === 'manual_dashboard' ? ` (${t('dash.all.byHand', { defaultValue: 'by hand' })})` : ''}{a.locationName ? `, ${a.locationName}` : ''}</span>
+                <span className="block text-sm text-gray-600">{eventText(t, a)}{a.source === 'manual_dashboard' ? ` (${t('dash.all.byHand', { defaultValue: 'by hand' })})` : ''}{a.locationName ? `, ${a.locationName}` : ''}</span>
               </span>
               <span className="shrink-0 text-right text-sm text-gray-500 tabular-nums">
-                {!(brief && a.timestamp.toDateString() === new Date().toDateString()) && <>{a.timestamp.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })}<br /></>}{a.timestamp.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
+                {a.timestamp.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })}<br />{a.timestamp.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
               </span>
             </li>
           );
         })}
       </ul>
-      {!brief && activities.length > shown && <button type="button" onClick={() => setShown((n) => n + 50)} className={`${bigLine} mt-3 mb-1`} data-all-more>{t('dash.cust.more', { defaultValue: 'Show more' })}</button>}
+      {activities.length > shown && <button type="button" onClick={() => setShown((n) => n + 50)} className={`${bigLine} mt-3 mb-1`} data-all-more>{t('dash.cust.more', { defaultValue: 'Show more' })}</button>}
     </Box>
   );
 }

@@ -6,11 +6,11 @@ import {
   PRINTER_MODELS, addPrinter, isOnline, listPrinters, printTestSlip, printerUrl, removePrinter, updatePrinter,
   type PrinterBrand, type PrinterSettings, type ReceiptPrinter,
 } from '../lib/receiptPrinters';
-import { Chip, homeTile } from './easyUi';
+import { smallPill } from './easyUi';
 
-const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
-const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
-const field = 'w-full border notion-border rounded-lg bg-white px-3 py-2 text-sm text-[#37352F] focus:outline-none focus:ring-2 focus:ring-[#37352F]/10';
+const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#373942] text-white px-4 py-2.5 rounded-full text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
+const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#373942] px-3.5 py-2.5 rounded-full text-sm font-medium hover:bg-[#F4F5F9] transition disabled:opacity-50';
+const field = 'w-full border notion-border rounded-lg bg-white px-3 py-2 text-sm text-[#373942] focus:outline-none focus:ring-2 focus:ring-[#373942]/10';
 
 /**
  * "Printer" on the scanner page, beside "Table QR" and "Poster": connects a
@@ -73,8 +73,8 @@ export function QuickPrinter({ campaignId, orderingEnabled, locations, onOpenMen
   return (
     <>
       <button type="button" onClick={() => { setSetupId(null); setAdding(false); setOpen(true); }} data-quick-printer
-        className={homeTile}>
-        <Chip icon={ReceiptText} tint="#0F766E" />{t('dash.printer.button', { defaultValue: 'Printer' })}
+        className={smallPill}>
+        <ReceiptText className="w-4 h-4 text-[#637BEC]" />{t('dash.printer.button', { defaultValue: 'Printer' })}
       </button>
 
       {open && (
@@ -84,7 +84,7 @@ export function QuickPrinter({ campaignId, orderingEnabled, locations, onOpenMen
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
                 {back && (
-                  <button type="button" onClick={back} data-printer-back className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#37352F] mb-1">
+                  <button type="button" onClick={back} data-printer-back className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#373942] mb-1">
                     <ArrowLeft className="w-4 h-4" />{t('dash.printer.back', { defaultValue: 'Back' })}
                   </button>
                 )}
@@ -95,7 +95,7 @@ export function QuickPrinter({ campaignId, orderingEnabled, locations, onOpenMen
                   ? t('dash.printer.setupSub', { defaultValue: 'You do this once, and it takes about 10 minutes. Do the steps in order, on a phone, tablet or computer in your shop.' })
                   : t('dash.printer.sub', { defaultValue: 'When a guest orders at the table, the slip comes out of your printer by itself, a few seconds later. No screen needs to stay open.' })}</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F7F7F5]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-printer-close>
+              <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#373942] hover:bg-[#F4F5F9]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-printer-close>
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -138,13 +138,13 @@ function Choose({ busy, onPick, onContact }: { busy: string | null; onPick: (b: 
   return (
     <>
       <div>
-        <h3 className="font-semibold text-[#37352F]">{t('dash.printer.which', { defaultValue: 'Which printer do you have?' })}</h3>
+        <h3 className="font-semibold text-[#373942]">{t('dash.printer.which', { defaultValue: 'Which printer do you have?' })}</h3>
         <p className="text-sm text-gray-500">{t('dash.printer.whichSub', { defaultValue: 'The model name is on the sticker underneath or on the back of the printer.' })}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {(['star', 'epson'] as const).map((b) => (
           <div key={b} className="rounded-xl border notion-border p-4 flex flex-col" data-printer-brand={b}>
-            <div className="font-semibold text-[#37352F]">{PRINTER_MODELS[b].name}</div>
+            <div className="font-semibold text-[#373942]">{PRINTER_MODELS[b].name}</div>
             <ul className="mt-2 mb-4 space-y-1 text-sm text-gray-600 flex-1">
               {PRINTER_MODELS[b].models.map((m) => <li key={m} className="flex gap-1.5"><Check className="w-4 h-4 mt-0.5 shrink-0 text-green-600" />{m}</li>)}
             </ul>
@@ -154,8 +154,8 @@ function Choose({ busy, onPick, onContact }: { busy: string | null; onPick: (b: 
           </div>
         ))}
       </div>
-      <div className="rounded-xl bg-[#F7F7F5] p-4 text-sm text-gray-600 space-y-2">
-        <h3 className="font-semibold text-[#37352F]">{t('dash.printer.needTitle', { defaultValue: 'What you need' })}</h3>
+      <div className="rounded-xl bg-[#F4F5F9] p-4 text-sm text-gray-600 space-y-2">
+        <h3 className="font-semibold text-[#373942]">{t('dash.printer.needTitle', { defaultValue: 'What you need' })}</h3>
         <ul className="list-disc pl-5 space-y-1">
           <li>{t('dash.printer.need1', { defaultValue: 'One of the printers above, with paper in it.' })}</li>
           <li>{t('dash.printer.need2', { defaultValue: 'A network cable from the printer to your internet router. A model with Wi-Fi can use your Wi-Fi instead.' })}</li>
@@ -164,7 +164,7 @@ function Choose({ busy, onPick, onContact }: { busy: string | null; onPick: (b: 
       </div>
       <Fold title={t('dash.printer.otherTitle', { defaultValue: 'My printer isn’t on the list' })}>
         <p>{t('dash.printer.otherBody', { defaultValue: 'Printers that only have USB or Bluetooth, and older models, can’t fetch orders from the internet on their own, so they can’t be connected yet. Not sure about yours? Send us the model name and we’ll check.' })}</p>
-        <button type="button" onClick={onContact} className="font-medium text-[#37352F] underline underline-offset-2" data-printer-contact>{t('dash.printer.contact', { defaultValue: 'Ask us' })}</button>
+        <button type="button" onClick={onContact} className="font-medium text-[#373942] underline underline-offset-2" data-printer-contact>{t('dash.printer.contact', { defaultValue: 'Ask us' })}</button>
       </Fold>
       <GoodToKnow />
     </>
@@ -244,7 +244,7 @@ function Setup({ printer, busy, onTest, onDone, onContact }: {
       </ol>
 
       <div aria-live="polite" data-printer-status={online ? 'online' : 'waiting'}
-        className={`rounded-xl px-4 py-3 text-sm flex gap-2.5 ${online ? 'bg-green-50 text-green-900' : 'bg-[#F7F7F5] text-gray-600'}`}>
+        className={`rounded-xl px-4 py-3 text-sm flex gap-2.5 ${online ? 'bg-green-50 text-green-900' : 'bg-[#F4F5F9] text-gray-600'}`}>
         {online ? <CheckCircle2 className="w-5 h-5 shrink-0 text-green-600" /> : <Loader2 className="w-5 h-5 shrink-0 animate-spin text-gray-400" />}
         <div>
           <p className="font-semibold">{online ? t('dash.printer.okTitle', { defaultValue: 'Your printer is connected' }) : t('dash.printer.waitTitle', { defaultValue: 'Waiting for your printer' })}</p>
@@ -267,7 +267,7 @@ function Setup({ printer, busy, onTest, onDone, onContact }: {
           <li>{t('dash.printer.help3', { defaultValue: 'The slip is empty: the paper roll is the wrong way round. Turn it over.' })}</li>
           <li>{t('dash.printer.help4', { defaultValue: 'Your printer’s page looks different: menus vary a little between models. Send us a photo and we’ll help.' })}</li>
         </ul>
-        <button type="button" onClick={onContact} className="font-medium text-[#37352F] underline underline-offset-2">{t('dash.printer.contact', { defaultValue: 'Ask us' })}</button>
+        <button type="button" onClick={onContact} className="font-medium text-[#373942] underline underline-offset-2">{t('dash.printer.contact', { defaultValue: 'Ask us' })}</button>
       </Fold>
     </>
   );
@@ -292,7 +292,7 @@ function PrinterCard({ printer: p, locations, busy, onTest, onChange, onSetup, o
   return (
     <div className="rounded-xl border notion-border p-4 space-y-4" data-printer-card={p.id}>
       <div>
-        <div className="font-semibold text-[#37352F]">{t('dash.printer.name', { brand: PRINTER_MODELS[p.brand].name, defaultValue: '{{brand}} printer' })}</div>
+        <div className="font-semibold text-[#373942]">{t('dash.printer.name', { brand: PRINTER_MODELS[p.brand].name, defaultValue: '{{brand}} printer' })}</div>
         <p className={`text-sm flex gap-1.5 mt-0.5 ${good ? 'text-green-700' : 'text-amber-800'}`} data-printer-state={good ? 'ok' : online ? p.state : 'offline'}>
           {good ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" /> : <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />}{status}
         </p>
@@ -331,14 +331,14 @@ function PrinterCard({ printer: p, locations, busy, onTest, onChange, onSetup, o
           </label>
         )}
       </div>
-      <label className="flex items-center gap-2.5 text-sm text-[#37352F]">
-        <input type="checkbox" className="w-4 h-4 accent-[#37352F]" checked={p.showPrices} onChange={(e) => set({ showPrices: e.target.checked })} data-printer-prices />
+      <label className="flex items-center gap-2.5 text-sm text-[#373942]">
+        <input type="checkbox" className="w-4 h-4 accent-[#373942]" checked={p.showPrices} onChange={(e) => set({ showPrices: e.target.checked })} data-printer-prices />
         {t('dash.printer.showPrices', { defaultValue: 'Show prices on the slip' })}
       </label>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <TestButton busy={busy === `test-${p.id}`} onTest={onTest} />
-        <button type="button" onClick={onSetup} className="text-sm font-medium text-[#37352F] underline underline-offset-2" data-printer-steps>{t('dash.printer.steps', { defaultValue: 'Setup steps' })}</button>
+        <button type="button" onClick={onSetup} className="text-sm font-medium text-[#373942] underline underline-offset-2" data-printer-steps>{t('dash.printer.steps', { defaultValue: 'Setup steps' })}</button>
         <button type="button" disabled={busy === `remove-${p.id}`} onClick={() => (confirm ? onRemove() : setConfirm(true))} data-printer-remove
           className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:underline disabled:opacity-50">
           <Trash2 className="w-4 h-4 shrink-0" />{confirm ? t('dash.printer.removeSure', { defaultValue: 'Tap again to remove' }) : t('dash.printer.remove', { defaultValue: 'Remove' })}
@@ -377,8 +377,8 @@ function GoodToKnow() {
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <li className="flex gap-3" data-printer-step={n}>
-      <span className="w-7 h-7 shrink-0 rounded-full bg-[#37352F] text-white text-sm font-semibold flex items-center justify-center">{n}</span>
-      <div className="flex-1 min-w-0 space-y-2 text-sm text-[#37352F]">
+      <span className="w-7 h-7 shrink-0 rounded-full bg-[#373942] text-white text-sm font-semibold flex items-center justify-center">{n}</span>
+      <div className="flex-1 min-w-0 space-y-2 text-sm text-[#373942]">
         <h3 className="font-semibold text-base leading-7">{title}</h3>
         {children}
       </div>
@@ -402,7 +402,7 @@ function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-col sm:flex-row gap-2">
-      <input readOnly value={url} onFocus={(e) => e.target.select()} className={`${field} font-mono text-xs bg-[#F7F7F5]`} aria-label={t('dash.printer.linkLabel', { defaultValue: 'Your Stampfix printer link' })} data-printer-link />
+      <input readOnly value={url} onFocus={(e) => e.target.select()} className={`${field} font-mono text-xs bg-[#F4F5F9]`} aria-label={t('dash.printer.linkLabel', { defaultValue: 'Your Stampfix printer link' })} data-printer-link />
       <button type="button" className={`${btnDark} whitespace-nowrap`} data-printer-copy
         onClick={() => { void navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); }).catch(() => { /* the link can still be selected by hand */ }); }}>
         {copied ? <Check className="w-4 h-4 shrink-0" /> : <Copy className="w-4 h-4 shrink-0" />}{copied ? t('dash.printer.copied', { defaultValue: 'Copied' }) : t('dash.printer.copy', { defaultValue: 'Copy link' })}
@@ -414,7 +414,7 @@ function CopyLink({ url }: { url: string }) {
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="group rounded-xl border notion-border">
-      <summary className="flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#37352F] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#373942] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         {title}<ChevronDown className="w-4 h-4 shrink-0 text-gray-400 transition group-open:rotate-180" />
       </summary>
       <div className="px-4 pb-4 text-sm text-gray-600 space-y-2">{children}</div>

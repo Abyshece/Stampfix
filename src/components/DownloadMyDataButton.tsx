@@ -64,7 +64,7 @@ export function DownloadMyDataButton({
       <button
         onClick={handleDownload}
         disabled={loading}
-        className={variant === 'merchant' ? bigLine : 'inline-flex items-center gap-2 text-sm border notion-border bg-white rounded-md px-3 py-1.5 hover:bg-[#F7F7F5] disabled:opacity-60 transition'}
+        className={variant === 'merchant' ? bigLine : 'inline-flex items-center gap-2 text-sm border notion-border bg-white rounded-md px-3 py-1.5 hover:bg-[#F4F5F9] disabled:opacity-60 transition'}
       >
         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
         {t('dash.data.download', { defaultValue: 'Download my data' })}

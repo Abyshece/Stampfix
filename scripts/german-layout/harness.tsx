@@ -164,7 +164,8 @@ window.fetch = async (input, init) => {
 // ?team: a shop with one more person; ?team=owner: past the PIN.
 if (q.get('team') === 'owner') sessionStorage.setItem('sf_staff_session', JSON.stringify({ id: 'owner', name: 'Owner', campaignId: CID }));
 const noop = async () => {};
-const ok = async (id: string) => { const c = cards.find((x) => x.id === id) ?? cards[0]; return { ok: true, message: L('Stamp added', 'Stempel hinzugefügt'), card: { id: c.id, customerName: c.customerName, currentStamps: Math.min(8, c.currentStamps + 1), maxStamps: 8, rewardsRedeemed: c.rewardsRedeemed, status: 'ACTIVE' } } as never; };
+// ?stamps=N: how many the customer has after a stamp (0: got the reward).
+const ok = async (id: string) => { const c = cards.find((x) => x.id === id) ?? cards[0]; return { ok: true, message: q.get('stamps') === '0' ? 'Reward redeemed' : L('Stamp added', 'Stempel hinzugefügt'), card: { id: c.id, customerName: c.customerName, currentStamps: Number(q.get('stamps') ?? Math.min(8, c.currentStamps + 1)), maxStamps: 8, rewardsRedeemed: c.rewardsRedeemed, status: 'ACTIVE' } } as never; };
 const p = location.pathname;
 const guest = !/^\/(scan|orders|business-page|customers|activity|insights|campaigns|my-deals|payback|settings|help|guide|numbers|more)(\/|$)/.test(p);
 const HERO = { bg: '#B7F535' };

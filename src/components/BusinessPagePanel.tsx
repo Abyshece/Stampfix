@@ -62,12 +62,12 @@ interface Props {
   onMore: () => void;
 }
 
-const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
+const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#373942] px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-[#F4F5F9] transition disabled:opacity-50';
 
 function ReadOnlyNote() {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl border notion-border bg-[#F7F7F5] p-4 text-sm text-gray-600 flex items-center gap-2" data-read-only>
+    <div className="rounded-xl border notion-border bg-[#F4F5F9] p-4 text-sm text-gray-600 flex items-center gap-2" data-read-only>
       <Lock className="w-4 h-4 shrink-0" />{t('dash.page.readOnly', { defaultValue: 'Only the owner can change this. You can still print the QR code.' })}
     </div>
   );
@@ -545,7 +545,7 @@ export function StampCounts({ value, disabled, onChange }: { value: number; disa
       <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={label}>
         {counts.map((n) => (
           <button key={n} type="button" role="radio" aria-checked={n === value} disabled={disabled} onClick={() => onChange(n)} data-stamps={n}
-            className={`flex-1 min-w-[52px] h-12 rounded-2xl border text-base font-bold transition ${n === value ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white'}`}>{n}</button>
+            className={`flex-1 min-w-[52px] h-12 rounded-2xl border text-base font-bold transition ${n === value ? 'border-[#637BEC] bg-[#EEF1FE]' : 'border-[#E1E3EA] bg-white'}`}>{n}</button>
         ))}
       </div>
     </div>
@@ -574,7 +574,7 @@ function BasicsFields({ campaign, page, slugDraft, setSlugDraft, aboutDraft, set
           placeholder={t('dash.page.aboutPh', { defaultValue: 'e.g. Specialty coffee and homemade cakes, right by the park.' })} className={`${bigInput} resize-none`} />
       </EasyField>
       <EasyMore label={t('dash.page.address', { defaultValue: 'Page address' })} testId="address">
-        <label className="flex items-center rounded-2xl border border-[#E3E2DF] bg-white overflow-hidden text-base md:text-[15px]">
+        <label className="flex items-center rounded-2xl border border-[#E1E3EA] bg-white overflow-hidden text-base md:text-[15px]">
           <span className="pl-4 text-gray-600 whitespace-nowrap">stampfix.app/v/</span>
           <input id="page-slug" data-page-slug value={slugDraft} disabled={!canEdit} maxLength={40} aria-label={t('dash.page.address', { defaultValue: 'Page address' })}
             onChange={(e) => setSlugDraft(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} className="flex-1 min-w-0 pr-4 py-2.5 bg-transparent outline-none disabled:text-gray-500" />
@@ -625,7 +625,7 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
 
   const cover = page.coverPath ? pagePhotoUrl(page.coverPath) : null;
   const avatar = page.avatarPath ? pagePhotoUrl(page.avatarPath) : null;
-  const spinner = <span className="absolute inset-0 bg-white/60 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#37352F]" /></span>;
+  const spinner = <span className="absolute inset-0 bg-white/60 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-[#373942]" /></span>;
   const input = (kind: PagePhotoKind, ref: React.RefObject<HTMLInputElement | null>) => (
     <input ref={ref} type="file" accept="image/*" className="hidden" data-photo-file={kind}
       onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(kind, f); }} />
@@ -640,7 +640,7 @@ function PhotosFields({ campaign, page, canEdit, onPageSaved }: {
       <span className="flex-1 min-w-[6rem] text-[15px] font-medium leading-snug">{label}
         {canEdit && src && <button type="button" onClick={() => void remove(kind)} disabled={!!busy} data-photo-remove={kind} className="block mt-0.5 text-sm font-normal text-red-600">{t('dash.page.photoRemove', { defaultValue: 'Remove' })}</button>}
       </span>
-      {canEdit && <button type="button" disabled={!!busy} onClick={() => ref.current?.click()} data-photo-pick={kind} className="rounded-full border border-[#37352F] px-3.5 min-h-[40px] text-sm font-medium disabled:opacity-50">
+      {canEdit && <button type="button" disabled={!!busy} onClick={() => ref.current?.click()} data-photo-pick={kind} className="rounded-full border border-[#373942] px-3.5 min-h-[40px] text-sm font-medium disabled:opacity-50">
         {src ? t('dash.page.photoChange', { defaultValue: 'Change' }) : t('dash.basic.add', { defaultValue: 'Add' })}
       </button>}
       {input(kind, ref)}

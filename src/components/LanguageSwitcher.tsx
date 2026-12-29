@@ -42,7 +42,7 @@ export function LanguageSwitcher({ className = '', compact = false }: { classNam
     <div ref={ref} className={`relative ${className}`}>
       <button
         onClick={toggle}
-        className={`inline-flex items-center gap-1 text-sm text-gray-600 hover:text-[#37352F] py-2 transition px-2`}
+        className={`inline-flex items-center gap-1 text-sm text-gray-600 hover:text-[#373942] py-2 transition px-2`}
         aria-haspopup="true" aria-expanded={open} aria-label="Change language" data-lang-switch
       >
         <Globe className={compact ? 'w-[18px] h-[18px] sm:w-4 sm:h-4' : 'w-4 h-4'} />
@@ -56,7 +56,7 @@ export function LanguageSwitcher({ className = '', compact = false }: { classNam
               key={l}
               style={{ ['--i' as string]: i }}
               onClick={() => set(l)}
-              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#F7F7F5] transition ${lang === l ? 'font-semibold text-[#37352F]' : 'text-gray-600'}`}
+              className={`w-full text-left px-3 py-2 text-sm hover:bg-[#F4F5F9] transition ${lang === l ? 'font-semibold text-[#373942]' : 'text-gray-600'}`}
             >
               {LABELS[l]}
             </button>

@@ -27,11 +27,11 @@ export function MorePanel({ items, onOpen, onAsk, onLogout, email, children }: {
     <div data-more>
       <EasyTitle>{t('dash.easy.more', { defaultValue: 'More' })}</EasyTitle>
       <div className="grid lg:grid-cols-2 gap-4 items-start">
-        <div className="lg:order-2 rounded-2xl bg-[#37352F] text-white p-5" data-do-it>
-          <div className="flex items-center gap-2.5 text-base font-semibold"><LifeBuoy className="w-6 h-6 shrink-0" />{t('dash.easy.doIt', { defaultValue: 'Do it for me' })}</div>
-          <p className="mt-2 text-sm leading-snug text-white/85">{t('dash.easy.doItText', { defaultValue: 'Tell us what you want. We do it for you.' })}</p>
+        <div className="lg:order-2 rounded-3xl sf-blue p-6" data-do-it>
+          <div className="flex items-center gap-2.5 text-xl font-serif-display"><LifeBuoy className="w-6 h-6 shrink-0" />{t('dash.easy.doIt', { defaultValue: 'Do it for me' })}</div>
+          <p className="mt-2 text-sm leading-snug">{t('dash.easy.doItText', { defaultValue: 'Tell us what you want. We do it for you.' })}</p>
           <button type="button" onClick={onAsk} data-write-us
-            className="mt-4 w-full rounded-2xl min-h-[48px] px-4 text-[15px] font-medium bg-white text-[#37352F] hover:bg-[#F1F1EF] transition">{t('dash.easy.writeUs', { defaultValue: 'Write to us' })}</button>
+            className="mt-4 w-full rounded-full min-h-[48px] px-4 text-[15px] font-semibold sf-lime hover:brightness-95 transition">{t('dash.easy.writeUs', { defaultValue: 'Write to us' })}</button>
         </div>
         <div className="space-y-4 min-w-0">
           <EasyList>

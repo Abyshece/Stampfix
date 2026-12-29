@@ -105,7 +105,7 @@ export function SettingsPanel(p: Props) {
 export function GetPro({ text, onUpgrade }: { text: string; onUpgrade: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-2xl border notion-border bg-white p-5" data-get-pro>
+    <div className="rounded-3xl border notion-border bg-white p-5" data-get-pro>
       <ProPill />
       <p className="mt-3 mb-4 text-[15px] leading-snug">{text}</p>
       <button type="button" onClick={onUpgrade} className={bigDark}>{t('dash.st.getPro', { defaultValue: 'Get Pro' })}</button>
@@ -155,7 +155,7 @@ function NameReward({ campaign, onSave, onDone }: FormProps) {
         <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup">
           {[...new Set([4, 5, 6, 7, 8, campaign.maxStamps])].sort((a, b) => a - b).map((n) => (
             <button key={n} type="button" role="radio" aria-checked={stamps === n} onClick={() => setStamps(n)} data-stamps={n}
-              className={`w-11 h-11 rounded-full border text-[15px] font-medium transition ${stamps === n ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-[#E3E2DF] hover:border-gray-400'}`}>{n}</button>
+              className={`w-11 h-11 rounded-full border text-[15px] font-medium transition ${stamps === n ? 'bg-[#637BEC] border-[#637BEC] text-white' : 'bg-white border-[#E1E3EA] hover:border-gray-400'}`}>{n}</button>
           ))}
         </div>
         <p className="mt-2 text-sm leading-snug text-gray-600">{t('dash.st.newOnly', { defaultValue: 'Customers who already have a card finish it first. After that, the new reward counts.' })}</p>
@@ -174,7 +174,7 @@ function NameReward({ campaign, onSave, onDone }: FormProps) {
 function Colour({ label, value, onChange }: { label: string; value: string; onChange: (hex: string) => void }) {
   return (
     <label className="flex items-center justify-between gap-4 text-[15px] font-medium">{label}
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="w-16 h-11 shrink-0 cursor-pointer rounded-xl border border-[#E3E2DF] bg-white p-1" />
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="w-16 h-11 shrink-0 cursor-pointer rounded-xl border border-[#E1E3EA] bg-white p-1" />
     </label>
   );
 }
@@ -222,14 +222,14 @@ function CardLook({ campaign, onSave, onDone, isPro, onUpgrade }: FormProps & { 
         <div className="flex justify-center gap-2 mb-4" role="radiogroup">
           {([['iphone', 'iPhone'], ['android', 'Android']] as const).map(([id, label]) => (
             <button key={id} type="button" role="radio" aria-checked={phone === id} onClick={() => setPhone(id)}
-              className={`rounded-full border px-4 py-2 text-sm font-medium ${phone === id ? 'bg-[#37352F] border-[#37352F] text-white' : 'bg-white border-[#E3E2DF]'}`}>{label}</button>
+              className={`rounded-full border px-4 py-2 text-sm font-medium ${phone === id ? 'bg-[#373942] border-[#373942] text-white' : 'bg-white border-[#E1E3EA]'}`}>{label}</button>
           ))}
         </div>
         {phone === 'iphone' ? <AppleCard s={preview} /> : <GoogleCard s={preview} />}
       </div>
       {!isPro ? <GetPro text={t('dash.st.lookPro', { defaultValue: 'With Pro, your card gets your own logo and colours.' })} onUpgrade={onUpgrade} /> : (
         <Form patch={d} valid={!uploading} onSave={onSave} onDone={onDone}>
-          <div className="space-y-3 rounded-2xl border notion-border bg-white p-4">
+          <div className="space-y-3 rounded-3xl border notion-border bg-white p-4">
             <Colour label={t('dash.st.cBg', { defaultValue: 'Card' })} value={bg} onChange={(v) => set({ backgroundColor: v })} />
             <Colour label={t('dash.st.cText', { defaultValue: 'Text (iPhone only)' })} value={d.cardTextColor || CARD_TEXT} onChange={(v) => set({ cardTextColor: v })} />
             {d.logoMode === 'stampfix' && <Colour label={t('dash.st.cLogo', { defaultValue: 'Symbol' })} value={d.logoColor || (isDarkColor(bg) ? '#FFFFFF' : '#111827')} onChange={(v) => set({ logoColor: v })} />}

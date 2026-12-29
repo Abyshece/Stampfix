@@ -12,6 +12,8 @@ interface QRScannerProps {
   debounceMs?: number;
   /** The line under the frame while scanning (default: the staff scanner's). */
   prompt?: string;
+  /** Inside a round frame that has its own title and close button: only the picture, or what is wrong. */
+  round?: boolean;
 }
 
 /**
@@ -30,7 +32,7 @@ interface QRScannerProps {
  *  - We downsample the canvas to ~480px wide for speed. The scanner happily
  *    decodes QR codes at this resolution from ~30cm away.
  */
-export function QRScanner({ onScan, onClose, debounceMs = 2000, prompt }: QRScannerProps) {
+export function QRScanner({ onScan, onClose, debounceMs = 2000, prompt, round = false }: QRScannerProps) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -142,13 +144,13 @@ export function QRScanner({ onScan, onClose, debounceMs = 2000, prompt }: QRScan
   }, [debounceMs]);
 
   return (
-    <div className="relative w-full h-full bg-black rounded-lg overflow-hidden flex flex-col">
+    <div className={`relative w-full h-full bg-black overflow-hidden flex flex-col ${round ? 'rounded-full' : 'rounded-lg'}`}>
       <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
       {/* Hidden working canvas — kept in the DOM so React keeps the ref alive. */}
       <canvas ref={canvasRef} className="hidden" />
 
       {/* Viewfinder overlay */}
-      <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+      {!round && <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
         {/* Aiming frame: 256px, smaller when the camera view is short. */}
         <div className="h-64 max-h-[55%] aspect-square relative">
           <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-white rounded-tl-xl" />
@@ -161,29 +163,29 @@ export function QRScanner({ onScan, onClose, debounceMs = 2000, prompt }: QRScan
           {status === 'scanning' && (prompt ?? t('dash.scanner.point', { defaultValue: 'Point at a customer QR code' }))}
           {status === 'error' && t('dash.scanner.unavailable', { defaultValue: 'Camera unavailable' })}
         </div>
-      </div>
+      </div>}
 
       {/* Error overlay */}
       {status === 'error' && (
         <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white p-6 text-center">
           <Camera className="w-12 h-12 mb-4 text-red-400" />
           <p className="text-sm max-w-xs">{errorMsg}</p>
-          <button
+          {!round && <button
             onClick={onClose}
             className="mt-6 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-md text-sm transition"
           >
             {t('dash.scanner.close', { defaultValue: 'Close' })}
-          </button>
+          </button>}
         </div>
       )}
 
-      <button
+      {!round && <button
         onClick={onClose}
         className="absolute top-4 right-4 bg-black/40 text-white p-2 rounded-full hover:bg-black/60 transition z-10"
         aria-label={t('dash.scanner.closeScanner', { defaultValue: 'Close scanner' })}
       >
         <X className="w-5 h-5" />
-      </button>
+      </button>}
     </div>
   );
 }

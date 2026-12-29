@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 function ToastCard({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
   // Springs in from above (an error also shakes); on close it slides out right and the gap folds away.
   const styles: Record<ToastKind, { bg: string; icon: React.ReactNode }> = {
-    success: { bg: 'bg-blue-600 text-white',  icon: <DrawCheck size={18} /> },
+    success: { bg: 'bg-[#373942] text-white', icon: <DrawCheck size={18} /> },
     error:   { bg: 'bg-red-600 text-white',   icon: <AlertCircle className="w-4 h-4" /> },
     info:    { bg: 'bg-gray-800 text-white',  icon: <Info className="w-4 h-4" /> },
   };

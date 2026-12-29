@@ -125,7 +125,7 @@ function InviteSheet({ referral, isPro, canInvite, onUpgrade, onClose }: {
           <div className="text-xs font-medium text-gray-500 mb-1.5">{t('dash.referral.yourLink', { defaultValue: 'Your link' })}</div>
           <div className="flex gap-2">
             <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label={t('dash.referral.yourLink', { defaultValue: 'Your link' })}
-              className="flex-1 min-w-0 border notion-border rounded-lg px-3 py-2 text-sm bg-[#F7F7F5] text-[#37352F]" data-referral-link />
+              className="flex-1 min-w-0 border notion-border rounded-lg px-3 py-2 text-sm bg-[#F4F5F9] text-[#373942]" data-referral-link />
             <button type="button" className={btnDark} onClick={copy}>
               <IconSwap on={copied} off={<Copy className="w-4 h-4" />} onIcon={<Check className="w-4 h-4" />} />
               <SwapText>{copied ? t('dash.referral.copied', { defaultValue: 'Copied' }) : t('dash.referral.copy', { defaultValue: 'Copy' })}</SwapText>
@@ -142,11 +142,11 @@ function InviteSheet({ referral, isPro, canInvite, onUpgrade, onClose }: {
 
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-xl border notion-border p-3">
-            <div className="text-2xl font-semibold text-[#37352F] tabular-nums">{referral.friends.filter((f) => f.status !== 'rejected').length}</div>
+            <div className="text-2xl font-semibold text-[#373942] tabular-nums">{referral.friends.filter((f) => f.status !== 'rejected').length}</div>
             <div className="text-xs text-gray-500">{t('dash.referral.joined', { defaultValue: 'Shops joined' })}</div>
           </div>
           <div className="rounded-xl border notion-border p-3">
-            <div className="text-2xl font-semibold text-[#37352F] tabular-nums">{referral.months_credited + referral.months_waiting}</div>
+            <div className="text-2xl font-semibold text-[#373942] tabular-nums">{referral.months_credited + referral.months_waiting}</div>
             <div className="text-xs text-gray-500">
               {t('dash.referral.months', { defaultValue: 'Free months' })}
               {referral.months_waiting > 0 && ` · ${t('dash.referral.waiting', { defaultValue: '{{n}} waiting', n: referral.months_waiting })}`}
@@ -158,7 +158,7 @@ function InviteSheet({ referral, isPro, canInvite, onUpgrade, onClose }: {
           <ul className="divide-y notion-border border notion-border rounded-xl">
             {referral.friends.map((f, i) => (
               <li key={i} className="px-3 py-2.5 flex items-center justify-between gap-3 text-sm">
-                <span className="min-w-0 break-words text-[#37352F]">{f.name}</span>
+                <span className="min-w-0 break-words text-[#373942]">{f.name}</span>
                 <span className={`text-xs shrink-0 text-right ${f.status === 'rewarded' ? 'text-green-700' : 'text-gray-500'}`}>{status(f.status)}</span>
               </li>
             ))}

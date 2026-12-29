@@ -4,7 +4,7 @@ import { Pencil, Printer, X } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import { businessPageUrl, getPublicBusinessPage, type MyBusinessPage, type PublicBusinessPage } from '../lib/businessPage';
 import { LoyaltyPosterCard } from './LoyaltyPosterCard';
-import { Chip, homeTile } from './easyUi';
+import { smallPill } from './easyUi';
 
 /**
  * "Poster" on the scanner page, beside "Table QR": the counter poster from
@@ -49,8 +49,8 @@ export function QuickCounterPoster({ campaign, page, onPageSaved, country, isPro
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} data-quick-poster
-        className={homeTile}>
-        <Chip icon={Printer} tint="#DB2777" />{t('dash.quickPoster.button', { defaultValue: 'Poster' })}
+        className={smallPill}>
+        <Printer className="w-4 h-4 text-[#637BEC]" />{t('dash.quickPoster.button', { defaultValue: 'Poster' })}
       </button>
 
       {open && (
@@ -62,7 +62,7 @@ export function QuickCounterPoster({ campaign, page, onPageSaved, country, isPro
                 <h2 id="quick-poster-title" className="font-serif-display text-xl font-semibold">{t('dash.qr.poster', { defaultValue: 'Poster' })}</h2>
                 <p className="text-sm text-gray-500 mt-0.5">{t('dash.qr.posterText', { defaultValue: 'Big, for the door or the wall' })}</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F7F7F5]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-poster-close>
+              <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#373942] hover:bg-[#F4F5F9]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-poster-close>
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -73,7 +73,7 @@ export function QuickCounterPoster({ campaign, page, onPageSaved, country, isPro
 
             {onEditDesign && (
               <button type="button" onClick={() => { setOpen(false); onEditDesign(); }} data-quick-poster-edit
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#37352F] underline underline-offset-2">
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#373942] underline underline-offset-2">
                 <Pencil className="w-3.5 h-3.5" />{t('dash.quickPoster.editColours', { defaultValue: 'Change the colours' })}
               </button>
             )}

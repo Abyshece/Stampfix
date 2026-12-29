@@ -15,7 +15,7 @@ export function SignupPreview({ onClose }: { onClose: () => void }) {
   }, []);
   return createPortal(
     <div className="fixed inset-0 z-[120] flex flex-col bg-white" role="dialog" aria-modal="true" data-signup-preview>
-      <div className="flex items-center gap-3 bg-[#37352F] pl-4 pr-2 py-1.5 text-sm text-white">
+      <div className="flex items-center gap-3 bg-[#373942] pl-4 pr-2 py-1.5 text-sm text-white">
         <p className="flex-1 min-w-0" role="status">
           {newTab ? t('dash.signupPreview.newTab', { defaultValue: 'Not possible in the preview' })
             : t('dash.signupPreview.bar', { defaultValue: 'Preview, nothing is saved' })}

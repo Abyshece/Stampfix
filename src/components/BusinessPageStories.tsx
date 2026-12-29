@@ -166,7 +166,7 @@ export function StoriesTab({ campaign, stories, loadError, onReload, onChange, i
             {job.stage === 'uploading' ? t('dash.stories.uploading', { defaultValue: 'Uploading…' })
               : job.video ? t('dash.stories.preparingVideo', { pct: Math.round(job.progress * 100), defaultValue: 'Preparing your video… {{pct}}%' })
                 : t('dash.stories.preparingPhoto', { defaultValue: 'Preparing your photo…' })}</p>
-          <div className="h-1.5 rounded-full bg-[#E3E2DF] overflow-hidden"><div className="h-full rounded-full bg-green-600 transition-all" style={{ width: `${job.stage === 'uploading' ? 100 : Math.max(4, job.progress * 100)}%` }} /></div>
+          <div className="h-1.5 rounded-full bg-[#E1E3EA] overflow-hidden"><div className="h-full rounded-full bg-[#637BEC] transition-all" style={{ width: `${job.stage === 'uploading' ? 100 : Math.max(4, job.progress * 100)}%` }} /></div>
           <p className="text-sm text-gray-600">{t('dash.story.keepOpen', { defaultValue: 'Keep this page open.' })}</p>
         </div>
       ) : (
@@ -175,7 +175,7 @@ export function StoriesTab({ campaign, stories, loadError, onReload, onChange, i
             <input value={nextName} maxLength={STORY_LABEL_MAX} onChange={(e) => setNextName(e.target.value)} data-stories-name className={bigInput}
               placeholder={t('dash.stories.namePh', { defaultValue: "e.g. New menu, Our team, Today's cakes" })} />
           </EasyField>
-          <label className="flex items-start gap-3 rounded-2xl border border-[#E3E2DF] px-4 py-3.5 text-[15px] leading-snug cursor-pointer select-none">
+          <label className="flex items-start gap-3 rounded-2xl border border-[#E1E3EA] px-4 py-3.5 text-[15px] leading-snug cursor-pointer select-none">
             <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} data-stories-rights className="mt-0.5 w-5 h-5 shrink-0 accent-green-600" />
             {t('dash.stories.rights', { defaultValue: "This is my own photo or video, there's no copyrighted music in it, and everyone you can see in it agreed." })}
           </label>

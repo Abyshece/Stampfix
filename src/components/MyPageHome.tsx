@@ -46,7 +46,7 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
                     {label}<ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
                     {f.locked && <ProPill />}
                     {f.key === 'feedback' && unread > 0 && (
-                      <span className="rounded-full bg-amber-500 text-white text-[13px] font-bold px-2 py-0.5 whitespace-nowrap" data-feedback-badge>{t('dash.easy.nNew', { n: unread, defaultValue: '{{n}} new' })}</span>
+                      <span className="rounded-full bg-[#637BEC] text-white text-[13px] font-bold px-2 py-0.5 whitespace-nowrap" data-feedback-badge>{t('dash.easy.nNew', { n: unread, defaultValue: '{{n}} new' })}</span>
                     )}
                   </span>
                 </button>
@@ -62,7 +62,7 @@ export function MyPageList({ items, busy, canEdit, unread, pageOn, pageBusy, onT
         {/* For a shop that only wants the stamp card: the rest goes off in one tap (and can be turned on again). */}
         {canEdit && card && others.length > 0 && (
           <button type="button" disabled={busy.length > 0} data-only-card onClick={() => setAsk('only')}
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] text-sm font-semibold text-gray-600 hover:text-[#37352F]">
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] text-sm font-semibold text-gray-600 hover:text-[#373942]">
             {busy.includes('only') ? <Loader2 className="w-5 h-5 animate-spin" /> : <Stamp className="w-5 h-5" />}{t('dash.easy.onlyCard', { defaultValue: 'Show only the stamp card' })}
           </button>
         )}
