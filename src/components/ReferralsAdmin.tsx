@@ -2,7 +2,8 @@ import { TableSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gift, Loader2, ArrowRight, Plus, RefreshCw } from 'lucide-react';
 import { useToast } from './ToastProvider';
-import { Dialog, inputCls, btnDark, btnLight } from './addonsUi';
+import { Dialog } from './addonsUi';
+import { filterPill, inputCls, btnDark, btnLight } from './adminUi';
 import { Pill } from './outreach/common';
 import {
   adminListReferrals, adminApproveReferral, adminRejectReferral, adminLinkReferral, adminCreditReferrals, FLAG_REASON,
@@ -10,7 +11,7 @@ import {
 } from '../lib/referrals';
 
 const STATUS: Record<ReferralStatus, [string, string]> = {
-  signed_up: ['Signed up', 'bg-gray-100 text-gray-600'],
+  signed_up: ['Signed up', 'bg-[#F0F1F6] text-gray-600'],
   flagged: ['Needs a look', 'bg-amber-50 text-amber-800'],
   rewarded: ['Went Pro: rewarded', 'bg-green-50 text-green-700'],
   rejected: ['Rejected', 'bg-red-50 text-red-700'],
@@ -32,15 +33,15 @@ const reasonText = (r: string | null) => {
 
 function rewardText(w: ReferralReward | undefined, status: ReferralStatus): [string, string] {
   if (!w) {
-    if (status === 'signed_up') return ['Waits for their first payment', 'bg-gray-100 text-gray-600'];
+    if (status === 'signed_up') return ['Waits for their first payment', 'bg-[#F0F1F6] text-gray-600'];
     if (status === 'flagged') return ['On hold: needs a look', 'bg-amber-50 text-amber-800'];
-    return ['No month', 'bg-gray-100 text-gray-500'];
+    return ['No month', 'bg-[#F0F1F6] text-gray-500'];
   }
   if (w.status === 'credited') return [`Credited ${w.amount_cents && w.currency ? money(w.amount_cents, w.currency) : ''}`.trim(), 'bg-green-50 text-green-700'];
-  if (w.status === 'capped') return ['Not given: 12 this year', 'bg-gray-100 text-gray-500'];
-  if (w.status === 'cancelled') return ['Cancelled', 'bg-gray-100 text-gray-500'];
+  if (w.status === 'capped') return ['Not given: 12 this year', 'bg-[#F0F1F6] text-gray-500'];
+  if (w.status === 'cancelled') return ['Cancelled', 'bg-[#F0F1F6] text-gray-500'];
   if (w.error) return ['Failed, retrying', 'bg-red-50 text-red-700'];
-  return [w.has_customer ? 'Waiting to go on Stripe' : 'Waiting (no Stripe account yet)', 'bg-blue-50 text-blue-700'];
+  return [w.has_customer ? 'Waiting to go on Stripe' : 'Waiting (no Stripe account yet)', 'bg-[#EEF1FE] text-[#4058C8]'];
 }
 
 /**
@@ -88,7 +89,7 @@ export function ReferralsAdmin({ readOnly }: { readOnly: boolean }) {
   if (err && !rows) {
     return (
       <div className="max-w-xl">
-        <h1 className="text-2xl font-semibold text-[#37352F] mb-2">Referrals</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold text-[#373942] mb-2">Referrals</h1>
         <p className="text-sm text-red-600">{words(err)}</p>
         <p className="text-sm text-gray-500 mt-2">If this is the first time, the referrals database update may not be applied yet.</p>
       </div>
@@ -110,7 +111,7 @@ export function ReferralsAdmin({ readOnly }: { readOnly: boolean }) {
     <div className="space-y-5">
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="flex items-center gap-2"><Gift className="w-5 h-5 text-[#37352F]" /><h1 className="text-2xl font-semibold text-[#37352F]">Referrals</h1></div>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold text-[#373942]">Referrals</h1>
           <p className="text-gray-500 mt-1 text-sm max-w-2xl">
             Pro shops invite other shops with their link. When the invited shop pays for Pro, both get 1 month free as a credit on their Stripe bill.
           </p>
@@ -134,9 +135,9 @@ export function ReferralsAdmin({ readOnly }: { readOnly: boolean }) {
           ['Months waiting', String(waiting.length)],
           ['Cost so far', Object.entries(cost).map(([c, v]) => money(v, c)).join(' + ') || money(0, 'eur')],
         ] as const).map(([k, v]) => (
-          <div key={k} className="bg-white border notion-border rounded-xl px-3 py-2.5 min-w-0">
+          <div key={k} className="bg-white border notion-border rounded-2xl px-3 py-2.5 min-w-0">
             <dt className="text-xs text-gray-500">{k}</dt>
-            <dd className="text-lg font-semibold text-[#37352F] tabular-nums break-words" data-stat={k}>{v}</dd>
+            <dd className="text-lg font-semibold text-[#373942] tabular-nums break-words" data-stat={k}>{v}</dd>
           </div>
         ))}
       </dl>
@@ -145,14 +146,14 @@ export function ReferralsAdmin({ readOnly }: { readOnly: boolean }) {
         {([['all', 'All', rows.length], ['flagged', 'Needs a look', count('flagged')], ['signed_up', 'Signed up', count('signed_up')],
           ['rewarded', 'Rewarded', count('rewarded')], ['rejected', 'Rejected', count('rejected')]] as const).map(([id, label, n]) => (
           <button key={id} type="button" onClick={() => setFilter(id)} aria-pressed={filter === id}
-            className={`text-xs font-medium px-2.5 py-1.5 rounded-full border transition ${filter === id ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-gray-600 hover:bg-[#F7F7F5]'}`}>
+            className={filterPill(filter === id)}>
             {label} <span className="opacity-70">{n}</span>
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <p className="text-sm text-gray-500 bg-white border notion-border rounded-xl px-5 py-8 text-center">
+        <p className="text-sm text-gray-500 bg-white border notion-border rounded-3xl px-5 py-8 text-center">
           {rows.length === 0 ? 'No invites yet. Pro shops see the invite pill under their scanner.' : 'Nothing here.'}
         </p>
       ) : (
@@ -163,33 +164,33 @@ export function ReferralsAdmin({ readOnly }: { readOnly: boolean }) {
             const invited = rewardText(r.rewards.find((w) => w.role === 'referred'), r.status);
             const stripeErr = r.rewards.find((w) => w.error && w.status === 'pending')?.error;
             return (
-              <li key={r.id} className="bg-white border notion-border rounded-xl p-4" data-referral-row={r.referred_name ?? ''}>
+              <li key={r.id} className="bg-white border notion-border rounded-3xl p-4" data-referral-row={r.referred_name ?? ''}>
                 <div className="flex items-start gap-3 flex-wrap">
                   <div className="grid sm:grid-cols-[1fr_auto_1fr] gap-x-3 gap-y-2 items-start flex-1 min-w-[240px]">
                     <div className="min-w-0">
-                      <div className="text-[11px] uppercase tracking-wide text-gray-400">Invited by</div>
-                      <div className="font-medium text-[#37352F] break-words">{r.referrer_name || (r.referrer_id ? '(no name)' : 'Deleted shop')}</div>
+                      <div className="text-[11px] text-gray-500">Invited by</div>
+                      <div className="font-medium text-[#373942] break-words">{r.referrer_name || (r.referrer_id ? '(no name)' : 'Deleted shop')}</div>
                       <div className="text-xs text-gray-500 break-all">{[r.referrer_code, r.referrer_email].filter(Boolean).join(' · ')}</div>
                       <div className="mt-1.5"><Pill cls={inviter[1]}>{inviter[0]}</Pill></div>
                     </div>
                     <ArrowRight className="hidden sm:block w-4 h-4 text-gray-300 mt-5" />
                     <div className="min-w-0">
-                      <div className="text-[11px] uppercase tracking-wide text-gray-400">New shop</div>
-                      <div className="font-medium text-[#37352F] break-words">{r.referred_name || '(no name)'}</div>
+                      <div className="text-[11px] text-gray-500">New shop</div>
+                      <div className="font-medium text-[#373942] break-words">{r.referred_name || '(no name)'}</div>
                       <div className="text-xs text-gray-500 break-all">{[r.referred_code, r.referred_email, r.referred_plan === 'pro' ? 'Pro' : 'Free'].filter(Boolean).join(' · ')}</div>
                       <div className="mt-1.5"><Pill cls={invited[1]}>{invited[0]}</Pill></div>
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-auto">
                     <Pill cls={cls}>{label}</Pill>
-                    <div className="text-[11px] text-gray-400 mt-1">Signed up {day(r.created_at)}{r.source === 'admin' ? ' (added by hand)' : ''}</div>
-                    {r.paid_at && <div className="text-[11px] text-gray-400">First payment {day(r.paid_at)}</div>}
+                    <div className="text-[11px] text-gray-500 mt-1">Signed up {day(r.created_at)}{r.source === 'admin' ? ' (added by hand)' : ''}</div>
+                    {r.paid_at && <div className="text-[11px] text-gray-500">First payment {day(r.paid_at)}</div>}
                   </div>
                 </div>
                 {(r.reason || stripeErr) && (
                   <div className="mt-3 text-xs space-y-1">
-                    {r.reason && <p className={r.status === 'flagged' ? 'text-amber-800 bg-amber-50 rounded px-2 py-1.5' : 'text-gray-500'}>{reasonText(r.reason)}</p>}
-                    {stripeErr && <p className="text-red-700 bg-red-50 rounded px-2 py-1.5 break-words">Stripe: {stripeErr}</p>}
+                    {r.reason && <p className={r.status === 'flagged' ? 'text-amber-800 bg-amber-50 rounded-2xl px-2 py-1.5' : 'text-gray-500'}>{reasonText(r.reason)}</p>}
+                    {stripeErr && <p className="text-red-700 bg-red-50 rounded-2xl px-2 py-1.5 break-words">Stripe: {stripeErr}</p>}
                   </div>
                 )}
                 {!readOnly && r.status !== 'rewarded' && (
@@ -247,7 +248,7 @@ function RejectDialog({ row, onClose, onDone, onError }: { row: ReferralRow; onC
       </div>
       <div className="flex justify-end gap-2 px-5 py-4 mt-5 border-t notion-border">
         <button type="button" className={btnLight} onClick={onClose}>Cancel</button>
-        <button type="button" disabled={busy} className="inline-flex items-center gap-1.5 bg-red-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-40"
+        <button type="button" disabled={busy} className="inline-flex items-center gap-1.5 bg-red-600 text-white px-3.5 py-2 rounded-full text-sm font-medium hover:bg-red-700 disabled:opacity-40"
           onClick={async () => {
             setBusy(true);
             try { await adminRejectReferral(row.id, reason.trim()); onDone('Invite rejected'); }
@@ -269,7 +270,7 @@ function AddDialog({ onClose, onDone, words }: { onClose: () => void; onDone: ()
         <p className="text-sm text-gray-600">For a shop that was invited but signed up without the link.</p>
         <div>
           <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="ref-code">Inviting shop’s code (the 6 letters in its link)</label>
-          <input id="ref-code" className={`${inputCls} uppercase`} value={code} maxLength={6} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="K7Q2MX" />
+          <input id="ref-code" className={`${inputCls} `} value={code} maxLength={6} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="K7Q2MX" />
         </div>
         <div>
           <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="ref-email">New shop’s login email</label>

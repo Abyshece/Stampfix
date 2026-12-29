@@ -94,21 +94,21 @@ export function SiteHeatmap({ pages, from, to, device }: { pages: string[]; from
   const sections = data?.sections ?? [];
   const views = data?.views ?? 0;
   return (
-    <section className="rounded-xl border notion-border bg-white p-4 sm:p-5" data-insights-card="heatmap">
+    <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5" data-insights-card="heatmap">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="font-semibold text-[#37352F] flex items-center gap-2"><Flame className="w-4 h-4" />Heatmap</h3>
+          <h3 className="text-lg font-serif-display font-semibold text-[#373942] flex items-center gap-2"><Flame className="w-4 h-4" />Heatmap</h3>
           <p className="text-xs text-gray-500 mt-1">Where visitors click on a page, and which parts get their attention.</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <select value={path} onChange={(e) => setPath(e.target.value)} aria-label="Page" data-heat-page
-            className="border notion-border rounded-lg px-2.5 py-1.5 text-sm bg-white max-w-[220px]">
+            className="border notion-border rounded-xl px-2.5 py-1.5 text-sm bg-white max-w-[220px]">
             {(pages.length ? pages : ['/']).map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
-          <div className="inline-flex rounded-lg border notion-border overflow-hidden">
+          <div className="inline-flex rounded-full bg-[#F0F1F6] p-1">
             {(['desktop', 'mobile'] as const).map((v) => (
               <button key={v} type="button" onClick={() => setView(v)} disabled={device === (v === 'desktop' ? 'mobile' : 'desktop')} data-heat-view={v}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm disabled:opacity-40 ${view === v ? 'bg-[#37352F] text-white' : 'bg-white text-[#37352F] hover:bg-[#F7F7F5]'}`}>
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 min-h-[32px] text-[13px] font-semibold transition disabled:opacity-40 ${view === v ? 'bg-[#373942] text-white' : 'text-gray-600 hover:text-[#373942]'}`}>
                 {v === 'desktop' ? <Monitor className="w-3.5 h-3.5" /> : <Smartphone className="w-3.5 h-3.5" />}{v === 'desktop' ? 'Computer' : 'Phone'}
               </button>
             ))}
@@ -127,7 +127,7 @@ export function SiteHeatmap({ pages, from, to, device }: { pages: string[]; from
               <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-full border-2 border-amber-600" />Dead click</span>
               <span className="ml-auto" data-heat-count>{drawn.placed} of {data.clicks.length} {data.clicks.length === 1 ? 'click' : 'clicks'} shown · {views} {views === 1 ? 'view' : 'views'} ({shownDevice === 'mobile' ? 'phones' : shownDevice === 'tablet' ? 'tablets' : 'computers'})</span>
             </div>
-            <div ref={box} className="rounded-lg border notion-border bg-[#F7F7F5] overflow-y-auto overflow-x-hidden max-h-[640px]" data-heat-box>
+            <div ref={box} className="rounded-2xl border notion-border bg-[#F4F5F9] overflow-y-auto overflow-x-hidden max-h-[640px]" data-heat-box>
               <div className="relative mx-auto" style={{ width: w * scale, height: docH * scale }}>
                 <div className="absolute top-0 left-0 origin-top-left" style={{ width: w, height: docH, transform: `scale(${scale})` }}>
                   <iframe ref={frame} key={`${path}-${view}`} src={`${path}?heatmap=1`} title={`Preview of ${path}`} onLoad={onLoad} data-heat-frame
@@ -136,16 +136,16 @@ export function SiteHeatmap({ pages, from, to, device }: { pages: string[]; from
                 </div>
               </div>
             </div>
-            <p className="text-[11px] text-gray-400 mt-1.5">The page is shown as it is today; clicks on parts that changed since are placed by their position on the page.</p>
+            <p className="text-[11px] text-gray-500 mt-1.5">The page is shown as it is today; clicks on parts that changed since are placed by their position on the page.</p>
           </div>
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Attention by section</div>
+            <div className="text-sm font-semibold text-[#373942] mb-2">Attention by section</div>
             {sections.length === 0 ? <p className="text-sm text-gray-500">No sections recorded for this page yet.</p> : (
               <ol className="space-y-2.5" data-heat-sections>
                 {sections.map((s) => (
                   <li key={s.k} data-heat-section={s.k}>
-                    <div className="text-sm text-[#37352F] leading-snug break-words">{s.h ?? `Section ${s.k.replace(/^s/, '')}`}</div>
-                    <div className="h-1.5 rounded-full bg-[#F1F1EF] mt-1 overflow-hidden"><div className="h-full rounded-full bg-[#257de0]" style={{ width: `${views ? Math.min(100, (s.seen / views) * 100) : 0}%` }} /></div>
+                    <div className="text-sm text-[#373942] leading-snug break-words">{s.h ?? `Section ${s.k.replace(/^s/, '')}`}</div>
+                    <div className="h-1.5 rounded-full bg-[#F0F1F6] mt-1 overflow-hidden"><div className="h-full rounded-full bg-[#637BEC]" style={{ width: `${views ? Math.min(100, (s.seen / views) * 100) : 0}%` }} /></div>
                     <div className="text-[11px] text-gray-500 mt-0.5 tabular-nums">
                       seen in {views ? Math.round((s.seen / views) * 100) : 0}% of views · on screen {fmtMs(s.avg_visible_ms)} · under the cursor {fmtMs(s.avg_hover_ms)}
                     </div>

@@ -5,7 +5,8 @@ import {
   ArrowLeft, Check, Copy, Download, ExternalLink, ImagePlus, Loader2, Mail, Pencil, Plus, QrCode, RefreshCw, RotateCcw, Search, Trash2, X,
 } from 'lucide-react';
 import { useToast } from './ToastProvider';
-import { ActionMenu, ConfirmDialog, Dialog, Switch, btnDark, btnLight, iconBtn, inputCls } from './addonsUi';
+import { ActionMenu, ConfirmDialog, Dialog, Switch } from './addonsUi';
+import { btnDark, btnLight, iconBtn, inputCls } from './adminUi';
 import { BusinessPageView, pageTheme } from './BusinessPage';
 import { PhoneScreen } from './BusinessPagePanel';
 import { AppleCard, GoogleCard } from './WalletLivePreview';
@@ -163,7 +164,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
     <div className="space-y-5" data-demo-admin>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-[#37352F]">Demo pages</h2>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">Demo pages</h1>
           <p className="text-sm text-gray-500 mt-1 max-w-2xl">
             A Business page for a shop you're reaching out to, with its own photos, stamp card and menu. Send the link or QR code,
             or say it on the phone: every demo has a short number. Demos switch off after 60 days. Put <code>{'{demo_link}'}</code> in
@@ -173,8 +174,8 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
         {!readOnly && <button type="button" className={btnDark} onClick={() => setEditing('new')} data-demo-new><Plus className="w-4 h-4" />New demo</button>}
       </div>
 
-      <div className="rounded-xl border notion-border bg-white p-4" data-demo-samples>
-        <div className="text-sm font-semibold text-[#37352F]">Sample pages for each kind of shop</div>
+      <div className="rounded-3xl border notion-border bg-white p-4" data-demo-samples>
+        <div className="text-sm font-semibold text-[#373942]">Sample pages for each kind of shop</div>
         <p className="text-xs text-gray-500 mt-0.5">
           Always on, in the visitor's language. <code>{'{demo_pills}'}</code> in an outreach email links the pills below.
           {!readOnly && ' Remove one with its ×; the page stays online, so links in emails already sent keep working.'}
@@ -200,7 +201,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
             <div className="flex flex-wrap gap-1.5">
               {DEMO_PILLS.filter((p) => hiddenPills.includes(p.slug)).map((p) => (
                 <button key={p.slug} type="button" disabled={readOnly || pillsBusy} onClick={() => void setPillShown(p.slug, true)} data-demo-pill-add={p.slug}
-                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-3 py-1 text-xs font-semibold text-gray-500 hover:border-gray-400 hover:text-[#37352F] disabled:hover:border-gray-300 disabled:hover:text-gray-500 disabled:cursor-default">
+                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#E1E3EA] px-3 py-1 text-xs font-semibold text-gray-500 hover:border-gray-400 hover:text-[#373942] disabled:hover:border-[#E1E3EA] disabled:hover:text-gray-500 disabled:cursor-default">
                   {!readOnly && <Plus className="w-3 h-3" />}{p.emoji} {p.label}
                 </button>
               ))}
@@ -213,7 +214,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
             <div className="flex flex-wrap gap-1.5">
               {DEMO_PILLS.map((p) => (
                 <button key={p.slug} type="button" disabled={opening !== null} onClick={() => void openSample(p.slug, p.label)} data-demo-sample-open={p.slug}
-                  className="inline-flex items-center gap-1.5 rounded-full border notion-border bg-white px-3 py-1 text-xs font-medium text-[#37352F] hover:bg-[#F7F7F5] disabled:opacity-50">
+                  className="inline-flex items-center gap-1.5 rounded-full border notion-border bg-white px-3 py-1 text-xs font-medium text-[#373942] hover:bg-[#F4F5F9] disabled:opacity-50">
                   {opening === p.slug ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pencil className="w-3 h-3" />}{p.label}
                 </button>
               ))}
@@ -224,7 +225,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
           <div className="text-xs text-gray-500 mb-1.5">More kinds of shop, not in outreach emails:</div>
           <div className="flex flex-wrap gap-1.5">
             {MORE_SAMPLES.map((p) => (
-              <span key={p.slug} className="inline-flex items-center rounded-full border notion-border bg-white text-xs font-medium text-[#37352F]">
+              <span key={p.slug} className="inline-flex items-center rounded-full border notion-border bg-white text-xs font-medium text-[#373942]">
                 <a href={`/demo/${p.slug}`} target="_blank" rel="noreferrer" className={`py-1 hover:underline ${readOnly ? 'px-3' : 'pl-3 pr-1'}`}>{p.icon} {p.label}</a>
                 {!readOnly && (
                   <button type="button" disabled={opening !== null} onClick={() => void openSample(p.slug, p.label)} data-demo-sample-open={p.slug}
@@ -239,7 +240,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
       </div>
 
       {loadError ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           {loadError} {/does not exist|admin_demo_pages/.test(loadError) && 'Run the demo pages SQL in Supabase first.'}
           <button type="button" className="ml-2 underline" onClick={load}>Try again</button>
         </div>
@@ -249,8 +250,8 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <div className="text-sm text-gray-600" data-demo-count>
-              <span className="font-semibold text-[#37352F]">{rows.length}</span> {rows.length === 1 ? 'demo' : 'demos'} ·{' '}
-              <span className="font-semibold text-[#37352F]">{opened}</span> opened by the shop
+              <span className="font-semibold text-[#373942]">{rows.length}</span> {rows.length === 1 ? 'demo' : 'demos'} ·{' '}
+              <span className="font-semibold text-[#373942]">{opened}</span> opened by the shop
             </div>
             {rows.length > 5 && (
               <div className="relative ml-auto w-full sm:w-64">
@@ -262,24 +263,24 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
           </div>
 
           {rows.length === 0 ? (
-            <div className="rounded-xl border notion-border bg-white p-10 text-center text-sm text-gray-500">
+            <div className="rounded-2xl border notion-border bg-white p-10 text-center text-sm text-gray-500">
               No demo pages yet.{!readOnly && ' Make one for a shop you are about to call or email.'}
             </div>
           ) : (
-            <div className="rounded-xl border notion-border bg-white divide-y notion-divide">
+            <div className="rounded-2xl border notion-border bg-white divide-y notion-divide">
               {shown.map((r) => {
                 const left = daysLeft(r.expires_at);
                 return (
                   <div key={r.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 px-4 py-3" data-demo-row={r.code}>
                     <div className="min-w-0 flex-1 basis-full sm:basis-auto">
-                      <div className="font-medium text-[#37352F] break-words">{r.business_name}</div>
+                      <div className="font-medium text-[#373942] break-words">{r.business_name}</div>
                       <div className="text-xs text-gray-500 mt-0.5 break-words">
                         {r.lead ? <>Outreach lead{r.lead.city ? ` · ${r.lead.city}` : ''}{r.lead.email ? ` · ${r.lead.email}` : ''}</> : 'Not linked to a lead'}
                         {' · '}{r.lang === 'de' ? 'German' : 'English'}
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      <a href={demoUrl(r.code)} target="_blank" rel="noopener noreferrer" className="font-mono text-sm font-semibold text-[#37352F] hover:underline" data-demo-link>{demoShortUrl(r.code)}</a>
+                      <a href={demoUrl(r.code)} target="_blank" rel="noopener noreferrer" className="font-mono text-sm font-semibold text-[#373942] hover:underline" data-demo-link>{demoShortUrl(r.code)}</a>
                       <button type="button" className={iconBtn} title="Copy link" aria-label="Copy link"
                         onClick={() => void copyLink(r.code, toast)}>
                         <Copy className="w-4 h-4" />
@@ -292,7 +293,7 @@ export function DemoPagesAdmin({ readOnly }: { readOnly: boolean }) {
                     <div className="text-xs w-36 shrink-0" data-demo-views={r.views}>
                       {r.views > 0
                         ? <><span className="font-semibold text-green-700">Opened {r.views}×</span><br /><span className="text-gray-500">last {ago(r.last_viewed_at ?? r.updated_at)}</span></>
-                        : <span className="text-gray-400">Not opened yet</span>}
+                        : <span className="text-gray-500">Not opened yet</span>}
                       {emailed[r.id] && (
                         <><br /><span className="text-gray-500" data-demo-emailed>Emailed {ago(emailed[r.id].last_at)}{emailed[r.id].last_status === 'bounced' ? ' (bounced)' : ''}</span></>
                       )}
@@ -364,7 +365,7 @@ function QrDialog({ row, onClose, onEmail }: { row: DemoPageRow; onClose: () => 
           <QRCode value={demoUrl(row.code)} size={200} level="M" />
         </div>
         <div className="text-center">
-          <div className="font-mono text-2xl font-semibold text-[#37352F]">{demoShortUrl(row.code)}</div>
+          <div className="font-mono text-2xl font-serif-display font-semibold text-[#373942]">{demoShortUrl(row.code)}</div>
           <div className="text-xs text-gray-500 mt-2 space-y-0.5">
             <div>On the phone: “stampfix dot app, slash, {digits}”</div>
             <div>Am Telefon: „stampfix Punkt app, Schrägstrich, {digits}“</div>
@@ -700,7 +701,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
     <div>
       <span className={label}>{title}</span>
       <div className="flex items-center gap-3">
-        <div className={`shrink-0 ${key === 'cover' ? 'w-28 h-14' : 'w-14 h-14'} rounded-lg border notion-border bg-[#F7F7F5] overflow-hidden flex items-center justify-center`}>
+        <div className={`shrink-0 ${key === 'cover' ? 'w-28 h-14' : 'w-14 h-14'} rounded-2xl border notion-border bg-[#F4F5F9] overflow-hidden flex items-center justify-center`}>
           {d[key] ? <img src={d[key]!} alt="" className={`w-full h-full ${key === 'logo' ? 'object-contain p-1' : 'object-cover'}`} /> : <ImagePlus className="w-5 h-5 text-gray-300" />}
         </div>
         <label className={`${btnLight} cursor-pointer ${uploading ? 'pointer-events-none opacity-40' : ''}`}>
@@ -719,18 +720,18 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
       <div className="flex items-center gap-3 mb-5">
         <button type="button" className={iconBtn} onClick={cancel} aria-label="Back to demo pages"><ArrowLeft className="w-5 h-5" /></button>
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-[#37352F] break-words">{sample ? `Sample page · ${sample.title}` : row ? `Edit demo · ${row.business_name}` : 'New demo page'}</h2>
+          <h2 className="text-xl font-serif-display font-semibold text-[#373942] break-words">{sample ? `Sample page · ${sample.title}` : row ? `Edit demo · ${row.business_name}` : 'New demo page'}</h2>
           {row && <a href={demoUrl(row.code)} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-gray-500 hover:underline">{demoShortUrl(row.code)}</a>}
           {sample && <a href={`/demo/${sample.slug}`} target="_blank" rel="noopener noreferrer" className="text-sm font-mono text-gray-500 hover:underline">{demoShortUrl(`demo/${sample.slug}`)}</a>}
         </div>
       </div>
 
       {sample && (
-        <div className="rounded-xl border notion-border bg-white p-4 mb-5 flex flex-wrap items-center gap-x-4 gap-y-3" data-demo-sample-bar>
-          <div className="flex gap-1 rounded-lg bg-[#F1F1EF] p-1">
+        <div className="rounded-3xl border notion-border bg-white p-4 mb-5 flex flex-wrap items-center gap-x-4 gap-y-3" data-demo-sample-bar>
+          <div className="flex gap-1 rounded-2xl bg-[#F0F1F6] p-1">
             {(['en', 'de'] as const).map((l) => (
               <button key={l} type="button" disabled={saving || !!uploading} data-demo-sample-lang={l} onClick={() => { if (l === lang) return; if (dirty) setConfirm(l); else switchLang(l); }}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium ${l === lang ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>{l === 'en' ? 'English' : 'German'}</button>
+                className={`rounded-full px-3 py-1.5 text-sm font-medium ${l === lang ? 'bg-white shadow-sm text-[#373942]' : 'text-gray-500'}`}>{l === 'en' ? 'English' : 'German'}</button>
             ))}
           </div>
           <p className="text-xs text-gray-500 flex-1 min-w-[220px]">Look, colours and photos are shared by both languages. Name, texts, stories, links and menu are separate.</p>
@@ -748,7 +749,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         <div className="space-y-5 min-w-0">
           <section className={card}>
-            <h3 className="font-semibold text-[#37352F]">The shop</h3>
+            <h3 className="text-lg font-serif-display font-semibold text-[#373942]">The shop</h3>
             {!sample && <>
             <div>
               <label className={label} htmlFor="demo-category">Category</label>
@@ -788,7 +789,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
           </section>
 
           <section className={card}>
-            <h3 className="font-semibold text-[#37352F]">Stamp card</h3>
+            <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Stamp card</h3>
             <div className="grid sm:grid-cols-[minmax(0,1fr)_140px] gap-4">
               <div>
                 <label className={label} htmlFor="demo-reward">Reward</label>
@@ -818,7 +819,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
           </section>
 
           <section className={card}>
-            <h3 className="font-semibold text-[#37352F]">Page look and photos</h3>
+            <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Page look and photos</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {photo('cover', 'Header photo', 'Across the top of the page.')}
               {photo('avatar', 'Profile photo', 'In the round-cornered tile (instead of the logo).')}
@@ -838,7 +839,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
                 <div className="flex flex-wrap gap-1.5">
                   {PAGE_BACKGROUNDS.map((b) => (
                     <button key={b} type="button" onClick={() => set('look', { ...d.look, background: b })}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs border ${d.look.background === b ? 'border-[#37352F] bg-[#37352F] text-white' : 'notion-border bg-white text-gray-600'}`}>{BG_NAMES[b]}</button>
+                      className={`px-2.5 py-1.5 rounded-full text-xs border ${d.look.background === b ? 'border-[#373942] bg-[#373942] text-white' : 'notion-border bg-white text-gray-600'}`}>{BG_NAMES[b]}</button>
                   ))}
                 </div>
               </div>
@@ -847,7 +848,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
                 <div className="flex gap-1.5">
                   {(['serif', 'sans'] as const).map((h) => (
                     <button key={h} type="button" onClick={() => set('look', { ...d.look, headingStyle: h })}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs border ${d.look.headingStyle === h ? 'border-[#37352F] bg-[#37352F] text-white' : 'notion-border bg-white text-gray-600'}`}>{h === 'serif' ? 'Classic' : 'Modern'}</button>
+                      className={`px-2.5 py-1.5 rounded-full text-xs border ${d.look.headingStyle === h ? 'border-[#373942] bg-[#373942] text-white' : 'notion-border bg-white text-gray-600'}`}>{h === 'serif' ? 'Classic' : 'Modern'}</button>
                   ))}
                 </div>
               </div>
@@ -862,7 +863,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
           </section>
 
           <section className={card}>
-            <h3 className="font-semibold text-[#37352F]">Links</h3>
+            <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Links</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {LINK_FIELDS.map(([k, l, ph]) => (
                 <div key={k}>
@@ -875,7 +876,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
           </section>
 
           <section className={card}>
-            <h3 className="font-semibold text-[#37352F]">Buttons on the page</h3>
+            <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Buttons on the page</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className={label} htmlFor="demo-ssid">Wi-Fi name (empty: no Wi-Fi button)</label>
@@ -892,7 +893,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
               {([['feedbackOn', 'Give feedback'], ['gameOn', 'Play a game'], ['stampOn', 'Collect a stamp']] as const).map(([k, l]) => (
                 <div key={k} className="flex items-center gap-2.5">
                   <Switch on={d[k]} onChange={() => set(k, !d[k])} label={l} size="sm" />
-                  <span className="text-sm text-[#37352F]">{l}</span>
+                  <span className="text-sm text-[#373942]">{l}</span>
                 </div>
               ))}
             </div>
@@ -900,12 +901,12 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
 
           <section className={card}>
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-semibold text-[#37352F]">Menu</h3>
+              <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Menu</h3>
               <span className="text-xs text-gray-500" data-demo-menu-count>{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
             </div>
             <div className="flex items-start gap-2.5">
               <Switch on={d.services} onChange={() => set('services', !d.services)} label="Price list only" size="sm" />
-              <span className="text-sm text-[#37352F]">
+              <span className="text-sm text-[#373942]">
                 Price list only <span className="text-gray-500">(salons and other service shops): the button reads “See services and prices” and guests can't order.</span>
               </span>
             </div>
@@ -913,10 +914,10 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
               <label className={label} htmlFor="demo-note">Message for guests, at the top of the menu (optional)</label>
               <input id="demo-note" value={d.note ?? ''} maxLength={200} onChange={(e) => set('note', e.target.value || null)} className={inputCls} placeholder="e.g. Kitchen closes at 9 pm" />
             </div>
-            <div className="flex gap-1 w-fit rounded-lg bg-[#F1F1EF] p-1">
+            <div className="flex gap-1 w-fit rounded-2xl bg-[#F0F1F6] p-1">
               {([[false, 'List'], [true, 'Text']] as const).map(([v, l]) => (
                 <button key={l} type="button" onClick={() => setMenuAsText(v)} data-demo-menu-mode={l}
-                  className={`rounded-md px-3 py-1 text-xs font-medium ${menuAsText === v ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>{l}</button>
+                  className={`rounded-full px-3 py-1 text-xs font-medium ${menuAsText === v ? 'bg-white shadow-sm text-[#373942]' : 'text-gray-500'}`}>{l}</button>
               ))}
             </div>
             {menuAsText ? (<>
@@ -935,7 +936,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
                 onRename={(from, to) => setD((x) => ({ ...x, stories: x.stories.map((s) => ({ ...s, dishes: s.dishes?.map((n) => (n === from ? to : n)) })) }))} />
             )}
             {parsed.problems.length > 0 && (
-              <ul className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 space-y-0.5" data-demo-menu-problems>
+              <ul className="text-xs text-amber-800 bg-amber-50 rounded-2xl px-3 py-2 space-y-0.5" data-demo-menu-problems>
                 {parsed.problems.slice(0, 6).map((p) => <li key={p}>{p}</li>)}
                 {parsed.problems.length > 6 && <li>and {parsed.problems.length - 6} more</li>}
               </ul>
@@ -944,9 +945,9 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
         </div>
 
         <aside className="lg:sticky lg:top-6 space-y-3">
-          <div className="flex gap-1 rounded-lg bg-[#F1F1EF] p-1">
+          <div className="flex gap-1 rounded-2xl bg-[#F0F1F6] p-1">
             {(['page', 'card'] as const).map((k) => (
-              <button key={k} type="button" onClick={() => setTab(k)} className={`flex-1 rounded-md py-1.5 text-sm font-medium ${tab === k ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>
+              <button key={k} type="button" onClick={() => setTab(k)} className={`flex-1 rounded-full py-1.5 text-sm font-medium ${tab === k ? 'bg-white shadow-sm text-[#373942]' : 'text-gray-500'}`}>
                 {k === 'page' ? 'Page' : 'Stamp card'}
               </button>
             ))}
@@ -988,7 +989,7 @@ function ColorField({ label: title, value, auto, onChange }: { label: string; va
       <span className={label}>{title}</span>
       <div className="flex items-center gap-2">
         <input type="color" value={value ?? '#888888'} onChange={(e) => onChange(e.target.value)} aria-label={title}
-          className="w-10 h-9 rounded-lg border notion-border bg-white p-1 shrink-0 cursor-pointer" />
+          className="w-10 h-9 rounded-xl border notion-border bg-white p-1 shrink-0 cursor-pointer" />
         <input value={text} maxLength={7} placeholder={auto ?? '#1F2937'} className={`${inputCls} font-mono`}
           onChange={(e) => { setText(e.target.value); if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) onChange(e.target.value); else if (!e.target.value && auto) onChange(null); }} />
         {auto && value && <button type="button" className={iconBtn} title={auto} aria-label={`${title}: ${auto}`} onClick={() => onChange(null)}><X className="w-4 h-4" /></button>}

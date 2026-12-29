@@ -12,8 +12,8 @@ const ONBOARDING_STEPS: Array<[keyof MerchantSnapshot['merchant']['onboarding_st
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="bg-[#F7F7F5] border notion-border rounded-lg p-3">
-      <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">{label}</div>
+    <div className="bg-[#F4F5F9] border notion-border rounded-2xl p-3">
+      <div className="text-sm font-semibold text-[#373942]">{label}</div>
       <div className="text-xl font-bold mt-1">{typeof value === 'number' ? value.toLocaleString() : value}</div>
     </div>
   );
@@ -21,8 +21,8 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white border notion-border rounded-lg p-4">
-      <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{title}</div>
+    <div className="bg-white border notion-border rounded-3xl p-4">
+      <div className="text-sm font-semibold text-[#373942] mb-2">{title}</div>
       {children}
     </div>
   );
@@ -32,7 +32,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-3 text-xs py-1 border-b notion-border last:border-0">
       <span className="text-gray-500 whitespace-nowrap">{label}</span>
-      <span className="text-gray-900 text-right">{value}</span>
+      <span className="text-[#373942] text-right">{value}</span>
     </div>
   );
 }
@@ -66,13 +66,13 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/40 flex items-stretch md:items-center justify-center md:p-6" onClick={onClose}>
-      <div role="dialog" aria-label="View as merchant" className="bg-[#FBFBFA] w-full max-w-5xl md:rounded-xl shadow-2xl overflow-y-auto max-h-full" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-label="View as merchant" className="bg-[#FBFBFD] w-full max-w-5xl md:rounded-2xl shadow-2xl overflow-y-auto max-h-full" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 bg-white border-b notion-border px-5 py-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-widest font-bold text-amber-700">View as merchant · read-only</div>
+            <div className="text-sm font-semibold text-amber-700">View as merchant · read-only</div>
             <div className="font-semibold truncate">
               {m ? `${m.business_name || '—'} ` : 'Loading…'}
-              {m && <span className="font-mono text-xs text-gray-400">{m.merchant_code}</span>}
+              {m && <span className="font-mono text-xs text-gray-500">{m.merchant_code}</span>}
             </div>
             {m && (
               <div className="text-xs text-gray-500 flex flex-wrap gap-x-2">
@@ -83,7 +83,7 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
               </div>
             )}
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded hover:bg-[#F7F7F5]"><X className="w-5 h-5 text-gray-500" /></button>
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full hover:bg-[#F4F5F9]"><X className="w-5 h-5 text-gray-500" /></button>
         </div>
 
         {err ? (
@@ -140,7 +140,7 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
                     <Row label="Last changed" value={when(c.updated_at)} />
                     {joinUrl && (
                       <Row label="Customer sign-up page" value={
-                        <a href={joinUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:underline">
+                        <a href={joinUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#4058C8] hover:underline">
                           Open <ExternalLink className="w-3 h-3" />
                         </a>
                       } />
@@ -153,7 +153,7 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
                         return (
                           <li key={k} className="flex items-center gap-2 text-xs">
                             {done ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Minus className="w-3.5 h-3.5 text-gray-300" />}
-                            <span className={done ? 'text-gray-800' : 'text-gray-400'}>{label}</span>
+                            <span className={done ? 'text-[#373942]' : 'text-gray-500'}>{label}</span>
                           </li>
                         );
                       })}
@@ -165,24 +165,24 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <Section title={`Locations (${snap.locations.length})`}>
-                {snap.locations.length === 0 ? <div className="text-xs text-gray-400 italic">None added.</div> : (
+                {snap.locations.length === 0 ? <div className="text-xs text-gray-500 italic">None added.</div> : (
                   <ul className="space-y-1.5">
                     {snap.locations.map((l) => (
                       <li key={l.id} className="text-xs flex justify-between gap-3">
-                        <span className={l.archived ? 'text-gray-400 line-through' : ''}>{l.name}{l.address ? <span className="text-gray-400"> · {l.address}</span> : null}</span>
-                        <span className="text-gray-400 whitespace-nowrap">{l.has_coordinates ? 'on the map' : 'no map pin'}</span>
+                        <span className={l.archived ? 'text-gray-500 line-through' : ''}>{l.name}{l.address ? <span className="text-gray-500"> · {l.address}</span> : null}</span>
+                        <span className="text-gray-500 whitespace-nowrap">{l.has_coordinates ? 'on the map' : 'no map pin'}</span>
                       </li>
                     ))}
                   </ul>
                 )}
               </Section>
               <Section title={`Staff (${snap.staff.length})`}>
-                {snap.staff.length === 0 ? <div className="text-xs text-gray-400 italic">No staff accounts.</div> : (
+                {snap.staff.length === 0 ? <div className="text-xs text-gray-500 italic">No staff accounts.</div> : (
                   <ul className="space-y-1.5">
                     {snap.staff.map((s, i) => (
                       <li key={i} className="text-xs flex justify-between gap-3">
-                        <span className={s.active ? '' : 'text-gray-400'}>{s.name}{!s.active && ' (inactive)'}</span>
-                        <span className="text-gray-400 whitespace-nowrap">last login {s.last_login_at ? new Date(s.last_login_at).toLocaleDateString() : 'never'}</span>
+                        <span className={s.active ? '' : 'text-gray-500'}>{s.name}{!s.active && ' (inactive)'}</span>
+                        <span className="text-gray-500 whitespace-nowrap">last login {s.last_login_at ? new Date(s.last_login_at).toLocaleDateString() : 'never'}</span>
                       </li>
                     ))}
                   </ul>
@@ -191,7 +191,7 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
             </div>
 
             <Section title="Recent activity">
-              {snap.recent_activity.length === 0 ? <div className="text-xs text-gray-400 italic">No activity yet.</div> : (
+              {snap.recent_activity.length === 0 ? <div className="text-xs text-gray-500 italic">No activity yet.</div> : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead className="text-gray-400 text-left"><tr><th className="py-1 pr-3">Time</th><th className="py-1 pr-3">Type</th><th className="py-1 pr-3">Customer</th><th className="hidden sm:table-cell py-1 pr-3">Where / who</th><th className="hidden sm:table-cell py-1">Note</th></tr></thead>
@@ -219,7 +219,7 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
             </Section>
 
             <Section title={`Customers (latest ${snap.customers.length})`}>
-              {snap.customers.length === 0 ? <div className="text-xs text-gray-400 italic">No customers yet.</div> : (
+              {snap.customers.length === 0 ? <div className="text-xs text-gray-500 italic">No customers yet.</div> : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead className="text-gray-400 text-left"><tr><th className="py-1 pr-3">Name</th><th className="hidden sm:table-cell py-1 pr-3">Email</th><th className="py-1 pr-3">Stamps</th><th className="py-1 pr-3">Rewards</th><th className="py-1 pr-3">Status</th><th className="hidden sm:table-cell py-1">Joined</th></tr></thead>
@@ -227,10 +227,10 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
                       {snap.customers.map((cu, i) => (
                         <tr key={i} className="border-t notion-border">
                           <td className="py-1 pr-3">
-                            {cu.customer_name || '—'} <span className="text-gray-400 font-mono">{cu.customer_code}</span>
+                            {cu.customer_name || '—'} <span className="text-gray-500 font-mono">{cu.customer_code}</span>
                             {/* Phones: email and join date, under the name */}
                             <div className="sm:hidden text-gray-500 break-all">{cu.email}</div>
-                            <div className="sm:hidden text-gray-400">joined {new Date(cu.joined_at).toLocaleDateString()}</div>
+                            <div className="sm:hidden text-gray-500">joined {new Date(cu.joined_at).toLocaleDateString()}</div>
                           </td>
                           <td className="hidden sm:table-cell py-1 pr-3 text-gray-500">{cu.email}</td>
                           <td className="py-1 pr-3">{cu.current_stamps}/{cu.max_stamps ?? '?'}</td>
@@ -246,12 +246,12 @@ export function MerchantSnapshotModal({ merchantId, onClose }: { merchantId: str
             </Section>
 
             <Section title="Notifications in their bell">
-              {snap.notifications.length === 0 ? <div className="text-xs text-gray-400 italic">None.</div> : (
+              {snap.notifications.length === 0 ? <div className="text-xs text-gray-500 italic">None.</div> : (
                 <ul className="space-y-1.5">
                   {snap.notifications.map((n, i) => (
                     <li key={i} className="text-xs flex justify-between gap-3">
                       <span>{n.title}</span>
-                      <span className="text-gray-400 whitespace-nowrap">{new Date(n.created_at).toLocaleDateString()} · {n.read ? 'read' : 'unread'}</span>
+                      <span className="text-gray-500 whitespace-nowrap">{new Date(n.created_at).toLocaleDateString()} · {n.read ? 'read' : 'unread'}</span>
                     </li>
                   ))}
                 </ul>

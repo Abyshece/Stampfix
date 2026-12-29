@@ -28,18 +28,18 @@ export function DeletedMerchantsList({ readOnly, onRestored }: { readOnly: boole
     } finally { setBusyId(null); }
   };
 
-  if (err) return <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3">{err}</div>;
+  if (err) return <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl px-4 py-3">{err}</div>;
   if (!rows) return <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>;
   if (rows.length === 0) {
-    return <div className="text-sm text-gray-500 bg-white border notion-border rounded-lg p-8 text-center">No deleted merchants waiting to be erased.</div>;
+    return <div className="text-sm text-gray-500 bg-white border notion-border rounded-3xl p-8 text-center">No deleted merchants waiting to be erased.</div>;
   }
 
   return (
     <div className="space-y-2">
       <p className="text-xs text-gray-500">Deleted accounts are kept for 30 days, then erased for good (with their customers’ cards and history) by the nightly cleanup.</p>
-      <div className="bg-white border notion-border rounded-lg overflow-x-auto">
+      <div className="bg-white border notion-border rounded-2xl overflow-x-auto">
         <table className="w-full md:min-w-[760px] text-sm">
-          <thead className="bg-[#F7F7F5] text-xs uppercase tracking-wider text-gray-500">
+          <thead className="bg-[#F4F5F9] text-xs text-gray-500">
             <tr>
               <th className="hidden md:table-cell px-3 py-2 text-left">Code</th>
               <th className="px-3 py-2 text-left">Business / contact</th>
@@ -56,7 +56,7 @@ export function DeletedMerchantsList({ readOnly, onRestored }: { readOnly: boole
                 <tr key={m.id} className="border-t notion-border align-top">
                   <td className="hidden md:table-cell px-3 py-3 font-mono text-xs whitespace-nowrap">{m.merchant_code}</td>
                   <td className="px-3 py-3">
-                    <div className="md:hidden font-mono text-[10px] text-gray-400">{m.merchant_code}</div>
+                    <div className="md:hidden font-mono text-[11px] text-gray-500">{m.merchant_code}</div>
                     <div className="font-medium">{m.business_name || '—'}</div>
                     <div className="text-xs text-gray-500 break-all">{m.email}</div>
                     {/* Phones: the columns hidden on small screens */}
@@ -74,7 +74,7 @@ export function DeletedMerchantsList({ readOnly, onRestored }: { readOnly: boole
                     {m.purge_after ? (
                       <>
                         <div>{new Date(m.purge_after).toLocaleDateString()}</div>
-                        <div className={`text-[10px] ${daysLeft !== null && daysLeft <= 7 ? 'text-red-600' : 'text-gray-400'}`}>{daysLeft} day{daysLeft === 1 ? '' : 's'} left</div>
+                        <div className={`text-[11px] ${daysLeft !== null && daysLeft <= 7 ? 'text-red-600' : 'text-gray-500'}`}>{daysLeft} day{daysLeft === 1 ? '' : 's'} left</div>
                       </>
                     ) : '—'}
                   </td>
@@ -82,7 +82,7 @@ export function DeletedMerchantsList({ readOnly, onRestored }: { readOnly: boole
                   <td className="px-2 py-3 text-center">
                     <button
                       onClick={() => void undo(m)} disabled={readOnly || busyId !== null}
-                      className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-green-700 border border-green-200 px-2.5 py-1.5 md:py-1 rounded hover:bg-green-50 disabled:opacity-40"
+                      className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-green-700 border border-green-200 px-2.5 py-1.5 md:py-1 rounded-full hover:bg-green-50 disabled:opacity-40"
                     >
                       {busyId === m.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />} Bring back
                     </button>

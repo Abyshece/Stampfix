@@ -2,7 +2,8 @@ import { DissolveClear } from '../../lib/motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Search, Upload, Pencil, ScanSearch, Square } from 'lucide-react';
 import { useToast } from '../ToastProvider';
-import { Dialog, inputCls, btnDark, btnLight } from '../addonsUi';
+import { Dialog } from '../addonsUi';
+import { inputCls, btnDark, btnLight } from '../adminUi';
 import {
   listLeads, scanWebsites, saveScans, addLeads, leadsFromCsv,
   type Lead, type OutreachState,
@@ -71,7 +72,7 @@ export function ShopsTab({ state, readOnly, autoScan, onAutoScanStarted, onChang
 <DissolveClear value={search} onClear={() => setSearch('')} />
           <input value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputCls} pl-9`} placeholder="Search name, city, email or Instagram" />
         </div>
-        <select value={view} onChange={(e) => setView(e.target.value as 'all' | 'unchecked')} className="border notion-border rounded-lg px-2.5 py-2 text-sm bg-white">
+        <select value={view} onChange={(e) => setView(e.target.value as 'all' | 'unchecked')} className="border notion-border rounded-xl px-2.5 py-2 text-sm bg-white">
           <option value="all">All shops ({state.leads})</option>
           <option value="unchecked">Websites not checked yet ({state.unchecked})</option>
         </select>
@@ -87,22 +88,22 @@ export function ShopsTab({ state, readOnly, autoScan, onAutoScanStarted, onChang
       </div>
 
       {scan && (
-        <div className="rounded-lg bg-[#F7F7F5] px-4 py-3 text-sm text-[#37352F]">
+        <div className="rounded-2xl bg-[#F4F5F9] px-4 py-3 text-sm text-[#373942]">
           <div className="flex justify-between gap-3"><span>Checking websites… {scan.done} of {scan.total}</span><span className="text-gray-500">found {scan.found}</span></div>
-          <div className="h-1.5 rounded-full bg-white mt-2 overflow-hidden"><div className="h-full bg-[#37352F] transition-all" style={{ width: `${(scan.done / scan.total) * 100}%` }} /></div>
+          <div className="h-1.5 rounded-full bg-white mt-2 overflow-hidden"><div className="h-full bg-[#373942] transition-all" style={{ width: `${(scan.done / scan.total) * 100}%` }} /></div>
         </div>
       )}
 
       {leads === null ? (
         <div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
       ) : leads.length === 0 ? (
-        <div className="rounded-xl border notion-border bg-white p-8 text-center text-sm text-gray-500">
+        <div className="rounded-3xl border notion-border bg-white p-8 text-center text-sm text-gray-500">
           {search ? 'No shop matches that.' : 'No shops yet. Find some under “Find shops”, or import a list.'}
         </div>
       ) : (
-        <div className="rounded-xl border notion-border bg-white overflow-x-auto">
+        <div className="rounded-2xl border notion-border bg-white overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-xs text-gray-500 bg-[#FBFBFA]">
+            <thead className="text-xs text-gray-500 bg-[#FBFBFD]">
               <tr>
                 <th className="px-3 py-2 text-left font-medium">Shop</th>
                 <th className="px-3 py-2 text-left font-medium">Email</th>
@@ -112,14 +113,14 @@ export function ShopsTab({ state, readOnly, autoScan, onAutoScanStarted, onChang
                 <th className="w-10" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-[#ECEEF4]">
               {leads.map((l) => (
                 <tr key={l.id} data-lead={l.business_name}>
                   <td className="px-3 py-2.5 align-top min-w-[170px]"><ShopCell lead={l} /></td>
                   <td className="px-3 py-2.5 align-top text-xs break-all min-w-[140px]">
-                    {l.email ?? <span className="text-gray-400">{l.website && !l.website_checked_at ? 'not checked yet' : '—'}</span>}
+                    {l.email ?? <span className="text-gray-500">{l.website && !l.website_checked_at ? 'not checked yet' : '—'}</span>}
                   </td>
-                  <td className="px-3 py-2.5 align-top text-xs hidden lg:table-cell">{l.instagram ? `@${l.instagram}` : <span className="text-gray-400">—</span>}</td>
+                  <td className="px-3 py-2.5 align-top text-xs hidden lg:table-cell">{l.instagram ? `@${l.instagram}` : <span className="text-gray-500">—</span>}</td>
                   <td className="px-3 py-2.5 align-top"><LinkIcons lead={l} /></td>
                   <td className="px-3 py-2.5 align-top hidden md:table-cell">
                     <div className="flex flex-col items-start gap-1">
@@ -129,7 +130,7 @@ export function ShopsTab({ state, readOnly, autoScan, onAutoScanStarted, onChang
                   </td>
                   <td className="px-2 py-2 align-top">
                     <button type="button" onClick={() => setEditing(l)} aria-label={`Edit ${l.business_name}`}
-                      className="p-1.5 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F1F1EF]"><Pencil className="w-4 h-4" /></button>
+                      className="p-1.5 rounded-full text-gray-400 hover:text-[#373942] hover:bg-[#F0F1F6]"><Pencil className="w-4 h-4" /></button>
                   </td>
                 </tr>
               ))}
@@ -171,12 +172,12 @@ function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone: () => 
     <Dialog title="Import a list of shops" onClose={onClose}>
       <div className="px-5 space-y-3">
         <p className="text-sm text-gray-600">Paste from a spreadsheet (CSV or copied cells). The first row names the columns:</p>
-        <code className="block text-xs bg-[#F7F7F5] rounded-md px-2 py-1.5 break-words">name, email, website, instagram, city, region, country, category, phone</code>
+        <code className="block text-xs bg-[#F4F5F9] rounded-full px-2 py-1.5 break-words">name, email, website, instagram, city, region, country, category, phone</code>
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} className={`${inputCls} font-mono text-xs`}
           placeholder={'name,email,website,city,region\nBean There,hello@beanthere.ca,beanthere.ca,Surrey,BC'} />
         <label className="flex items-center gap-2 text-sm text-gray-600">
           Country for rows without one
-          <input value={country} maxLength={2} onChange={(e) => setCountry(e.target.value.toUpperCase())} className="w-16 border notion-border rounded-lg px-2 py-1 text-sm uppercase" />
+          <input value={country} maxLength={2} onChange={(e) => setCountry(e.target.value.toUpperCase())} className="w-16 border notion-border rounded-xl px-2 py-1 text-sm" />
         </label>
         <p className="text-xs text-gray-500">Only add addresses the shops publish themselves (their website or listing).</p>
         {problems.length > 0 && <ul className="text-xs text-red-600 list-disc pl-4 max-h-28 overflow-y-auto">{problems.slice(0, 20).map((p) => <li key={p}>{p}</li>)}</ul>}

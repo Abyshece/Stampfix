@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Flame, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react';
-import { ActionMenu, Switch, btnLight } from './addonsUi';
+import { ActionMenu, Switch } from './addonsUi';
+import { btnLight } from './adminUi';
 import { CategoryDialog, ItemDialog } from './MenuOrderingPanel';
 import { DietMark, allergensLine, labelName } from './MenuDetails';
 import { NO_DETAILS, menuCurrency, menuMoney, type MenuItem } from '../lib/ordering';
@@ -36,10 +37,10 @@ export function DemoMenuEditor({ menu, country, onChange, onRename }: {
         <button type="button" className={btnLight} onClick={() => setCat('new')}><FolderPlus className="w-4 h-4" />Add category</button>
       </div>
       {menu.map((c, ci) => (
-        <div key={ci} className="rounded-xl border notion-border">
-          <div className="flex items-center gap-2 pl-4 pr-2 py-2 border-b notion-border bg-[#FBFBFA] rounded-t-xl">
-            <span className="font-semibold text-sm text-[#37352F] truncate">{c.name || 'Other items'}</span>
-            <span className="text-xs text-gray-400">{c.items.length}</span>
+        <div key={ci} className="rounded-2xl border notion-border">
+          <div className="flex items-center gap-2 pl-4 pr-2 py-2 border-b notion-border bg-[#FBFBFD] rounded-t-xl">
+            <span className="font-semibold text-sm text-[#373942] truncate">{c.name || 'Other items'}</span>
+            <span className="text-xs text-gray-500">{c.items.length}</span>
             <span className="flex-1" />
             {c.name && (
               <ActionMenu label={`Options for ${c.name}`} actions={[
@@ -51,20 +52,20 @@ export function DemoMenuEditor({ menu, country, onChange, onRename }: {
               ]} />
             )}
           </div>
-          {c.items.length === 0 && <p className="px-4 py-3 text-xs text-gray-400">No items yet. An empty category isn't shown to guests.</p>}
-          <ul className="divide-y divide-[#F1F1EF]">
+          {c.items.length === 0 && <p className="px-4 py-3 text-xs text-gray-500">No items yet. An empty category isn't shown to guests.</p>}
+          <ul className="divide-y divide-[#F0F1F6]">
             {c.items.map((it, ii) => (
               <li key={ii} className="flex items-center gap-2 pl-4 pr-2 py-2" data-demo-menu-item={it.name}>
                 <button type="button" onClick={() => setItem({ at: [ci, ii], cat: ci })} className="min-w-0 flex-1 text-left group">
                   <span className="flex items-center gap-2 min-w-0">
                     {it.diet && <DietMark diet={it.diet} size={14} />}
-                    <span className={`text-sm font-medium truncate group-hover:underline ${it.soldOut ? 'text-gray-400' : 'text-[#37352F]'}`}>{it.name}</span>
+                    <span className={`text-sm font-medium truncate group-hover:underline ${it.soldOut ? 'text-gray-500' : 'text-[#373942]'}`}>{it.name}</span>
                     {it.spice > 0 && <span className="inline-flex text-red-600 shrink-0">{Array.from({ length: it.spice }, (_, k) => <Flame key={k} className="w-3 h-3" />)}</span>}
-                    {it.soldOut && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 shrink-0">Sold out</span>}
+                    {it.soldOut && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-[#F0F1F6] text-gray-500 shrink-0">Sold out</span>}
                   </span>
                   {it.description && <span className="block text-xs text-gray-500 truncate">{it.description}</span>}
                   {(it.labels.length > 0 || it.allergens?.length > 0) && (
-                    <span className="block text-[11px] text-gray-400 truncate">{[...it.labels.map((l) => labelName(t, l)), allergensLine(t, it.allergens ?? [])].filter(Boolean).join(' · ')}</span>
+                    <span className="block text-[11px] text-gray-500 truncate">{[...it.labels.map((l) => labelName(t, l)), allergensLine(t, it.allergens ?? [])].filter(Boolean).join(' · ')}</span>
                   )}
                 </button>
                 <span className="text-sm tabular-nums shrink-0">{money(it.price)}</span>

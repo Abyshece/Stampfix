@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ListOrdered, Check, SkipForward, RotateCcw, Square, Play, BellRing } from 'lucide-react';
-import { btnDark, btnLight, inputCls } from '../addonsUi';
+import { btnDark, btnLight, inputCls } from '../adminUi';
 import type { Lead, PhoneAnswer } from '../../lib/outreach';
 
 const GAP_KEY = 'stampfix_ig_gap';
@@ -162,15 +162,15 @@ export function IgSendQueue({ leads, textOf, sentToday, limit, typesIn, onOpen, 
     }
   }, [phase, nextAt, now]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const todayLine = <span className="text-xs text-gray-500" data-queue-today>Sent in the last 24 hours: <b className="text-[#37352F]">{count()}</b> of {limit}</span>;
+  const todayLine = <span className="text-xs text-gray-500" data-queue-today>Sent in the last 24 hours: <b className="text-[#373942]">{count()}</b> of {limit}</span>;
 
   return (
-    <section className="rounded-xl border notion-border bg-white p-4 sm:p-5" data-ig-queue={phase}>
+    <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5" data-ig-queue={phase}>
       <div className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-pink-50 text-pink-700 flex items-center justify-center shrink-0"><ListOrdered className="w-5 h-5" /></span>
+        <span className="w-10 h-10 rounded-xl bg-[#EEF1FE] text-[#4058C8] flex items-center justify-center shrink-0"><ListOrdered className="w-5 h-5" /></span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="font-semibold text-[#37352F]">Send queue</div>
+            <div className="font-semibold text-[#373942]">Send queue</div>
             {todayLine}
           </div>
 
@@ -180,8 +180,8 @@ export function IgSendQueue({ leads, textOf, sentToday, limit, typesIn, onOpen, 
               You check it, press Enter, then click “Sent, next”. It then waits a few minutes, pings you and opens the next one.
               It never sends by itself.
             </p>
-            {!typesIn && <p className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 mt-2">Update the Stampfix Phone (see above) to have each message typed in for you. Until then, paste it with Cmd+V.</p>}
-            <div className="mt-3 flex items-center gap-2 flex-wrap text-sm text-[#37352F]">
+            {!typesIn && <p className="text-xs text-amber-800 bg-amber-50 rounded-2xl px-3 py-2 mt-2">Update the Stampfix Phone (see above) to have each message typed in for you. Until then, paste it with Cmd+V.</p>}
+            <div className="mt-3 flex items-center gap-2 flex-wrap text-sm text-[#373942]">
               <span>Wait between messages:</span>
               <input type="number" min={1} max={120} value={gap.min} aria-label="Shortest wait in minutes" data-gap-min
                 onChange={(e) => saveGap({ ...gap, min: clampMin(Number(e.target.value)) })} className={`${inputCls} !w-16 text-center`} />
@@ -200,16 +200,16 @@ export function IgSendQueue({ leads, textOf, sentToday, limit, typesIn, onOpen, 
 
           {phase === 'open' && current && (
             <div className="mt-2" data-queue-now>
-              <div className="text-sm text-[#37352F]">
-                Now: <b>{current.business_name}</b> <span className="text-pink-700">@{current.instagram}</span>
-                <span className="text-gray-400"> · {left.length} more after this</span>
+              <div className="text-sm text-[#373942]">
+                Now: <b>{current.business_name}</b> <span className="text-[#4058C8]">@{current.instagram}</span>
+                <span className="text-gray-500"> · {left.length} more after this</span>
               </div>
               <p className="text-sm text-gray-500 mt-1">
                 {typesIn ? 'The chat is open in the phone with the message typed in.' : 'The chat is open in the phone and the message is copied: paste it with Cmd+V.'} Check it, press Enter there, then:
               </p>
               <div className="mt-3 flex items-center gap-2 flex-wrap">
                 <button type="button" disabled={busy} onClick={() => void sentNext()} data-queue-sent
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 disabled:opacity-50">
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-[#637BEC] text-white hover:bg-[#5168DB] disabled:opacity-50">
                   <Check className="w-4 h-4" />Sent, next
                 </button>
                 <button type="button" className={btnLight} disabled={busy} onClick={() => void skip()} data-queue-skip><SkipForward className="w-4 h-4" />Skip this shop</button>
@@ -232,8 +232,8 @@ export function IgSendQueue({ leads, textOf, sentToday, limit, typesIn, onOpen, 
           {phase === 'wait' && nextAt !== null && (
             <div className="mt-2" data-queue-wait>
               <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="text-sm text-green-700 font-medium">Sent. Next: <b className="text-[#37352F]">{upcoming?.business_name ?? 'the next shop'}</b> in</span>
-                <span className="text-2xl font-semibold tabular-nums text-[#37352F]" data-queue-countdown>{mmss(nextAt - now)}</span>
+                <span className="text-sm text-green-700 font-medium">Sent. Next: <b className="text-[#373942]">{upcoming?.business_name ?? 'the next shop'}</b> in</span>
+                <span className="text-2xl font-serif-display font-semibold tabular-nums text-[#373942]" data-queue-countdown>{mmss(nextAt - now)}</span>
               </div>
               <p className="text-xs text-gray-500 mt-1 flex items-center gap-1.5"><BellRing className="w-3.5 h-3.5" />You’ll hear a ping (and get a notification if you’re elsewhere) when it opens. Keep this tab open.</p>
               <div className="mt-3 flex items-center gap-2 flex-wrap">
@@ -245,7 +245,7 @@ export function IgSendQueue({ leads, textOf, sentToday, limit, typesIn, onOpen, 
 
           {phase === 'done' && (
             <div className="mt-2" data-queue-done={ended ?? ''}>
-              <p className="text-sm text-[#37352F]">
+              <p className="text-sm text-[#373942]">
                 {ended === 'limit'
                   ? `Daily limit reached: ${count()} of ${limit} messages in the last 24 hours. Instagram limits accounts that send many similar messages, so continue tomorrow.`
                   : 'All done: no more shops to message right now.'}

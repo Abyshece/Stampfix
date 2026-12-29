@@ -50,7 +50,7 @@ export function EmailFormatBar({ targetId, disabled, fields = FIELDS }: { target
     put(`\n\n[${label}](https://stampfix.app/?signup=1)\n\n`, [3, 3 + label.length]);
   };
 
-  const b = 'inline-flex items-center justify-center w-8 h-8 rounded-md text-gray-600 hover:bg-white hover:text-[#37352F] disabled:opacity-40';
+  const b = 'inline-flex items-center justify-center w-8 h-8 rounded-full text-gray-600 hover:bg-white hover:text-[#373942] disabled:opacity-40';
   const tool = (label: string, icon: ReactNode, onClick: () => void) => (
     <button type="button" className={b} title={label} aria-label={label} disabled={disabled}
       onMouseDown={(e) => e.preventDefault()} onClick={onClick}>{icon}</button>
@@ -59,7 +59,7 @@ export function EmailFormatBar({ targetId, disabled, fields = FIELDS }: { target
   const i = 'w-4 h-4';
 
   return (
-    <div className="flex items-center flex-wrap gap-0.5 rounded-t-lg border border-b-0 notion-border bg-[#F7F7F5] px-1.5 py-1" data-format-bar={targetId}>
+    <div className="flex items-center flex-wrap gap-0.5 rounded-t-lg border border-b-0 notion-border bg-[#F4F5F9] px-1.5 py-1" data-format-bar={targetId}>
       {tool('Bold (**text**)', <Bold className={i} />, () => wrap('**', 'bold text'))}
       {tool('Italic (*text*)', <Italic className={i} />, () => wrap('*', 'italic text'))}
       {tool('Underline (__text__)', <Underline className={i} />, () => wrap('__', 'underlined text'))}

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { AtSign, Check, ExternalLink, Film, Globe, ImageOff, Loader2, MapPin, Play, X } from 'lucide-react';
 import { useToast } from './ToastProvider';
-import { btnLight, iconBtn, inputCls } from './addonsUi';
+import { btnLight, iconBtn, inputCls } from './adminUi';
 import { shopFromInstagram, shopFromMaps, readShopSite, fileFromShop, sameSite, type InstaShop, type MapsShop, type ShopSite } from '../lib/demoImport';
 
 type Kind = 'logo' | 'cover' | 'avatar' | 'story';
@@ -100,16 +100,16 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
 
   /** A picture to pick; file is what gets added when it isn't the picture itself (a video and its cover). */
   const tile = (url: string, kinds: Kind[], fit: 'cover' | 'contain', file = url, badge?: ReactNode) => (
-    <div key={file} className="rounded-lg border notion-border bg-white overflow-hidden" data-import-tile>
-      <div className={`relative h-24 ${fit === 'contain' ? 'bg-[#F7F7F5] p-2' : 'bg-[#F1F1EF]'}`}>
+    <div key={file} className="rounded-2xl border notion-border bg-white overflow-hidden" data-import-tile>
+      <div className={`relative h-24 ${fit === 'contain' ? 'bg-[#F4F5F9] p-2' : 'bg-[#F0F1F6]'}`}>
         {broken[url] ? (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[11px] text-gray-400"><ImageOff className="w-4 h-4" />No preview</div>
+          <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[11px] text-gray-500"><ImageOff className="w-4 h-4" />No preview</div>
         ) : (
           <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className={`w-full h-full ${fit === 'contain' ? 'object-contain' : 'object-cover'}`}
             onError={() => setBroken((b) => ({ ...b, [url]: true }))} />
         )}
         {used[file] && (
-          <span className="absolute top-1 left-1 inline-flex items-center gap-1 rounded-md bg-[#37352F] text-white text-[10px] font-semibold px-1.5 py-0.5" data-import-used={used[file]}>
+          <span className="absolute top-1 left-1 inline-flex items-center gap-1 rounded-full bg-[#373942] text-white text-[11px] font-semibold px-1.5 py-0.5" data-import-used={used[file]}>
             <Check className="w-3 h-3" />{KIND_LABEL[used[file]]}
           </span>
         )}
@@ -118,7 +118,7 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
       <div className="flex flex-wrap gap-1 p-1.5">
         {kinds.map((k) => (
           <button key={k} type="button" disabled={!!picking || disabled || (k === 'story' && storiesFull)} onClick={() => void pick(file, k)}
-            className="rounded-md border notion-border px-1.5 py-0.5 text-[11px] font-medium text-[#37352F] hover:bg-[#F7F7F5] disabled:opacity-40" data-import-use={k}>
+            className="rounded-full border notion-border px-1.5 py-0.5 text-[11px] font-medium text-[#373942] hover:bg-[#F4F5F9] disabled:opacity-40" data-import-use={k}>
             {picking === `${file} ${k}` ? <Loader2 className="w-3 h-3 animate-spin inline" /> : KIND_LABEL[k]}
           </button>
         ))}
@@ -158,8 +158,8 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
       </div>
 
       {ig && (
-        <div className="rounded-lg border notion-border bg-[#FBFBFA] p-3 space-y-3" data-demo-ig-result>
-          <p className="text-xs text-[#37352F] break-words" data-demo-ig-found>
+        <div className="rounded-2xl border notion-border bg-[#FBFBFD] p-3 space-y-3" data-demo-ig-result>
+          <p className="text-xs text-[#373942] break-words" data-demo-ig-found>
             <a href={`https://www.instagram.com/${encodeURIComponent(ig.handle)}/`} target="_blank" rel="noopener noreferrer" className="font-medium underline">@{ig.handle}</a>
             {ig.name ? ` · ${ig.name}` : ''}
             <span className="text-gray-500">
@@ -193,16 +193,16 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
                   ? (i.image
                     ? tile(i.image, ['story'], 'cover', i.video, <span className="absolute bottom-1 left-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center"><Play className="w-3 h-3" /></span>)
                     : (
-                      <div key={i.video} className="rounded-lg border notion-border bg-white p-2 flex flex-col gap-1.5" data-import-video>
-                        <div className="flex items-center gap-1.5 text-xs text-[#37352F]"><Film className="w-4 h-4 shrink-0 text-gray-400" />Video</div>
+                      <div key={i.video} className="rounded-2xl border notion-border bg-white p-2 flex flex-col gap-1.5" data-import-video>
+                        <div className="flex items-center gap-1.5 text-xs text-[#373942]"><Film className="w-4 h-4 shrink-0 text-gray-400" />Video</div>
                         <button type="button" disabled={!!picking || disabled || storiesFull} onClick={() => void pick(i.video!, 'story')}
-                          className="self-start rounded-md border notion-border px-1.5 py-0.5 text-[11px] font-medium hover:bg-[#F7F7F5] disabled:opacity-40" data-import-use="story">
+                          className="self-start rounded-full border notion-border px-1.5 py-0.5 text-[11px] font-medium hover:bg-[#F4F5F9] disabled:opacity-40" data-import-use="story">
                           {picking === `${i.video} story` ? <Loader2 className="w-3 h-3 animate-spin inline" /> : used[i.video] ? 'Added as story' : 'Story'}
                         </button>
                       </div>
                     ))
                   : tile(i.image!, ['story', 'cover'], 'cover', i.image!, (
-                    <span className="absolute bottom-1 left-1 right-1 rounded bg-black/60 text-white text-[10px] leading-tight px-1 py-0.5" data-demo-ig-cover-only>Cover only</span>
+                    <span className="absolute bottom-1 left-1 right-1 rounded-full bg-black/60 text-white text-[11px] leading-tight px-1 py-0.5" data-demo-ig-cover-only>Cover only</span>
                   )))}
               </div>
               {igCoverOnly > 0 && (
@@ -229,7 +229,7 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
         </div>
         <p className="text-[11px] text-gray-500 mt-1">In Google Maps, open the shop, tap Share and copy the link. Fills the name, address, the Google button and, when the map knows it, the website.</p>
         {shop && (
-          <p className="text-xs text-[#37352F] mt-1.5 break-words" data-demo-maps-found>
+          <p className="text-xs text-[#373942] mt-1.5 break-words" data-demo-maps-found>
             <span className="font-medium">{shop.name ?? 'Shop'}</span>{shop.address || shop.city ? ` · ${shop.address ?? shop.city}` : ''}
             <span className="text-gray-500">{shop.website ? ` · website ${host(shop.website)}` : shop.listing ? ' · no website on its map listing' : ' · not on the open map data, so no website was found'}</span>
           </p>
@@ -237,9 +237,9 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
       </div>
 
       {lead && (
-        <div className="flex items-center gap-2 rounded-lg bg-[#F7F7F5] px-3 py-2 text-sm" data-demo-lead>
+        <div className="flex items-center gap-2 rounded-2xl bg-[#F4F5F9] px-3 py-2 text-sm" data-demo-lead>
           <span className="text-gray-500">Outreach lead:</span>
-          <span className="font-medium text-[#37352F] min-w-0 truncate">{lead.label}</span>
+          <span className="font-medium text-[#373942] min-w-0 truncate">{lead.label}</span>
           <button type="button" className={`${iconBtn} ml-auto`} aria-label="Unlink the lead" onClick={onUnlinkLead}><X className="w-4 h-4" /></button>
         </div>
       )}
@@ -259,19 +259,19 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
       </div>
 
       {read && (
-        <div className="rounded-lg border notion-border bg-[#FBFBFA] p-3 space-y-3" data-demo-site-result>
+        <div className="rounded-2xl border notion-border bg-[#FBFBFD] p-3 space-y-3" data-demo-site-result>
           {read.blocked ? (
             <p className="text-xs text-amber-800">This website turns automatic reading away. Add their photos by hand further down.</p>
           ) : read.empty ? (
             <p className="text-xs text-amber-800">This website builds its page with scripts, so there was nothing to read. Add their photos by hand further down.</p>
           ) : (
-            <p className="text-xs text-[#37352F]">
+            <p className="text-xs text-[#373942]">
               From {host(read.url)}: {found.length ? found.join(', ') : 'nothing usable'}.
               {found.length > 0 && <span className="text-gray-500"> Links and the description went into the fields you hadn't filled yourself. Pick the pictures you want below.</span>}
             </p>
           )}
           {read.menu && (
-            <a href={read.menu} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-[#37352F] underline" data-demo-site-menu>
+            <a href={read.menu} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-[#373942] underline" data-demo-site-menu>
               Their menu or prices <ExternalLink className="w-3 h-3" />
             </a>
           )}
@@ -292,10 +292,10 @@ export function DemoImport({ lead, onUnlinkLead, website, onInstagram, onPlace, 
               <div className="text-[11px] font-medium text-gray-500 mb-1">Videos</div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {read.videos.map((u) => (
-                  <div key={u} className="rounded-lg border notion-border bg-white p-2 flex flex-col gap-1.5" data-import-video>
-                    <div className="flex items-center gap-1.5 text-xs text-[#37352F] min-w-0"><Film className="w-4 h-4 shrink-0 text-gray-400" /><span className="truncate">{decodeURIComponent(u.split('/').pop() ?? u)}</span></div>
+                  <div key={u} className="rounded-2xl border notion-border bg-white p-2 flex flex-col gap-1.5" data-import-video>
+                    <div className="flex items-center gap-1.5 text-xs text-[#373942] min-w-0"><Film className="w-4 h-4 shrink-0 text-gray-400" /><span className="truncate">{decodeURIComponent(u.split('/').pop() ?? u)}</span></div>
                     <button type="button" disabled={!!picking || disabled || storiesFull} onClick={() => void pick(u, 'story')}
-                      className="self-start rounded-md border notion-border px-1.5 py-0.5 text-[11px] font-medium hover:bg-[#F7F7F5] disabled:opacity-40" data-import-use="story">
+                      className="self-start rounded-full border notion-border px-1.5 py-0.5 text-[11px] font-medium hover:bg-[#F4F5F9] disabled:opacity-40" data-import-use="story">
                       {picking === `${u} story` ? <Loader2 className="w-3 h-3 animate-spin inline" /> : used[u] ? 'Added as story' : 'Story'}
                     </button>
                   </div>

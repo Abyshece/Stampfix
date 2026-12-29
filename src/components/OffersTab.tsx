@@ -73,14 +73,12 @@ export function OffersTab() {
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-3xl font-serif-display font-semibold mb-1 flex items-center gap-2">
-            <Tag className="w-6 h-6 text-gray-500" /> Offers
-          </h1>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">Offers</h1>
           <p className="text-gray-500 text-sm">Promotional banners shown on the public landing page. Active banners appear at the top of stampfix.app.</p>
         </div>
         <button
           onClick={openNew}
-          className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 flex items-center gap-2"
+          className="bg-[#373942] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#2A2C34] flex items-center gap-2"
         >
           <Plus className="w-4 h-4" /> New banner
         </button>
@@ -133,26 +131,26 @@ function BannerRow({
     && (!banner.ends_at || new Date(banner.ends_at) > new Date());
 
   return (
-    <div className="bg-white border notion-border rounded-lg p-4">
+    <div className="bg-white border notion-border rounded-3xl p-4">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             {/* Mini preview swatch */}
-            <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border ${variantBg[banner.variant]}`}>
+            <span className={`text-[11px] font-semibold capitalize px-2 py-0.5 rounded-full border ${variantBg[banner.variant]}`}>
               {banner.variant}
             </span>
             {isLive ? (
-              <span className="text-[10px] font-semibold uppercase tracking-wider bg-green-100 text-green-700 px-2 py-0.5 rounded">● Live</span>
+              <span className="text-[11px] font-semibold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">● Live</span>
             ) : banner.is_active ? (
-              <span className="text-[10px] font-semibold uppercase tracking-wider bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Scheduled / expired</span>
+              <span className="text-[11px] font-semibold bg-[#F0F1F6] text-gray-600 px-2 py-0.5 rounded-full">Scheduled / expired</span>
             ) : (
-              <span className="text-[10px] font-semibold uppercase tracking-wider bg-gray-100 text-gray-500 px-2 py-0.5 rounded">Inactive</span>
+              <span className="text-[11px] font-semibold bg-[#F0F1F6] text-gray-500 px-2 py-0.5 rounded-full">Inactive</span>
             )}
             <span className="font-medium text-sm">{banner.headline}</span>
           </div>
           {banner.subtext && <div className="text-xs text-gray-500">{banner.subtext}</div>}
-          <div className="text-[11px] text-gray-400 flex items-center gap-2 flex-wrap">
-            {banner.coupon_code && <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-700">{banner.coupon_code}</span>}
+          <div className="text-[11px] text-gray-500 flex items-center gap-2 flex-wrap">
+            {banner.coupon_code && <span className="font-mono bg-[#F0F1F6] px-1.5 py-0.5 rounded-full text-gray-700">{banner.coupon_code}</span>}
             {banner.discount_percent && <span>{banner.discount_percent}% off</span>}
             {banner.starts_at && <span>From {new Date(banner.starts_at).toLocaleDateString()}</span>}
             {banner.ends_at && <span>Until {new Date(banner.ends_at).toLocaleDateString()}</span>}
@@ -160,13 +158,13 @@ function BannerRow({
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={onToggleActive} title={banner.is_active ? 'Deactivate' : 'Activate'} className="p-1.5 hover:bg-[#F7F7F5] rounded">
+          <button onClick={onToggleActive} title={banner.is_active ? 'Deactivate' : 'Activate'} className="p-1.5 hover:bg-[#F4F5F9] rounded-full">
             {banner.is_active ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
           </button>
-          <button onClick={onEdit} title="Edit" className="p-1.5 hover:bg-[#F7F7F5] rounded">
+          <button onClick={onEdit} title="Edit" className="p-1.5 hover:bg-[#F4F5F9] rounded-full">
             <Edit2 className="w-4 h-4 text-gray-500" />
           </button>
-          <button onClick={onDelete} title="Delete" className="p-1.5 hover:bg-red-50 rounded">
+          <button onClick={onDelete} title="Delete" className="p-1.5 hover:bg-red-50 rounded-full">
             <Trash2 className="w-4 h-4 text-red-500" />
           </button>
         </div>
@@ -220,10 +218,10 @@ function BannerEditor({
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center p-0 md:p-4" onClick={onClose}>
-      <div className="bg-white rounded-t-xl md:rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-t-xl md:rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-white border-b notion-border px-5 py-3 flex items-center justify-between">
-          <h3 className="font-semibold">{isNew ? 'New banner' : 'Edit banner'}</h3>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-[#37352F] text-xl leading-none p-2 -m-2">&times;</button>
+          <h3 className="text-lg font-serif-display font-semibold">{isNew ? 'New banner' : 'Edit banner'}</h3>
+          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-[#373942] text-xl leading-none p-2 -m-2">&times;</button>
         </div>
 
         <div className="px-5 py-4 space-y-4">
@@ -231,14 +229,14 @@ function BannerEditor({
             <input type="text" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })}
               placeholder="e.g. Black Friday: 20% off Pro for 12 months"
               maxLength={120}
-              className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20"
+              className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#373942]/20"
             />
           </Field>
 
           <Field label="Subtext (optional)">
             <input type="text" value={form.subtext} onChange={(e) => setForm({ ...form, subtext: e.target.value })}
               placeholder="e.g. Ends Sunday at midnight"
-              className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20"
+              className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#373942]/20"
             />
           </Field>
 
@@ -246,13 +244,13 @@ function BannerEditor({
             <Field label="Coupon code (optional)">
               <input type="text" value={form.coupon_code} onChange={(e) => setForm({ ...form, coupon_code: e.target.value.toUpperCase() })}
                 placeholder="BLACKFRIDAY"
-                className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#37352F]/20"
+                className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#373942]/20"
               />
             </Field>
             <Field label="Discount % (optional)">
               <input type="number" min={1} max={100} value={form.discount_percent} onChange={(e) => setForm({ ...form, discount_percent: e.target.value })}
                 placeholder="20"
-                className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20"
+                className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#373942]/20"
               />
             </Field>
           </div>
@@ -260,7 +258,7 @@ function BannerEditor({
           <Field label="CTA link (optional)">
             <input type="url" value={form.cta_url} onChange={(e) => setForm({ ...form, cta_url: e.target.value })}
               placeholder="https://stampfix.app/signup?code=BLACKFRIDAY"
-              className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20"
+              className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#373942]/20"
             />
           </Field>
 
@@ -271,13 +269,13 @@ function BannerEditor({
                   key={v}
                   type="button"
                   onClick={() => setForm({ ...form, variant: v })}
-                  className={`text-xs py-2 rounded-md border transition capitalize ${
+                  className={`text-xs py-2 rounded-full border transition capitalize ${
                     form.variant === v
                       ? v === 'red' ? 'bg-red-600 text-white border-red-600'
                       : v === 'blue' ? 'bg-blue-600 text-white border-blue-600'
                       : v === 'green' ? 'bg-green-600 text-white border-green-600'
                       : 'bg-amber-500 text-white border-amber-500'
-                      : 'bg-white notion-border hover:bg-[#F7F7F5]'
+                      : 'bg-white notion-border hover:bg-[#F4F5F9]'
                   }`}
                 >{v}</button>
               ))}
@@ -287,12 +285,12 @@ function BannerEditor({
           <div className="grid grid-cols-2 gap-3">
             <Field label="Starts at (optional)">
               <input type="datetime-local" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })}
-                className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20"
+                className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#373942]/20"
               />
             </Field>
             <Field label="Ends at (optional)">
               <input type="datetime-local" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })}
-                className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20"
+                className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#373942]/20"
               />
             </Field>
           </div>
@@ -302,14 +300,14 @@ function BannerEditor({
               className="mo-cb mt-0.5" />
             <span className="text-sm text-gray-700">
               Active — show this banner on the landing page
-              <span className="block text-[11px] text-gray-400 mt-0.5">If date window is set, banner only shows within that window.</span>
+              <span className="block text-[11px] text-gray-500 mt-0.5">If date window is set, banner only shows within that window.</span>
             </span>
           </label>
         </div>
 
         <div className="sticky bottom-0 bg-white border-t notion-border px-5 py-3 flex items-center justify-end gap-2">
-          <button onClick={onClose} className="text-sm px-3 py-1.5 rounded notion-border border hover:bg-[#F7F7F5]">Cancel</button>
-          <button onClick={handleSave} disabled={saving} className="bg-[#37352F] text-white text-sm px-4 py-1.5 rounded hover:bg-opacity-90 disabled:opacity-50 flex items-center gap-2">
+          <button onClick={onClose} className="text-sm px-3 py-1.5 rounded-full notion-border border hover:bg-[#F4F5F9]">Cancel</button>
+          <button onClick={handleSave} disabled={saving} className="bg-[#373942] text-white text-sm px-4 py-1.5 rounded-full hover:bg-[#2A2C34] disabled:opacity-50 flex items-center gap-2">
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save
           </button>
@@ -331,4 +329,4 @@ function Field({ label, required, children }: { label: string; required?: boolea
 }
 
 function Loader() { return <PanelSkeleton />; }
-function Empty({ msg }: { msg: string }) { return <div className="text-sm text-gray-500 bg-white border notion-border rounded-lg p-8 text-center">{msg}</div>; }
+function Empty({ msg }: { msg: string }) { return <div className="text-sm text-gray-500 bg-white border notion-border rounded-3xl p-8 text-center">{msg}</div>; }

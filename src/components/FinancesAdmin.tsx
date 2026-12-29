@@ -7,9 +7,10 @@ import {
   perCustomer, buildPlan,
   type CostItem, type FinanceData, type FinanceSettings, type Payer, type Billing, type Currency,
 } from '../lib/finances';
+import { filterPill } from './adminUi';
 
 // Payer colours (validated categorical slots 1-3; "Unassigned" is neutral grey).
-const PAYER_COLOR = { Abhishek: '#257de0', Mohit: '#f47230', Company: '#00b894', Unassigned: '#b4b4b0' } as const;
+const PAYER_COLOR = { Abhishek: '#637BEC', Mohit: '#B7F535', Company: '#373942', Unassigned: '#C6C9D4' } as const;
 type Who = keyof typeof PAYER_COLOR;
 const WHO: Who[] = ['Abhishek', 'Mohit', 'Company', 'Unassigned'];
 const PAYERS: Payer[] = ['Abhishek', 'Mohit', 'Split', 'Company', 'Unassigned'];
@@ -60,7 +61,7 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
     return (
       <div>
         <Title />
-        <div className="text-sm text-red-600 bg-red-50 border border-red-100 p-3 rounded">
+        <div className="text-sm text-red-600 bg-red-50 border border-red-100 p-3 rounded-2xl">
           {/admin_finance_get|does not exist/i.test(err)
             ? 'The Finances SQL hasn’t been run yet (supabase/migrations/20261222000000_finances.sql). Paste it into the Supabase SQL Editor, then reload.'
             : err}
@@ -68,17 +69,17 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
       </div>
     );
   }
-  if (!data) return <div><Title /><div className="flex items-center gap-2 text-gray-400 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading&hellip;</div></div>;
+  if (!data) return <div><Title /><div className="flex items-center gap-2 text-gray-500 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading&hellip;</div></div>;
 
   return (
     <MoneyCtx.Provider value={moneyFormatter(show, data.settings.eur_cad)}>
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-6">
         <Title />
-        <div className="flex rounded-md border notion-border overflow-hidden text-xs" role="group" aria-label="Currency">
+        <div className="flex rounded-full bg-[#F0F1F6] p-1" role="group" aria-label="Currency">
           {([['CAD', 'CA$'], ['EUR', '€']] as const).map(([v, label]) => (
             <button key={v} onClick={() => pickShow(v)}
-              className={`px-3 py-1.5 ${show === v ? 'bg-[#37352F] text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+              className={`rounded-full px-3.5 min-h-[32px] text-[13px] font-semibold transition ${show === v ? 'bg-[#373942] text-white' : 'text-gray-600 hover:text-[#373942]'}`}>{label}</button>
           ))}
         </div>
       </div>
@@ -99,7 +100,7 @@ export function FinancesAdmin({ readOnly }: { readOnly: boolean }) {
 function Title() {
   return (
     <div className="min-w-0 flex-1">
-      <h1 className="text-3xl font-serif-display font-semibold mb-1">Finances</h1>
+      <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">Finances</h1>
       <p className="text-gray-500 text-sm mb-6">What we’ve spent building Stampfix, who paid, and how many paying shops we need. Amounts are in Canadian dollars or euros (switch on the right).</p>
     </div>
   );
@@ -142,7 +143,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
   const shownSpent = shown.reduce((t, r) => t + r.total, 0);
   const shownMonthly = shown.reduce((t, r) => t + r.monthly, 0);
   const clearFilters = () => { setPayerF('all'); setToolF('all'); setCatF('all'); setQ(''); setHideZero(false); };
-  const sel = 'px-2.5 py-1.5 text-sm border notion-border rounded-md bg-white';
+  const sel = 'px-3 py-1.5 text-sm border border-[#E1E3EA] rounded-full bg-white';
   const estimates = costs.filter((c) => c.status === 'estimate').length;
 
   const byMonth = useMemo(() => months.map((m) => {
@@ -168,7 +169,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
   return (
     <>
       {estimates > 0 && (
-        <div className="mb-5 flex items-start gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-lg">
+        <div className="mb-5 flex items-start gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-2xl">
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
           <span>{estimates} of {costs.length} costs are estimates. Click a row to put in the real amount, start month and who pays.</span>
         </div>
@@ -190,22 +191,22 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
       <Section title="Who has paid">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {perFounder.map(({ w, total, monthly }) => (
-            <div key={w} className="rounded-lg border notion-border bg-white p-3">
+            <div key={w} className="rounded-2xl border notion-border bg-white p-3">
               <div className="flex items-center gap-2 text-xs text-gray-500">
-                <span className="w-2.5 h-2.5 rounded-sm" style={{ background: PAYER_COLOR[w] }} />{w === 'Company' ? 'Company account' : w}
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: PAYER_COLOR[w] }} />{w === 'Company' ? 'Company account' : w}
               </div>
               <div className="text-xl font-semibold mt-1">{cad(total)}</div>
-              <div className="text-[11px] text-gray-400">{cad(monthly)} / month now · {totalSpent ? Math.round((total / totalSpent) * 100) : 0}% of total</div>
+              <div className="text-[11px] text-gray-500">{cad(monthly)} / month now · {totalSpent ? Math.round((total / totalSpent) * 100) : 0}% of total</div>
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-gray-400 mt-2">“Split” costs count half to each founder.</p>
+        <p className="text-[11px] text-gray-500 mt-2">“Split” costs count half to each founder.</p>
       </Section>
 
       {/* Costs table */}
       <Section title="What we pay for" action={!readOnly && (
         <button onClick={() => onOpenCost({ billing: 'monthly', currency: 'USD', paid_by: 'Unassigned', status: 'estimate', category: 'Software', start_month: new Date().toISOString().slice(0, 10), amount: 0 })}
-          className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md bg-[#37352F] text-white hover:bg-black">
+          className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full bg-[#373942] text-white hover:bg-black">
           <Plus className="w-4 h-4" /> Add cost
         </button>
       )}>
@@ -234,18 +235,18 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
           {filtered && <button onClick={clearFilters} className="text-xs text-gray-500 underline">Clear filters</button>}
         </div>
         {filtered && (
-          <div className="mb-3 rounded-lg bg-[#F7F7F5] border notion-border px-3 py-2 text-sm">
+          <div className="mb-3 rounded-2xl bg-[#F4F5F9] border notion-border px-3 py-2 text-sm">
             <b>{cad(shownSpent, 2)}</b> spent so far on {shown.length} {shown.length === 1 ? 'item' : 'items'}
             {payerF !== 'all' && <> paid by <b>{payerF === 'Unassigned' ? 'nobody yet' : payerF}</b></>}
             {toolF !== 'all' && <> for <b>{toolF}</b></>}
             {catF !== 'all' && <> in <b>{catF}</b></>}
             {' · '}{cad(shownMonthly, 2)} a month now
-            {founderF && <span className="text-gray-400"> (half of “Split” costs)</span>}
+            {founderF && <span className="text-gray-500"> (half of “Split” costs)</span>}
           </div>
         )}
-        <div className="overflow-x-auto border notion-border rounded-lg bg-white">
+        <div className="overflow-x-auto border notion-border rounded-2xl bg-white">
           <table className="w-full text-sm">
-            <thead className="bg-[#F7F7F5] text-xs text-gray-500">
+            <thead className="bg-[#F4F5F9] text-xs text-gray-500">
               <tr>
                 <th className="px-3 py-2 text-left">Tool</th>
                 <th className="hidden md:table-cell px-3 py-2 text-left">Paid by</th>
@@ -258,26 +259,26 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
             </thead>
             <tbody>
               {shown.length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-400">Nothing matches these filters.</td></tr>
+                <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-500">Nothing matches these filters.</td></tr>
               )}
               {shown.map(({ c, monthly, total }) => (
-                <tr key={c.id} onClick={() => onOpenCost(c)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFA]">
+                <tr key={c.id} onClick={() => onOpenCost(c)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFD]">
                   <td className="px-3 py-2.5">
                     <div className="font-medium">{c.name}</div>
-                    <div className="text-[11px] text-gray-400">{c.category}{c.plan ? ` · ${c.plan}` : ''}{c.end_month ? ` · ended ${monthLabel(monthIndex(c.end_month))}` : ''}</div>
+                    <div className="text-[11px] text-gray-500">{c.category}{c.plan ? ` · ${c.plan}` : ''}{c.end_month ? ` · ended ${monthLabel(monthIndex(c.end_month))}` : ''}</div>
                   </td>
                   <td className="hidden md:table-cell px-3 py-2.5 text-xs"><PayerChip p={c.paid_by} /></td>
                   <td className="hidden md:table-cell px-3 py-2.5 text-xs text-gray-600">
-                    {money(c.amount, c.currency)} <span className="text-gray-400">{BILLING_LABEL[c.billing].toLowerCase()}</span>
+                    {money(c.amount, c.currency)} <span className="text-gray-500">{BILLING_LABEL[c.billing].toLowerCase()}</span>
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{c.billing === 'one_time' ? <span className="text-gray-400">one-off</span> : cad(monthly, 2)}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums">{c.billing === 'one_time' ? <span className="text-gray-500">one-off</span> : cad(monthly, 2)}</td>
                   <td className="hidden md:table-cell px-3 py-2.5 text-xs text-gray-500 whitespace-nowrap">{monthLabel(monthIndex(c.start_month))}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums font-medium">{cad(total, 2)}</td>
                   <td className="hidden md:table-cell px-3 py-2.5"><StatusChip status={c.status} /></td>
                 </tr>
               ))}
             </tbody>
-            <tfoot className="border-t-2 notion-border bg-[#FBFBFA] font-semibold">
+            <tfoot className="border-t-2 notion-border bg-[#FBFBFD] font-semibold">
               <tr>
                 <td className="px-3 py-2.5">{filtered ? 'Total (filtered)' : 'Total'}</td>
                 <td className="hidden md:table-cell" /><td className="hidden md:table-cell" />
@@ -289,7 +290,7 @@ function Overview({ data, onOpenCost, onOpenMonth, readOnly }: {
             </tfoot>
           </table>
         </div>
-        <p className="text-[11px] text-gray-400 mt-2">US$ and € converted at {s.usd_cad} and {s.eur_cad} CAD (Bank of Canada, {s.fx_date}). Click a row for details or to edit.</p>
+        <p className="text-[11px] text-gray-500 mt-2">US$ and € converted at {s.usd_cad} and {s.eur_cad} CAD (Bank of Canada, {s.fx_date}). Click a row for details or to edit.</p>
       </Section>
 
       <MonthlyChart byMonth={byMonth} onOpenMonth={onOpenMonth} />
@@ -305,7 +306,7 @@ function Section({ title, action, children }: { title: string; action?: React.Re
   return (
     <section className="mb-10">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-lg font-serif-display font-semibold">{title}</h2>
         {action}
       </div>
       {children}
@@ -315,19 +316,19 @@ function Section({ title, action, children }: { title: string; action?: React.Re
 
 function Tile({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
   return (
-    <div className={`rounded-lg border p-3 ${strong ? 'border-[#37352F] bg-[#F7F7F5]' : 'notion-border bg-white'}`}>
+    <div className={`rounded-2xl border p-3 ${strong ? 'border-[#373942] bg-[#F4F5F9]' : 'notion-border bg-white'}`}>
       <div className="text-xs text-gray-500">{label}</div>
-      <div className="text-2xl font-semibold tabular-nums">{value}</div>
-      {sub && <div className="text-[11px] text-gray-400">{sub}</div>}
+      <div className="text-2xl font-serif-display font-semibold tabular-nums">{value}</div>
+      {sub && <div className="text-[11px] text-gray-500">{sub}</div>}
     </div>
   );
 }
 
 function PayerChip({ p }: { p: Payer }) {
   if (p === 'Split') {
-    return <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-sm" style={{ background: PAYER_COLOR.Abhishek }} /><span className="w-2 h-2 rounded-sm -ml-1" style={{ background: PAYER_COLOR.Mohit }} />Split</span>;
+    return <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: PAYER_COLOR.Abhishek }} /><span className="w-2 h-2 rounded-full -ml-1" style={{ background: PAYER_COLOR.Mohit }} />Split</span>;
   }
-  return <span className={`inline-flex items-center gap-1.5 ${p === 'Unassigned' ? 'text-gray-400' : ''}`}><span className="w-2 h-2 rounded-sm" style={{ background: PAYER_COLOR[p] }} />{p === 'Unassigned' ? 'Not set' : p}</span>;
+  return <span className={`inline-flex items-center gap-1.5 ${p === 'Unassigned' ? 'text-gray-500' : ''}`}><span className="w-2 h-2 rounded-full" style={{ background: PAYER_COLOR[p] }} />{p === 'Unassigned' ? 'Not set' : p}</span>;
 }
 
 function StatusChip({ status }: { status: CostItem['status'] }) {
@@ -350,22 +351,22 @@ function MonthlyChart({ byMonth, onOpenMonth }: {
 
   return (
     <Section title="Spending by month" action={
-      <button onClick={() => setAsTable(!asTable)} className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md border notion-border bg-white text-gray-600 hover:bg-gray-50">
+      <button onClick={() => setAsTable(!asTable)} className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border notion-border bg-white text-gray-600 hover:bg-[#F4F5F9]">
         {asTable ? <><BarChart3 className="w-3.5 h-3.5" /> Chart</> : <><Table2 className="w-3.5 h-3.5" /> Table</>}
       </button>
     }>
       <div className="flex flex-wrap gap-4 mb-3 text-xs text-gray-600">
-        {used.map((w) => <span key={w} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: PAYER_COLOR[w] }} />{w === 'Unassigned' ? 'Payer not set' : w}</span>)}
+        {used.map((w) => <span key={w} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: PAYER_COLOR[w] }} />{w === 'Unassigned' ? 'Payer not set' : w}</span>)}
       </div>
       {asTable ? (
-        <div className="overflow-x-auto border notion-border rounded-lg bg-white">
+        <div className="overflow-x-auto border notion-border rounded-2xl bg-white">
           <table className="w-full text-sm">
-            <thead className="bg-[#F7F7F5] text-xs text-gray-500">
+            <thead className="bg-[#F4F5F9] text-xs text-gray-500">
               <tr><th className="px-3 py-2 text-left">Month</th>{used.map((w) => <th key={w} className="px-3 py-2 text-right">{w === 'Unassigned' ? 'Not set' : w}</th>)}<th className="px-3 py-2 text-right">Total</th></tr>
             </thead>
             <tbody>
               {byMonth.map((b) => (
-                <tr key={b.m} onClick={() => onOpenMonth(b.m)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFA]">
+                <tr key={b.m} onClick={() => onOpenMonth(b.m)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFD]">
                   <td className="px-3 py-2">{monthLabel(b.m, true)}</td>
                   {used.map((w) => <td key={w} className="px-3 py-2 text-right tabular-nums">{cad(b.parts[w], 2)}</td>)}
                   <td className="px-3 py-2 text-right tabular-nums font-medium">{cad(b.total, 2)}</td>
@@ -375,11 +376,11 @@ function MonthlyChart({ byMonth, onOpenMonth }: {
           </table>
         </div>
       ) : (
-        <div className="border notion-border rounded-lg bg-white p-4">
+        <div className="border notion-border rounded-3xl bg-white p-4">
           <div className="relative flex items-end gap-1.5" style={{ height: H + 24 }}>
             {/* recessive gridline at the top value */}
-            <div className="absolute left-0 right-0 border-t border-dashed border-gray-200" style={{ bottom: 24 + H }} />
-            <div className="absolute right-0 text-[10px] text-gray-400 -translate-y-full" style={{ bottom: 24 + H }}>{cad(max)}</div>
+            <div className="absolute left-0 right-0 border-t border-dashed border-[#E1E3EA]" style={{ bottom: 24 + H }} />
+            <div className="absolute right-0 text-[11px] text-gray-500 -translate-y-full" style={{ bottom: 24 + H }}>{cad(max)}</div>
             {byMonth.map((b) => (
               <button key={b.m} onClick={() => onOpenMonth(b.m)} onMouseEnter={() => setHover(b.m)} onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(b.m)} onBlur={() => setHover(null)}
@@ -390,12 +391,12 @@ function MonthlyChart({ byMonth, onOpenMonth }: {
                       className={hover !== null && hover !== b.m ? 'opacity-60' : ''} />
                   ))}
                 </div>
-                <div className="h-6 pt-1.5 text-[10px] text-gray-500 text-center whitespace-nowrap">{monthLabel(b.m).replace(/ \d{4}$/, (y) => (b.m % 12 === 0 || b === byMonth[0] ? ` '${y.slice(-2)}` : ''))}</div>
+                <div className="h-6 pt-1.5 text-[11px] text-gray-500 text-center whitespace-nowrap">{monthLabel(b.m).replace(/ \d{4}$/, (y) => (b.m % 12 === 0 || b === byMonth[0] ? ` '${y.slice(-2)}` : ''))}</div>
                 {hover === b.m && (
-                  <div className="absolute z-10 bottom-full mb-1 left-1/2 -translate-x-1/2 bg-white border notion-border shadow-lg rounded-md p-2 text-left text-xs w-44 pointer-events-none">
+                  <div className="absolute z-10 bottom-full mb-1 left-1/2 -translate-x-1/2 bg-white border notion-border shadow-lg rounded-2xl p-2 text-left text-xs w-44 pointer-events-none">
                     <div className="font-medium mb-1">{monthLabel(b.m, true)}</div>
                     {used.filter((w) => b.parts[w] > 0).map((w) => (
-                      <div key={w} className="flex justify-between gap-2"><span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: PAYER_COLOR[w] }} />{w === 'Unassigned' ? 'Not set' : w}</span><span className="tabular-nums">{cad(b.parts[w], 2)}</span></div>
+                      <div key={w} className="flex justify-between gap-2"><span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full" style={{ background: PAYER_COLOR[w] }} />{w === 'Unassigned' ? 'Not set' : w}</span><span className="tabular-nums">{cad(b.parts[w], 2)}</span></div>
                     ))}
                     <div className="flex justify-between border-t notion-border mt-1 pt-1 font-medium"><span>Total</span><span className="tabular-nums">{cad(b.total, 2)}</span></div>
                   </div>
@@ -403,7 +404,7 @@ function MonthlyChart({ byMonth, onOpenMonth }: {
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-gray-400 mt-2">Click a month to see what was paid. Yearly and one-off costs land in the month they were paid.</p>
+          <p className="text-[11px] text-gray-500 mt-2">Click a month to see what was paid. Yearly and one-off costs land in the month they were paid.</p>
         </div>
       )}
     </Section>
@@ -424,7 +425,7 @@ function UnitEconomics({ s, full, promo, burn, totalSpent, breakEven, repayIn12 
     : Infinity;
   const line = (label: string, a: string, b: string, hint?: string, bold?: boolean) => (
     <tr className={`border-t notion-border ${bold ? 'font-semibold' : ''}`}>
-      <td className="px-3 py-2">{label}{hint && <div className="text-[11px] text-gray-400 font-normal">{hint}</div>}</td>
+      <td className="px-3 py-2">{label}{hint && <div className="text-[11px] text-gray-500 font-normal">{hint}</div>}</td>
       <td className="px-3 py-2 text-right tabular-nums">{a}</td>
       <td className="px-3 py-2 text-right tabular-nums">{b}</td>
     </tr>
@@ -432,9 +433,9 @@ function UnitEconomics({ s, full, promo, burn, totalSpent, breakEven, repayIn12 
   return (
     <Section title="Unit economics (one paying shop, per month)">
       <div className="grid lg:grid-cols-2 gap-4">
-        <div className="overflow-x-auto border notion-border rounded-lg bg-white">
+        <div className="overflow-x-auto border notion-border rounded-2xl bg-white">
           <table className="w-full text-sm">
-            <thead className="bg-[#F7F7F5] text-xs text-gray-500">
+            <thead className="bg-[#F4F5F9] text-xs text-gray-500">
               <tr><th className="px-3 py-2 text-left" /><th className="px-3 py-2 text-right">Pro</th><th className="px-3 py-2 text-right">Promo (MYSTAMPFIX)</th></tr>
             </thead>
             <tbody>
@@ -458,7 +459,7 @@ function UnitEconomics({ s, full, promo, burn, totalSpent, breakEven, repayIn12 
             sub={Number.isFinite(life) ? `stays ~${Math.round(life)} months at ${s.churn_pct}% cancelling a month` : 'no cancellations assumed'} />
         </div>
       </div>
-      <p className="text-[11px] text-gray-400 mt-2">
+      <p className="text-[11px] text-gray-500 mt-2">
         No marketing spend, so getting a shop costs us nothing extra today (payback is immediate). The Free plan (up to 50 customers) brings in no money; its cost is inside the fixed costs above.
         German shops pay €19.99 incl. VAT; this page uses the Canadian price.
       </p>
@@ -487,15 +488,15 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
       <div className="flex items-center gap-1">
         <input type="number" step={step} value={s[k] as number} disabled={readOnly}
           onChange={(e) => setS({ ...s, [k]: e.target.value === '' ? 0 : Number(e.target.value) })}
-          className="w-full px-2 py-1.5 text-sm border notion-border rounded-md bg-white tabular-nums" />
-        {suffix && <span className="text-xs text-gray-400">{suffix}</span>}
+          className="w-full px-2 py-1.5 text-sm border notion-border rounded-xl bg-white tabular-nums" />
+        {suffix && <span className="text-xs text-gray-500">{suffix}</span>}
       </div>
     </label>
   );
 
   return (
     <Section title="Plan: the next months">
-      <div className="border notion-border rounded-lg bg-white p-4 mb-4">
+      <div className="border notion-border rounded-3xl bg-white p-4 mb-4">
         <div className="text-xs font-medium text-gray-500 mb-2">What we assume (change these to see the plan move)</div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {num('new_per_month', 'New paying shops a month', 1)}
@@ -515,7 +516,7 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
           <div className="flex items-center gap-3 mt-3">
             <button disabled={!dirty || saving}
               onClick={() => { setSaving(true); setMsg(null); saveSettings(s).then(() => setMsg('Saved')).catch((e) => setMsg(e.message || String(e))).finally(() => setSaving(false)); }}
-              className="text-sm px-3 py-1.5 rounded-md bg-[#37352F] text-white disabled:opacity-40">{saving ? 'Saving…' : 'Save assumptions'}</button>
+              className="text-sm px-3 py-1.5 rounded-full bg-[#373942] text-white disabled:opacity-40">{saving ? 'Saving…' : 'Save assumptions'}</button>
             {dirty && <button onClick={() => setS(saved)} className="text-xs text-gray-500 underline">Undo changes</button>}
             <button onClick={() => setS({ ...DEFAULT_SETTINGS, fx_date: s.fx_date, usd_cad: s.usd_cad, eur_cad: s.eur_cad })} className="text-xs text-gray-500 underline">Reset to defaults</button>
             {msg && <span className="text-xs text-gray-500">{msg}</span>}
@@ -523,7 +524,7 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
         )}
       </div>
 
-      <div className="rounded-lg bg-[#F7F7F5] border notion-border p-4 mb-4 text-sm leading-relaxed">
+      <div className="rounded-2xl bg-[#F4F5F9] border notion-border p-4 mb-4 text-sm leading-relaxed">
         Starting from <b>{payingNow}</b> paying shop{payingNow === 1 ? '' : 's'} and adding <b>{s.new_per_month}</b> a month:
         {' '}{profitable
           ? <>we stop losing money each month in <b>{monthLabel(profitable.m, true)}</b>, with about <b>{Math.round(profitable.customers)}</b> paying shops.</>
@@ -536,12 +537,12 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
       <div className="flex gap-2 mb-2">
         {[12, 24, 36].map((h) => (
           <button key={h} onClick={() => setHorizon(h)}
-            className={`px-3 py-1.5 rounded-md text-xs border notion-border ${horizon === h ? 'bg-[#37352F] text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{h} months</button>
+            className={filterPill(horizon === h)}>{h} months</button>
         ))}
       </div>
-      <div className="overflow-x-auto border notion-border rounded-lg bg-white">
+      <div className="overflow-x-auto border notion-border rounded-2xl bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-[#F7F7F5] text-xs text-gray-500">
+          <thead className="bg-[#F4F5F9] text-xs text-gray-500">
             <tr>
               <th className="px-3 py-2 text-left">Month</th>
               <th className="px-3 py-2 text-right">Paying shops</th>
@@ -557,7 +558,7 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
             {plan.map((p) => (
               <tr key={p.m} className="border-t notion-border">
                 <td className="px-3 py-2 whitespace-nowrap">{monthLabel(p.m)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{Math.round(p.customers)}{p.onPromo >= 0.5 && <span className="text-[11px] text-gray-400"> ({Math.round(p.onPromo)} promo)</span>}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{Math.round(p.customers)}{p.onPromo >= 0.5 && <span className="text-[11px] text-gray-500"> ({Math.round(p.onPromo)} promo)</span>}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{cad(p.revenue)}</td>
                 <td className="hidden md:table-cell px-3 py-2 text-right tabular-nums text-gray-500">{cad(-p.stripeFees)}</td>
                 <td className="hidden md:table-cell px-3 py-2 text-right tabular-nums text-gray-500">{cad(-p.varCosts)}</td>
@@ -569,7 +570,7 @@ function Plan({ costs, s, setS, payingNow, totalSpent, readOnly, saved }: {
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-gray-400 mt-2">
+      <p className="text-[11px] text-gray-500 mt-2">
         A forecast, not a promise: it uses today’s cost list as it is (yearly renewals included), no salaries, no marketing, and no tax.
         “Total since start” begins at minus what we’ve spent so far, less what shops have already paid us.
       </p>
@@ -587,10 +588,10 @@ function Modal({ title, onClose, children }: { title: React.ReactNode; onClose: 
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 bg-white border-b notion-border px-5 py-3 flex items-center justify-between">
           <div className="font-semibold">{title}</div>
-          <button onClick={onClose} className="p-1 rounded hover:bg-gray-100" aria-label="Close"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="p-1 rounded-full hover:bg-[#F0F1F6]" aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-5">{children}</div>
       </div>
@@ -619,7 +620,7 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
     const total = spentTo(c, now, s);
     return (
       <Modal title={c.name} onClose={onClose}>
-        <div className="flex flex-wrap gap-2 mb-4"><StatusChip status={c.status} /><span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{c.category}</span></div>
+        <div className="flex flex-wrap gap-2 mb-4"><StatusChip status={c.status} /><span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F0F1F6] text-gray-600">{c.category}</span></div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm mb-5">
           <Def k="Vendor" v={c.vendor || '—'} />
           <Def k="Plan" v={c.plan || '—'} />
@@ -632,22 +633,22 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
           <Def k="Spent so far" v={<b>{cad(total, 2)}</b>} />
           <Def k="Payments so far" v={String(history.length)} />
         </dl>
-        {c.notes && <p className="text-sm text-gray-600 bg-[#F7F7F5] rounded-md p-3 mb-4 whitespace-pre-line">{c.notes}</p>}
-        {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline mb-4">Open billing page <ExternalLink className="w-3.5 h-3.5" /></a>}
+        {c.notes && <p className="text-sm text-gray-600 bg-[#F4F5F9] rounded-2xl p-3 mb-4 whitespace-pre-line">{c.notes}</p>}
+        {c.url && <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-[#4058C8] hover:underline mb-4">Open billing page <ExternalLink className="w-3.5 h-3.5" /></a>}
         {history.length > 0 && (
-          <div className="border notion-border rounded-lg overflow-hidden mb-4">
+          <div className="border notion-border rounded-2xl overflow-hidden mb-4">
             <table className="w-full text-sm">
-              <thead className="bg-[#F7F7F5] text-xs text-gray-500"><tr><th className="px-3 py-1.5 text-left">Month</th><th className="px-3 py-1.5 text-right">Paid</th></tr></thead>
+              <thead className="bg-[#F4F5F9] text-xs text-gray-500"><tr><th className="px-3 py-1.5 text-left">Month</th><th className="px-3 py-1.5 text-right">Paid</th></tr></thead>
               <tbody>{history.map((h) => <tr key={h.m} className="border-t notion-border"><td className="px-3 py-1.5">{monthLabel(h.m, true)}</td><td className="px-3 py-1.5 text-right tabular-nums">{cad(h.v, 2)}</td></tr>)}</tbody>
             </table>
           </div>
         )}
-        {!readOnly && <button onClick={() => setEdit(true)} className="text-sm px-3 py-1.5 rounded-md bg-[#37352F] text-white">Edit</button>}
+        {!readOnly && <button onClick={() => setEdit(true)} className="text-sm px-3 py-1.5 rounded-full bg-[#373942] text-white">Edit</button>}
       </Modal>
     );
   }
 
-  const input = 'w-full px-2.5 py-1.5 text-sm border notion-border rounded-md bg-white';
+  const input = 'w-full px-3 py-2 text-sm border border-[#E1E3EA] rounded-2xl bg-white';
   return (
     <Modal title={isNew ? 'Add a cost' : `Edit ${c.name}`} onClose={onClose}>
       <div className="grid grid-cols-2 gap-3 text-sm">
@@ -687,15 +688,15 @@ function CostModal({ item, s, readOnly, onClose, onSaved }: {
         <Field label="Billing page link"><input className={input} value={f.url ?? ''} onChange={(e) => set('url', e.target.value)} placeholder="https://" /></Field>
         <Field label="Notes" wide><textarea rows={3} className={input} value={f.notes ?? ''} onChange={(e) => set('notes', e.target.value)} /></Field>
       </div>
-      <p className="text-[11px] text-gray-400 mt-2">Price went up or plan changed? Set an end month here and add a new row from the new month, so past months keep the old price.</p>
+      <p className="text-[11px] text-gray-500 mt-2">Price went up or plan changed? Set an end month here and add a new row from the new month, so past months keep the old price.</p>
       {error && <div className="mt-3 text-sm text-red-600">{error}</div>}
       <div className="flex items-center gap-2 mt-4">
         <button disabled={busy || !f.name || !f.start_month} onClick={() => run(saveCost(f))}
-          className="text-sm px-3 py-1.5 rounded-md bg-[#37352F] text-white disabled:opacity-40">{busy ? 'Saving…' : 'Save'}</button>
-        <button onClick={() => (isNew ? onClose() : (setF(item), setEdit(false)))} className="text-sm px-3 py-1.5 rounded-md border notion-border">Cancel</button>
+          className="text-sm px-3 py-1.5 rounded-full bg-[#373942] text-white disabled:opacity-40">{busy ? 'Saving…' : 'Save'}</button>
+        <button onClick={() => (isNew ? onClose() : (setF(item), setEdit(false)))} className="text-sm px-3 py-1.5 rounded-full border notion-border">Cancel</button>
         {!isNew && (
           <button disabled={busy} onClick={() => { if (window.confirm(`Delete ${c.name}?`)) run(deleteCost(c.id)); }}
-            className="ml-auto flex items-center gap-1 text-sm px-3 py-1.5 rounded-md text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /> Delete</button>
+            className="ml-auto flex items-center gap-1 text-sm px-3 py-1.5 rounded-full text-red-600 hover:bg-red-50"><Trash2 className="w-4 h-4" /> Delete</button>
         )}
       </div>
     </Modal>
@@ -709,14 +710,14 @@ function MonthModal({ m, data, onClose, onOpenCost }: { m: number; data: Finance
   const total = items.reduce((t, x) => t + x.v, 0);
   return (
     <Modal title={`Paid in ${monthLabel(m, true)}`} onClose={onClose}>
-      {items.length === 0 ? <p className="text-sm text-gray-400">Nothing paid this month.</p> : (
-        <div className="border notion-border rounded-lg overflow-hidden">
+      {items.length === 0 ? <p className="text-sm text-gray-500">Nothing paid this month.</p> : (
+        <div className="border notion-border rounded-2xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-[#F7F7F5] text-xs text-gray-500"><tr><th className="px-3 py-2 text-left">Tool</th><th className="px-3 py-2 text-left">Paid by</th><th className="px-3 py-2 text-right">Amount</th></tr></thead>
+            <thead className="bg-[#F4F5F9] text-xs text-gray-500"><tr><th className="px-3 py-2 text-left">Tool</th><th className="px-3 py-2 text-left">Paid by</th><th className="px-3 py-2 text-right">Amount</th></tr></thead>
             <tbody>
               {items.map(({ c, v }) => (
-                <tr key={c.id} onClick={() => onOpenCost(c)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFA]">
-                  <td className="px-3 py-2">{c.name} <span className="text-[11px] text-gray-400">{BILLING_LABEL[c.billing].toLowerCase()}</span></td>
+                <tr key={c.id} onClick={() => onOpenCost(c)} className="border-t notion-border cursor-pointer hover:bg-[#FBFBFD]">
+                  <td className="px-3 py-2">{c.name} <span className="text-[11px] text-gray-500">{BILLING_LABEL[c.billing].toLowerCase()}</span></td>
                   <td className="px-3 py-2 text-xs"><PayerChip p={c.paid_by} /></td>
                   <td className="px-3 py-2 text-right tabular-nums">{cad(v, 2)}</td>
                 </tr>

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '../ToastProvider';
-import { Switch, inputCls, btnDark } from '../addonsUi';
+import { Switch } from '../addonsUi';
+import { inputCls, btnDark } from '../adminUi';
 import { saveOutreachSettings, sendGapMinutes, type OutreachSettings } from '../../lib/outreach';
 import { errorText } from './common';
 import { EmailFormatBar } from './EmailFormatBar';
@@ -47,7 +48,7 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
         {html && (
           <details className="mt-2" open>
             <summary className="text-xs font-medium text-gray-500 cursor-pointer">How it looks (sample shop)</summary>
-            <iframe title="Email preview" sandbox="" srcDoc={html} className="mt-2 w-full h-[420px] rounded-lg border notion-border bg-white" data-template-preview={k} />
+            <iframe title="Email preview" sandbox="" srcDoc={html} className="mt-2 w-full h-[420px] rounded-2xl border notion-border bg-white" data-template-preview={k} />
           </details>
         )}
       </>
@@ -56,8 +57,8 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
 
   return (
     <div className="space-y-5 max-w-3xl">
-      <section className="rounded-xl border notion-border bg-white p-4 sm:p-5 space-y-4">
-        <h3 className="font-semibold text-[#37352F]">Sending</h3>
+      <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5 space-y-4">
+        <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Sending</h3>
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
             <label className={label} htmlFor="os-cap">Emails per day (at most)</label>
@@ -71,7 +72,7 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
               <select aria-label="From" value={f.window_start} disabled={readOnly} onChange={(e) => set('window_start', Number(e.target.value))} className={inputCls}>
                 {hours.slice(0, 24).map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
               </select>
-              <span className="text-gray-400">to</span>
+              <span className="text-gray-500">to</span>
               <select aria-label="Until" value={f.window_end} disabled={readOnly} onChange={(e) => set('window_end', Number(e.target.value))} className={inputCls}>
                 {hours.slice(1).map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
               </select>
@@ -84,12 +85,12 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
         </div>
         <div className="flex items-center gap-3">
           <Switch on={f.weekdays_only} disabled={readOnly} onChange={() => set('weekdays_only', !f.weekdays_only)} label="Weekdays only" />
-          <span className="text-sm text-[#37352F]">Weekdays only</span>
+          <span className="text-sm text-[#373942]">Weekdays only</span>
         </div>
       </section>
 
-      <section className="rounded-xl border notion-border bg-white p-4 sm:p-5 space-y-4">
-        <h3 className="font-semibold text-[#37352F]">Email</h3>
+      <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5 space-y-4">
+        <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Email</h3>
         <p className="text-xs text-gray-500">Fields: <code>{'{business}'}</code> <code>{'{first_line}'}</code> <code>{'{city}'}</code> <code>{'{category}'}</code> <code>{'{demo_link}'}</code> <code>{'{demo_pills}'}</code>. <code>{'{demo_link}'}</code> is the shop's page from Demo pages; shops without one are skipped. <code>{'{demo_pills}'}</code> (on a line of its own) becomes colourful links to the sample page of each kind of shop (stampfix.app/demo/cafe and so on); that email also gets an HTML version, where a line like <code>[Set up my page](https://stampfix.app/?signup=1)</code> on its own becomes a button. The buttons above each email add bold, italic, underline, links, headings, lists and buttons; any of them also gives the email an HTML version. Otherwise plain text works best: short, one link, no images.</p>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
@@ -120,8 +121,8 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
         </div>
       </section>
 
-      <section className="rounded-xl border notion-border bg-white p-4 sm:p-5 space-y-4">
-        <h3 className="font-semibold text-[#37352F]">Instagram</h3>
+      <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5 space-y-4">
+        <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Instagram</h3>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className={label} htmlFor="os-iga">Our Instagram name</label>

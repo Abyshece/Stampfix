@@ -5,9 +5,10 @@ import { Switch } from './addonsUi';
 import { getSiteInsights, fmtMs, type Device, type SiteInsights, type Summary } from '../lib/siteInsightsAdmin';
 import { countingThisBrowser, setCountingThisBrowser } from '../lib/siteInsights';
 import { SiteHeatmap } from './SiteHeatmap';
+import { filterPill } from './adminUi';
 
 // One blue for the data (a single series everywhere), text in the text colours.
-const BLUE = '#257de0';
+const BLUE = '#637BEC';
 
 const RANGES = [{ days: 1, label: 'Today' }, { days: 7, label: 'Last 7 days' }, { days: 30, label: 'Last 30 days' }, { days: 90, label: 'Last 90 days' }] as const;
 /** "today", "the last 7 days". */
@@ -66,7 +67,7 @@ export function SiteInsightsAdmin() {
     <div className="space-y-5" data-site-insights>
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <h2 className="text-2xl font-serif-display font-semibold text-[#37352F] flex items-center gap-2"><BarChart3 className="w-6 h-6" />Website insights</h2>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">Website insights</h1>
           <p className="text-sm text-gray-500 mt-1 max-w-2xl">
             How visitors use stampfix.app: the home page, features, pricing, blog, legal pages and the signup form.
             Only visitors who allowed “Website statistics” in the cookie banner are counted, and never you or signed-in shops.
@@ -81,21 +82,21 @@ export function SiteInsightsAdmin() {
       <div className="flex items-center gap-2 flex-wrap" data-insights-filters>
         {RANGES.map((r) => (
           <button key={r.days} type="button" onClick={() => setDays(r.days)} data-range={r.days}
-            className={`px-3 py-1.5 rounded-full text-sm border transition ${days === r.days ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`}>
+            className={filterPill(days === r.days)}>
             {r.label}
           </button>
         ))}
         <span className="w-px h-5 bg-gray-200 mx-1" aria-hidden />
         {DEVICES.map((d) => (
           <button key={d.label} type="button" onClick={() => setDevice(d.id)} data-device={d.id ?? 'all'}
-            className={`px-3 py-1.5 rounded-full text-sm border transition ${device === d.id ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`}>
+            className={filterPill(device === d.id)}>
             {d.label}
           </button>
         ))}
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm px-4 py-3" data-insights-error>
+        <div className="rounded-2xl border border-red-200 bg-red-50 text-red-800 text-sm px-4 py-3" data-insights-error>
           {/admin_site_insights|function .* does not exist|schema cache/i.test(error)
             ? 'Website insights isn’t set up in the database yet: run the site_insights SQL in Supabase (SQL Editor), then reload.'
             : `Couldn’t load the numbers: ${error}`}
@@ -104,9 +105,9 @@ export function SiteInsightsAdmin() {
         <TableSkeleton />
       ) : data.summary.sessions === 0 ? (
         <>
-          <div className="rounded-xl border notion-border bg-white p-8 text-center" data-insights-empty>
+          <div className="rounded-3xl border notion-border bg-white p-8 text-center" data-insights-empty>
             <BarChart3 className="w-8 h-8 mx-auto text-gray-300" />
-            <div className="font-semibold text-[#37352F] mt-3">No visits {periodName(days)}{device ? ' on this kind of device' : ''}</div>
+            <div className="font-semibold text-[#373942] mt-3">No visits {periodName(days)}{device ? ' on this kind of device' : ''}</div>
             <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">Visits show up here once visitors allow “Website statistics” in the cookie banner. Your own visits aren’t counted unless you switch that on above.</p>
           </div>
           <NotMeasured />
@@ -148,7 +149,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
           sub={`${pct(s.conversions, s.sessions)} of visits`} hint="Visits in which the signup or contact form went through." />
         <Devices devices={data.devices} total={s.sessions} />
       </section>
-      <p className="text-xs text-gray-400 -mt-2">{hadBefore ? (days === 1 ? 'Arrows compare with all of yesterday, so they may point down until the day is over.' : `Arrows compare with the ${days} days before.`) : 'No visits in the period before, so nothing to compare with yet.'}</p>
+      <p className="text-xs text-gray-500 -mt-2">{hadBefore ? (days === 1 ? 'Arrows compare with all of yesterday, so they may point down until the day is over.' : `Arrows compare with the ${days} days before.`) : 'No visits in the period before, so nothing to compare with yet.'}</p>
 
       {/* 2. Visits per day (a single bar says nothing for today alone) */}
       {days > 1 && (
@@ -171,7 +172,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
             <tbody>
               {data.pages.map((p) => (
                 <tr key={p.path} className="border-b notion-border last:border-0" data-page-row={p.path}>
-                  <td className="py-2 pl-4 sm:pl-0 pr-3 font-medium text-[#37352F] break-all">{p.path}</td>
+                  <td className="py-2 pl-4 sm:pl-0 pr-3 font-medium text-[#373942] break-all">{p.path}</td>
                   <td className="py-2 px-3 text-right tabular-nums">{num(p.views)}</td>
                   <td className="py-2 px-3 text-right tabular-nums">{fmtMs(p.avg_visible_ms)}</td>
                   <td className="py-2 px-3 text-right tabular-nums">{fmtMs(p.avg_engaged_ms)}</td>
@@ -192,7 +193,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
             detail: `${pct(x.engaged, x.sessions)} engaged${x.conversions ? ` · ${x.conversions} form${x.conversions === 1 ? '' : 's'} sent` : ''}` }))} unit="visits" />
           {data.referrers.length > 0 && (
             <div className="mt-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Top websites and search engines</div>
+              <div className="text-sm font-semibold text-[#373942] mb-1.5">Top websites and search engines</div>
               <ul className="text-sm divide-y notion-border" data-referrers>
                 {data.referrers.map((r) => <li key={r.host} className="flex justify-between py-1.5"><span className="break-all">{r.host}</span><span className="tabular-nums text-gray-500">{num(r.sessions)}</span></li>)}
               </ul>
@@ -200,7 +201,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
           )}
           {data.campaigns.length > 0 && (
             <div className="mt-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Campaign links (utm)</div>
+              <div className="text-sm font-semibold text-[#373942] mb-1.5">Campaign links (utm)</div>
               <ul className="text-sm divide-y notion-border" data-campaigns>
                 {data.campaigns.map((c, i) => (
                   <li key={i} className="flex justify-between gap-3 py-1.5">
@@ -217,7 +218,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
           {data.dwell.one_page === 0 ? (
             <p className="text-sm text-gray-500">No one-page visits from search engines in this period ({many(data.dwell.search_sessions, 'visit')} from search in all).</p>
           ) : (<>
-            <div className="text-3xl font-semibold text-[#37352F] tabular-nums" data-dwell-avg>{fmtMs(data.dwell.avg_visible_ms)}</div>
+            <div className="text-3xl font-serif-display font-semibold text-[#373942] tabular-nums" data-dwell-avg>{fmtMs(data.dwell.avg_visible_ms)}</div>
             <div className="text-sm text-gray-500">average, over {many(data.dwell.one_page, 'one-page visit')} from search ({many(data.dwell.search_sessions, 'visit')} from search in all)</div>
             <ul className="text-sm divide-y notion-border mt-3">
               {data.dwell.pages.map((p) => <li key={p.path} className="flex justify-between py-1.5"><span className="break-all">{p.path}</span><span className="tabular-nums text-gray-500">{fmtMs(p.avg_visible_ms)} · {num(p.sessions)}</span></li>)}
@@ -239,7 +240,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
               <tbody>
                 {data.ctas.slice(0, 30).map((c, i) => (
                   <tr key={i} className="border-b notion-border last:border-0" data-cta-row={c.label}>
-                    <td className="py-2 pl-4 sm:pl-0 pr-3"><div className="font-medium text-[#37352F] break-words">{c.label}</div>{c.href && <div className="text-xs text-gray-400 break-all">{c.href}</div>}</td>
+                    <td className="py-2 pl-4 sm:pl-0 pr-3"><div className="font-medium text-[#373942] break-words">{c.label}</div>{c.href && <div className="text-xs text-gray-500 break-all">{c.href}</div>}</td>
                     <td className="py-2 px-3 text-gray-600 break-all">{c.path}</td>
                     <td className="py-2 px-3 text-right tabular-nums" title={`${c.views_clicked} of ${c.views} views`}>{pct(c.views_clicked, c.views)}</td>
                     <td className="py-2 px-3 text-right tabular-nums">{num(c.clicks)}</td>
@@ -256,8 +257,8 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
         <Card title="Feature video" icon={<PlayCircle className="w-4 h-4" />} id="video">
           {data.videos.length === 0 ? <p className="text-sm text-gray-500">Nobody played the video in this period.</p> : data.videos.map((v) => (
             <div key={`${v.path}${v.label}`} className="mb-4 last:mb-0" data-video={v.label}>
-              <div className="text-sm text-[#37352F]"><b>{v.label}</b> <span className="text-gray-500">on {v.path}</span></div>
-              <div className="text-sm text-gray-500 mt-0.5">Played on <b className="text-[#37352F]">{pct(v.plays, v.views)}</b> of {many(v.views, 'view')} ({many(v.plays, 'play')})</div>
+              <div className="text-sm text-[#373942]"><b>{v.label}</b> <span className="text-gray-500">on {v.path}</span></div>
+              <div className="text-sm text-gray-500 mt-0.5">Played on <b className="text-[#373942]">{pct(v.plays, v.views)}</b> of {many(v.views, 'view')} ({many(v.plays, 'play')})</div>
               <Bars small rows={[['Watched 25%', v.p25], ['Watched 50%', v.p50], ['Watched 75%', v.p75], ['Watched to the end', v.p100]].map(([label, n]) => ({
                 key: String(label), label: String(label), value: Number(n), detail: pct(Number(n), v.plays) }))} max={v.plays} unit="plays" />
             </div>
@@ -267,7 +268,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
           note="Started: someone clicked into a field. Abandoned: started but never went through. Nothing typed is ever recorded.">
           {data.forms.length === 0 ? <p className="text-sm text-gray-500">No one started a form in this period.</p> : data.forms.map((f) => (
             <div key={`${f.form}${f.path}`} className="mb-4 last:mb-0" data-form={f.form}>
-              <div className="text-sm text-[#37352F]"><b>{FORM[f.form] ?? f.form}</b> <span className="text-gray-500">on {f.path}</span></div>
+              <div className="text-sm text-[#373942]"><b>{FORM[f.form] ?? f.form}</b> <span className="text-gray-500">on {f.path}</span></div>
               <Bars small rows={[
                 { key: 'views', label: 'Saw the page', value: f.views, detail: '' },
                 { key: 'started', label: 'Started', value: f.started, detail: pct(f.started, f.views) },
@@ -275,8 +276,8 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
                 { key: 'completed', label: 'Went through', value: f.completed, detail: pct(f.completed, f.started) },
               ]} max={f.views} unit="" />
               <div className="text-sm text-gray-500 mt-1">
-                Abandoned: <b className="text-[#37352F]">{f.started ? pct(Math.max(0, f.started - f.completed), f.started) : '-'}</b>
-                {f.avg_ms ? <> · Time to fill in: <b className="text-[#37352F]">{fmtMs(f.avg_ms)}</b></> : null}
+                Abandoned: <b className="text-[#373942]">{f.started ? pct(Math.max(0, f.started - f.completed), f.started) : '-'}</b>
+                {f.avg_ms ? <> · Time to fill in: <b className="text-[#373942]">{fmtMs(f.avg_ms)}</b></> : null}
               </div>
             </div>
           ))}
@@ -297,7 +298,7 @@ function Report({ data, days, device, range }: { data: SiteInsights; days: numbe
                 <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs shrink-0 ${t.kind === 'rage' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'}`}>
                   {t.kind === 'rage' ? <Frown className="w-3 h-3" /> : <Ban className="w-3 h-3" />}{t.kind === 'rage' ? 'Rage' : 'Dead'}
                 </span>
-                <span className="min-w-0 flex-1 break-words">“{t.target}” <span className="text-gray-400">on {t.path}</span></span>
+                <span className="min-w-0 flex-1 break-words">“{t.target}” <span className="text-gray-500">on {t.path}</span></span>
                 <span className="tabular-nums text-gray-500 shrink-0">{num(t.count)}×</span>
               </li>
             ))}
@@ -329,14 +330,14 @@ function points(a: number, b: number): Delta {
 function Kpi({ label, value, sub, hint, delta }: { label: string; value: string; sub?: string; hint: string; delta: Delta }) {
   const [why, setWhy] = useState(false);
   return (
-    <div className="rounded-xl border notion-border bg-white px-4 py-3" data-kpi={label}>
+    <div className="rounded-3xl border notion-border bg-white px-4 py-3" data-kpi={label}>
       <div className="flex items-center gap-1 text-xs text-gray-500">
         {label}
         <button type="button" onClick={() => setWhy(!why)} aria-expanded={why} aria-label={`What “${label}” means`} title={hint} className="text-gray-300 hover:text-gray-500">
           <Info className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="text-2xl font-semibold text-[#37352F] tabular-nums mt-0.5" data-kpi-value>{value}</div>
+      <div className="text-2xl font-serif-display font-semibold text-[#373942] tabular-nums mt-0.5" data-kpi-value>{value}</div>
       <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5 min-h-[16px]">
         {delta && (
           <span className="inline-flex items-center gap-0.5 tabular-nums" data-kpi-delta>
@@ -353,11 +354,11 @@ function Kpi({ label, value, sub, hint, delta }: { label: string; value: string;
 function Devices({ devices, total }: { devices: Partial<Record<Device, number>>; total: number }) {
   const rows: [Device, string, ReactNode][] = [['desktop', 'Computers', <Monitor key="d" className="w-3.5 h-3.5" />], ['tablet', 'Tablets', <Tablet key="t" className="w-3.5 h-3.5" />], ['mobile', 'Phones', <Smartphone key="m" className="w-3.5 h-3.5" />]];
   return (
-    <div className="rounded-xl border notion-border bg-white px-4 py-3" data-kpi="Devices">
+    <div className="rounded-3xl border notion-border bg-white px-4 py-3" data-kpi="Devices">
       <div className="text-xs text-gray-500">Devices</div>
       <ul className="mt-1 space-y-0.5 text-sm">
         {rows.map(([k, label, icon]) => (
-          <li key={k} className="flex items-center gap-1.5 text-[#37352F]"><span className="text-gray-400">{icon}</span>{label}<span className="ml-auto tabular-nums">{pct(devices[k] ?? 0, total)}</span></li>
+          <li key={k} className="flex items-center gap-1.5 text-[#373942]"><span className="text-gray-500">{icon}</span>{label}<span className="ml-auto tabular-nums">{pct(devices[k] ?? 0, total)}</span></li>
         ))}
       </ul>
     </div>
@@ -366,8 +367,8 @@ function Devices({ devices, total }: { devices: Partial<Record<Device, number>>;
 
 function Card({ title, icon, note, id, children }: { title: string; icon: ReactNode; note?: string; id: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border notion-border bg-white p-4 sm:p-5" data-insights-card={id}>
-      <h3 className="font-semibold text-[#37352F] flex items-center gap-2">{icon}{title}</h3>
+    <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5" data-insights-card={id}>
+      <h3 className="text-lg font-serif-display font-semibold text-[#373942] flex items-center gap-2">{icon}{title}</h3>
       {note && <p className="text-xs text-gray-500 mt-1 leading-relaxed">{note}</p>}
       <div className="mt-3">{children}</div>
     </section>
@@ -376,9 +377,9 @@ function Card({ title, icon, note, id, children }: { title: string; icon: ReactN
 
 function MiniStat({ icon, label, value, sub }: { icon: ReactNode; label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-lg bg-[#F7F7F5] px-3 py-2">
+    <div className="rounded-2xl bg-[#F4F5F9] px-3 py-2">
       <div className="flex items-center gap-1.5 text-xs text-gray-500">{icon}{label}</div>
-      <div className="text-xl font-semibold text-[#37352F] tabular-nums">{value}</div>
+      <div className="text-xl font-semibold text-[#373942] tabular-nums">{value}</div>
       <div className="text-xs text-gray-500">{sub}</div>
     </div>
   );
@@ -392,10 +393,10 @@ function Bars({ rows, max, unit, small = false }: { rows: { key: string; label: 
       {rows.map((r) => (
         <li key={r.key} data-bar={r.key}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-[#37352F]">{r.label}</span>
-            <span className="tabular-nums text-gray-500 text-xs whitespace-nowrap"><b className="text-[#37352F] text-sm">{num(r.value)}</b>{unit ? ` ${r.value === 1 ? unit.replace(/s$/, '') : unit}` : ''}{r.detail ? ` · ${r.detail}` : ''}</span>
+            <span className="text-[#373942]">{r.label}</span>
+            <span className="tabular-nums text-gray-500 text-xs whitespace-nowrap"><b className="text-[#373942] text-sm">{num(r.value)}</b>{unit ? ` ${r.value === 1 ? unit.replace(/s$/, '') : unit}` : ''}{r.detail ? ` · ${r.detail}` : ''}</span>
           </div>
-          <div className={`${small ? 'h-1.5' : 'h-2'} rounded-full bg-[#F1F1EF] mt-1 overflow-hidden`}>
+          <div className={`${small ? 'h-1.5' : 'h-2'} rounded-full bg-[#F0F1F6] mt-1 overflow-hidden`}>
             <div className="h-full rounded-full" style={{ width: `${Math.min(100, (r.value / top) * 100)}%`, background: BLUE }} />
           </div>
         </li>
@@ -409,7 +410,7 @@ function ScrollBars({ p }: { p: { views: number; s25: number; s50: number; s75: 
     <div className="flex items-end gap-1.5" title={`Of ${p.views} views: ${p.s25} reached 25%, ${p.s50} reached 50%, ${p.s75} reached 75%, ${p.s100} reached the bottom`}>
       {[p.s25, p.s50, p.s75, p.s100].map((n, i) => (
         <div key={i} className="w-12">
-          <div className="h-1.5 rounded-full bg-[#F1F1EF] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${p.views ? (n / p.views) * 100 : 0}%`, background: BLUE }} /></div>
+          <div className="h-1.5 rounded-full bg-[#F0F1F6] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${p.views ? (n / p.views) * 100 : 0}%`, background: BLUE }} /></div>
           <div className="text-[11px] tabular-nums text-gray-500 mt-0.5">{pct(n, p.views)}</div>
         </div>
       ))}
@@ -437,11 +438,11 @@ function VisitsChart({ daily, from, to }: { daily: SiteInsights['daily']; from: 
   const h = hover !== null ? days[hover] : null;
   return (
     <div className="relative" data-visits-chart onMouseLeave={() => setHover(null)}>
-      <div className="flex justify-between text-[11px] text-gray-400 mb-1"><span>{many(max, 'visit')}</span></div>
+      <div className="flex justify-between text-[11px] text-gray-500 mb-1"><span>{many(max, 'visit')}</span></div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="w-full h-44 block" role="img"
         aria-label={`Visits per day from ${label(from)} to ${label(to)}: ${days.reduce((n, d) => n + d.sessions, 0)} in all, most on one day ${max}.`}>
-        <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#EEEEEC" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <line x1="0" x2={W} y1={H - 0.5} y2={H - 0.5} stroke="#D9D9D6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#ECEEF4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1="0" x2={W} y1={H - 0.5} y2={H - 0.5} stroke="#D9DCE6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         {days.map((d, i) => {
           const bh = (d.sessions / max) * (H - 6);
           const x = i * bw + gap / 2, w = Math.max(1, bw - gap);
@@ -454,11 +455,11 @@ function VisitsChart({ daily, from, to }: { daily: SiteInsights['daily']; from: 
           );
         })}
       </svg>
-      <div className="flex justify-between text-[11px] text-gray-400 mt-1"><span>{label(from)}</span><span>{label(to)}</span></div>
+      <div className="flex justify-between text-[11px] text-gray-500 mt-1"><span>{label(from)}</span><span>{label(to)}</span></div>
       {h && (
-        <div className="absolute top-0 z-10 rounded-lg bg-white border notion-border shadow-lg px-3 py-2 text-xs pointer-events-none" data-chart-tip
+        <div className="absolute top-0 z-10 rounded-2xl bg-white border notion-border shadow-lg px-3 py-2 text-xs pointer-events-none" data-chart-tip
           style={{ left: `clamp(0px, calc(${((hover! + 0.5) / days.length) * 100}% - 70px), calc(100% - 150px))`, width: 150 }}>
-          <div className="font-semibold text-[#37352F]">{label(h.d)}</div>
+          <div className="font-semibold text-[#373942]">{label(h.d)}</div>
           <div className="text-gray-600 tabular-nums">{many(h.sessions, 'visit')} · {many(h.visitors, 'visitor')}</div>
           <div className="text-gray-600 tabular-nums">{many(h.pageviews, 'page')} · {pct(h.engaged, h.sessions)} engaged</div>
         </div>
@@ -476,10 +477,10 @@ function NotMeasured() {
     ['Visitors who didn’t allow statistics', 'They’re never counted, so all numbers are for those who said yes.'],
   ];
   return (
-    <section className="rounded-xl border notion-border bg-[#F7F7F5] p-4 sm:p-5" data-not-measured>
-      <h3 className="font-semibold text-[#37352F]">What isn’t measured, and why</h3>
+    <section className="rounded-2xl border notion-border bg-[#F4F5F9] p-4 sm:p-5" data-not-measured>
+      <h3 className="text-lg font-serif-display font-semibold text-[#373942]">What isn’t measured, and why</h3>
       <ul className="mt-2 space-y-1.5 text-sm text-gray-600">
-        {rows.map(([k, v]) => <li key={k}><b className="text-[#37352F]">{k}:</b> {v}</li>)}
+        {rows.map(([k, v]) => <li key={k}><b className="text-[#373942]">{k}:</b> {v}</li>)}
       </ul>
     </section>
   );

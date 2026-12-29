@@ -72,31 +72,31 @@ export function AdminAuditLog({ targetId, compact = false }: { targetId?: string
 
   if (err) return <div className="text-xs text-red-600">{err}</div>;
   if (!rows) {
-    return <div className="flex items-center gap-2 text-gray-400 text-xs py-3"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading…</div>;
+    return <div className="flex items-center gap-2 text-gray-500 text-xs py-3"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading…</div>;
   }
   if (compact) {
-    if (rows.length === 0) return <div className="text-xs text-gray-400 italic">No admin changes recorded yet.</div>;
+    if (rows.length === 0) return <div className="text-xs text-gray-500 italic">No admin changes recorded yet.</div>;
     return (
       <ul className="space-y-1.5 max-h-56 overflow-y-auto">
         {rows.map((r) => (
           <li key={r.id} className="flex items-start justify-between gap-3 text-xs border-b notion-border pb-1.5 last:border-0">
-            <span className="text-[#37352F]">{describeAuditAction(r)} <span className="text-gray-400">· {who(r.admin_email)}</span></span>
-            <span className="text-gray-400 whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</span>
+            <span className="text-[#373942]">{describeAuditAction(r)} <span className="text-gray-500">· {who(r.admin_email)}</span></span>
+            <span className="text-gray-500 whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</span>
           </li>
         ))}
       </ul>
     );
   }
   return (
-    <div className="border notion-border rounded-lg overflow-x-auto">
+    <div className="border notion-border rounded-2xl overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="bg-[#F7F7F5] text-gray-500 text-left text-xs uppercase tracking-wider">
+        <thead className="bg-[#F4F5F9] text-gray-500 text-left text-xs">
           <tr><th className="hidden md:table-cell px-3 py-2">Time</th><th className="hidden md:table-cell px-3 py-2">Admin</th><th className="px-3 py-2">What</th><th className="hidden md:table-cell px-3 py-2">On</th></tr>
         </thead>
         <tbody className="divide-y notion-border">
-          {rows.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-gray-400">No admin changes recorded yet. Every change made from this panel shows up here.</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-gray-500">No admin changes recorded yet. Every change made from this panel shows up here.</td></tr>}
           {rows.map((r) => (
-            <tr key={r.id} className="hover:bg-[#FBFBFA]">
+            <tr key={r.id} className="hover:bg-[#FBFBFD]">
               <td className="hidden md:table-cell px-3 py-2 whitespace-nowrap text-gray-500">{new Date(r.created_at).toLocaleString()}</td>
               <td className="hidden md:table-cell px-3 py-2 text-gray-600" title={r.admin_email ?? ''}>{who(r.admin_email)}</td>
               <td className="px-3 py-2">

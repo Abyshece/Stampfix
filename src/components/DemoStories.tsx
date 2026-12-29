@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Camera, Eye, EyeOff, ImagePlus, Loader2, Play, Trash2 } from 'lucide-react';
-import { btnLight, iconBtn, inputCls } from './addonsUi';
+import { btnLight, iconBtn, inputCls } from './adminUi';
 import { StoryCamera } from './StoryCamera';
 import { StoryDishPicker } from './StoryDishPicker';
 import { StoryViewer } from './PageStories';
@@ -52,7 +52,7 @@ export function DemoStories({ stories, menu, priceList, title, canAdd, uploading
       {stories.length > 0 && (
         <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {stories.map((s, i) => (
-            <li key={s.id} className="rounded-xl border notion-border bg-white" data-demo-story={s.id}>
+            <li key={s.id} className="rounded-2xl border notion-border bg-white" data-demo-story={s.id}>
               <button type="button" onClick={() => setViewing(i)} aria-label="Watch" className={`relative block w-full aspect-[4/5] rounded-t-xl overflow-hidden bg-[#1F1F1F] ${s.hidden ? 'opacity-50' : ''}`}>
                 <img src={s.posterUrl} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
                 <span className="absolute inset-0 m-auto w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center"><Play className="w-4 h-4 ml-0.5" /></span>

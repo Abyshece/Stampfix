@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type KeyboardEven
 import { useTranslation } from 'react-i18next';
 import { Loader2, Search, ChevronDown, Check, Mail, Instagram, MessageCircle, Globe2, Plus, RotateCcw, ArrowRight, Clock } from 'lucide-react';
 import { useToast } from '../ToastProvider';
-import { Dialog, btnLight, inputCls } from '../addonsUi';
+import { Dialog } from '../addonsUi';
+import { filterPill, btnLight, inputCls } from '../adminUi';
 import { getCoverage, getCountryCities, cityAsPlace, INDUSTRIES, countryName, type CoverageRow, type CountryCity, type Place } from '../../lib/outreach';
 import { CATEGORIES } from '../../../supabase/functions/outreach-tools/lib';
 import { flag, errorText } from './common';
@@ -118,13 +119,13 @@ export function AreasTab({ onFindShops, onSearchCity }: { onFindShops?: () => vo
   const reachedAll = cities.filter(started).length;
   return (
     <div className="space-y-4" data-areas-tab>
-      <section className="rounded-xl border notion-border bg-white p-4 sm:p-5">
-        <h3 className="font-semibold text-[#37352F]">Where you’ve reached out</h3>
+      <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5">
+        <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Where you’ve reached out</h3>
         <p className="text-sm text-gray-500 mt-0.5">Pick a country: see the cities you’ve reached out to (click one for details) and every other city there (click one to find shops).</p>
         <dl className="grid grid-cols-3 sm:grid-cols-5 gap-3 mt-4" data-areas-totals>
           {([['Countries', mine.size], ['Cities in your list', cities.length], ['Cities reached', reachedAll],
             ['Emailed', cities.reduce((n, c) => n + c.emailed, 0)], ['Replies', cities.reduce((n, c) => n + c.replied, 0)]] as const).map(([k, v]) => (
-            <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="text-lg font-semibold text-[#37352F] tabular-nums">{v}</dd></div>
+            <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="text-lg font-semibold text-[#373942] tabular-nums">{v}</dd></div>
           ))}
         </dl>
       </section>
@@ -136,20 +137,20 @@ export function AreasTab({ onFindShops, onSearchCity }: { onFindShops?: () => vo
           <dl className="grid grid-cols-3 gap-2 mt-3" data-country-stats>
             {([['Shops', sum((c) => c.shops)], ['Cities in your list', here.length], ['Cities reached', reached.length],
               ['Emailed', sum((c) => c.emailed)], ['Still open', sum((c) => c.open)], ['Replies', sum((c) => c.replied)]] as const).map(([k, v]) => (
-              <div key={k} className="rounded-lg bg-white border notion-border px-2.5 py-2">
+              <div key={k} className="rounded-2xl bg-white border notion-border px-2.5 py-2">
                 <dt className="text-[11px] text-gray-500 leading-tight">{k}</dt>
-                <dd className="text-base font-semibold text-[#37352F] tabular-nums">{v}</dd>
+                <dd className="text-base font-semibold text-[#373942] tabular-nums">{v}</dd>
               </div>
             ))}
           </dl>
           {mine.size > 0 && (
             <div className="mt-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-1.5">Your countries</div>
+              <div className="text-sm font-semibold text-[#373942] mb-1.5">Your countries</div>
               <div className="flex flex-wrap gap-1.5">
                 {[...mine.entries()].sort((a, b) => b[1].last.localeCompare(a[1].last)).map(([code, v]) => (
                   <button key={code} type="button" onClick={() => pick(code)} data-my-country={code}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${code === country ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-[#37352F] hover:bg-[#F7F7F5]'}`}>
-                    <span aria-hidden>{flag(code)}</span>{countryName(code)}<span className={code === country ? 'text-white/70' : 'text-gray-400'}>{v.shops}</span>
+                    className={filterPill(code === country)}>
+                    <span aria-hidden>{flag(code)}</span>{countryName(code)}<span className={code === country ? 'text-white/70' : 'text-gray-500'}>{v.shops}</span>
                   </button>
                 ))}
               </div>
@@ -158,7 +159,7 @@ export function AreasTab({ onFindShops, onSearchCity }: { onFindShops?: () => vo
         </Column>
 
         {/* 2. Cities reached */}
-        <Column title="Cities reached" count={reached.length} icon={<span className="w-4 h-4 rounded-full bg-green-600 text-white flex items-center justify-center"><Check className="w-3 h-3" strokeWidth={3} /></span>} testId="reached">
+        <Column title="Cities reached" count={reached.length} icon={<span className="w-4 h-4 rounded-full bg-[#637BEC] text-white flex items-center justify-center"><Check className="w-3 h-3" strokeWidth={3} /></span>} testId="reached">
           {reached.length === 0 ? (
             <>
               <Empty>{here.length ? `No city in ${name} reached yet. Cities show up here as soon as you queue emails for, email or message a shop there.` : `No shops from ${name} in your list yet.`}</Empty>
@@ -223,13 +224,13 @@ function AllCities({ country, reachedKeys, onSearchCity }: { country: string; re
           <Empty>{needle ? 'No city matches that.' : `No cities of ${name} found on the map.`}</Empty>
         ) : matches.slice(0, shown).map((c) => (
           <button key={`${c.name}|${c.region}|${c.lat}`} type="button" disabled={!onSearchCity} onClick={() => onSearchCity?.(cityAsPlace(c, country))} data-all-city={c.name}
-            className="group w-full flex items-center gap-2.5 text-left rounded-lg bg-white border notion-border shadow-sm px-3 py-2 hover:shadow-md hover:border-gray-300 transition">
-            <span className="w-4 h-4 rounded-full border-2 border-gray-300 shrink-0" aria-hidden />
+            className="group w-full flex items-center gap-2.5 text-left rounded-2xl bg-white border notion-border shadow-sm px-3 py-2 hover:shadow-md hover:border-[#E1E3EA] transition">
+            <span className="w-4 h-4 rounded-full border-2 border-[#E1E3EA] shrink-0" aria-hidden />
             <span className="flex-1 min-w-0">
-              <span className="block text-sm font-medium text-[#37352F] break-words leading-snug">{c.name}</span>
+              <span className="block text-sm font-medium text-[#373942] break-words leading-snug">{c.name}</span>
               {c.region && <span className="block text-[11px] text-gray-500 break-words">{c.region}</span>}
             </span>
-            {onSearchCity && <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-[#37352F] shrink-0 transition" />}
+            {onSearchCity && <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-[#373942] shrink-0 transition" />}
           </button>
         ))}
         {matches.length > shown && (
@@ -245,8 +246,8 @@ function AllCities({ country, reachedKeys, onSearchCity }: { country: string; re
 /** A board column, like a Trello list. */
 function Column({ title, count, icon, testId, scroll = true, children }: { title: string; count?: number; icon: ReactNode; testId: string; scroll?: boolean; children: ReactNode }) {
   return (
-    <section className="rounded-xl bg-[#F1F1EF] p-3 min-w-0" data-column={testId}>
-      <h3 className="flex items-center gap-2 px-1 pb-2.5 text-sm font-semibold text-[#37352F]">
+    <section className="rounded-2xl bg-[#F0F1F6] p-3 min-w-0" data-column={testId}>
+      <h3 className="flex items-center gap-2 px-1 pb-2.5 text-sm font-semibold text-[#373942]">
         <span className="text-gray-500 shrink-0 flex items-center">{icon}</span>
         <span className="min-w-0 truncate">{title}</span>
         {count != null && <span className="ml-auto text-xs font-medium text-gray-500 bg-white/70 rounded-full px-2 py-0.5">{count}</span>}
@@ -258,7 +259,7 @@ function Column({ title, count, icon, testId, scroll = true, children }: { title
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-dashed border-gray-300 px-3 py-4 text-center text-xs text-gray-500">{children}</p>;
+  return <p className="rounded-2xl border border-dashed border-[#E1E3EA] px-3 py-4 text-center text-xs text-gray-500">{children}</p>;
 }
 
 /** One city as a card: a green tick once something was sent there, a blue clock while emails only wait in the queue. */
@@ -266,24 +267,24 @@ function CityCard({ city: c, onOpen }: { city: City; onOpen: () => void }) {
   const sent = c.reached > 0;
   return (
     <button type="button" onClick={onOpen} data-city-card={c.city ?? '(no city)'} data-city-state={sent ? 'reached' : 'queued'}
-      className="w-full text-left rounded-lg bg-white border notion-border shadow-sm px-3 py-2.5 hover:shadow-md hover:border-gray-300 transition">
+      className="w-full text-left rounded-2xl bg-white border notion-border shadow-sm px-3 py-2.5 hover:shadow-md hover:border-[#E1E3EA] transition">
       <div className="flex items-start gap-2.5">
         {sent
-          ? <span className="mt-0.5 w-5 h-5 rounded-full bg-green-600 text-white flex items-center justify-center shrink-0" aria-label="Reached"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
-          : <span className="mt-0.5 w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0" aria-label="Queued, nothing sent yet"><Clock className="w-3.5 h-3.5" strokeWidth={2.5} /></span>}
+          ? <span className="mt-0.5 w-5 h-5 rounded-full bg-[#637BEC] text-white flex items-center justify-center shrink-0" aria-label="Reached"><Check className="w-3.5 h-3.5" strokeWidth={3} /></span>
+          : <span className="mt-0.5 w-5 h-5 rounded-full bg-[#637BEC] text-white flex items-center justify-center shrink-0" aria-label="Queued, nothing sent yet"><Clock className="w-3.5 h-3.5" strokeWidth={2.5} /></span>}
         <div className="min-w-0 flex-1">
-          <div className="font-medium text-[#37352F] break-words leading-snug">{c.city ?? 'No city'}</div>
+          <div className="font-medium text-[#373942] break-words leading-snug">{c.city ?? 'No city'}</div>
           {c.region && <div className="text-xs text-gray-500 break-words">{c.region}</div>}
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5 mt-2 pl-[30px] text-xs" data-city-counts>
-        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5"><Mail className="w-3 h-3" />{c.emailed} emailed</span>
-        {c.queued > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 text-blue-700 px-2 py-0.5"><Clock className="w-3 h-3" />{c.queued} queued</span>}
-        <span className="rounded-full bg-gray-100 text-gray-600 px-2 py-0.5">{c.open} open</span>
-        {c.ig > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-pink-50 text-pink-700 px-2 py-0.5"><Instagram className="w-3 h-3" />{c.ig}</span>}
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF1FE] text-[#4058C8] px-2 py-0.5"><Mail className="w-3 h-3" />{c.emailed} emailed</span>
+        {c.queued > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF1FE] text-[#4058C8] px-2 py-0.5"><Clock className="w-3 h-3" />{c.queued} queued</span>}
+        <span className="rounded-full bg-[#F0F1F6] text-gray-600 px-2 py-0.5">{c.open} open</span>
+        {c.ig > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF1FE] text-[#4058C8] px-2 py-0.5"><Instagram className="w-3 h-3" />{c.ig}</span>}
         {c.replied > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5"><MessageCircle className="w-3 h-3" />{plural(c.replied, 'reply', 'replies')}</span>}
       </div>
-      <div className="text-[11px] text-gray-400 mt-1.5 pl-[30px]">
+      <div className="text-[11px] text-gray-500 mt-1.5 pl-[30px]">
         {sent && c.lastContact ? `Last contact ${date(c.lastContact)}` : 'Queued: the first emails go out in your sending hours'}
       </div>
     </button>
@@ -330,13 +331,13 @@ function CountryPicker({ value, mine, onPick }: { value: string; mine: Map<strin
   return (
     <div className="relative" ref={box}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open} data-country-picker
-        className="w-full flex items-center gap-2.5 rounded-lg bg-white border notion-border px-3 py-2.5 text-left shadow-sm hover:border-gray-300">
+        className="w-full flex items-center gap-2.5 rounded-2xl bg-white border notion-border px-3 py-2.5 text-left shadow-sm hover:border-[#E1E3EA]">
         <span className="text-xl leading-none" aria-hidden>{flag(value)}</span>
-        <span className="flex-1 min-w-0 font-semibold text-[#37352F] truncate">{countryName(value)}</span>
+        <span className="flex-1 min-w-0 font-semibold text-[#373942] truncate">{countryName(value)}</span>
         <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute z-20 left-0 right-0 mt-1 rounded-lg bg-white border notion-border shadow-lg overflow-hidden" data-country-menu>
+        <div className="absolute z-20 left-0 right-0 mt-1 rounded-2xl bg-white border notion-border shadow-lg overflow-hidden" data-country-menu>
           <div className="relative border-b notion-border">
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Search a country"
@@ -347,15 +348,15 @@ function CountryPicker({ value, mine, onPick }: { value: string; mine: Map<strin
             {list.map((c, i) => (
               <li key={c.code}>
                 {(i === 0 || list[i - 1].group !== c.group) && (
-                  <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">{c.group === 'mine' ? 'In your list' : 'All countries'}</div>
+                  <div className="px-3 pt-2 pb-1 text-sm font-semibold text-[#373942]">{c.group === 'mine' ? 'In your list' : 'All countries'}</div>
                 )}
                 <button type="button" role="option" aria-selected={c.code === value} data-index={i} data-country-option={c.code}
                   onMouseEnter={() => setActive(i)} onClick={() => choose(c.code)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left ${i === active ? 'bg-[#F1F1EF]' : ''}`}>
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left ${i === active ? 'bg-[#F0F1F6]' : ''}`}>
                   <span aria-hidden>{flag(c.code)}</span>
-                  <span className="flex-1 min-w-0 truncate text-[#37352F]">{c.name}</span>
-                  {mine.has(c.code) && <span className="text-xs text-gray-400">{plural(mine.get(c.code)!.shops, 'shop')}</span>}
-                  {c.code === value && <Check className="w-4 h-4 text-[#37352F]" />}
+                  <span className="flex-1 min-w-0 truncate text-[#373942]">{c.name}</span>
+                  {mine.has(c.code) && <span className="text-xs text-gray-500">{plural(mine.get(c.code)!.shops, 'shop')}</span>}
+                  {c.code === value && <Check className="w-4 h-4 text-[#373942]" />}
                 </button>
               </li>
             ))}
@@ -376,18 +377,18 @@ function CityDetail({ city: c }: { city: City }) {
   return (
     <div className="px-5 pb-5 space-y-3" data-city-detail>
       <div className="flex items-center gap-x-4 gap-y-1 flex-wrap text-sm text-gray-600">
-        <span><b className="text-[#37352F]">{c.shops}</b> shop{c.shops === 1 ? '' : 's'}</span>
-        <span><b className="text-[#37352F]">{c.withEmail}</b> with email</span>
-        <span><b className="text-[#37352F]">{c.emailed}</b> emailed</span>
-        <span><b className="text-[#37352F]">{c.open}</b> still open</span>
-        <span><b className="text-[#37352F]">{c.ig}</b> on Instagram</span>
-        {c.queued > 0 && <span><b className="text-[#37352F]">{c.queued}</b> queued</span>}
+        <span><b className="text-[#373942]">{c.shops}</b> shop{c.shops === 1 ? '' : 's'}</span>
+        <span><b className="text-[#373942]">{c.withEmail}</b> with email</span>
+        <span><b className="text-[#373942]">{c.emailed}</b> emailed</span>
+        <span><b className="text-[#373942]">{c.open}</b> still open</span>
+        <span><b className="text-[#373942]">{c.ig}</b> on Instagram</span>
+        {c.queued > 0 && <span><b className="text-[#373942]">{c.queued}</b> queued</span>}
         {c.replied > 0 && <span className="text-green-700"><b>{c.replied}</b> replied</span>}
       </div>
       {c.lastContact && <p className="text-xs text-gray-500">Last contact {date(c.lastContact)}</p>}
-      <div className="rounded-lg border notion-border overflow-x-auto">
+      <div className="rounded-2xl border notion-border overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-xs text-gray-500 bg-[#FBFBFA]">
+          <thead className="text-xs text-gray-500 bg-[#FBFBFD]">
             <tr>
               <th className="px-3 py-2 text-left font-medium">Kind of shop</th>
               <th className="px-3 py-2 text-left font-medium min-w-[140px]">Reached out</th>
@@ -400,21 +401,21 @@ function CityDetail({ city: c }: { city: City }) {
               <th className="px-3 py-2 text-right font-medium hidden md:table-cell">Last contact</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-[#ECEEF4]">
             {c.rows.map((r) => {
               const pct = r.shops ? Math.round((r.reached / r.shops) * 100) : 0;
               const icon = ICON.get(kindKey(r) ?? '');
               return (
                 <tr key={r.category_key} data-area-row={label(r)}>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-[#37352F]">
+                  <td className="px-3 py-2.5 whitespace-nowrap text-[#373942]">
                     <span className="inline-flex items-center gap-2">{icon && <span aria-hidden>{icon}</span>}{label(r)}</span>
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 rounded-full bg-gray-100 overflow-hidden min-w-[50px]">
-                        <div className={`h-full ${r.reached ? 'bg-green-600' : ''}`} style={{ width: `${pct}%` }} />
+                      <div className="h-1.5 flex-1 rounded-full bg-[#F0F1F6] overflow-hidden min-w-[50px]">
+                        <div className={`h-full ${r.reached ? 'bg-[#637BEC]' : ''}`} style={{ width: `${pct}%` }} />
                       </div>
-                      <span className={`text-xs tabular-nums whitespace-nowrap ${r.reached ? 'text-[#37352F]' : 'text-gray-400'}`}>
+                      <span className={`text-xs tabular-nums whitespace-nowrap ${r.reached ? 'text-[#373942]' : 'text-gray-500'}`}>
                         {r.reached ? `${r.reached} of ${r.shops}` : 'Not yet'}
                       </span>
                     </div>
