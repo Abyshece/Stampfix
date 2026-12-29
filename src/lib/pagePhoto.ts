@@ -12,6 +12,17 @@ export class PagePhotoPrepFailed extends Error {
   constructor(public code: PagePhotoPrepError) { super(code); }
 }
 
+/** What to tell the shop: text key and English text. */
+export const PHOTO_ERRORS: Record<string, [string, string]> = {
+  unreadable: ['dash.page.photoErrUnreadable', "We couldn't open this photo. Use a JPG or PNG (on iPhone: share it as JPG)."],
+  too_big: ['dash.page.photoErrBig', 'This photo is too big. Try another one.'],
+  failed: ['dash.page.photoErrFailed', 'Something went wrong with this photo. Try again or use another one.'],
+  upload: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
+  bad_file: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
+  no_page: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
+  network: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
+};
+
 const MAX_BYTES = 5 * 1024 * 1024;
 
 function toJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {

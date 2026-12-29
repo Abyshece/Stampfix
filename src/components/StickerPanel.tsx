@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, Loader2 } from 'lucide-react';
 import type { Campaign, Location } from '../types';
@@ -7,8 +7,9 @@ import {
   STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, stickerItemLabel, stickerLogoMode, buildStickerHtml, buildStampStickerHtml,
   downloadStickerPng, downloadStampStickerPng, downloadStickerLabelSheet, downloadStampStickerLabelSheet, prefetchStickerFonts,
 } from '../services/tableSticker';
+import { featuresOff } from '../lib/pageFeatures';
 import { LabelSheetPicker } from './LabelSheetPicker';
-import { StickerColourField, StickerBgField, StickerNameField, StickerNfcField, StickerSaveButton, stickerLabel, type StickerState } from './stickerShared';
+import { StickerColourField, StickerBgField, StickerNameField, StickerNfcField, StickerPreview, StickerSaveButton, stickerLabel, type StickerState } from './stickerShared';
 import { EasyField, EasyMore, EasyPills, bigDark, bigInput, bigLine, pillCls } from './easyUi';
 
 /**
@@ -42,7 +43,7 @@ export function StickerPanel({ kind, sticker, campaign, page, orderingEnabled, c
 
   const logoUrl = page?.avatarPath ? pagePhotoUrl(page.avatarPath) : (campaign.logoImage || null);
   const available = useMemo(() => availableStickerItems({
-    orderingOn: orderingEnabled, links: campaign.socialLinks ?? null, wifiSsid: page?.extras?.wifiSsid,
+    cardOn: !featuresOff(page).includes('card'), orderingOn: orderingEnabled, links: campaign.socialLinks ?? null, wifiSsid: page?.extras?.wifiSsid,
     feedbackOn: page?.extras?.feedbackOn ?? true, gameOn: page?.extras?.gameOn ?? true,
   }), [orderingEnabled, campaign.socialLinks, page?.extras]);
   const shown = stickerItemsShown(design.items, available);
@@ -52,19 +53,6 @@ export function StickerPanel({ kind, sticker, campaign, page, orderingEnabled, c
   const html = useMemo(() => (table ? buildStickerHtml(tableInput) : buildStampStickerHtml(base)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [table, design, lang, loc?.id, logoUrl, available.join(), campaign.primaryColor, campaign.businessName, campaign.customIcon]);
-
-  // The preview: the real sticker, scaled to the space.
-  const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const fit = () => setScale(Math.min(1, el.clientWidth / STICKER_W));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   const toggleItem = (k: StickerItem) => {
     if (shown.includes(k)) { if (shown.length > 1) set({ items: shown.filter((x) => x !== k) }); }
@@ -83,11 +71,7 @@ export function StickerPanel({ kind, sticker, campaign, page, orderingEnabled, c
   return (
     <div className="space-y-4" data-sticker={kind}>
       <div className="rounded-2xl bg-[#F1EFEC] p-3 sm:p-5">
-        <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: STICKER_W, height: STICKER_H * scale }}>
-          <iframe title={t('dash.sticker.preview', { defaultValue: 'Sticker preview' })} srcDoc={html} data-sticker-preview
-            className="absolute left-0 top-0 border-0 rounded-[22px] shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)] bg-transparent pointer-events-none"
-            style={{ width: STICKER_W, height: STICKER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
-        </div>
+        <StickerPreview html={html} />
       </div>
       {locations.length > 1 && (
         <EasyField label={t('dash.qr.which', { defaultValue: 'For which branch?' })}>

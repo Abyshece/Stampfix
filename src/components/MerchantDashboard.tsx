@@ -44,7 +44,8 @@ import { UpgradeModal } from './UpgradeModal';
 import { CustomersPanel } from './CustomersPanel';
 import { AllNumbersPanel } from './AllNumbersPanel';
 import { GetHelpPanel } from './GetHelpPanel';
-import { SetupTour, SetupTourPill, type TourTarget } from './SetupTour';
+import { SetupTour, SetupTourPill } from './SetupTour';
+import type { GuideTarget } from '../lib/guideContent';
 // The Guide is long text: loaded when it is opened.
 const GuidePanel = lazy(() => import('./GuidePanel').then((m) => ({ default: m.GuidePanel })));
 import { useToast } from './ToastProvider';
@@ -398,34 +399,24 @@ export function MerchantDashboard({
     const path = sec === 'home' ? '/settings' : `/settings/${sec}`;
     if (window.location.pathname !== path) window.history.pushState({}, '', path);
   };
-  /** A page named by the Guide or the setup steps. */
-  const openTarget = (to: TourTarget) => {
+  /** A page named by the Guide. */
+  const openTarget = (to: GuideTarget) => {
     if ('page' in to) openPageSection(to.page);
     else if ('settings' in to) openSettingsSection(to.settings);
     else handleTabChange(to.tab);
   };
 
   // Setup steps: shown once to the owner, on a new shop's first sign-in (and
-  // to shops from before, once). Leaving for the menu keeps a "Continue
-  // setup" button; the Guide opens them again.
+  // to shops from before, once). Closing them halfway keeps a "Continue setup"
+  // button; the Guide opens them again.
   const [tourOpen, setTourOpen] = useState(false);
-  const [tourStep, setTourStep] = useState(() => Math.min(2, onboarding.setup_tour_step ?? 0));
-  const [tourParked, setTourParked] = useState(false);
+  const [tourStep, setTourStep] = useState(() => onboarding.setup_tour_step ?? 0);
   useEffect(() => {
     if (!activeStaff && !onboarding.setup_tour_done && onboarding.setup_tour_step === undefined) setTourOpen(true);
   }, [activeStaff, onboarding.setup_tour_done, onboarding.setup_tour_step]);
-  const tourGo = (to: TourTarget, step: number) => {
+  const tourClose = (finished: boolean) => {
     setTourOpen(false);
-    setTourStep(step);
-    setTourParked(true);
-    if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_step: step });
-    openTarget(to);
-  };
-  const tourClose = (then?: TourTarget) => {
-    setTourOpen(false);
-    setTourParked(false);
-    if (!onboarding.setup_tour_done) void onMarkOnboardingStep({ setup_tour_done: true });
-    if (then) openTarget(then);
+    if (!onboarding.setup_tour_done) void onMarkOnboardingStep(finished ? { setup_tour_done: true } : { setup_tour_step: tourStep });
   };
   const showTour = () => { setTourStep(0); setTourOpen(true); };
 
@@ -646,8 +637,8 @@ export function MerchantDashboard({
         </div>
 
         {/* Not while the camera is on: the Scanner page fits one screen. */}
-        {!tourOpen && !activeStaff && !isScannerOpen && (tourParked || (!onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined)) && (
-          <SetupTourPill step={tourStep} onOpen={() => setTourOpen(true)} onDismiss={() => tourClose()} />
+        {!tourOpen && !activeStaff && !isScannerOpen && !onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined && (
+          <SetupTourPill onOpen={() => setTourOpen(true)} onDismiss={() => tourClose(true)} />
         )}
         {backTo && !OWN_BACK.includes(activeTab) && <BackLink label={backTo[1]} onClick={() => handleTabChange(backTo[0])} />}
 
@@ -656,7 +647,7 @@ export function MerchantDashboard({
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
             <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-amber-800 m-0">
-              <span className="font-semibold">Your account is being reviewed.</span> You can set up and test everything now: customize your card, and open your card link to enroll a test customer and try stamping. Your card goes live for real customers once approved, usually within 6-12 hours.
+              {t('dash.tour.pending', { defaultValue: 'We are checking your account, usually within 6 to 12 hours. You can try everything now. Customers can join once you are approved.' })}
             </p>
           </div>
         )}
@@ -664,9 +655,9 @@ export function MerchantDashboard({
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
             <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-red-800 m-0">
-              <span className="font-semibold">Your application wasn't approved.</span> Please contact support if you believe this is a mistake.
+              <span className="font-semibold">{t('dash.approval.no', { defaultValue: 'Your account wasn’t approved.' })}</span> {t('dash.approval.noText', { defaultValue: 'Is this a mistake? Please write to us.' })}
             </p>
-            <button onClick={() => setShowSupport(true)} className="ml-auto self-center whitespace-nowrap text-xs font-medium px-3 py-1.5 rounded-md bg-[#37352F] text-white hover:bg-[#2F2D28] transition">Contact support</button>
+            <button onClick={() => setShowSupport(true)} className="ml-auto self-center whitespace-nowrap text-xs font-medium px-3 py-1.5 rounded-md bg-[#37352F] text-white hover:bg-[#2F2D28] transition">{t('dash.approval.contact', { defaultValue: 'Contact us' })}</button>
           </div>
         )}
         {showSupport && (
@@ -676,12 +667,12 @@ export function MerchantDashboard({
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3">
             <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-green-800 m-0 flex-1">
-              <span className="font-semibold">Your business has been approved!</span> You're all set — your loyalty program is live.
+              <span className="font-semibold">{t('dash.approval.yes', { defaultValue: 'You are approved.' })}</span> {t('dash.approval.yesText', { defaultValue: 'Customers can join now.' })}
             </p>
             <button
               onClick={() => { markApprovalBannerSeen(campaign.id); try { localStorage.setItem(`sf_approval_seen_${campaign.id}`, '1'); } catch { /* ignore */ } setApprovalSeen(true); }}
               className="text-green-600 hover:text-green-800 flex-shrink-0"
-              aria-label="Dismiss"
+              aria-label={t('dash.tour.close', { defaultValue: 'Close' })}
             >
               <X className="w-4 h-4" />
             </button>
@@ -718,7 +709,7 @@ export function MerchantDashboard({
                   if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true });
                   logMerchantActivity('poster_downloaded', { size: 'quick_table_qr' });
                 }} />
-              <QuickCounterPoster campaign={campaign} page={bizPage} country={country ?? null} isPro={isPro}
+              <QuickCounterPoster campaign={campaign} page={bizPage} onPageSaved={staffHidden.includes('PAGE') ? undefined : setBizPage} country={country ?? null} isPro={isPro}
                 locations={activeLocations} locationId={activeLocationId ?? null}
                 onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
                 onDownloaded={() => {
@@ -1001,13 +992,19 @@ export function MerchantDashboard({
         <SetupTour
           campaign={campaign}
           page={bizPage}
+          pageError={bizPageError}
           menuOn={orderingEnabled}
           step={tourStep}
           onStep={setTourStep}
           onUpdateCampaign={onUpdateCampaign}
           onPageSaved={setBizPage}
           onMenuOn={setOrderingEnabled}
-          onGo={tourGo}
+          country={country ?? null}
+          isPro={isPro}
+          onDownloaded={() => {
+            if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true });
+            logMerchantActivity('poster_downloaded', { size: 'setup' });
+          }}
           onClose={tourClose}
         />
       )}
