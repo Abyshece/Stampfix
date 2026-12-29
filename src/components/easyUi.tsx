@@ -9,6 +9,9 @@ export const bigDark = `${bigBtn} bg-[#37352F] text-white hover:bg-[#2a2a28]`;
 export const bigLine = `${bigBtn} border border-[#37352F] bg-white text-[#37352F] hover:bg-[#F7F7F5]`;
 export const bigInput = 'w-full rounded-2xl border border-[#E3E2DF] bg-white px-4 py-2.5 text-base md:text-[15px] text-[#37352F] focus:outline-none focus:border-[#37352F] disabled:text-gray-500';
 
+/** A small square button on Home: icon above one word. */
+export const homeTile = 'min-w-0 min-h-[92px] rounded-2xl border notion-border bg-white flex flex-col items-center justify-center gap-2 px-2 py-3 text-sm font-medium text-[#37352F] transition touch-manipulation active:scale-[0.98] hover:bg-[#F7F7F5]';
+
 export function Chip({ icon: Icon, tint, off = false, small = false }: { icon: LucideIcon; tint: string; off?: boolean; small?: boolean }) {
   return (
     <span className={`sf-tint ${small ? 'w-7 h-7 rounded-lg' : 'w-9 h-9 rounded-xl'} flex items-center justify-center shrink-0`} aria-hidden="true"

@@ -765,7 +765,6 @@ const de = {
     scan: {
       errFull: 'Diese Karte ist bereits voll – lösen Sie zuerst die Belohnung ein.', errNotFull: 'Diese Karte ist noch nicht voll, es gibt noch keine Belohnung.', errFrozen: 'Stempeln ist für dieses Konto vorübergehend deaktiviert. Bitte wenden Sie sich an den Support.', errInactive: 'Dieses Konto ist nicht aktiv.', errSignedOut: 'Sie wurden abgemeldet. Bitte melden Sie sich erneut an.',
       hi: 'Hallo,', there: 'da',
-      loggedInAs: 'Sie sind angemeldet als',
       staffOpt: 'Team…',
       manualPlaceholder: 'Kunden-ID oder E-Mail',
       stampBtn: 'Stempeln',

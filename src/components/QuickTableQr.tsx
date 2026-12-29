@@ -7,7 +7,7 @@ import { businessPageUrl, pageIsOn, pagePhotoUrl, type MyBusinessPage } from '..
 import { featuresOff } from '../lib/pageFeatures';
 import { STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, buildStickerHtml, downloadStickerPng, downloadStickerLabelSheet, prefetchStickerFonts } from '../services/tableSticker';
 import { LabelSheetPicker } from './LabelSheetPicker';
-import { EasyMore, EasyPills, bigDark, bigLine } from './easyUi';
+import { Chip, EasyMore, EasyPills, bigDark, bigLine, homeTile } from './easyUi';
 import { downloadTableQrPng } from '../services/posterImage';
 import { StickerPreview, useStickerDesign } from './stickerShared';
 
@@ -79,8 +79,8 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} data-quick-qr
-        className="flex-auto md:flex-none inline-flex items-center justify-center gap-1 md:gap-1.5 rounded-md bg-[#37352F] text-white px-2 md:px-3 py-2 min-h-[40px] md:min-h-0 text-sm font-semibold shadow-sm hover:bg-opacity-90 transition active:scale-95 touch-manipulation whitespace-nowrap">
-        <QrCode className="w-4 h-4 shrink-0 max-[359px]:hidden" />{t('dash.quickQr.button', { defaultValue: 'Table QR' })}
+        className={homeTile}>
+        <Chip icon={QrCode} tint="#7C3AED" />{t('dash.quickQr.button', { defaultValue: 'Table QR' })}
       </button>
 
       {open && (

@@ -28,7 +28,7 @@ const TAP_LOOK: Record<string, Look> = {
   instagram: featureLook('instagram'), facebook: [Facebook, '#2563EB'], tiktok: [Music2, '#475569'], linkedin: [Linkedin, '#0369A1'],
 };
 
-function Box({ title, id, children }: { title: string; id: string; children: ReactNode }) {
+export function Box({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl border notion-border bg-white px-5 py-4 min-w-0" data-all={id}>
       <h2 className="text-base font-semibold mb-1">{title}</h2>
@@ -41,7 +41,7 @@ const DISH = ['#EA580C', '#16A34A', '#7C3AED', '#0EA5E9', '#DB2777'];
 
 type Row = [label: string, value: ReactNode, look: Look];
 /** "New customers … 12", each with its coloured icon. */
-function Rows({ rows }: { rows: Row[] }) {
+export function Rows({ rows }: { rows: Row[] }) {
   return (
     <dl className="divide-y divide-[#EFEEEC]">
       {rows.map(([k, v, [icon, tint]], i) => (
@@ -210,10 +210,10 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
 
 const LOOK = { STAMP: [Stamp, '#0EA5E9'], REDEEM: [Gift, '#16A34A'], JOIN: [UserPlus, '#7C3AED'], BLOCK: [Ban, '#D97706'], UNBLOCK: [Ban, '#64748B'] } as const;
 
-/** The latest stamps, rewards and new customers. */
-function Latest({ activities }: { activities: ActivityItem[] }) {
+/** The latest stamps, rewards and new customers. brief: only the newest four, for Home. */
+export function Latest({ activities, brief = false }: { activities: ActivityItem[]; brief?: boolean }) {
   const { t, i18n } = useTranslation();
-  const [shown, setShown] = useState(5);
+  const [shown, setShown] = useState(brief ? 4 : 5);
   const what = (a: ActivityItem) => (a.type === 'STAMP' ? t('dash.all.gotStamp', { defaultValue: 'Got a stamp' })
     : a.type === 'REDEEM' ? t('dash.all.gotReward', { defaultValue: 'Got the reward' })
       : a.type === 'JOIN' ? t('dash.all.joined', { defaultValue: 'New customer' })
@@ -232,13 +232,13 @@ function Latest({ activities }: { activities: ActivityItem[] }) {
                 <span className="block text-sm text-gray-600">{what(a)}{a.source === 'manual_dashboard' ? ` (${t('dash.all.byHand', { defaultValue: 'by hand' })})` : ''}{a.locationName ? `, ${a.locationName}` : ''}</span>
               </span>
               <span className="shrink-0 text-right text-sm text-gray-500 tabular-nums">
-                {a.timestamp.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })}<br />{a.timestamp.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
+                {!(brief && a.timestamp.toDateString() === new Date().toDateString()) && <>{a.timestamp.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' })}<br /></>}{a.timestamp.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
               </span>
             </li>
           );
         })}
       </ul>
-      {activities.length > shown && <button type="button" onClick={() => setShown((n) => n + 50)} className={`${bigLine} mt-3 mb-1`} data-all-more>{t('dash.cust.more', { defaultValue: 'Show more' })}</button>}
+      {!brief && activities.length > shown && <button type="button" onClick={() => setShown((n) => n + 50)} className={`${bigLine} mt-3 mb-1`} data-all-more>{t('dash.cust.more', { defaultValue: 'Show more' })}</button>}
     </Box>
   );
 }

@@ -6,6 +6,7 @@ import {
   PRINTER_MODELS, addPrinter, isOnline, listPrinters, printTestSlip, printerUrl, removePrinter, updatePrinter,
   type PrinterBrand, type PrinterSettings, type ReceiptPrinter,
 } from '../lib/receiptPrinters';
+import { Chip, homeTile } from './easyUi';
 
 const btnDark = 'inline-flex items-center justify-center gap-1.5 bg-[#37352F] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition disabled:opacity-50';
 const btnLight = 'inline-flex items-center justify-center gap-1.5 bg-white border notion-border text-[#37352F] px-3.5 py-2.5 rounded-lg text-sm font-medium hover:bg-[#F7F7F5] transition disabled:opacity-50';
@@ -72,8 +73,8 @@ export function QuickPrinter({ campaignId, orderingEnabled, locations, onOpenMen
   return (
     <>
       <button type="button" onClick={() => { setSetupId(null); setAdding(false); setOpen(true); }} data-quick-printer
-        className="flex-auto md:flex-none inline-flex items-center justify-center gap-1 md:gap-1.5 rounded-md bg-white border notion-border text-[#37352F] px-2 md:px-3 py-2 min-h-[40px] md:min-h-0 text-sm font-semibold shadow-sm hover:bg-[#F7F7F5] transition active:scale-95 touch-manipulation whitespace-nowrap">
-        <ReceiptText className="w-4 h-4 shrink-0 max-[359px]:hidden" />{t('dash.printer.button', { defaultValue: 'Printer' })}
+        className={homeTile}>
+        <Chip icon={ReceiptText} tint="#0F766E" />{t('dash.printer.button', { defaultValue: 'Printer' })}
       </button>
 
       {open && (

@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BadgePercent, BookOpen, Settings, LifeBuoy, LogOut, Megaphone, Printer, Shield, Users } from 'lucide-react';
-import { EasyLink, EasyList, EasyTitle } from './easyUi';
+import { BadgePercent, BookOpen, Settings, LifeBuoy, LogOut, Megaphone, Printer, Shield, UserPlus, Users } from 'lucide-react';
+import { EasyLink, EasyList, EasyPills, EasyTitle } from './easyUi';
 
-export type MoreItem = 'CUSTOMERS' | 'OFFERS' | 'DEALS' | 'QR' | 'SETTINGS' | 'GUIDE' | 'ADMIN';
+export type MoreItem = 'CUSTOMERS' | 'OFFERS' | 'DEALS' | 'QR' | 'SETTINGS' | 'GUIDE' | 'ADMIN' | 'SIGNUP';
 
 /** More: ask us to do it, and everything that isn't needed every day. */
-export function MorePanel({ items, onOpen, onAsk, onLogout, children }: {
+export function MorePanel({ items, onOpen, onAsk, onLogout, email, children }: {
   /** What this person may see. */
-  items: MoreItem[]; onOpen: (id: MoreItem) => void; onAsk: () => void; onLogout: () => void;
+  items: MoreItem[]; onOpen: (id: MoreItem) => void; onAsk: () => void; onLogout: () => void; email?: string;
   /** Under the list: light or dark, and the invitation. */
   children?: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const rows = ([
     ['CUSTOMERS', Users, '#0F766E', t('dash.nav.customers', { defaultValue: 'Customers' })],
     ['OFFERS', Megaphone, '#DB2777', t('dash.easy.sendOffer', { defaultValue: 'Send an offer' })],
@@ -21,6 +21,7 @@ export function MorePanel({ items, onOpen, onAsk, onLogout, children }: {
     ['SETTINGS', Settings, '#B45309', t('dash.easy.plan', { defaultValue: 'Settings' })],
     ['GUIDE', BookOpen, '#2563EB', t('dash.easy.guide', { defaultValue: 'How it works' })],
     ['ADMIN', Shield, '#475569', t('dash.nav.admin', { defaultValue: 'Admin' })],
+    ['SIGNUP', UserPlus, '#475569', t('dash.signupPreview.open', { defaultValue: 'See the onboarding as a new shop' })],
   ] as const).filter(([id]) => items.includes(id));
   return (
     <div data-more>
@@ -35,8 +36,10 @@ export function MorePanel({ items, onOpen, onAsk, onLogout, children }: {
         <div className="space-y-4 min-w-0">
           <EasyList>
             {rows.map(([id, icon, tint, label]) => <EasyLink key={id} icon={icon} tint={tint} label={label} onClick={() => onOpen(id)} testId={id} />)}
-            <EasyLink icon={LogOut} tint="#DC2626" label={t('dash.nav.logout', { defaultValue: 'Log out' })} onClick={onLogout} testId="LOGOUT" />
+            <EasyLink icon={LogOut} tint="#DC2626" label={t('dash.nav.logout', { defaultValue: 'Log out' })} text={email} onClick={onLogout} testId="LOGOUT" />
           </EasyList>
+          <EasyPills value={i18n.language?.startsWith('de') ? 'de' : 'en'} label={t('dash.sticker.language', { defaultValue: 'Language' })} options={[['en', 'English'], ['de', 'Deutsch']]} testId="language"
+            onChange={(l) => { void i18n.changeLanguage(l); try { localStorage.setItem('lang', l); } catch { /* ignore */ } }} />
           {children}
         </div>
       </div>

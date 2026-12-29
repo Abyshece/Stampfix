@@ -2,13 +2,12 @@ import { PanelSkeleton, PopNumber } from '../lib/motion';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
-import { House, ScanLine, Users, X, Menu, BarChart3, Ban, CheckCircle2, MapPin, AlertTriangle, ClipboardList, Store, UserPlus } from 'lucide-react';
+import { House, ScanLine, Users, X, Menu, BarChart3, Ban, CheckCircle2, MapPin, AlertTriangle, ClipboardList, Store, ChevronDown, ChevronRight, Footprints, Gift, Repeat, UserPlus, type LucideIcon } from 'lucide-react';
 import { SendOffer } from './SendOffer';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
 import { useAuth } from '../lib/auth';
 import { NotificationBell } from './NotificationBell';
-import { LanguageSwitcher } from './LanguageSwitcher';
 import { QuickTableQr } from './QuickTableQr';
 import { QuickCounterPoster } from './QuickCounterPoster';
 import { QuickPrinter } from './QuickPrinter';
@@ -27,7 +26,8 @@ import { ScanRejection } from './ScanRejection';
 import { BusinessPagePanel, type PageSection } from './BusinessPagePanel';
 import { NumbersPanel } from './NumbersPanel';
 import { MorePanel, type MoreItem } from './MorePanel';
-import { BackLink, EasyTitle, bigLine } from './easyUi';
+import { BackLink, Chip, EasyTitle, bigInput, bigLine } from './easyUi';
+import { computeResults } from '../lib/results';
 import { featuresOff, shownLinks, shownPage } from '../lib/pageFeatures';
 import { ThemeSwitch } from './ThemeSwitch';
 import { applyDashTheme, readDashTheme, saveDashTheme, type DashTheme } from '../lib/dashboardTheme';
@@ -42,7 +42,7 @@ import { listStaff, getStaffSession, clearStaffSession, type StaffMember } from 
 import { UpgradeBanner } from './UpgradeBanner';
 import { UpgradeModal } from './UpgradeModal';
 import { CustomersPanel } from './CustomersPanel';
-import { AllNumbersPanel } from './AllNumbersPanel';
+import { AllNumbersPanel, Box, Latest, Rows } from './AllNumbersPanel';
 import { GetHelpPanel } from './GetHelpPanel';
 import { SetupTour, SetupTourPill } from './SetupTour';
 import type { GuideTarget } from '../lib/guideContent';
@@ -571,6 +571,8 @@ export function MerchantDashboard({
 
   // -------------------- Render --------------------
 
+  const today = useMemo(() => { const now = new Date(); return computeResults(activities, new Date(now.getFullYear(), now.getMonth(), now.getDate()), now); }, [activities]);
+
   // ---- The menu: the same four items on the left (computer) and at the bottom (phone) ----
   const canSee = (id: string) => !staffHidden.includes(id);
   const section: Tab = activeTab === 'DASHBOARD' || activeTab === 'ORDERS' ? 'DASHBOARD'
@@ -584,10 +586,11 @@ export function MerchantDashboard({
   ] as Array<[Tab, typeof House, string, number]>).filter(([id]) => id === 'DASHBOARD' || canSee(id));
   const moreItems = ([
     ['CUSTOMERS', canSee('CUSTOMERS')], ['OFFERS', canSee('OFFERS')], ['DEALS', canSee('DEALS')], ['QR', canSee('PAGE')],
-    ['SETTINGS', canSee('SETTINGS')], ['GUIDE', canSee('GUIDE')], ['ADMIN', isStampfixAdmin],
+    ['SETTINGS', canSee('SETTINGS')], ['GUIDE', canSee('GUIDE')], ['ADMIN', isStampfixAdmin], ['SIGNUP', isStampfixAdmin],
   ] as Array<[MoreItem, boolean]>).filter(([, show]) => show).map(([id]) => id);
   const openMore = (id: MoreItem) => {
     if (id === 'ADMIN') window.location.href = '/admin';
+    else if (id === 'SIGNUP') setShowSignupPreview(true);
     else if (id === 'QR') openPageSection('qr');
     else handleTabChange(id);
   };
@@ -630,12 +633,12 @@ export function MerchantDashboard({
 
       <main className={`flex-1 p-6 md:p-12 md:pl-64 ${activeTab === 'DASHBOARD' ? 'pb-20' : 'pb-24'} md:pb-12 max-w-7xl mx-auto w-full min-w-0`}>
         {/* Mobile header */}
-        <div className="md:hidden sticky top-0 z-10 bg-white/80 backdrop-blur-md flex justify-between items-center mb-6 py-4 border-b notion-border -mx-6 px-6" data-dash-topbar>
+        {activeTab !== 'DASHBOARD' && <div className="md:hidden sticky top-0 z-10 bg-white/80 backdrop-blur-md flex justify-between items-center mb-6 py-4 border-b notion-border -mx-6 px-6" data-dash-topbar>
           <div className="flex items-center gap-2">
             <svg viewBox="0 0 282 90" className="h-5 w-auto text-[#37352F]" fill="currentColor" role="img" aria-label="Stampfix"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
             <button type="button" onClick={() => handleTabChange('DASHBOARD')} className="font-semibold text-sm truncate max-w-[150px] text-left hover:underline focus:outline-none" title="Go to scanner">{campaign.businessName}</button>
           </div>
-        </div>
+        </div>}
 
         {/* Not while the camera is on: the Scanner page fits one screen. */}
         {!tourOpen && !activeStaff && !isScannerOpen && !onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined && (
@@ -689,80 +692,31 @@ export function MerchantDashboard({
         {/* --- DASHBOARD / SCANNER --- */}
         {activeTab === 'DASHBOARD' && (
           /* The buttons keep their own size; only the camera fills the screen. */
-          <div className={`flex flex-col ${isScannerOpen ? 'scan-h' : ''} md:space-y-3 relative`}>
-            {/* Compact header: title + inline location selector on the same row.
-                No description text, no big margins — this page exists for one
-                action (scan) and the merchant uses it dozens of times a day.
-                Total vertical footprint above the scanner: ~60px on mobile. */}
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-3 mb-2 md:mb-0 flex-shrink-0">
-              <div className="min-w-0 xl:shrink-0 xl:max-w-[40%]">
-                <h1 className="text-xl md:text-2xl font-serif-display font-semibold truncate">{t('dash.scan.hi', { defaultValue: 'Hi,' })} {campaign.businessName || t('dash.scan.there', { defaultValue: 'there' })}</h1>
-                <p className="text-[11px] md:text-xs text-gray-400 truncate">{t('dash.scan.loggedInAs', { defaultValue: 'You are logged in as' })} {user?.email ?? '—'}</p>
+          <div className={`flex flex-col ${isScannerOpen ? 'scan-h' : ''} max-w-4xl relative`}>
+            {/* Who and where on the left, news on the right. Everything else is below or in More. */}
+            <div className="flex items-start justify-between gap-3 mb-4 md:mb-6 flex-shrink-0">
+              <div className="min-w-0">
+                <h1 className="text-2xl md:text-3xl font-serif-display font-semibold truncate pb-0.5">{t('dash.scan.hi', { defaultValue: 'Hi,' })} {campaign.businessName || t('dash.scan.there', { defaultValue: 'there' })}</h1>
+                <div className="flex flex-wrap gap-x-4">
+                  {activeLocations.length > 0 && (
+                    <HomePick icon={MapPin} label={t('dash.all.branch', { defaultValue: 'Branch' })} value={activeLocationId ?? ''} onChange={(id) => onSetActiveLocation(id || null)}
+                      options={activeLocations.map((l) => [l.id, l.name])} />
+                  )}
+                  {staffRoster.length > 0 && (
+                    <HomePick icon={Users} label={t('dash.scan.staffOpt', { defaultValue: 'Staff…' })} value={activeStaff?.id ?? ''}
+                      onChange={(id) => {
+                        if (!id) { clearStaffSession(); setActiveStaff(null); return; }
+                        const m = staffRoster.find((r) => r.id === id);
+                        if (m) { setGateTarget({ id: m.id, name: m.name }); setShowStaffGate(true); }
+                      }}
+                      options={[['', t('dash.scan.staffOpt', { defaultValue: 'Staff…' })], ...staffRoster.map((r): [string, string] => [r.id, r.name])]} />
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
-              {/* Table QR, the counter poster and the receipt printer, on the page everyone opens first.
-                  On phones they share a full-width row, so all are easy to tap. */}
-              <div className="flex items-center gap-1.5 md:gap-2 w-full md:w-auto" data-quick-prints>
-              <QuickTableQr campaign={shownCampaign} page={shownPage(bizPage)} orderingEnabled={orderingEnabled && !offFeatures.includes('menu')}
-                locations={activeLocations} locationId={activeLocationId ?? null} joinUrlFor={joinUrlForLocation}
-                onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
-                onDownloaded={() => {
-                  if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true });
-                  logMerchantActivity('poster_downloaded', { size: 'quick_table_qr' });
-                }} />
-              <QuickCounterPoster campaign={campaign} page={bizPage} onPageSaved={staffHidden.includes('PAGE') ? undefined : setBizPage} country={country ?? null} isPro={isPro}
-                locations={activeLocations} locationId={activeLocationId ?? null}
-                onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
-                onDownloaded={() => {
-                  if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true });
-                }} />
-              {PRINTER_TRIAL_SHOPS.includes(campaign.id) && (
-                <QuickPrinter campaignId={campaign.id} orderingEnabled={ordersOn} locations={activeLocations}
-                  onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')}
-                  onContact={() => setShowSupport(true)} />
-              )}
-              </div>
-              <LanguageSwitcher />
               <NotificationBell />
-              {staffRoster.length > 0 && (
-                <div className="flex items-center gap-1.5 bg-white border notion-border rounded-md px-2.5 py-1.5 shadow-sm">
-                  <Users className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                  <select
-                    value={activeStaff?.id ?? ''}
-                    onChange={(e) => {
-                      const id = e.target.value;
-                      if (!id) { clearStaffSession(); setActiveStaff(null); return; }
-                      const m = staffRoster.find((r) => r.id === id);
-                      if (m) { setGateTarget({ id: m.id, name: m.name }); setShowStaffGate(true); }
-                    }}
-                    className="text-xs md:text-sm font-medium text-[#37352F] bg-transparent focus:outline-none cursor-pointer max-w-[130px] truncate"
-                    title="Who is on shift"
-                  >
-                    <option value="">{t('dash.scan.staffOpt', { defaultValue: 'Staff…' })}</option>
-                    {staffRoster.map((r) => (
-                      <option key={r.id} value={r.id}>{r.name}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              {activeLocations.length > 0 && (
-                <div className="flex items-center gap-1.5 bg-white border notion-border rounded-md px-2.5 py-1.5 shadow-sm">
-                  <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                  <select
-                    value={activeLocationId ?? ''}
-                    onChange={(e) => onSetActiveLocation(e.target.value || null)}
-                    className="text-xs md:text-sm font-medium text-[#37352F] bg-transparent focus:outline-none cursor-pointer max-w-[140px] truncate"
-                  >
-                    {activeLocations.map((l) => (
-                      <option key={l.id} value={l.id}>{l.name}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              </div>
             </div>
 
-            <div className="flex-1 min-h-0 flex flex-col max-w-2xl w-full mx-auto md:mx-0">
+            <div className="flex-1 min-h-0 flex flex-col w-full">
               {/* Upgrade banner — sits above the scanner so it's seen the
                *  moment the merchant lands on Dashboard. Free plan only;
                *  hidden under the warning threshold; a warning from there up
@@ -779,9 +733,7 @@ export function MerchantDashboard({
                   />
                 </div>
               )}
-              {/* Location picker — which branch is doing the stamping
-                  (Moved into the compact header row above; this block removed.) */}
-              <div className="flex-1 min-h-0 border notion-border rounded-xl bg-white shadow-sm p-3 md:p-4 flex flex-col relative overflow-hidden">
+              <div className={`relative ${isScannerOpen ? 'flex-1 min-h-0 flex flex-col max-w-2xl' : 'grid gap-3 lg:gap-4 lg:grid-cols-[3fr_2fr]'}`}>
                 {celebration && <ScanCelebration data={celebration} onClose={() => setCelebration(null)} />}
                 {rejection && <ScanRejection data={rejection} onClose={() => setRejection(null)} />}
                 {scanResult && scanResult.status === 'error' && (
@@ -799,49 +751,83 @@ export function MerchantDashboard({
                   </div>
                 )}
 
-                {isScannerOpen ? (
-                  <div className="relative flex-1 min-h-0 rounded-lg overflow-hidden">
-                    <QRScanner onScan={handleScan} onClose={() => setIsScannerOpen(false)} />
-                  </div>
-                ) : (
-                  <div className={`grid grid-cols-1 gap-3 ${ordersButton ? 'md:grid-cols-2' : ''}`}>
+                {/* Stamping: the camera, or the customer's ID typed in. */}
+                <div className={`flex flex-col gap-3 ${isScannerOpen ? 'flex-1 min-h-0' : ''}`}>
+                  {isScannerOpen ? (
+                    <div className="relative flex-1 min-h-0 rounded-2xl overflow-hidden">
+                      <QRScanner onScan={handleScan} onClose={() => setIsScannerOpen(false)} />
+                    </div>
+                  ) : (
                     <button type="button" onClick={() => setIsScannerOpen(true)} data-give-stamp
-                      className={`${ordersButton ? 'h-[18dvh] min-h-[112px]' : 'h-[28dvh] min-h-[140px]'} md:h-44 rounded-2xl bg-[#37352F] text-white flex flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#2a2a28]`}>
-                      <span className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-white/15 flex items-center justify-center"><ScanLine className="w-6 h-6 md:w-7 md:h-7" /></span>
+                      className="h-[26dvh] min-h-[140px] max-h-[220px] md:h-52 rounded-2xl bg-[#37352F] text-white flex flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#2a2a28]">
+                      <span className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center"><ScanLine className="w-7 h-7" /></span>
                       <span className="text-lg font-semibold leading-tight">{t('dash.easy.giveStamp', { defaultValue: 'Give a stamp' })}</span>
                     </button>
-                    {ordersButton && (
-                      <button type="button" onClick={() => handleTabChange('ORDERS')} data-home-orders
-                        className="h-14 md:h-44 rounded-2xl border border-[#37352F] bg-white flex md:flex-col items-center justify-center text-center gap-3 p-3 transition touch-manipulation active:scale-[0.98] hover:bg-[#F7F7F5]">
-                        <ClipboardList className="w-6 h-6 md:w-8 md:h-8 flex-shrink-0 max-[359px]:hidden" />
-                        <span className="text-lg font-semibold leading-tight">{t('dash.nav.orders', { defaultValue: 'Orders' })}</span>
-                        {newOrders > 0 && <span className="rounded-full bg-amber-500 text-white text-xs font-semibold px-2.5 py-0.5 whitespace-nowrap" data-new-orders>{t('dash.easy.nNew', { n: newOrders, defaultValue: '{{n}} new' })}</span>}
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                <div className="mt-4 pt-4 border-t notion-border">
-                  <div className="flex gap-2">
+                  )}
+                  <div className="relative flex-shrink-0">
                     <input
-                      className="flex-1 min-w-0 bg-[#F7F7F5] border notion-border rounded px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-gray-300"
+                      className={`${bigInput} min-h-[52px] !pr-[7rem]`}
                       placeholder={t('dash.scan.manualPlaceholder', { defaultValue: 'Customer ID or email' })}
                       value={manualId}
                       onChange={(e) => setManualId(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleManualStamp()}
                     />
-                    <button onClick={handleManualStamp} className="flex-shrink-0 whitespace-nowrap text-white px-6 py-3 rounded text-sm font-medium hover:bg-opacity-90 transition shadow-sm active:scale-95"
-                      style={{ backgroundColor: campaign.primaryColor }}>
+                    <button type="button" onClick={handleManualStamp} disabled={!manualId.trim()}
+                      className={`absolute right-1.5 inset-y-1.5 rounded-xl px-4 text-sm font-medium whitespace-nowrap transition active:scale-95 ${manualId.trim() ? 'bg-[#37352F] text-white' : 'bg-[#EFEFEE] text-gray-500'}`}>
                       {t('dash.scan.stampBtn', { defaultValue: 'Stamp' })}
                     </button>
                   </div>
                 </div>
+
+                {!isScannerOpen && (
+                  <div className="flex flex-col gap-3 lg:gap-4">
+                    {ordersButton && (
+                      <button type="button" onClick={() => handleTabChange('ORDERS')} data-home-orders
+                        className="min-h-[64px] rounded-2xl border notion-border bg-white flex items-center gap-3.5 px-4 lg:flex-1 lg:grid lg:grid-cols-[1fr_auto] lg:content-between lg:p-5 text-left transition touch-manipulation active:scale-[0.98] hover:bg-[#F7F7F5]">
+                        <Chip icon={ClipboardList} tint="#EA580C" />
+                        <span className="flex-1 min-w-0 text-base lg:text-lg font-semibold leading-tight lg:row-start-2">{t('dash.nav.orders', { defaultValue: 'Orders' })}</span>
+                        {newOrders > 0 && <span className="rounded-full bg-amber-500 text-white text-xs font-semibold px-2.5 py-0.5 whitespace-nowrap lg:col-start-2 lg:row-start-1" data-new-orders>{t('dash.easy.nNew', { n: newOrders, defaultValue: '{{n}} new' })}</span>}
+                        <ChevronRight className="w-5 h-5 text-gray-400 shrink-0 lg:col-start-2 lg:row-start-2 lg:justify-self-end" />
+                      </button>
+                    )}
+                    <div className={`grid auto-cols-fr grid-flow-col gap-2.5 md:gap-3 ${ordersButton ? '' : 'lg:flex-1'}`} data-quick-prints>
+                      <QuickTableQr campaign={shownCampaign} page={shownPage(bizPage)} orderingEnabled={orderingEnabled && !offFeatures.includes('menu')}
+                        locations={activeLocations} locationId={activeLocationId ?? null} joinUrlFor={joinUrlForLocation}
+                        onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
+                        onDownloaded={() => {
+                          if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true });
+                          logMerchantActivity('poster_downloaded', { size: 'quick_table_qr' });
+                        }} />
+                      <QuickCounterPoster campaign={campaign} page={bizPage} onPageSaved={staffHidden.includes('PAGE') ? undefined : setBizPage} country={country ?? null} isPro={isPro}
+                        locations={activeLocations} locationId={activeLocationId ?? null}
+                        onEditDesign={staffHidden.includes('PAGE') ? undefined : () => openPageSection('qr')}
+                        onDownloaded={() => {
+                          if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true });
+                        }} />
+                      {PRINTER_TRIAL_SHOPS.includes(campaign.id) && (
+                        <QuickPrinter campaignId={campaign.id} orderingEnabled={ordersOn} locations={activeLocations}
+                          onOpenMenu={staffHidden.includes('ADDONS') || staffHidden.includes('PAGE') ? undefined : () => openPageSection('menu')}
+                          onContact={() => setShowSupport(true)} />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Computer only: what happened, and today in three numbers. On the phone both are in Numbers. */}
+                {!isScannerOpen && canSee('ACTIVITY') && <div className="hidden md:grid min-w-0" data-home-latest><Latest activities={activities} brief /></div>}
+                {!isScannerOpen && canSee('NUMBERS') && (
+                  <div className="hidden md:grid min-w-0" data-home-today>
+                    <Box id="today" title={t('dash.easy.today', { defaultValue: 'Today' })}>
+                      <Rows rows={[
+                        [t('dash.all.newCustomers', { defaultValue: 'New customers' }), today.newMembers, [UserPlus, '#7C3AED']],
+                        [t('dash.all.cameBack', { defaultValue: 'Came back' }), today.returningCustomers, [Repeat, '#16A34A']],
+                        [t('dash.all.visits', { defaultValue: 'Visits' }), today.visits, [Footprints, '#EA580C']],
+                        [t('dash.all.rewards', { defaultValue: 'Rewards given' }), today.rewardsRedeemed, [Gift, '#DB2777']],
+                      ]} />
+                    </Box>
+                  </div>
+                )}
               </div>
-              {isStampfixAdmin && !isScannerOpen && (
-                <button type="button" onClick={() => setShowSignupPreview(true)} className={`${bigLine} mt-3`} data-signup-preview-open>
-                  <UserPlus className="w-5 h-5" />{t('dash.signupPreview.open', { defaultValue: 'See the onboarding as a new shop' })}
-                </button>
-              )}
             </div>
           </div>
         )}
@@ -855,7 +841,7 @@ export function MerchantDashboard({
 
         {/* --- MORE --- */}
         {activeTab === 'MORE' && (
-          <MorePanel items={moreItems} onOpen={openMore} onLogout={onLogout}
+          <MorePanel email={user?.email} items={moreItems} onOpen={openMore} onLogout={onLogout}
             onAsk={() => (isPro ? handleTabChange('HELP') : setShowSupport(true))}>
             <ThemeSwitch value={dashTheme} onChange={changeDashTheme} />
             {/* "Invite a shop, you both get a month free". Owner only, like the banners. */}
@@ -1021,6 +1007,22 @@ export function MerchantDashboard({
 // ---------------------------------------------------------------------
 // Small subcomponents
 // ---------------------------------------------------------------------
+
+/** Branch or person on shift: plain text that opens a list. */
+function HomePick({ icon: Icon, label, value, options, onChange }: {
+  icon: LucideIcon; label: string; value: string; options: Array<[id: string, name: string]>; onChange: (id: string) => void;
+}) {
+  return (
+    <label className="relative inline-flex items-center gap-1.5 min-h-[32px] max-w-full text-sm font-medium text-gray-600 hover:text-[#37352F]">
+      <Icon className="w-4 h-4 shrink-0" />
+      <span className="truncate">{(options.find(([id]) => id === value) ?? options[0])[1]}</span>
+      <ChevronDown className="w-4 h-4 shrink-0" />
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 w-full opacity-0 cursor-pointer text-base">
+        {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select>
+    </label>
+  );
+}
 
 function MetricCard({ label, value, icon, color }: {
   label: string; value: number; icon: React.ReactNode; color: string;

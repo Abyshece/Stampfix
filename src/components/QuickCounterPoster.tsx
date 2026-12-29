@@ -4,6 +4,7 @@ import { Pencil, Printer, X } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import { businessPageUrl, getPublicBusinessPage, type MyBusinessPage, type PublicBusinessPage } from '../lib/businessPage';
 import { LoyaltyPosterCard } from './LoyaltyPosterCard';
+import { Chip, homeTile } from './easyUi';
 
 /**
  * "Poster" on the scanner page, beside "Table QR": the counter poster from
@@ -48,8 +49,8 @@ export function QuickCounterPoster({ campaign, page, onPageSaved, country, isPro
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} data-quick-poster
-        className="flex-auto md:flex-none inline-flex items-center justify-center gap-1 md:gap-1.5 rounded-md bg-white border notion-border text-[#37352F] px-2 md:px-3 py-2 min-h-[40px] md:min-h-0 text-sm font-semibold shadow-sm hover:bg-[#F7F7F5] transition active:scale-95 touch-manipulation whitespace-nowrap">
-        <Printer className="w-4 h-4 shrink-0 max-[359px]:hidden" />{t('dash.quickPoster.button', { defaultValue: 'Poster' })}
+        className={homeTile}>
+        <Chip icon={Printer} tint="#DB2777" />{t('dash.quickPoster.button', { defaultValue: 'Poster' })}
       </button>
 
       {open && (
