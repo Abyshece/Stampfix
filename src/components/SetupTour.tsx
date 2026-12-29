@@ -5,6 +5,7 @@ import type { Campaign } from '../types';
 import { businessPageUrl, pageIsOn, pagePhotoUrl, setBusinessPageEnabled, type MyBusinessPage, type PublicBusinessPage } from '../lib/businessPage';
 import { listMenu, listMenuUploads } from '../lib/ordering';
 import { featuresOff, onlyStampCard, setPageFeature, shownLinks, shownPage, withFeature } from '../lib/pageFeatures';
+import { COUNTER_POSTER_DESIGNS, type CounterPosterDesign } from '../lib/db';
 import { availableStickerItems, buildStickerHtml, downloadStickerPng, prefetchStickerFonts, stickerItemsShown } from '../services/tableSticker';
 import { AddPagePhoto } from './AddPagePhoto';
 import { EasyLink, EasyList, EasyPills, bigDark, bigInput, bigLine } from './easyUi';
@@ -23,6 +24,8 @@ import { StickerPreview, useStickerDesign } from './stickerShared';
 
 /** The reward a shop gets at sign-up (MerchantOnboarding), so not chosen yet. */
 const SIGNUP_OFFER = 'Buy 6, get 1 free';
+/** The posters that don't mention a stamp card, for a shop that only wants the menu. */
+const NO_CARD_POSTERS: CounterPosterDesign[] = ['page', 'hello'];
 type Goal = 'card' | 'menu' | 'both';
 type Step = 'goal' | 'reward' | 'menu' | 'photo' | 'print' | 'start';
 
@@ -245,7 +248,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
         <EasyPills value={print} onChange={setPrint} label={title} testId="tour-print"
           options={[['poster', t('dash.qr.poster', { defaultValue: 'Poster' })], ['sticker', t('dash.tour.stickers', { defaultValue: 'Table stickers' })]]} />
         {print === 'poster' ? (
-          <LoyaltyPosterCard simple campaign={campaign} country={country} locations={[]} canEdit={false} isPro={isPro} onUpgrade={() => {}} page={view} own={page}
+          <LoyaltyPosterCard simple={goal === 'menu' ? NO_CARD_POSTERS : COUNTER_POSTER_DESIGNS} campaign={campaign} country={country} locations={[]} canEdit isPro={isPro} onUpgrade={() => {}} page={view} own={page}
             urlFor={() => (page ? businessPageUrl(page.slug) : undefined)} onDownloaded={wasPrinted} />
         ) : (
           <div className="space-y-4">

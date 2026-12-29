@@ -13,6 +13,8 @@ import { CounterPoster, COUNTER_POSTER_H, COUNTER_POSTER_W } from './CounterPost
 const PRINT_RATIO = 3;
 /** The preview is shown at this width at most (the poster itself is A5). */
 const PREVIEW_MAX = 300;
+/** Width of the small pictures: two columns fit beside the poster on a phone. */
+const THUMB_W = 46;
 /** The designs with the shop's photo on them. */
 const PHOTO_DESIGNS: CounterPosterDesign[] = ['page', 'reward', 'hello', 'snapshot'];
 
@@ -46,8 +48,8 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   onDownloaded: () => void;
   /** The branch picked first (default: the first one). */
   initialLocationId?: string | null;
-  /** Just the poster and its download (the setup steps). */
-  simple?: boolean;
+  /** Just these designs as small pictures, and the download (the setup steps). */
+  simple?: readonly CounterPosterDesign[];
 }) {
   const { t, i18n } = useTranslation();
   const [lang, setLang] = useState<'en' | 'de'>(i18n.language?.startsWith('de') ? 'de' : 'en');
@@ -65,9 +67,9 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let live = true;
-    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c.colors); setDraft(c.colors); setDesign(c.design); setLoaded(true); } });
+    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c.colors); setDraft(c.colors); setDesign(simple && !simple.includes(c.design) ? simple[0] : c.design); setLoaded(true); } });
     return () => { live = false; };
-  }, [campaign.id]);
+  }, [campaign.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // A new design is kept for the next time (with the saved colours, not the ones being picked).
   const pickDesign = (d: CounterPosterDesign) => {
     setDesign(d); setSavedTick(false); setSaveError(false);
@@ -103,7 +105,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   };
   const shown: PublicBusinessPage = { ...(page ?? plain), ...(own ? { coverImage: own.coverPath ? pagePhotoUrl(own.coverPath) : null } : {}) };
   const width = COUNTER_POSTER_W[paper];
-  const previewMax = simple ? 230 : PREVIEW_MAX;
+  const previewMax = simple ? 190 : PREVIEW_MAX;
 
   const box = useRef<HTMLDivElement>(null);
   const poster = useRef<HTMLDivElement>(null);
@@ -141,6 +143,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
     hello: t('dash.loyaltyPoster.dHello', { defaultValue: 'Say hi' }),
     snapshot: t('dash.loyaltyPoster.dSnapshot', { defaultValue: 'Photo' }),
   };
+  const posterProps = { name: campaign.businessName, page: shown, url, lang, paper };
   const label = 'mb-2 text-sm font-semibold';
   const downloadButton = (
     <button type="button" className={simple ? bigLine : bigDark} onClick={() => void download()} disabled={busy} data-loyalty-poster-download>
@@ -150,13 +153,25 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
 
   return (
     <div className="space-y-4" data-loyalty-poster>
-      <div className="rounded-2xl bg-[#F1EFEC] p-3 sm:p-5" data-theme-keep>
-        <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: previewMax, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
+      <div className={`rounded-2xl bg-[#F1EFEC] p-3 sm:p-5 ${simple ? 'flex items-center justify-center gap-3' : ''}`} data-theme-keep>
+        <div ref={box} className={`relative w-full ${simple ? '' : 'mx-auto'}`} style={{ maxWidth: previewMax, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
           <div className="absolute left-0 top-0 rounded-md overflow-hidden shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)]" data-loyalty-poster-preview
             style={{ width, height: COUNTER_POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-            <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} design={design} />
+            <CounterPoster ref={poster} {...posterProps} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} design={design} />
           </div>
         </div>
+        {simple && (
+          <div className="grid shrink-0 grid-cols-2 gap-1.5" role="radiogroup" aria-label={t('dash.loyaltyPoster.design', { defaultValue: 'Design' })} data-pills="poster-design">
+            {simple.map((d) => (
+              <div key={d} className={`relative shrink-0 overflow-hidden rounded-md ring-2 ${design === d ? 'ring-green-600' : 'ring-[#E3E2DF]'}`} style={{ width: THUMB_W, height: COUNTER_POSTER_H * THUMB_W / width }}>
+                <div className="absolute left-0 top-0" aria-hidden="true" inert style={{ transform: `scale(${THUMB_W / width})`, transformOrigin: 'top left' }}>
+                  <CounterPoster {...posterProps} colors={isPro ? draft[d] : DEFAULT_COUNTER_POSTER} design={d} />
+                </div>
+                <button type="button" role="radio" aria-checked={design === d} aria-label={designNames[d]} onClick={() => pickDesign(d)} data-option={d} className="absolute inset-0 w-full" />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       {simple && downloadButton}
       {!simple && <>
