@@ -608,7 +608,7 @@ const de = {
       tenOff: '10 % Rabatt', tenOffOffer: '10 % Rabatt', ownReward: 'Etwas anderes', rewardLabel: 'Belohnung', rewardPh: 'ein Gratis-Kaffee',
       cardText: '{{n}} Stempel, dann: {{reward}}',
       menuTitle: 'Speisekarte hinzufügen', menuText: 'Machen Sie ein Foto von jeder Seite. Wir tippen sie für Sie ab.', menuSent: 'Ihre Speisekarte ist da. Wir tippen sie für Sie ab.',
-      menuThere: 'Sie haben schon eine Speisekarte.', goal: 'Was möchten Sie einrichten?', both: 'Beides', skip: 'Später',
+      menuThere: 'Sie haben schon eine Speisekarte.', goal: 'Was möchten Sie einrichten?', both: 'Beides', skip: 'Jetzt überspringen', laterTitle: 'Das geht auch später',
       photoTitle: 'Foto von Ihrem Laden', photoText: 'Es kommt auf Ihre Seite und Ihr Poster. So sieht Ihre Seite aus:',
       printTitle: 'Poster drucken', stickers: 'Tisch-Sticker',
       startTitle: 'Alles ist bereit', s1: 'Poster aufhängen', s1Text: 'An die Tür, an die Kasse oder auf die Tische.', s2: 'Kunden scannen es',

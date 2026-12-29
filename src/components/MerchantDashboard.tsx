@@ -407,16 +407,17 @@ export function MerchantDashboard({
   };
 
   // Setup steps: shown once to the owner, on a new shop's first sign-in (and
-  // to shops from before, once). Closing them halfway keeps a "Continue setup"
-  // button; the Guide opens them again.
+  // to shops from before, once). Closing them with something left keeps a
+  // "Continue setup" button; the Guide opens them again.
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(() => onboarding.setup_tour_step ?? 0);
   useEffect(() => {
     if (!activeStaff && !onboarding.setup_tour_done && onboarding.setup_tour_step === undefined) setTourOpen(true);
   }, [activeStaff, onboarding.setup_tour_done, onboarding.setup_tour_step]);
-  const tourClose = (finished: boolean) => {
+  const tourClose = (continueAt: number | null) => {
     setTourOpen(false);
-    if (!onboarding.setup_tour_done) void onMarkOnboardingStep(finished ? { setup_tour_done: true } : { setup_tour_step: tourStep });
+    if (continueAt !== null) setTourStep(continueAt);
+    if (!onboarding.setup_tour_done) void onMarkOnboardingStep(continueAt === null ? { setup_tour_done: true } : { setup_tour_step: continueAt });
   };
   const showTour = () => { setTourStep(0); setTourOpen(true); };
 
@@ -638,7 +639,7 @@ export function MerchantDashboard({
 
         {/* Not while the camera is on: the Scanner page fits one screen. */}
         {!tourOpen && !activeStaff && !isScannerOpen && !onboarding.setup_tour_done && onboarding.setup_tour_step !== undefined && (
-          <SetupTourPill onOpen={() => setTourOpen(true)} onDismiss={() => tourClose(true)} />
+          <SetupTourPill onOpen={() => setTourOpen(true)} onDismiss={() => tourClose(null)} />
         )}
         {backTo && !OWN_BACK.includes(activeTab) && <BackLink label={backTo[1]} onClick={() => handleTabChange(backTo[0])} />}
 
@@ -1001,6 +1002,7 @@ export function MerchantDashboard({
           onMenuOn={setOrderingEnabled}
           country={country ?? null}
           isPro={isPro}
+          alreadyPrinted={!!onboarding.page_qr_downloaded || !!onboarding.poster_downloaded}
           onDownloaded={() => {
             if (!onboarding.page_qr_downloaded) void onMarkOnboardingStep({ page_qr_downloaded: true });
             logMerchantActivity('poster_downloaded', { size: 'setup' });

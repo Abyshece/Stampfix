@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, CakeSlice, Check, Coffee, Download, Gift, LayoutGrid, Loader2, Pencil, Percent, Printer, QrCode, Rocket, ScanLine, Stamp, UtensilsCrossed, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CakeSlice, Camera, Check, Coffee, Download, Gift, LayoutGrid, Loader2, Pencil, Percent, Printer, QrCode, Rocket, ScanLine, Stamp, UtensilsCrossed, X, type LucideIcon } from 'lucide-react';
 import type { Campaign } from '../types';
 import { businessPageUrl, pageIsOn, pagePhotoUrl, setBusinessPageEnabled, type MyBusinessPage, type PublicBusinessPage } from '../lib/businessPage';
 import { listMenu, listMenuUploads } from '../lib/ordering';
 import { featuresOff, onlyStampCard, setPageFeature, shownLinks, shownPage, withFeature } from '../lib/pageFeatures';
 import { availableStickerItems, buildStickerHtml, downloadStickerPng, prefetchStickerFonts, stickerItemsShown } from '../services/tableSticker';
 import { AddPagePhoto } from './AddPagePhoto';
-import { EasyPills, bigDark, bigInput, bigLine } from './easyUi';
+import { EasyLink, EasyList, EasyPills, bigDark, bigInput, bigLine } from './easyUi';
 import { BusinessPageView } from './BusinessPage';
 import { StampCounts } from './BusinessPagePanel';
 import { LoyaltyPosterCard } from './LoyaltyPosterCard';
@@ -17,15 +17,16 @@ import { StickerPreview, useStickerDesign } from './stickerShared';
 // The setup a shop sees on first sign-in (and existing shops once). It asks what
 // they came for (a stamp card, a menu or both) and sets up just that: the
 // reward, the menu, the shop's photo, the poster to print, and how to start.
-// Everything is done right here, nothing opens another page. The Business page
-// is switched on on the way to the poster. The Guide can open it again.
+// The menu, the photo and the printing can wait: what was skipped is listed at the end, and the
+// "Continue setup" button on Home stays for it. Everything is done right here.
+// The Business page is switched on on the way to the poster.
 
 /** The reward a shop gets at sign-up (MerchantOnboarding), so not chosen yet. */
 const SIGNUP_OFFER = 'Buy 6, get 1 free';
 type Goal = 'card' | 'menu' | 'both';
 type Step = 'goal' | 'reward' | 'menu' | 'photo' | 'print' | 'start';
 
-export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep, onUpdateCampaign, onPageSaved, onMenuOn, country, isPro, onDownloaded, onClose }: {
+export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep, onUpdateCampaign, onPageSaved, onMenuOn, country, isPro, alreadyPrinted, onDownloaded, onClose }: {
   campaign: Campaign;
   /** null while it loads (or when it can't). */
   page: MyBusinessPage | null;
@@ -39,9 +40,11 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
   onMenuOn: (on: boolean) => void;
   country: string | null;
   isPro: boolean;
+  /** They have downloaded a poster or sticker before. */
+  alreadyPrinted: boolean;
   onDownloaded: () => void;
-  /** Finished: not shown again (the Guide can open it). Not finished: a "Continue setup" button stays. */
-  onClose: (finished: boolean) => void;
+  /** All done: not shown again (the Guide can open it). Else a "Continue setup" button stays, for the given step. */
+  onClose: (continueAt: number | null) => void;
 }) {
   const { t, i18n } = useTranslation();
   const [saving, setSaving] = useState(false);
@@ -102,6 +105,8 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
     coverImage: page.coverPath ? pagePhotoUrl(page.coverPath) : null, avatarImage: page.avatarPath ? pagePhotoUrl(page.avatarPath) : null,
   };
   const [print, setPrint] = useState<'poster' | 'sticker'>('poster');
+  const [printed, setPrinted] = useState(alreadyPrinted);
+  const wasPrinted = () => { setPrinted(true); onDownloaded(); };
   const { design, loaded } = useStickerDesign(campaign.id, step === 'print');
   useEffect(() => { if (step === 'print') prefetchStickerFonts(); }, [step]);
   const shown = shownPage(page);
@@ -120,7 +125,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
     setSaving(true);
     await downloadStickerPng(sticker, 'sheet', t('dash.sticker.pngError', { defaultValue: "Couldn't make the image. Please try again." }));
     setSaving(false);
-    onDownloaded();
+    wasPrinted();
   };
 
   /** The page shows what they came for: only the card, only the menu, or both. */
@@ -169,8 +174,14 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
     </button>
   );
 
-  /** No menu or photo picked: they can come later. */
-  const skip = (step === 'menu' && !hasMenu && menuFiles.files.length === 0) || (step === 'photo' && !page?.coverPath);
+  /** Nothing picked or downloaded: it can come later. */
+  const skip = (step === 'menu' && !hasMenu && menuFiles.files.length === 0) || (step === 'photo' && !page?.coverPath) || (step === 'print' && !printed);
+  // What was skipped, to do later.
+  const later: Array<[LucideIcon, string, Step]> = [];
+  if (steps.includes('menu') && !hasMenu) later.push([UtensilsCrossed, t('dash.tour.menuTitle', { defaultValue: 'Add your menu' }), 'menu']);
+  if (page && !page.coverPath) later.push([Camera, t('dash.loyaltyPoster.addPhoto', { defaultValue: 'Add your photo' }), 'photo']);
+  if (!printed) later.push([Printer, t('dash.tour.printTitle', { defaultValue: 'Print your poster' }), 'print']);
+  const close = () => onClose(step !== 'start' ? index : later.length > 0 ? steps.indexOf(later[0][2]) : null);
 
   let title = '';
   let body: ReactNode = null;
@@ -235,7 +246,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
           options={[['poster', t('dash.qr.poster', { defaultValue: 'Poster' })], ['sticker', t('dash.tour.stickers', { defaultValue: 'Table stickers' })]]} />
         {print === 'poster' ? (
           <LoyaltyPosterCard simple campaign={campaign} country={country} locations={[]} canEdit={false} isPro={isPro} onUpgrade={() => {}} page={view} own={page}
-            urlFor={() => (page ? businessPageUrl(page.slug) : undefined)} onDownloaded={onDownloaded} />
+            urlFor={() => (page ? businessPageUrl(page.slug) : undefined)} onDownloaded={wasPrinted} />
         ) : (
           <div className="space-y-4">
             <div className="rounded-2xl bg-[#F1EFEC] p-3 sm:p-4"><StickerPreview html={html} maxWidth={340} /></div>
@@ -268,6 +279,12 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
             </li>
           ))}
         </ol>
+        {later.length > 0 && (
+          <div data-tour-later>
+            <p className="mb-2.5 text-[15px] font-semibold">{t('dash.tour.laterTitle', { defaultValue: 'You can do this later' })}</p>
+            <EasyList>{later.map(([icon, label, to]) => <EasyLink key={label} icon={icon} tint="#475569" label={label} onClick={() => onStep(steps.indexOf(to))} testId={`tour-later-${to}`} />)}</EasyList>
+          </div>
+        )}
         {menuSent && !menuOn && <p className="rounded-2xl bg-[#F7F7F5] px-4 py-3.5 text-sm leading-snug">{t('dash.tour.menuSoon', { defaultValue: 'We are typing in your menu. Then switch it on under My page.' })}</p>}
         {campaign.approvalStatus === 'pending' && (
           <p className="rounded-2xl bg-blue-50 px-4 py-3.5 text-sm leading-snug text-blue-900" data-tour-pending>
@@ -290,7 +307,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
               <button type="button" onClick={() => { setError(null); onStep(index - 1); }} disabled={saving} aria-label={t('dash.tour.back', { defaultValue: 'Back' })} data-tour-back className="-ml-2 p-2 rounded-lg hover:bg-[#EFEFEE]"><ArrowLeft className="w-5 h-5" /></button>
             )}
             <span data-tour-count>{t('dash.tour.count', { n: index + 1, total: steps.length, defaultValue: 'Step {{n}} of {{total}}' })}</span>
-            <button type="button" onClick={() => onClose(step === 'start')} aria-label={t('dash.tour.close', { defaultValue: 'Close' })} data-tour-close className="ml-auto -mr-2 p-2 rounded-lg hover:bg-[#EFEFEE]"><X className="w-5 h-5" /></button>
+            <button type="button" onClick={close} aria-label={t('dash.tour.close', { defaultValue: 'Close' })} data-tour-close className="ml-auto -mr-2 p-2 rounded-lg hover:bg-[#EFEFEE]"><X className="w-5 h-5" /></button>
           </div>
         </div>
         <div className="px-5 pt-1 pb-5 flex-1 overflow-y-auto space-y-5">
@@ -308,7 +325,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
               {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />}
             </button>
           ) : (
-            <button type="button" className={bigDark} onClick={() => onClose(true)} data-tour-done>{t('dash.tour.go', { defaultValue: 'Go to my dashboard' })}</button>
+            <button type="button" className={bigDark} onClick={close} data-tour-done>{t('dash.tour.go', { defaultValue: 'Go to my dashboard' })}</button>
           )}
         </div>
       </div>
