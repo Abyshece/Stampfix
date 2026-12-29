@@ -28,7 +28,7 @@ interface Props {
   section: SettingsSection;
   onSection: (s: SettingsSection) => void;
   /** Back to More. */
-  onBack: () => void;
+  onBack?: () => void;
   /** Parts this person may not see. */
   hidden: string[];
   campaign: Campaign; onUpdateCampaign: (patch: Partial<Campaign>) => Promise<boolean>;
@@ -59,7 +59,7 @@ export function SettingsPanel(p: Props) {
 
   if (!row) return (
     <div className="max-w-xl" data-settings>
-      <BackLink label={t('dash.easy.more', { defaultValue: 'More' })} onClick={p.onBack} />
+      {p.onBack && <BackLink label={t('dash.easy.more', { defaultValue: 'More' })} onClick={p.onBack} />}
       <EasyTitle>{settings}</EasyTitle>
       <EasyList>
         {rows.map(([id, icon, tint, label]) => (

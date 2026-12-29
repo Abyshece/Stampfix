@@ -2,7 +2,7 @@ import { PanelSkeleton, PopNumber } from '../lib/motion';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
-import { House, Users, X, Menu, BarChart3, CheckCircle2, MapPin, AlertTriangle, ClipboardList, Store, type LucideIcon } from 'lucide-react';
+import { House, Users, X, Menu, BadgePercent, BarChart3, CheckCircle2, MapPin, Megaphone, Settings, AlertTriangle, ClipboardList, Store, type LucideIcon } from 'lucide-react';
 import { SendOffer } from './SendOffer';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
@@ -114,6 +114,8 @@ const SETTINGS_ALIASES: Record<string, SettingsSection> = { '/staff': 'staff', '
 /** "See all numbers": one page (Insights, Results and Activity before), whose parts can be hidden from staff one by one. */
 const INSIGHT_TABS: Tab[] = ['ANALYTICS', 'VALUE', 'ACTIVITY'];
 /** These show their own way back. */
+/** In the sidebar on computers; under More on phones. */
+const SIDE_TABS: Tab[] = ['CUSTOMERS', 'OFFERS', 'DEALS', 'SETTINGS'];
 const OWN_BACK: Tab[] = ['OFFERS', 'CUSTOMERS', 'DEALS', 'SETTINGS', 'GUIDE'];
 /** The dashboard's tabs behind the switches in Admin > B2B Clients. */
 const SHOP_FEATURE_TABS: Record<string, string[]> = {
@@ -577,22 +579,36 @@ export function MerchantDashboard({
 
   // -------------------- Render --------------------
 
-  // ---- The menu: the same items on the left (computer) and at the bottom (phone) ----
+  // ---- The menu: on the left (computer) and, with fewer items, at the bottom (phone) ----
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => {
+    const m = window.matchMedia('(min-width: 768px)');
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  // Tapping the open menu item again goes back to its first screen.
+  const [again, setAgain] = useState(0);
+  const inSide = wide && SIDE_TABS.includes(activeTab);
   const canSee = (id: string) => !staffHidden.includes(id);
-  const section: Tab = activeTab === 'DASHBOARD' || activeTab === 'ORDERS' ? activeTab
+  const section: Tab = activeTab === 'DASHBOARD' || activeTab === 'ORDERS' || inSide ? activeTab
     : activeTab === 'PAGE' && pageSection !== 'qr' ? 'PAGE'
       : activeTab === 'NUMBERS' || INSIGHT_TABS.includes(activeTab) ? 'NUMBERS' : 'MORE';
   const navItems = ([
     ['DASHBOARD', House, t('dash.easy.home', { defaultValue: 'Home' }), 0],
     ['ORDERS', ClipboardList, t('dash.nav.orders', { defaultValue: 'Orders' }), newOrders],
+    ['CUSTOMERS', Users, t('dash.nav.customers', { defaultValue: 'Customers' }), 0],
     ['PAGE', Store, t('dash.easy.myPage', { defaultValue: 'My page' }), unreadFeedback],
     ['NUMBERS', BarChart3, t('dash.easy.numbers', { defaultValue: 'Numbers' }), 0],
+    ['OFFERS', Megaphone, t('dash.easy.sendOffer', { defaultValue: 'Send an offer' }), 0],
+    ['DEALS', BadgePercent, t('deals.title', { defaultValue: 'Deals' }), 0],
+    ['SETTINGS', Settings, t('dash.easy.plan', { defaultValue: 'Settings' }), 0],
     ['MORE', Menu, t('dash.easy.more', { defaultValue: 'More' }), 0],
   ] as Array<[Tab, LucideIcon, string, number]>).filter(([id]) => id === 'DASHBOARD' || (id === 'ORDERS' ? ordersButton || activeTab === 'ORDERS' : canSee(id)));
   const moreItems = ([
     ['CUSTOMERS', canSee('CUSTOMERS')], ['OFFERS', canSee('OFFERS')], ['DEALS', canSee('DEALS')], ['QR', canSee('PAGE')],
     ['SETTINGS', canSee('SETTINGS')], ['GUIDE', canSee('GUIDE')], ['ADMIN', isStampfixAdmin], ['SIGNUP', isStampfixAdmin],
-  ] as Array<[MoreItem, boolean]>).filter(([, show]) => show).map(([id]) => id);
+  ] as Array<[MoreItem, boolean]>).filter(([id, show]) => show && !(wide && (SIDE_TABS as string[]).includes(id))).map(([id]) => id);
   const openMore = (id: MoreItem) => {
     if (id === 'ADMIN') window.location.href = '/admin';
     else if (id === 'SIGNUP') setShowSignupPreview(true);
@@ -601,7 +617,7 @@ export function MerchantDashboard({
   };
   // Every screen that isn't in the menu has one way back.
   const backTo: [Tab, string] | null = INSIGHT_TABS.includes(activeTab) ? (canSee('NUMBERS') ? ['NUMBERS', t('dash.easy.myNumbers', { defaultValue: 'My numbers' })] : null)
-      : activeTab === 'DASHBOARD' || activeTab === 'ORDERS' || activeTab === 'PAGE' || activeTab === 'NUMBERS' || activeTab === 'MORE' ? null
+      : activeTab === 'DASHBOARD' || activeTab === 'ORDERS' || activeTab === 'PAGE' || activeTab === 'NUMBERS' || activeTab === 'MORE' || inSide ? null
         : ['MORE', t('dash.easy.more', { defaultValue: 'More' })];
 
 
@@ -615,7 +631,7 @@ export function MerchantDashboard({
         </div>
         <nav className="flex-1 overflow-y-auto p-2.5 space-y-0.5" data-sidebar>
           {navItems.map(([id, Icon, label, n]) => (
-            <button key={id} onClick={() => handleTabChange(id)} aria-current={section === id ? 'page' : undefined} data-nav={id}
+            <button key={id} onClick={() => { if (id === activeTab) setAgain((n) => n + 1); handleTabChange(id); }} aria-current={section === id ? 'page' : undefined} data-nav={id}
               className={`w-full flex items-center gap-2.5 px-3.5 min-h-[40px] rounded-full text-sm text-left transition ${section === id ? 'sf-lime font-semibold' : 'hover:bg-[#ECEEF4] text-gray-600'}`}>
               <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
               <span className="flex-1 min-w-0">{label}</span>
@@ -692,7 +708,7 @@ export function MerchantDashboard({
         <MerchantDashboardBanner visible={!activeStaff && activeTab !== 'DASHBOARD'} onOpenTab={handleTabChange} />
 
         {/* Each tab fades and rises in when you switch to it. */}
-        <div key={activeTab} className={`mo-tab-in ${activeTab === 'DASHBOARD' ? 'max-md:flex-1 max-md:flex max-md:flex-col' : ''}`}>
+        <div key={`${activeTab}${again}`} className={`mo-tab-in ${activeTab === 'DASHBOARD' ? 'max-md:flex-1 max-md:flex max-md:flex-col' : ''}`}>
         {/* --- DASHBOARD / SCANNER --- */}
         {activeTab === 'DASHBOARD' && (
           <>
@@ -832,7 +848,7 @@ export function MerchantDashboard({
         )}
 
         {activeTab === 'SETTINGS' && (
-          <SettingsPanel section={settingsSection} onSection={openSettingsSection} onBack={() => handleTabChange('MORE')} hidden={staffHidden}
+          <SettingsPanel section={settingsSection} onSection={openSettingsSection} onBack={backTo ? () => handleTabChange('MORE') : undefined} hidden={staffHidden}
             campaign={campaign} onUpdateCampaign={onUpdateCampaign} locations={locations} activeLocationId={activeLocationId}
             onAddLocation={onAddLocation} onUpdateLocation={onUpdateLocation} billing={billing} country={country ?? null} cards={cards} email={user?.email ?? ''}
             onUpgrade={() => setShowUpgradeModal(true)} onSwitchStaff={() => setShowStaffGate(true)} />
@@ -866,7 +882,7 @@ export function MerchantDashboard({
       {/* Mobile Bottom Nav */}
       <div className="md:hidden fixed bottom-0 inset-x-0 bg-[#FBFBFD] border-t notion-border z-50 pb-safe" data-dash-bottombar>
         <div className="flex justify-around items-center h-16">
-          {navItems.map(([id, Icon, label, n]) => (
+          {navItems.filter(([id]) => !SIDE_TABS.includes(id)).map(([id, Icon, label, n]) => (
             <button key={id} onClick={() => handleTabChange(id)} aria-current={section === id ? 'page' : undefined} data-bar={id}
               className={`flex flex-col items-center justify-center w-full h-full gap-1 ${section === id ? 'text-[#373942]' : 'text-gray-500'}`}>
               <span className={`relative rounded-full px-3.5 py-0.5 ${section === id ? 'sf-lime' : ''}`}>
