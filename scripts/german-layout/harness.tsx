@@ -127,7 +127,7 @@ const RPC: Record<string, unknown> = {
   public_deals: { total: publicDeals.length, deals: publicDeals }, public_deal_filters: { total: publicDeals.length, countries: [], cities: [], categories: [], types: [] },
   marketing_estimate: 118, launch_marketing_campaign: 118, save_deal: deals[0], set_deal_status: deals[0], marketing_reach_breakdown: { total: 148, eligible: 118, no_consent: 19, no_wallet: 11, inactive: 0 }, marketing_delivery_summary: summary, marketing_campaign_returns: returns,
   marketing_campaign_recipients: recips, marketing_recipient_returns: recips.slice(6, 15).map((r, i) => ({ card_id: r.card_id, returned_at: iso(now - i * 0.35 * D) })),
-  my_dashboard_banners: [], campaign_average_spend: L(9, 8), my_page_sticker: null, my_referral: null, page_story_dishes: null, mark_page_feedback_read: null, track_page_event: null,
+  my_dashboard_banners: [], my_page_sticker: null, my_referral: null, page_story_dishes: null, mark_page_feedback_read: null, track_page_event: null,
   public_menu: { business_name: NAME, logo_image: null, primary_color: '#637BEC', country: L('CA', 'DE'), open: true, note: L('We bring everything to your table.', 'Wir bringen alles an deinen Tisch.'), categories: cats, items, coupons_on: true, coupons: [], custom_icon: '☕️', card_color: '#637BEC', page: { slug: page.slug, look: { ...LOOK, theme: null, accent_color: '#637BEC', background: 'white', heading_style: 'sans' }, cover_path: 'barista.webp', avatar_path: 'owner-serving.webp' } },
   founding_offer_status: q.has('offer') ? { open: true, spots: 50, left: 48 } : null,
   shop_feature_on: true, set_business_page_enabled: { ok: true, enabled: false },

@@ -6,11 +6,10 @@ import {
 } from 'lucide-react';
 import type { ActivityItem, Location, UserCard } from '../types';
 import { getMyInsights, type ShopInsights } from '../lib/insights';
-import { computeResults, getAverageSpend, setAverageSpend } from '../lib/results';
-import { menuCurrency, menuMoney } from '../lib/ordering';
+import { computeResults } from '../lib/results';
+import { menuMoney } from '../lib/ordering';
 import { PAGE_FEATURES } from '../lib/pageFeatures';
-import { useToast } from './ToastProvider';
-import { Chip, EasyTitle, bigDark, bigInput, bigLine } from './easyUi';
+import { Chip, EasyTitle, bigInput, bigLine } from './easyUi';
 
 type Period = 'week' | 'month' | 'year';
 const DAYS: Record<Period, number> = { week: 7, month: 30, year: 365 };
@@ -62,7 +61,7 @@ function Rows({ rows }: { rows: Row[] }) {
 export function AllNumbersPanel({ campaignId, cards, activities, locations, country, show, isPro, onUpgrade, onOpenFeedback }: {
   campaignId: string; cards: UserCard[]; activities: ActivityItem[]; locations: Location[]; country: string | null;
   /** What this person may see. */
-  show: { numbers: boolean; money: boolean; latest: boolean };
+  show: { numbers: boolean; latest: boolean };
   isPro: boolean; onUpgrade: () => void; onOpenFeedback?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -115,7 +114,7 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
 
   return (
     <div className="max-w-3xl" data-all-page>
-      <EasyTitle right={(numbers || show.money) && (
+      <EasyTitle right={numbers && (
         <div className="flex w-full sm:w-auto rounded-2xl bg-[#F1F1EF] p-1" role="tablist">
           {([['week', t('dash.easy.week', { defaultValue: 'Week' })], ['month', t('dash.easy.month', { defaultValue: 'Month' })], ['year', t('dash.all.year', { defaultValue: 'Year' })]] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={period === id} onClick={() => setPeriod(id)} data-period={id}
@@ -124,7 +123,7 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
         </div>
       )}>{t('dash.all.title', { defaultValue: 'All numbers' })}</EasyTitle>
 
-      {branches.length > 1 && (numbers || show.money) && (
+      {branches.length > 1 && numbers && (
         <select value={branch} onChange={(e) => setBranch(e.target.value)} aria-label={t('dash.all.branch', { defaultValue: 'Branch' })} className={`${bigInput} mb-3`} data-all-branch>
           <option value="">{t('dash.all.allBranches', { defaultValue: 'All branches' })}</option>
           {branches.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -203,58 +202,9 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
         {failed && (
           <button type="button" onClick={() => setTick((n) => n + 1)} className={bigLine} role="alert"><RefreshCw className="w-5 h-5" />{t('dash.all.retry', { defaultValue: 'Some numbers didn’t load. Try again' })}</button>
         )}
-        {show.money && <ExtraSales campaignId={campaignId} country={country} visits={r.repeatVisits} money={money} />}
         {show.latest && <Latest activities={activities} />}
       </div>
     </div>
-  );
-}
-
-/** What customers who came back were worth: repeat visits times the usual spend. */
-function ExtraSales({ campaignId, country, visits, money }: { campaignId: string; country: string | null; visits: number; money: (n: number) => string }) {
-  const { t } = useTranslation();
-  const toast = useToast();
-  const [spend, setSpend] = useState<number | null>(null);
-  const [input, setInput] = useState('');
-  const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let live = true;
-    getAverageSpend(campaignId).then((v) => { if (live) { setSpend(v); setInput(v === null ? '' : String(v)); } }).catch(() => {});
-    return () => { live = false; };
-  }, [campaignId]);
-  const amount = Number(input.replace(',', '.').trim());
-  const ok = input.trim() !== '' && Number.isFinite(amount) && amount > 0 && amount <= 100000;
-  const save = async () => {
-    if (!ok) return;
-    setBusy(true);
-    try { setSpend(await setAverageSpend(campaignId, amount)); setEditing(false); }
-    catch { toast.error(t('dash.results.spendErr', { defaultValue: "Couldn't save. Please try again." })); }
-    finally { setBusy(false); }
-  };
-  return (
-    <Box id="money" title={t('dash.all.money', { defaultValue: 'Money from customers who came back' })}>
-      {spend !== null && !editing ? (
-        <>
-          <div className="mt-2 text-[28px] leading-none font-bold tabular-nums" data-all-money>{t('dash.all.about', { amount: money(visits * spend), defaultValue: 'about {{amount}}' })}</div>
-          <p className="mt-2 text-sm text-gray-600">
-            {t('dash.all.how', { n: visits, spend: money(spend), defaultValue: '{{n}} visits, {{spend}} each.' })}{' '}
-            <button type="button" onClick={() => setEditing(true)} className="font-semibold text-[#2F5BD8] hover:underline" data-all-spend-edit>{t('dash.all.change', { defaultValue: 'Change' })}</button>
-          </p>
-        </>
-      ) : (
-        <>
-          <label htmlFor="avg-spend" className="block mt-1 mb-2 text-sm text-gray-700">{t('dash.all.ask', { defaultValue: 'How much does one customer usually spend?' })}</label>
-          <div className="flex gap-2">
-            <div className="relative flex-1 min-w-0">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">{menuCurrency(country)}</span>
-              <input id="avg-spend" inputMode="decimal" value={input} onChange={(e) => setInput(e.target.value)} placeholder="8.50" className={`${bigInput} !pl-14`} onKeyDown={(e) => { if (e.key === 'Enter') void save(); }} />
-            </div>
-            <button type="button" disabled={!ok || busy} onClick={() => void save()} className={`${bigDark} !w-auto shrink-0`} data-all-spend-save>{t('dash.easy.save', { defaultValue: 'Save' })}</button>
-          </div>
-        </>
-      )}
-    </Box>
   );
 }
 

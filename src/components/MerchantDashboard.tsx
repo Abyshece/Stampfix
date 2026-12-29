@@ -93,7 +93,7 @@ const TAB_PATH: Record<Tab, string> = {
   ANALYTICS: '/insights',
   OFFERS: '/campaigns',
   DEALS: '/my-deals',
-  VALUE: '/payback',
+  VALUE: '/payback', // old address of what is now All numbers
   STAFF: '/staff',
   PREVIEW: '/preview-card',
   SETTINGS: '/settings',
@@ -207,7 +207,7 @@ export function MerchantDashboard({
     if (staffHidden.includes(activeTab)) { setActiveTab('DASHBOARD'); window.history.replaceState({}, '', TAB_PATH.DASHBOARD); }
   }, [staffHidden, activeTab]);
   // The Insights pages this person may open (Overview, Results, Activity).
-  const insightTabs = INSIGHT_TABS.filter((x) => !staffHidden.includes(x));
+  const insightTabs = INSIGHT_TABS.filter((x) => x !== 'VALUE' && !staffHidden.includes(x));
   // The menu (free on every plan): whether it's on, and how many orders wait.
   const [orderingEnabled, setOrderingEnabled] = useState(false);
   const [orderingKnown, setOrderingKnown] = useState(false);
@@ -874,7 +874,7 @@ export function MerchantDashboard({
         {/* --- ALL NUMBERS --- */}
         {INSIGHT_TABS.includes(activeTab) && (
           <AllNumbersPanel campaignId={campaign.id} cards={cards} activities={activities} locations={locations} country={country ?? null}
-            show={{ numbers: canSee('ANALYTICS'), money: canSee('VALUE'), latest: canSee('ACTIVITY') }}
+            show={{ numbers: canSee('ANALYTICS'), latest: canSee('ACTIVITY') }}
             isPro={isPro} onUpgrade={() => setShowUpgradeModal(true)}
             onOpenFeedback={canSee('PAGE') && !shopHidden.includes('feedback') ? () => openPageSection('feedback') : undefined} />
         )}
