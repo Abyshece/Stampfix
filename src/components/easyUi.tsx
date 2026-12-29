@@ -9,11 +9,11 @@ export const bigDark = `${bigBtn} bg-[#37352F] text-white hover:bg-[#2a2a28]`;
 export const bigLine = `${bigBtn} border border-[#37352F] bg-white text-[#37352F] hover:bg-[#F7F7F5]`;
 export const bigInput = 'w-full rounded-2xl border border-[#E3E2DF] bg-white px-4 py-2.5 text-base md:text-[15px] text-[#37352F] focus:outline-none focus:border-[#37352F] disabled:text-gray-500';
 
-export function Chip({ icon: Icon, tint, off = false }: { icon: LucideIcon; tint: string; off?: boolean }) {
+export function Chip({ icon: Icon, tint, off = false, small = false }: { icon: LucideIcon; tint: string; off?: boolean; small?: boolean }) {
   return (
-    <span className="sf-tint w-9 h-9 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true"
+    <span className={`sf-tint ${small ? 'w-7 h-7 rounded-lg' : 'w-9 h-9 rounded-xl'} flex items-center justify-center shrink-0`} aria-hidden="true"
       style={{ ...(off ? { background: '#F1F1EF', color: '#8F8D88' } : { background: `${tint}1C`, color: tint }), '--tint': off ? '#8F8D88' : tint } as CSSProperties}>
-      <Icon className="w-[18px] h-[18px]" />
+      <Icon className={small ? 'w-4 h-4' : 'w-[18px] h-[18px]'} />
     </span>
   );
 }

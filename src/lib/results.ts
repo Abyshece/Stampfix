@@ -1,4 +1,3 @@
-import { supabase } from './supabase';
 import type { ActivityItem } from '../types';
 
 // "Your results": what the loyalty program brought the shop in a period,
@@ -12,8 +11,6 @@ import type { ActivityItem } from '../types';
 export interface ProgramResults {
   /** Customers with at least one repeat visit in the period. */
   returningCustomers: number;
-  /** Visits in the period that were not the customer's first visit. */
-  repeatVisits: number;
   /** All visits in the period. */
   visits: number;
   rewardsRedeemed: number;
@@ -41,7 +38,6 @@ export function computeResults(
   }
 
   const visitDays = new Set<string>();
-  const repeatDays = new Set<string>();
   const returning = new Set<string>();
   let rewardsRedeemed = 0;
   let newMembers = 0;
@@ -57,30 +53,14 @@ export function computeResults(
     const day = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
     const first = firstVisit.get(a.cardId);
     if (first !== undefined && day > first) {
-      repeatDays.add(key);
       returning.add(a.cardId);
     }
   }
 
   return {
     returningCustomers: returning.size,
-    repeatVisits: repeatDays.size,
     visits: visitDays.size,
     rewardsRedeemed,
     newMembers,
   };
-}
-
-/** The shop's average spend per visit, or null when it hasn't been set. */
-export async function getAverageSpend(campaignId: string): Promise<number | null> {
-  const { data, error } = await supabase.rpc('campaign_average_spend', { p_campaign: campaignId });
-  if (error) throw error;
-  return data === null || data === undefined ? null : Number(data);
-}
-
-/** Saves the average spend per visit; null clears it. Returns the stored value. */
-export async function setAverageSpend(campaignId: string, amount: number | null): Promise<number | null> {
-  const { data, error } = await supabase.rpc('set_campaign_average_spend', { p_campaign: campaignId, p_amount: amount });
-  if (error) throw error;
-  return data === null || data === undefined ? null : Number(data);
 }

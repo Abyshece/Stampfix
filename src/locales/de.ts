@@ -562,7 +562,7 @@ const de = {
       log: 'Letzte Anmeldungen', noLog: 'Noch niemand hat sich angemeldet.', canWork: 'Darf sich anmelden', sees: 'Das darf {{name}} sehen', askRemove: '{{name}} entfernen?',
       askRemoveText: 'Die gegebenen Stempel bleiben.', removeName: '{{name}} entfernen', none: 'Geben Sie jedem eine eigene PIN. Dann sehen Sie, wer welchen Stempel gegeben hat.', off: 'Aus',
       atTill: '{{name}} arbeitet gerade', signIn: 'Jemanden anmelden', change: 'Wechseln', notSet: 'Noch nicht festgelegt', toCheck: '{{n}} zum Ansehen', allFine: 'Alles normal', seeACTIVITY: 'Verlauf',
-      seeANALYTICS: 'Zahlen', seeVALUE: 'Wertrechner',
+      seeANALYTICS: 'Zahlen',
     },
     flag: {
       nobody: 'Niemand angemeldet', burst: '{{n}} Stempel in {{min}} Minuten', repeat: '{{name}} bekam {{n}} Stempel an einem Tag', override: '{{n}}-mal an einem Tag über dem Tageslimit',
@@ -596,7 +596,6 @@ const de = {
       busy: 'Wann viel los ist', bestDay: 'Bester Tag', bestTime: 'Beste Zeit', hours: '{{from}} bis {{to}} Uhr',
       feedback: 'Feedback', stars: 'Sterne', ratings: 'Bewertungen', orders: 'Bestellungen', sales: 'Umsatz', avgOrder: 'Pro Bestellung', coupons: 'Rabatt durch Gutscheine',
       top: 'Am meisten bestellt', opened: 'Aufrufe', perBranch: 'Stempel pro Filiale', retry: 'Einige Zahlen fehlen. Erneut versuchen',
-      money: 'Umsatz durch Kunden, die wiederkamen', about: 'etwa {{amount}}', how: '{{n}} Besuche, je {{spend}}.', change: 'Ändern', ask: 'Wie viel gibt ein Kunde meistens aus?',
       latest: 'Was passiert ist', gotStamp: 'Stempel bekommen', gotReward: 'Belohnung bekommen', joined: 'Neuer Kunde', blocked: 'Gesperrt', unblocked: 'Entsperrt', byHand: 'von Hand',
     },
     tour: {
@@ -969,9 +968,6 @@ const de = {
       cancel: 'Abbrechen',
       sent: 'Angebot an {{count}} Kunden gesendet',
       sendErr: 'Angebot konnte nicht gesendet werden. Bitte versuchen Sie es erneut.',
-    },
-    results: {
-      spendErr: 'Speichern fehlgeschlagen. Bitte versuchen Sie es erneut.',
     },
     campaigns: {
       intro: {

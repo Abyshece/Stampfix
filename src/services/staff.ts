@@ -14,7 +14,6 @@ export const STAFF_HIDEABLE_SECTIONS: { key: string; label: string }[] = [
   { key: 'ACTIVITY', label: 'Activity' },
   { key: 'ANALYTICS', label: 'Numbers' },
   { key: 'DEALS', label: 'Deals' },
-  { key: 'VALUE', label: 'Results' },
   // Staff and the card preview now live in Settings. 'STAFF' still hides the
   // Staff part of Settings; a saved 'PREVIEW' choice is simply ignored.
   { key: 'STAFF', label: 'Staff' },
