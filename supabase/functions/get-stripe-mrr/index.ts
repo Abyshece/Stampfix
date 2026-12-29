@@ -2,11 +2,12 @@
 //
 // Returns the EXACT current MRR straight from Stripe: the sum of every active
 // and trialing subscription, normalised to a monthly figure (cents), with any
-// subscription-level coupon applied. Also returns the active-subscription count.
+// subscription-level coupon applied. Also returns the active-subscription count,
+// and per merchant what they pay a month and what they have paid so far
+// (refunds taken off), so the admin table shows each shop's real price.
 //
 // This is the revenue source of truth. Comped merchants (plan = 'pro' with no
-// Stripe subscription) and discounts are naturally excluded here, unlike the
-// plan-based per-merchant estimate shown in the admin table.
+// Stripe subscription) and discounts are naturally excluded here.
 //
 // Admins only (full or view-only): checked with the can_view_admin() RPC.
 //
@@ -57,14 +58,24 @@ Deno.serve(async (req) => {
     let mrr = 0;
     let count = 0;
     let currency = 'cad';
+    const merchants: Record<string, { mrr_cents: number; paid_cents: number | null; currency: string }> = {};
+    const merchantByCustomer = new Map<string, string>();
 
-    for (const status of ['active', 'trialing'] as const) {
+    // Cancelled ones bring in nothing now, but tell us whose past payments are whose.
+    for (const status of ['active', 'trialing', 'canceled'] as const) {
       let startingAfter: string | undefined;
       // Paginate through every subscription of this status (100 = Stripe max).
       // deno-lint-ignore no-constant-condition
       while (true) {
         const page = await stripe.subscriptions.list({ status, limit: 100, starting_after: startingAfter });
         for (const sub of page.data) {
+          const merchantId = sub.metadata?.merchant_id;
+          if (merchantId) {
+            merchantByCustomer.set(typeof sub.customer === 'string' ? sub.customer : sub.customer.id, merchantId);
+            merchants[merchantId] ??= { mrr_cents: 0, paid_cents: 0, currency: sub.currency };
+          }
+          if (status === 'canceled') continue;
+
           let subTotal = 0;
           for (const item of sub.items.data) {
             const price = item.price;
@@ -84,13 +95,26 @@ Deno.serve(async (req) => {
 
           mrr += subTotal;
           count++;
+          if (merchantId) merchants[merchantId].mrr_cents += Math.round(subTotal);
         }
         if (!page.has_more) break;
         startingAfter = page.data[page.data.length - 1]?.id;
       }
     }
 
-    return json({ mrr_cents: Math.round(mrr), currency, active_subscriptions: count });
+    // What each merchant has really paid. If this fails the MRR above still stands.
+    try {
+      for await (const charge of stripe.charges.list({ limit: 100 })) {
+        const customer = typeof charge.customer === 'string' ? charge.customer : charge.customer?.id;
+        const m = merchants[merchantByCustomer.get(customer ?? '') ?? ''];
+        if (m && charge.status === 'succeeded') m.paid_cents! += charge.amount_captured - charge.amount_refunded;
+      }
+    } catch (e) {
+      console.error('[get-stripe-mrr] charges failed:', e instanceof Error ? e.message : e);
+      for (const m of Object.values(merchants)) m.paid_cents = null;
+    }
+
+    return json({ mrr_cents: Math.round(mrr), currency, active_subscriptions: count, merchants });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : 'Unknown error' }, 500);
   }

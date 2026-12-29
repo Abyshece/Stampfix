@@ -549,6 +549,9 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
   };
   useEffect(() => { load(''); fetchStripeMrr().then(setStripeMrr).catch(() => {}); listMerchantApprovals().then(setApprovalMap).catch(() => {}); refreshDeletedCount(); }, []);
 
+  // What each shop really pays, from Stripe (first-50 price, promo codes, yearly plans).
+  const paid = stripeMrr?.merchants ?? {};
+
   const NEW_MS = 7 * 24 * 60 * 60 * 1000;
   const isNew = (m: MerchantRow) => Date.now() - new Date(m.created_at).getTime() < NEW_MS;
   const counts = {
@@ -589,12 +592,12 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
       const all = await listMerchants('', 10000);
       const csv = toCsv(
         ['Code', 'Business', 'Registered company', 'Email', 'Phone', 'Country', 'Plan', 'Comped', 'Status', 'Approval',
-          'Active customers', 'Activity (7 days)', 'Joined', 'Last login', 'First stamp', 'Est. MRR', 'Admin notes'],
+          'Active customers', 'Activity (7 days)', 'Joined', 'Last login', 'First stamp', 'MRR', 'Admin notes'],
         all.map((m) => [
           m.merchant_code, m.business_name, m.registered_company_name, m.email, m.phone, m.country, m.plan,
           m.is_comped ? 'yes' : 'no', m.status, approvalMap[m.id] ?? '', m.card_count, m.recent_activity_count,
           m.created_at?.slice(0, 10), m.last_login_at?.slice(0, 10) ?? '', m.first_stamp_at?.slice(0, 10) ?? '',
-          m.estimated_mrr_cents ? (m.estimated_mrr_cents / 100).toFixed(2) : '', m.admin_notes,
+          paid[m.id]?.mrr_cents ? (paid[m.id].mrr_cents / 100).toFixed(2) : '', m.admin_notes,
         ]),
       );
       downloadCsv(`stampfix-merchants-${new Date().toISOString().slice(0, 10)}.csv`, csv);
@@ -744,8 +747,8 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
                       </td>
                       <td className="hidden md:table-cell px-2 py-3"><StatusBadge status={m.status} /></td>
                       <td className="hidden md:table-cell px-2 py-3 text-right font-medium text-sm">{m.card_count}</td>
-                      <td className="hidden md:table-cell px-2 py-3 text-right text-xs text-gray-600">{m.is_comped ? <span className="text-purple-700">Comped</span> : formatCents(m.estimated_mrr_cents, m.country)}</td>
-                      <td className="hidden md:table-cell px-2 py-3 text-right text-xs text-gray-600">{m.is_comped ? '—' : formatCents(m.estimated_total_cents, m.country)}</td>
+                      <td className="hidden md:table-cell px-2 py-3 text-right text-xs text-gray-600">{m.is_comped ? <span className="text-purple-700">Comped</span> : formatCents(paid[m.id]?.mrr_cents, paid[m.id]?.currency)}</td>
+                      <td className="hidden md:table-cell px-2 py-3 text-right text-xs text-gray-600">{formatCents(paid[m.id]?.paid_cents, paid[m.id]?.currency)}</td>
                       <td className="hidden md:table-cell px-2 py-3 text-xs text-gray-500 whitespace-nowrap">{new Date(m.created_at).toLocaleDateString()}</td>
                       <td className="hidden md:table-cell px-2 py-3 text-xs text-gray-500 whitespace-nowrap">
                         {m.last_login_at ? relativeTime(new Date(m.last_login_at)) : 'Never'}
@@ -786,7 +789,7 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
                     {isOpen && (
                       <tr className="bg-[#F7F7F5]">
                         <td colSpan={11} className="px-3 md:px-4 py-4">
-                          <MerchantDetailPanel merchant={m} onChanged={() => load(search)} onViewAs={() => setViewAsId(m.id)} />
+                          <MerchantDetailPanel merchant={m} stripe={paid[m.id]} onChanged={() => load(search)} onViewAs={() => setViewAsId(m.id)} />
                         </td>
                       </tr>
                     )}
@@ -879,7 +882,7 @@ function ShopFeatureSwitches({ merchantId }: { merchantId: string }) {
 }
 
 /** Expanded detail panel showing comprehensive info + editable admin notes. */
-function MerchantDetailPanel({ merchant, onChanged, onViewAs }: { merchant: MerchantRow; onChanged: () => void; onViewAs: () => void }) {
+function MerchantDetailPanel({ merchant, stripe, onChanged, onViewAs }: { merchant: MerchantRow; stripe?: NonNullable<StripeMrr['merchants']>[string]; onChanged: () => void; onViewAs: () => void }) {
   const [notes, setNotes] = useState(merchant.admin_notes ?? '');
   const [approval, setApproval] = useState<'pending' | 'approved' | 'rejected' | null>(null);
   const [approvalBusy, setApprovalBusy] = useState(false);
@@ -1000,10 +1003,10 @@ function MerchantDetailPanel({ merchant, onChanged, onViewAs }: { merchant: Merc
             ? new Date(merchant.plan_started_at).toLocaleDateString()
             : <span className="text-gray-400 italic">—</span>
         } />
-        <DetailRow label="Est. MRR" value={formatCents(merchant.estimated_mrr_cents, merchant.country)} />
-        <DetailRow label="Est. total revenue" value={formatCents(merchant.estimated_total_cents, merchant.country)} />
+        <DetailRow label="MRR" value={formatCents(stripe?.mrr_cents, stripe?.currency)} />
+        <DetailRow label="Total paid" value={formatCents(stripe?.paid_cents, stripe?.currency)} />
         <div className="pt-1 border-t notion-border text-[10px] text-gray-400 italic">
-          Revenue is an estimate. For exact figures, check Stripe.
+          From Stripe: what this shop pays now, and has paid so far minus refunds.
         </div>
       </div>
       {/* Admin notes */}
@@ -1087,13 +1090,12 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
   );
 }
 
-/** Format cents into a localized currency string based on merchant country. */
-function formatCents(cents: number, country: string | null): string {
+/** Format cents in the currency Stripe charged. */
+function formatCents(cents: number | null | undefined, currency = 'cad'): string {
   if (!cents) return '—';
   const amount = cents / 100;
   const shown = Number.isInteger(amount) ? amount.toFixed(0) : amount.toFixed(2);
-  if (country === 'CA') return `CA$${shown}`;
-  return `€${shown}`;
+  return currency === 'eur' ? `€${shown}` : `CA$${shown}`;
 }
 
 function B2B2CTab({ readOnly }: { readOnly: boolean }) {

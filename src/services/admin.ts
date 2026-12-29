@@ -54,11 +54,9 @@ export interface MerchantRow {
   last_login_at: string | null;
   first_activity_at: string | null;
   plan_started_at: string | null;
-  estimated_mrr_cents: number;
-  estimated_total_cents: number;
   admin_notes: string | null;
   phone: string | null;
-  /** Pro without a Stripe subscription (given for free). Its revenue estimate is 0. */
+  /** Pro without a Stripe subscription (given for free). */
   is_comped?: boolean;
   /** First stamp this merchant ever gave; null = never stamped. */
   first_stamp_at?: string | null;
@@ -165,13 +163,14 @@ export interface StripeMrr {
   mrr_cents: number;
   currency: string;
   active_subscriptions: number;
+  /** By merchant id: what each shop really pays a month and has paid so far (null = unknown). */
+  merchants?: Record<string, { mrr_cents: number; paid_cents: number | null; currency: string }>;
 }
 
 /**
  * Exact current MRR straight from Stripe (active + trialing subscriptions,
  * monthly-normalised, discounts applied). This is the revenue source of truth:
- * comped merchants and discounts are excluded, unlike the plan-based per-merchant
- * estimate. Admin-only edge function.
+ * comped merchants and discounts are excluded. Admin-only edge function.
  */
 export async function fetchStripeMrr(): Promise<StripeMrr | null> {
   const { data, error } = await supabase.functions.invoke('get-stripe-mrr');
