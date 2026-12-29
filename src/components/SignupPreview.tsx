@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { PREVIEW_FRAME, PREVIEW_NEW_TAB } from '../lib/signupPreview';
 
-/** Sign-up and the first dashboard, as a new shop gets them (founders only). Closing it throws everything away. */
+/** The setup steps and the first dashboard, as a new shop gets them (founders only). Closing it throws everything away. */
 export function SignupPreview({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const [newTab, setNewTab] = useState(false);
@@ -24,7 +24,7 @@ export function SignupPreview({ onClose }: { onClose: () => void }) {
           <X className="w-4 h-4" />{t('dash.tour.close', { defaultValue: 'Close' })}
         </button>
       </div>
-      <iframe name={PREVIEW_FRAME} src="/?signup=1" allow="camera; geolocation" className="flex-1 w-full border-0" title={t('dash.signupPreview.open', { defaultValue: 'See sign-up as a new shop' })} />
+      <iframe name={PREVIEW_FRAME} src="/scan" allow="camera; geolocation" className="flex-1 w-full border-0" title={t('dash.signupPreview.open', { defaultValue: 'See the onboarding as a new shop' })} />
     </div>,
     document.body,
   );

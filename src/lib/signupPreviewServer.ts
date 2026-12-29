@@ -1,8 +1,8 @@
 // The made-up database behind the sign-up preview (see signupPreview.ts): one new
-// shop, kept in memory. It knows what sign-up, the setup steps and the everyday
+// shop, kept in memory. It knows what the setup steps and the everyday
 // screens need; anything else answers with an error, like a failed connection.
 
-import { previewPhotos } from './signupPreview';
+import { PREVIEW_SHOP, PREVIEW_USER, previewPhotos, previewSession } from './signupPreview';
 
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
@@ -11,9 +11,9 @@ const now = () => new Date().toISOString();
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'content-range': '0-0/0' } });
 const fail = (message: string, status = 400) => json({ message, msg: message, code: 'preview' }, status);
 
-let user: Row | null = null;
-let password = '';
-let tables: Tables = {};
+const tables: Tables = {
+  merchants: [{ id: PREVIEW_USER.id, email: PREVIEW_USER.email, business_name: PREVIEW_SHOP, country: window.localStorage.getItem('lang')?.startsWith('de') ? 'DE' : 'CA', plan: 'free', status: 'active', onboarding_state: {}, created_at: now() }],
+};
 const table = (name: string) => (tables[name] ??= []);
 
 /** What the database fills in by itself. */
@@ -28,25 +28,11 @@ function log(card: Row, type: string, extra: Row = {}) {
   table('activities').unshift({ id: crypto.randomUUID(), campaign_id: card.campaign_id, card_id: card.id, customer_name: card.customer_name, type, created_at: now(), location_id: null, source: null, actor_user_id: null, ...extra });
 }
 
-// ---- Sign-up and sign-in -----------------------------------------------------
-const session = () => ({ access_token: 'preview.preview.preview', refresh_token: 'preview', token_type: 'bearer', expires_in: 86400, user });
-
-function auth(path: string, method: string, q: URLSearchParams, b: Row): Response {
-  if (path === 'signup') {
-    const meta = (b.data ?? {}) as Row;
-    tables = {};
-    password = String(b.password);
-    user = { id: crypto.randomUUID(), aud: 'authenticated', role: 'authenticated', email: b.email, email_confirmed_at: now(), created_at: now(), app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: meta, identities: [] };
-    table('merchants').push({ id: user.id, email: b.email, business_name: meta.business_name, country: meta.country, plan: 'free', status: 'active', onboarding_state: {}, created_at: now() });
-    return json(session());
-  }
-  if (path === 'token') {
-    if (q.get('grant_type') === 'refresh_token' && user) return json(session());
-    if (q.get('grant_type') === 'password' && user && b.email === user.email && b.password === password) return json(session());
-    return fail(q.get('grant_type') === 'password' ? 'Invalid login credentials' : 'Google sign-in is not part of this preview. Use an email instead.');
-  }
+// ---- The account -------------------------------------------------------------
+function auth(path: string, method: string, q: URLSearchParams): Response {
+  if (path === 'token' && q.get('grant_type') === 'refresh_token') return json(previewSession());
   if (path === 'logout') return new Response(null, { status: 204 });
-  if (path === 'user' && method === 'GET' && user) return json(user);
+  if (path === 'user' && method === 'GET') return json(PREVIEW_USER);
   return fail('Not part of this preview');
 }
 
@@ -124,7 +110,7 @@ const RPC: Record<string, (b: Row) => unknown> = {
 };
 /** Asked for by the screens of a shop with nothing in it yet, or only counted on the real site. */
 const EMPTY_LIST = ['my_dashboard_banners', 'my_page_stories', 'my_page_feedback', 'my_deals', 'marketing_delivery_summary', 'marketing_campaign_returns', 'marketing_campaign_recipients', 'marketing_recipient_returns', 'coupon_usage'];
-const NOTHING = ['signup_track', 'log_consent', 'log_merchant_activity', 'my_page_sticker', 'campaign_average_spend', 'my_page_story_items'];
+const NOTHING = ['log_merchant_activity', 'my_page_sticker', 'campaign_average_spend', 'my_page_story_items'];
 
 export async function answer(req: Request): Promise<Response> {
   const { pathname, searchParams } = new URL(req.url);
@@ -138,8 +124,7 @@ export async function answer(req: Request): Promise<Response> {
   const text = req.method === 'GET' || req.method === 'HEAD' ? '' : await req.text();
   let body: unknown = {};
   try { body = text ? JSON.parse(text) : {}; } catch { /* a file */ }
-  if (pathname.startsWith('/auth/v1/')) return auth(pathname.slice(9), req.method, searchParams, body as Row);
-  if (pathname === '/functions/v1/verify-turnstile') return json({ ok: true });
+  if (pathname.startsWith('/auth/v1/')) return auth(pathname.slice(9), req.method, searchParams);
   // Menu photos: taken, but not kept (so no picture of them on the menu page).
   if (pathname.startsWith('/storage/v1/object/menu-uploads/')) return json({ Id: crypto.randomUUID(), Key: pathname });
   if (pathname === '/storage/v1/object/sign/menu-uploads') return json([]);

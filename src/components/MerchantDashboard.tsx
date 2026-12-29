@@ -839,7 +839,7 @@ export function MerchantDashboard({
               </div>
               {isStampfixAdmin && !isScannerOpen && (
                 <button type="button" onClick={() => setShowSignupPreview(true)} className={`${bigLine} mt-3`} data-signup-preview-open>
-                  <UserPlus className="w-5 h-5" />{t('dash.signupPreview.open', { defaultValue: 'See sign-up as a new shop' })}
+                  <UserPlus className="w-5 h-5" />{t('dash.signupPreview.open', { defaultValue: 'See the onboarding as a new shop' })}
                 </button>
               )}
             </div>
