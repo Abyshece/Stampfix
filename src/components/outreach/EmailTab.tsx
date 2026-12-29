@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Send, Eye, Pencil, X, AlertTriangle, ChevronDown, Play } from 'lucide-react';
 import { useToast } from '../ToastProvider';
-import { Switch, btnDark, btnLight } from '../addonsUi';
+import { Switch } from '../addonsUi';
+import { btnDark, btnLight } from '../adminUi';
 import {
   listLeads, listPillClicks, queueEmails, cancelQueued, updateLead, saveOutreachSettings, sendNextNow, sendGapMinutes,
   countryName, type Lead, type LeadView, type OutreachState, type PillClick,
@@ -10,7 +11,7 @@ import { DEMO_PILLS } from '../../../supabase/functions/outreach-send/render';
 import { ShopCell, Pill, EMAIL_STATUS, BlockPill, LeadEditDialog, PreviewDialog, FilterChips, errorText } from './common';
 
 /** A click on an email's "Set up my page" button. */
-const SIGNUP_PILL = { slug: 'signup', label: 'Set up my page', emoji: '🚀', bg: '#37352F', ink: '#FFFFFF' };
+const SIGNUP_PILL = { slug: 'signup', label: 'Set up my page', emoji: '🚀', bg: '#373942', ink: '#FFFFFF' };
 
 type View = Extract<LeadView, 'email_ready' | 'email_queued' | 'email_sent' | 'email_followup' | 'email_replied' | 'email_stopped'>;
 const SKIP_REASON: Record<string, string> = {
@@ -116,12 +117,12 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
   return (
     <div className="space-y-4">
       {/* Sending */}
-      <section className={`rounded-xl border p-4 sm:p-5 ${s.paused ? 'notion-border bg-white' : 'border-green-200 bg-green-50/40'}`}>
+      <section className={`rounded-3xl border p-4 sm:p-5 ${s.paused ? 'notion-border bg-white' : 'border-green-200 bg-green-50/40'}`}>
         <div className="flex items-start sm:items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <Switch on={!s.paused} onChange={() => void toggleSending()} disabled={readOnly || busy} label="Sending" />
             <div>
-              <div className="font-semibold text-[#37352F]">{s.paused ? 'Sending is paused' : 'Sending is on'}</div>
+              <div className="font-semibold text-[#373942]">{s.paused ? 'Sending is paused' : 'Sending is on'}</div>
               <div className="text-xs text-gray-500" data-send-pace>Up to {s.daily_cap} a day, about one every {sendGapMinutes(s.daily_cap, s.window_start, s.window_end)} minutes, {hours} {s.weekdays_only ? 'on weekdays ' : ''}in each shop’s own time zone.</div>
             </div>
           </div>
@@ -132,14 +133,14 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
           </div>
         </div>
         {s.pause_reason && (
-          <p className="mt-3 flex items-start gap-2 text-sm rounded-lg bg-red-50 text-red-800 px-3 py-2">
+          <p className="mt-3 flex items-start gap-2 text-sm rounded-2xl bg-red-50 text-red-800 px-3 py-2">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
             {s.pause_reason === 'complaint'
               ? 'Paused automatically: someone marked an email as spam. Their address is blocked. Check your list and wording before switching on again.'
               : 'Paused automatically: more than 3% of recent emails bounced. Check the addresses in your list before switching on again.'}
           </p>
         )}
-        <button type="button" onClick={() => setSetupOpen((o) => !o)} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#37352F]">
+        <button type="button" onClick={() => setSetupOpen((o) => !o)} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#373942]">
           <ChevronDown className={`w-3.5 h-3.5 transition ${setupOpen ? 'rotate-180' : ''}`} />Before your first send
         </button>
         {setupOpen && (
@@ -163,29 +164,29 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
 
       {(leads?.length ?? 0) > 0 && (
         <div className="flex items-center gap-2 flex-wrap text-sm" data-email-filters>
-          <select aria-label="Category" value={category} onChange={(ev) => setFilter(() => setCategory(ev.target.value))} className="border notion-border rounded-lg px-2.5 py-1.5 bg-white">
+          <select aria-label="Category" value={category} onChange={(ev) => setFilter(() => setCategory(ev.target.value))} className="border notion-border rounded-xl px-2.5 py-1.5 bg-white">
             <option value="">All categories</option>
             {options.categories.map(([k, o]) => <option key={k} value={k}>{o.label} ({o.n})</option>)}
           </select>
-          <select aria-label="Country" value={country} onChange={(ev) => setFilter(() => { setCountry(ev.target.value); setCity(''); })} className="border notion-border rounded-lg px-2.5 py-1.5 bg-white">
+          <select aria-label="Country" value={country} onChange={(ev) => setFilter(() => { setCountry(ev.target.value); setCity(''); })} className="border notion-border rounded-xl px-2.5 py-1.5 bg-white">
             <option value="">All countries</option>
             {options.countries.map(([k, o]) => <option key={k} value={k}>{o.label} ({o.n})</option>)}
           </select>
-          <select aria-label="City" value={city} onChange={(ev) => setFilter(() => setCity(ev.target.value))} className="border notion-border rounded-lg px-2.5 py-1.5 bg-white">
+          <select aria-label="City" value={city} onChange={(ev) => setFilter(() => setCity(ev.target.value))} className="border notion-border rounded-xl px-2.5 py-1.5 bg-white">
             <option value="">All cities</option>
             {options.cities.map(([k, o]) => <option key={k} value={k}>{o.label} ({o.n})</option>)}
           </select>
           {filtered && (
             <>
               <span className="text-gray-500">{shown.length} of {leads?.length} shops</span>
-              <button type="button" className="text-gray-500 hover:text-[#37352F] underline" onClick={() => setFilter(() => { setCategory(''); setCountry(''); setCity(''); })}>Clear</button>
+              <button type="button" className="text-gray-500 hover:text-[#373942] underline" onClick={() => setFilter(() => { setCategory(''); setCountry(''); setCity(''); })}>Clear</button>
             </>
           )}
         </div>
       )}
 
       {selectable && !readOnly && shown.length > 0 && (
-        <div className="flex items-center justify-between gap-3 flex-wrap rounded-lg bg-[#F7F7F5] px-3 py-2">
+        <div className="flex items-center justify-between gap-3 flex-wrap rounded-2xl bg-[#F4F5F9] px-3 py-2">
           <label className="flex items-center gap-2 text-sm text-gray-600">
             <input type="checkbox" className="mo-cb" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(pickable.map((l) => l.id)))} />
             Select all ({pickable.length})
@@ -205,17 +206,17 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
       {leads === null ? (
         <div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
       ) : leads.length > 0 && shown.length === 0 ? (
-        <div className="rounded-xl border notion-border bg-white p-8 text-center text-sm text-gray-500">No shops match these filters.</div>
+        <div className="rounded-3xl border notion-border bg-white p-8 text-center text-sm text-gray-500">No shops match these filters.</div>
       ) : leads.length === 0 ? (
-        <div className="rounded-xl border notion-border bg-white p-8 text-center text-sm text-gray-500">
+        <div className="rounded-3xl border notion-border bg-white p-8 text-center text-sm text-gray-500">
           {view === 'email_ready' ? 'No shops with an email address waiting. Find shops, then “Check websites” under Shops.' : 'Nothing here.'}
         </div>
       ) : (
-        <ul className="rounded-xl border notion-border bg-white divide-y divide-gray-100">
+        <ul className="rounded-2xl border notion-border bg-white divide-y divide-[#ECEEF4]">
           {shown.map((l) => (
             <li key={l.id} className="flex items-start gap-3 px-3 sm:px-4 py-3" data-email-row={l.business_name}>
               {view === 'email_queued' && (
-                <span className="mt-0.5 w-8 shrink-0 text-right text-xs font-semibold tabular-nums text-gray-400" data-queue-pos>#{leads.indexOf(l) + 1}</span>
+                <span className="mt-0.5 w-8 shrink-0 text-right text-xs font-semibold tabular-nums text-gray-500" data-queue-pos>#{leads.indexOf(l) + 1}</span>
               )}
               {selectable && !readOnly && (
                 <input type="checkbox" className="mo-cb mt-1" aria-label={`Select ${l.business_name}`} disabled={!canPick(l)} checked={picked.has(l.id)}
@@ -225,7 +226,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <ShopCell lead={l} />
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    {view === 'email_queued' && l.id === nextUp && <span className="text-[11px] font-semibold bg-green-600 text-white rounded-full px-2 py-0.5" data-up-next>Up next</span>}
+                    {view === 'email_queued' && l.id === nextUp && <span className="text-[11px] font-semibold bg-[#637BEC] text-white rounded-full px-2 py-0.5" data-up-next>Up next</span>}
                     {view !== 'email_ready' && <Pill cls={EMAIL_STATUS[l.email_status][1]}>{EMAIL_STATUS[l.email_status][0]}</Pill>}
                     {view === 'email_ready' && <BlockPill reason={l.blocked} />}
                   </div>
@@ -235,12 +236,12 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
                   <div className="text-xs text-gray-500 mt-1 italic break-words">“{l.first_line || 'Default first line'}”</div>
                 )}
                 {view === 'email_queued' && l.queued_at && (
-                  <div className="text-[11px] text-gray-400 mt-1" data-queued-at>
+                  <div className="text-[11px] text-gray-500 mt-1" data-queued-at>
                     Queued {new Date(l.queued_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     {l.in_hours === false && <span className="text-amber-700"> · Waits for {String(s.window_start).padStart(2, '0')}:00 in its time zone</span>}
                   </div>
                 )}
-                {l.email_sent_at && <div className="text-[11px] text-gray-400 mt-1">Emailed {new Date(l.email_sent_at).toLocaleDateString()}</div>}
+                {l.email_sent_at && <div className="text-[11px] text-gray-500 mt-1">Emailed {new Date(l.email_sent_at).toLocaleDateString()}</div>}
                 {(clicks[l.id]?.length ?? 0) > 0 && (
                   <div className="flex items-center gap-1 flex-wrap mt-1.5" data-pill-clicks>
                     <span className="text-[11px] text-gray-500">Opened:</span>
@@ -250,7 +251,7 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
                       return (
                         <span key={c.page} title={c.unsure ? `${when}. Opened right after sending, likely a mail filter checking the link.` : when}
                           className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.unsure ? 'opacity-50 border border-dashed border-gray-400' : ''}`}
-                          style={{ background: p?.bg ?? '#E5E7EB', color: p?.ink ?? '#37352F' }}>
+                          style={{ background: p?.bg ?? '#E5E7EB', color: p?.ink ?? '#373942' }}>
                           {p ? `${p.emoji} ${p.label}` : c.page}{c.unsure ? ' (unsure)' : ''}
                         </span>
                       );
@@ -260,23 +261,23 @@ export function EmailTab({ state, readOnly, onChanged }: { state: OutreachState;
                 {l.last_error && view === 'email_ready' && <div className="text-xs text-red-600 mt-1 break-words">Last try failed: {l.last_error}</div>}
                 <div className="flex items-center gap-2 flex-wrap mt-2">
                   {(view === 'email_ready' || view === 'email_followup') && (
-                    <button type="button" className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-[#37352F]"
+                    <button type="button" className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-[#373942]"
                       onClick={() => setPreview({ lead: l, kind: view === 'email_followup' ? 'followup' : 'first' })}><Eye className="w-3.5 h-3.5" />Preview</button>
                   )}
                   {view === 'email_ready' && !readOnly && (
-                    <button type="button" className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-[#37352F]" onClick={() => setEditing(l)}><Pencil className="w-3.5 h-3.5" />Edit first line</button>
+                    <button type="button" className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-[#373942]" onClick={() => setEditing(l)}><Pencil className="w-3.5 h-3.5" />Edit first line</button>
                   )}
                   {view === 'email_queued' && !readOnly && (
-                    <button type="button" className="text-xs font-medium text-gray-600 hover:text-[#37352F]" onClick={() => void cancel([l.id])}>Take out of queue</button>
+                    <button type="button" className="text-xs font-medium text-gray-600 hover:text-[#373942]" onClick={() => void cancel([l.id])}>Take out of queue</button>
                   )}
                   {(view === 'email_sent' || view === 'email_followup') && !readOnly && (
                     <>
-                      <button type="button" className="px-2.5 py-1 rounded-md text-xs font-medium bg-green-600 text-white" onClick={() => void mark(l, 'replied')}>They replied</button>
-                      <button type="button" className="px-2.5 py-1 rounded-md text-xs font-medium border notion-border text-gray-600" onClick={() => void mark(l, 'not_interested')}>Not interested</button>
+                      <button type="button" className="px-2.5 py-1 rounded-full text-xs font-medium bg-[#637BEC] text-white" onClick={() => void mark(l, 'replied')}>They replied</button>
+                      <button type="button" className="px-2.5 py-1 rounded-full text-xs font-medium border notion-border text-gray-600" onClick={() => void mark(l, 'not_interested')}>Not interested</button>
                     </>
                   )}
                   {view === 'email_replied' && !readOnly && (
-                    <button type="button" className="px-2.5 py-1 rounded-md text-xs font-medium border notion-border text-gray-600" onClick={() => void mark(l, 'not_interested')}>Not interested</button>
+                    <button type="button" className="px-2.5 py-1 rounded-full text-xs font-medium border notion-border text-gray-600" onClick={() => void mark(l, 'not_interested')}>Not interested</button>
                   )}
                 </div>
               </div>

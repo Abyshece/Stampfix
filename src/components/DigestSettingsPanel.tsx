@@ -55,8 +55,8 @@ export function DigestSettingsPanel({ readOnly }: { readOnly: boolean }) {
     } finally { setBusy(null); }
   };
 
-  if (loadErr) return <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3">{loadErr}</div>;
-  if (!settings) return <div className="flex items-center gap-2 text-gray-400 text-sm py-10 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>;
+  if (loadErr) return <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl px-4 py-3">{loadErr}</div>;
+  if (!settings) return <div className="flex items-center gap-2 text-gray-500 text-sm py-10 justify-center"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>;
 
   const st = settings.state;
   const dirty = enabled !== settings.enabled || alerts !== settings.alerts || list().join(',') !== settings.recipients.join(',');
@@ -64,11 +64,11 @@ export function DigestSettingsPanel({ readOnly }: { readOnly: boolean }) {
   return (
     <div className="max-w-2xl space-y-4">
       {configured === false && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-md px-4 py-3">
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-2xl px-4 py-3">
           Email isn’t set up yet: add the <code className="font-mono">RESEND_API_KEY</code> secret in Supabase → Edge Functions → Secrets. Until then nothing is sent.
         </div>
       )}
-      <div className="bg-white border notion-border rounded-lg p-5 space-y-4">
+      <div className="bg-white border notion-border rounded-3xl p-5 space-y-4">
         <label className="flex items-start gap-3 cursor-pointer">
           <input type="checkbox" checked={enabled} disabled={readOnly} onChange={(e) => setEnabled(e.target.checked)} className="mo-cb mt-1" />
           <span>
@@ -84,21 +84,21 @@ export function DigestSettingsPanel({ readOnly }: { readOnly: boolean }) {
           </span>
         </label>
         <div>
-          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Send to</label>
+          <label className="block text-sm font-semibold text-[#373942] mb-1">Send to</label>
           <textarea
             value={recipients} disabled={readOnly} onChange={(e) => setRecipients(e.target.value)} rows={3}
             placeholder="one email address per line"
-            className="w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm font-mono"
+            className="w-full bg-white border border-[#E1E3EA] rounded-2xl px-3 py-2 text-sm font-mono"
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={() => void save()} disabled={readOnly || busy !== null || !dirty}
-            className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium disabled:opacity-40 inline-flex items-center gap-1.5">
+            className="bg-[#373942] text-white px-4 py-2 rounded-full text-sm font-medium disabled:opacity-40 inline-flex items-center gap-1.5">
             {busy === 'save' && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save
           </button>
           <button onClick={() => void test()} disabled={readOnly || busy !== null || dirty}
             title={dirty ? 'Save your changes first' : undefined}
-            className="border notion-border px-4 py-2 rounded-md text-sm hover:bg-[#F7F7F5] disabled:opacity-40 inline-flex items-center gap-1.5">
+            className="border notion-border px-4 py-2 rounded-full text-sm hover:bg-[#F4F5F9] disabled:opacity-40 inline-flex items-center gap-1.5">
             {busy === 'test' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} Send test now
           </button>
           {msg && <span className={`text-xs ${msg.ok ? 'text-green-700' : 'text-red-600'}`}>{msg.text}</span>}

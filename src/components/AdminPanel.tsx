@@ -1,5 +1,5 @@
 import { AvatarGroup, PopNumber, TableSkeleton } from '../lib/motion';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Users, UserCircle, MessageSquare, Mail, Search, Tag, Activity,
   LogOut, Loader2, Shield, ChevronRight, Menu, X,
@@ -44,6 +44,10 @@ import { SiteInsightsAdmin } from './SiteInsightsAdmin';
 import { SignupDropoffsAdmin } from './SignupDropoffsAdmin';
 import { FinancesAdmin } from './FinancesAdmin';
 import { Switch } from './addonsUi';
+import { btnDark, filterPill } from './adminUi';
+import { applyDashTheme } from '../lib/dashboardTheme';
+import '@fontsource/bricolage-grotesque/700.css';
+import '../styles/dashboardThemes.css';
 import { DASH_FEATURES, PAGE_FEATURES, getAdminShopFeatures, type AdminShopFeatures, type FeatureInfo, type ShopFeature } from '../lib/pageFeatures';
 
 type AdminTab = 'OVERVIEW' | 'FINANCES' | 'INSIGHTS' | 'SIGNUPS' | 'B2B' | 'B2B2C' | 'B2B_REPORTS' | 'B2B2C_REPORTS' | 'CONTACT' | 'MENUS' | 'STORIES' | 'DEALS' | 'OUTREACH' | 'DEMOS' | 'SHOP_EMAILS' | 'REFERRALS' | 'PARTNERS' | 'OFFERS' | 'MERCHANT_BANNERS' | 'LOGS' | 'FUNNEL' | 'BLOG' | 'NOTIFY';
@@ -59,6 +63,8 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
   // Menus uploaded by shops that still need adding (badge in the sidebar).
   const [newMenus, setNewMenus] = useState(0);
   useEffect(() => { markAdminBrowser(); }, []);
+  // The merchant dashboard's look (always the white one here): headline font and line colours.
+  useLayoutEffect(() => { applyDashTheme('white'); return () => applyDashTheme(null); }, []);
 
   useEffect(() => {
     if (authLoading) return;
@@ -84,7 +90,7 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFBFA]">
+    <div className="min-h-screen bg-[#FBFBFD] text-[#373942]">
       {readOnly && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-xs sm:text-sm px-4 py-2 text-center">
           View-only access — you can browse everything, but changes are disabled.
@@ -92,18 +98,15 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
       )}
       {/* Mobile top bar — hamburger + title. Hidden on md+ where the
           fixed sidebar provides navigation. */}
-      <div className="md:hidden sticky top-0 z-30 bg-white border-b notion-border px-4 py-3 flex items-center justify-between">
+      <div className="md:hidden sticky top-0 z-30 bg-[#FBFBFD]/90 backdrop-blur-md border-b notion-border px-4 py-3 flex items-center justify-between">
         <button
           onClick={() => setMobileNavOpen(true)}
-          className="p-1.5 -ml-1.5 hover:bg-[#F7F7F5] rounded transition"
+          className="p-1.5 -ml-1.5 hover:bg-[#F4F5F9] rounded-full transition"
           aria-label="Open navigation"
         >
           <Menu className="w-5 h-5" />
         </button>
-        <div className="flex items-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-amber-600" />
-          <span className="text-xs font-bold uppercase tracking-widest text-amber-700">Admin</span>
-        </div>
+        <AdminBrand />
         <div className="w-7" /> {/* spacer to center the title */}
       </div>
 
@@ -117,29 +120,23 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
 
       {/* Sidebar — fixed on desktop, drawer on mobile */}
       <aside className={`
-        w-60 bg-[#F7F7F5] border-r notion-border fixed inset-y-0 left-0 z-50 flex flex-col
+        w-60 bg-[#FBFBFD] border-r notion-border fixed inset-y-0 left-0 z-50 flex flex-col
         transition-transform duration-300
         ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
       `}>
-        <div className="p-5 border-b notion-border flex items-start justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Shield className="w-4 h-4 text-amber-600" />
-              <span className="text-xs font-bold uppercase tracking-widest text-amber-700">Admin</span>
-            </div>
-            <div className="text-sm font-semibold">Stampfix Platform</div>
-          </div>
+        <div className="pl-5 pr-3 h-[68px] shrink-0 flex items-center justify-between">
+          <AdminBrand />
           {/* Close button (mobile only) */}
           <button
             onClick={() => setMobileNavOpen(false)}
-            className="md:hidden p-1 -mr-1 hover:bg-white rounded transition"
+            className="md:hidden p-1 -mr-1 hover:bg-white rounded-full transition"
             aria-label="Close navigation"
           >
             <X className="w-4 h-4 text-gray-400" />
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-2.5 pb-3 space-y-0.5 overflow-y-auto">
           {([
             ['OVERVIEW', LayoutDashboard, 'Overview'],
             ['FINANCES', Wallet, 'Finances'],
@@ -168,13 +165,12 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
             <button
               key={id}
               onClick={() => setTabAndCloseNav(id)}
-              className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-sm transition ${
-                tab === id ? 'bg-white text-[#37352F] shadow-sm font-medium' : 'text-gray-600 hover:bg-white/50'
-              }`}
+              aria-current={tab === id ? 'page' : undefined}
+              className={`w-full flex items-center gap-2.5 px-3.5 min-h-[38px] rounded-full text-sm text-left transition ${tab === id ? 'sf-lime font-semibold' : 'text-gray-600 hover:bg-[#ECEEF4]'}`}
             >
-              <Icon className="w-4 h-4" /> {label}
+              <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} /> {label}
               {id === 'MENUS' && newMenus > 0 && (
-                <span className="ml-auto text-[10px] font-bold bg-blue-600 text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">{newMenus}</span>
+                <span className="ml-auto text-[11px] font-bold bg-[#637BEC] text-white min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">{newMenus}</span>
               )}
             </button>
           ))}
@@ -185,17 +181,17 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
             href="https://dashboard.stripe.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center gap-2 px-2.5 py-2 mb-1 rounded-md text-sm font-medium bg-[#635BFF] text-white hover:bg-[#5248e6] transition shadow-sm"
+            className="w-full flex items-center justify-center gap-2 min-h-[40px] px-3.5 mb-1 rounded-full text-sm font-medium border-[1.5px] border-[#E1E3EA] bg-white hover:bg-[#F4F5F9] transition"
           >
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             Stripe Dashboard
           </a>
-          <button onClick={onExit} className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs text-gray-500 hover:text-[#37352F]">
+          <button onClick={onExit} className="w-full flex items-center gap-2 px-2 py-1.5 rounded-full text-xs text-gray-500 hover:text-[#373942]">
             <ChevronRight className="w-3 h-3" /> Back to main app
           </button>
           <button
             onClick={() => signOut().then(() => { window.location.href = '/'; })}
-            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-red-50 text-gray-600 hover:text-red-600"
+            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-full text-sm hover:bg-red-50 text-gray-600 hover:text-red-600"
           >
             <LogOut className="w-4 h-4" /> Sign out
           </button>
@@ -229,6 +225,16 @@ export function AdminPanel({ onExit }: { onExit: () => void }) {
         {tab === 'BLOG' && <BlogAdmin />}
         {tab === 'NOTIFY' && <NotificationsAdmin />}
       </main>
+    </div>
+  );
+}
+
+/** The three Stampfix shapes, the name and what this place is. */
+function AdminBrand() {
+  return (
+    <div className="flex items-center gap-2 text-lg font-serif-display">
+      <svg viewBox="0 0 282 90" className="h-4 w-auto text-[#373942] shrink-0" fill="currentColor" aria-hidden="true"><rect x="8" y="12" width="66" height="66" rx="4"/><circle cx="140" cy="45" r="34"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(45 240 45)"/><rect x="195" y="36" width="90" height="18" rx="9" transform="rotate(-45 240 45)"/></svg>
+      Stampfix <span className="font-sans text-xs font-semibold tracking-normal rounded-full sf-pale px-2 py-1">Admin</span>
     </div>
   );
 }
@@ -290,12 +296,12 @@ function OverviewTab() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-serif-display font-semibold mb-1">Overview</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">Overview</h1>
         <p className="text-gray-500 text-sm">Platform KPIs for {label}.</p>
       </header>
 
       {/* Date range picker — single source of truth for everything below */}
-      <div className="bg-white border notion-border rounded-lg p-4 space-y-3 md:sticky md:top-0 z-10">
+      <div className="bg-white border notion-border rounded-3xl p-4 space-y-3 md:sticky md:top-0 z-10">
         <div className="flex flex-wrap gap-2 items-center">
           {([
             ['today', 'Today'],
@@ -309,9 +315,7 @@ function OverviewTab() {
             <button
               key={id}
               onClick={() => setPreset(id)}
-              className={`text-xs px-3 py-1.5 rounded-md border transition ${
-                preset === id ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border hover:bg-[#F7F7F5]'
-              }`}
+              className={filterPill(preset === id)}
             >
               {lbl}
             </button>
@@ -324,33 +328,33 @@ function OverviewTab() {
               type="date" value={customFrom}
               onChange={(e) => setCustomFrom(e.target.value)}
               max={customTo || undefined}
-              className="bg-[#F7F7F5] border notion-border rounded px-2 py-1 text-xs"
+              className="bg-[#F4F5F9] border notion-border rounded-xl px-2 py-1 text-xs"
             />
             <label className="text-xs text-gray-500 ml-2">To:</label>
             <input
               type="date" value={customTo}
               onChange={(e) => setCustomTo(e.target.value)}
               min={customFrom || undefined}
-              className="bg-[#F7F7F5] border notion-border rounded px-2 py-1 text-xs"
+              className="bg-[#F4F5F9] border notion-border rounded-xl px-2 py-1 text-xs"
             />
           </div>
         )}
-        <div className="text-[11px] text-gray-400">
-          Showing data from <strong className="text-[#37352F]">{fromDate.toLocaleDateString()}</strong> to <strong className="text-[#37352F]">{toDate.toLocaleDateString()}</strong>
+        <div className="text-[11px] text-gray-500">
+          Showing data from <strong className="text-[#373942]">{fromDate.toLocaleDateString()}</strong> to <strong className="text-[#373942]">{toDate.toLocaleDateString()}</strong>
           {data && ` · ${data.range_days} day${data.range_days === 1 ? '' : 's'}`}
         </div>
       </div>
 
       {loadErr && !loading ? (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-4 flex items-center justify-between gap-3">
+        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl p-4 flex items-center justify-between gap-3">
           <span>Couldn&rsquo;t load KPIs: {loadErr}</span>
-          <button onClick={() => setRetryTick((n) => n + 1)} className="text-xs px-3 py-1.5 rounded-md border border-red-200 bg-white hover:bg-red-50">Try again</button>
+          <button onClick={() => setRetryTick((n) => n + 1)} className="text-xs px-3 py-1.5 rounded-full border border-red-200 bg-white hover:bg-red-50">Try again</button>
         </div>
       ) : loading || !data ? <Loader /> : (
         <>
           {/* Open-work banner */}
           {(data.open_tickets > 0 || data.new_contact_messages > 0) && (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-center gap-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0" />
               <div className="flex-1 text-sm">
                 <strong>You have unfinished work.</strong>
@@ -361,18 +365,18 @@ function OverviewTab() {
           )}
 
           <div className="grid md:grid-cols-2 gap-4">
-            <KPIContainer title="Merchant signups" block={data.signups} accent="bg-blue-50 text-blue-700" />
-            <KPIContainer title="New customer cards" block={data.customers} accent="bg-purple-50 text-purple-700" />
-            <KPIContainer title="Stamping activity" block={data.activity} accent="bg-orange-50 text-orange-700" />
-            <KPIContainer title="Rewards redeemed" block={data.rewards} accent="bg-green-50 text-green-700" />
+            <KPIContainer title="Merchant signups" block={data.signups} box="sf-blue" />
+            <KPIContainer title="New customer cards" block={data.customers} box="sf-lime" />
+            <KPIContainer title="Stamping activity" block={data.activity} box="sf-ink" />
+            <KPIContainer title="Rewards redeemed" block={data.rewards} box="sf-pale" />
           </div>
 
           {/* Detailed KPIs + per-merchant search (isolated add-on) */}
-          <div className="bg-white border notion-border rounded-lg p-5 space-y-4">
+          <div className="bg-white border notion-border rounded-3xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <h2 className="text-lg font-semibold m-0">
+              <h2 className="text-lg font-serif-display font-semibold m-0">
                 Detailed KPIs
-                {appliedMerchant && <span className="text-xs font-normal text-gray-400"> · merchant {appliedMerchant.slice(0, 8)}…</span>}
+                {appliedMerchant && <span className="text-xs font-normal text-gray-500"> · merchant {appliedMerchant.slice(0, 8)}…</span>}
               </h2>
               <div className="flex items-center gap-2">
                 <input
@@ -380,19 +384,19 @@ function OverviewTab() {
                   onChange={(e) => setMerchantSearch(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') void applyMerchantSearch(); }}
                   placeholder="Merchant code (e.g. STF-0031), email or name — blank = all"
-                  className="bg-[#F7F7F5] border notion-border rounded px-2 py-1.5 text-xs w-full sm:w-64"
+                  className="bg-[#F4F5F9] border notion-border rounded-xl px-2 py-1.5 text-xs w-full sm:w-64"
                 />
                 <button onClick={() => void applyMerchantSearch()}
-                  className="text-xs px-3 py-1.5 rounded-md bg-[#37352F] text-white">Search</button>
+                  className="text-xs px-3 py-1.5 rounded-full bg-[#373942] text-white">Search</button>
                 {appliedMerchant && (
                   <button onClick={() => { setMerchantSearch(''); setAppliedMerchant(null); }}
-                    className="text-xs px-3 py-1.5 rounded-md border notion-border hover:bg-[#F7F7F5]">Clear</button>
+                    className="text-xs px-3 py-1.5 rounded-full border notion-border hover:bg-[#F4F5F9]">Clear</button>
                 )}
               </div>
             </div>
             {extErr ? (
               <div className="text-sm text-red-500">Couldn&rsquo;t load KPIs: {extErr}. If it says the function does not exist, run admin-extended-kpis.sql in Supabase.</div>
-            ) : !ext ? <div className="text-sm text-gray-400">Loading…</div> : (
+            ) : !ext ? <div className="text-sm text-gray-500">Loading…</div> : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <StatCard label="New merchants" value={ext.new_merchants} />
                 <StatCard label="Active merchants" value={ext.active_merchants} />
@@ -408,7 +412,7 @@ function OverviewTab() {
                 <StatCard label="Total customers" value={ext.total_customers} />
               </div>
             )}
-            <p className="text-[11px] text-gray-400 m-0">
+            <p className="text-[11px] text-gray-500 m-0">
               “Active” = touched in the selected window (a card enrolled or stamped). Wallet passes shown are Apple; Google installs and pass deletions aren’t tracked yet.
             </p>
           </div>
@@ -420,15 +424,15 @@ function OverviewTab() {
 
 function StatCard({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="bg-[#F7F7F5] border notion-border rounded-lg p-3">
-      <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">{label}</div>
-      <div className="text-2xl font-bold mt-1"><PopNumber value={typeof value === 'number' ? value.toLocaleString() : value} /></div>
+    <div className="bg-[#F4F5F9] border notion-border rounded-2xl p-3">
+      <div className="text-sm font-semibold text-[#373942]">{label}</div>
+      <div className="text-2xl font-serif-display font-bold mt-1"><PopNumber value={typeof value === 'number' ? value.toLocaleString() : value} /></div>
     </div>
   );
 }
 
 /** A KPI tile: total + delta vs prior window + daily distribution chart. */
-function KPIContainer({ title, block, accent }: { title: string; block: KPIBlock; accent: string }) {
+function KPIContainer({ title, block, box }: { title: string; block: KPIBlock; box: string }) {
   let deltaPct: number | null = null;
   if (block.prev === 0 && block.total === 0) deltaPct = null;
   else if (block.prev === 0) deltaPct = 100;
@@ -437,40 +441,34 @@ function KPIContainer({ title, block, accent }: { title: string; block: KPIBlock
   const max = Math.max(1, ...block.daily.map((d) => d.count));
 
   return (
-    <div className="bg-white border notion-border rounded-lg p-5 space-y-3">
-      <div className="flex items-start justify-between">
+    <div className={`rounded-3xl p-5 space-y-4 ${box}`}>
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <div className={`inline-block text-[10px] uppercase tracking-widest font-bold px-1.5 py-0.5 rounded ${accent}`}>{title}</div>
-          <div className="text-3xl font-bold mt-2"><PopNumber value={block.total.toLocaleString()} /></div>
+          <div className="text-[34px] leading-none font-serif-display tabular-nums"><PopNumber value={block.total.toLocaleString()} /></div>
+          <div className="mt-2 text-sm font-medium">{title}</div>
         </div>
         {deltaPct !== null && (
-          <div className={`text-xs font-medium ${
-            deltaPct >= 5 ? 'text-green-600'
-              : deltaPct <= -5 ? 'text-red-600'
-              : 'text-gray-400'
-          }`}>
-            {deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(0)}% vs prior
-          </div>
+          <div className="text-sm font-semibold whitespace-nowrap">{deltaPct >= 0 ? '+' : ''}{deltaPct.toFixed(0)}% vs prior</div>
         )}
       </div>
       <div>
         <div className="flex items-end gap-0.5 h-16">
           {block.daily.map((d, i) => (
-            <div key={i} className="flex-1 flex flex-col justify-end" title={`${d.date}: ${d.count}`}>
+            <div key={i} className="flex-1 flex flex-col justify-end h-full" title={`${d.date}: ${d.count}`}>
               <div
-                className="bg-[#37352F] rounded-t opacity-80 hover:opacity-100 transition-all"
+                className="bg-current rounded-t opacity-70 hover:opacity-100 transition-all"
                 style={{ height: `${(d.count / max) * 100}%`, minHeight: d.count > 0 ? '2px' : '0' }}
               />
             </div>
           ))}
         </div>
-        <div className="flex justify-between text-[9px] text-gray-400 font-medium mt-1">
+        <div className="flex justify-between text-xs font-medium mt-1.5">
           <span>{block.daily[0] ? dayLabel(block.daily[0].date) : ''}</span>
           <span>{block.daily[block.daily.length - 1] ? dayLabel(block.daily[block.daily.length - 1].date) : ''}</span>
         </div>
       </div>
-      <div className="text-xs text-gray-500 pt-2 border-t notion-border">
-        Prior period: <strong className="text-[#37352F]">{block.prev.toLocaleString()}</strong>
+      <div className="text-sm">
+        Prior period: <strong>{block.prev.toLocaleString()}</strong>
       </div>
     </div>
   );
@@ -618,7 +616,7 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
     <div className="space-y-6">
       <header>
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <h1 className="text-3xl font-serif-display font-semibold mb-1">B2B Clients</h1>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">B2B Clients</h1>
           {rows.length > 0 && (
             <div className="flex items-center gap-2 text-xs text-gray-500" data-newest-shops>
               <span>Newest shops</span>
@@ -630,24 +628,24 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
       </header>
 
       {stripeMrr && (
-        <div className="bg-white border notion-border rounded-lg p-4 flex items-center justify-between">
+        <div className="bg-white border notion-border rounded-3xl p-4 flex items-center justify-between">
           <div>
-            <div className="text-[11px] uppercase tracking-widest text-gray-400 font-bold mb-0.5">Live MRR · from Stripe</div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-sm text-[#373942] font-semibold mb-0.5">Live MRR · from Stripe</div>
+            <div className="text-2xl font-serif-display font-bold text-[#373942]">
               {((stripeMrr.currency || 'cad').toUpperCase() === 'EUR' ? '€' : 'CA$')}{(stripeMrr.mrr_cents / 100).toFixed(2)}
-              <span className="text-sm font-normal text-gray-400"> /mo</span>
+              <span className="text-sm font-normal text-gray-500"> /mo</span>
             </div>
-            <div className="text-[11px] text-gray-400 mt-0.5">Exact, from active Stripe subscriptions (excludes comped merchants).</div>
+            <div className="text-[11px] text-gray-500 mt-0.5">Exact, from active Stripe subscriptions (excludes comped merchants).</div>
           </div>
           <div className="text-right">
-            <div className="text-[11px] uppercase tracking-widest text-gray-400 font-bold mb-0.5">Active subs</div>
-            <div className="text-2xl font-bold text-gray-900">{stripeMrr.active_subscriptions}</div>
+            <div className="text-sm text-[#373942] font-semibold mb-0.5">Active subs</div>
+            <div className="text-2xl font-serif-display font-bold text-[#373942]">{stripeMrr.active_subscriptions}</div>
           </div>
         </div>
       )}
 
       <form onSubmit={(e) => { e.preventDefault(); load(search.trim()); }} className="flex gap-2">
-        <div className="flex-1 min-w-0 flex items-center bg-white border notion-border rounded-md px-3">
+        <div className="flex-1 min-w-0 flex items-center bg-white border notion-border rounded-2xl px-3">
           <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
           <input
             type="text" value={search} onChange={(e) => setSearch(e.target.value)}
@@ -655,11 +653,11 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
             className="flex-1 min-w-0 px-2 py-2 bg-transparent outline-none text-sm"
           />
         </div>
-        <button type="submit" className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90">
+        <button type="submit" className={btnDark}>
           Search
         </button>
         <button type="button" onClick={() => void exportCsv()} disabled={exporting} title="Download all merchants as a spreadsheet (CSV)"
-          className="inline-flex items-center gap-1.5 border notion-border bg-white px-3 py-2 rounded-md text-sm hover:bg-[#F7F7F5] disabled:opacity-50">
+          className="inline-flex items-center gap-1.5 border notion-border bg-white px-3 py-2 rounded-full text-sm hover:bg-[#F4F5F9] disabled:opacity-50">
           {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} CSV
         </button>
       </form>
@@ -667,8 +665,8 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
       <div className="flex flex-wrap gap-2 mb-4">
         {(([['all','All'],['new','New'],['pending','Pending approval'],['active','Active'],['blocked','Blocked'],['pro','Pro'],['free','Free'],['stuck','Stuck (no stamps yet)'],['deleted','Recently deleted']]) as const).map(([k,label]) => (
           <button key={k} onClick={() => setPill(k)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${pill===k ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}>
-            {label}<span className={`text-[10px] px-1.5 py-0.5 rounded-full ${pill===k ? 'bg-white/25' : (k==='new' && counts.new>0 ? 'bg-red-100 text-red-700' : (k==='pending' || k==='stuck') && counts[k]>0 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500')}`}>{counts[k]}</span>
+            className={filterPill(pill===k)}>
+            {label}<span className={`text-[11px] px-1.5 py-0.5 rounded-full ${pill===k ? 'bg-white/25' : (k==='new' && counts.new>0 ? 'bg-red-100 text-red-700' : (k==='pending' || k==='stuck') && counts[k]>0 ? 'bg-amber-100 text-amber-700' : 'bg-[#F0F1F6] text-gray-500')}`}>{counts[k]}</span>
           </button>
         ))}
       </div>
@@ -679,9 +677,9 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
       {pill === 'deleted' ? (
         <DeletedMerchantsList readOnly={readOnly} onRestored={() => { void load(search); refreshDeletedCount(); }} />
       ) : loading ? <Loader /> : shown.length === 0 ? <Empty msg="No merchants match this filter." /> : (
-        <div className="bg-white border notion-border rounded-lg overflow-x-auto">
+        <div className="bg-white border notion-border rounded-2xl overflow-x-auto">
           <table className="w-full md:min-w-[1100px] text-sm">
-            <thead className="bg-[#F7F7F5] text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-[#F4F5F9] text-xs text-gray-500">
               <tr>
                 <th className="hidden md:table-cell px-3 py-2 text-left">Code</th>
                 <th className="px-3 py-2 text-left">Business / contact</th>
@@ -703,35 +701,35 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
                   <Fragment key={m.id}>
                     <tr
                       onClick={() => setExpandedId(isOpen ? null : m.id)}
-                      className="border-t notion-border hover:bg-[#FBFBFA] align-top cursor-pointer"
+                      className="border-t notion-border hover:bg-[#FBFBFD] align-top cursor-pointer"
                     >
                       <td className="hidden md:table-cell px-3 py-3 font-mono text-xs whitespace-nowrap">{m.merchant_code}</td>
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-2 flex-wrap">
                           <div className="min-w-0">
-                            <div className="md:hidden font-mono text-[10px] text-gray-400">{m.merchant_code}</div>
+                            <div className="md:hidden font-mono text-[11px] text-gray-500">{m.merchant_code}</div>
                             <div className="font-medium truncate max-w-[190px] md:max-w-[220px]">{m.business_name || '—'}</div>
                             <div className="text-xs text-gray-500 truncate max-w-[190px] md:max-w-[220px]">{m.email}</div>
                             {m.phone && <div className="text-xs text-gray-500 truncate max-w-[190px] md:max-w-[220px]">📞 {m.phone}</div>}
                             {m.registered_company_name && (
-                              <div className="text-[10px] text-gray-400 truncate max-w-[220px]" title={m.registered_company_name}>
+                              <div className="text-[11px] text-gray-500 truncate max-w-[220px]" title={m.registered_company_name}>
                                 {m.registered_company_name}
                               </div>
                             )}
                           </div>
-                          {(Date.now() - new Date(m.created_at).getTime()) < 7 * 24 * 60 * 60 * 1000 && <span className="text-[10px] font-bold uppercase bg-red-100 text-red-700 px-1.5 py-0.5 rounded">New</span>}
-                          {m.is_platform_admin && <span className="text-[10px] font-bold uppercase bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">Admin</span>}
+                          {(Date.now() - new Date(m.created_at).getTime()) < 7 * 24 * 60 * 60 * 1000 && <span className="text-xs font-semibold bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full">New</span>}
+                          {m.is_platform_admin && <span className="text-xs font-semibold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-full">Admin</span>}
                           {isStuckMerchant(m) && (
-                            <span className="text-[10px] font-bold uppercase bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded" title="Has never given a stamp">
+                            <span className="text-xs font-semibold bg-[#F0F1F6] text-gray-500 px-1.5 py-0.5 rounded-full" title="Has never given a stamp">
                               No stamps · {Math.max(0, Math.floor((Date.now() - new Date(m.created_at).getTime()) / 864e5))}d
                             </span>
                           )}
-                          {m.admin_notes && <span title={m.admin_notes} className="text-[10px] text-gray-400">📝</span>}
+                          {m.admin_notes && <span title={m.admin_notes} className="text-[11px] text-gray-500">📝</span>}
                         </div>
                         {/* Phones: the columns hidden on small screens, in one line */}
                         <div className="md:hidden mt-1.5 flex items-center gap-1.5 flex-wrap text-[11px] text-gray-500">
-                          <span className={`font-semibold px-1.5 py-0.5 rounded ${m.plan === 'pro' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'}`}>{m.plan.toUpperCase()}</span>
-                          {m.is_comped && <span className="font-semibold text-purple-700">COMPED</span>}
+                          <span className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full ${m.plan === 'pro' ? 'bg-amber-100 text-amber-700' : 'bg-[#F0F1F6] text-gray-600'}`}>{m.plan}</span>
+                          {m.is_comped && <span className="font-semibold text-[#4058C8]">Comped</span>}
                           <StatusBadge status={m.status} />
                           <span>· {m.card_count} customer{m.card_count === 1 ? '' : 's'}</span>
                           <span>· {m.country ?? '—'}</span>
@@ -740,14 +738,14 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
                       </td>
                       <td className="hidden md:table-cell px-2 py-3 text-gray-500 text-xs">{m.country ?? '—'}</td>
                       <td className="hidden md:table-cell px-2 py-3">
-                        <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${
-                          m.plan === 'pro' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'
-                        }`}>{m.plan.toUpperCase()}</span>
-                        {m.is_comped && <div className="text-[10px] font-semibold text-purple-700 mt-1" title="Pro without a Stripe subscription">COMPED</div>}
+                        <span className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full ${
+                          m.plan === 'pro' ? 'bg-amber-100 text-amber-700' : 'bg-[#F0F1F6] text-gray-600'
+                        }`}>{m.plan}</span>
+                        {m.is_comped && <div className="text-[11px] font-semibold text-[#4058C8] mt-1" title="Pro without a Stripe subscription">Comped</div>}
                       </td>
                       <td className="hidden md:table-cell px-2 py-3"><StatusBadge status={m.status} /></td>
                       <td className="hidden md:table-cell px-2 py-3 text-right font-medium text-sm">{m.card_count}</td>
-                      <td className="hidden md:table-cell px-2 py-3 text-right text-xs text-gray-600">{m.is_comped ? <span className="text-purple-700">Comped</span> : formatCents(paid[m.id]?.mrr_cents, paid[m.id]?.currency)}</td>
+                      <td className="hidden md:table-cell px-2 py-3 text-right text-xs text-gray-600">{m.is_comped ? <span className="text-[#4058C8]">Comped</span> : formatCents(paid[m.id]?.mrr_cents, paid[m.id]?.currency)}</td>
                       <td className="hidden md:table-cell px-2 py-3 text-right text-xs text-gray-600">{formatCents(paid[m.id]?.paid_cents, paid[m.id]?.currency)}</td>
                       <td className="hidden md:table-cell px-2 py-3 text-xs text-gray-500 whitespace-nowrap">{new Date(m.created_at).toLocaleDateString()}</td>
                       <td className="hidden md:table-cell px-2 py-3 text-xs text-gray-500 whitespace-nowrap">
@@ -765,7 +763,7 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
                               </IconButton>
                               {m.status !== 'frozen' && (
                                 <IconButton title="Freeze (stop stamping)" onClick={() => handleStatus(m, 'frozen')}>
-                                  <Snowflake className="w-4 h-4 text-blue-500" />
+                                  <Snowflake className="w-4 h-4 text-[#637BEC]" />
                                 </IconButton>
                               )}
                               {m.status !== 'blocked' && (
@@ -787,7 +785,7 @@ function B2BTab({ readOnly }: { readOnly: boolean }) {
                       </td>
                     </tr>
                     {isOpen && (
-                      <tr className="bg-[#F7F7F5]">
+                      <tr className="bg-[#F4F5F9]">
                         <td colSpan={11} className="px-3 md:px-4 py-4">
                           <MerchantDetailPanel merchant={m} stripe={paid[m.id]} onChanged={() => load(search)} onViewAs={() => setViewAsId(m.id)} />
                         </td>
@@ -833,7 +831,7 @@ function ShopFeatureSwitches({ merchantId }: { merchantId: string }) {
   const list = (title: string, items: FeatureInfo<ShopFeature>[], ownSwitch: boolean) => (
     <div className="min-w-0">
       <div className="text-sm font-semibold mb-1.5">{title}</div>
-      <div className="border notion-border rounded-lg divide-y divide-[#EFEEEC]">
+      <div className="border notion-border rounded-2xl divide-y divide-[#ECEEF4]">
         {items.map((f) => {
           const on = !state!.hidden.includes(f.key);
           return (
@@ -851,17 +849,17 @@ function ShopFeatureSwitches({ merchantId }: { merchantId: string }) {
     </div>
   );
   return (
-    <div className="bg-white border notion-border rounded p-3 space-y-3 md:col-span-3" data-shop-features>
+    <div className="bg-white border notion-border rounded-2xl p-3 space-y-3 md:col-span-3" data-shop-features>
       <div>
-        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">What this shop sees</div>
+        <div className="text-sm font-semibold text-[#373942]">What this shop sees</div>
         <p className="text-xs text-gray-500 mt-1">Switch off what they don't need and it disappears from their dashboard and their page. Nothing is deleted, and offers they already scheduled still go out.</p>
       </div>
       {state && (
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" disabled={busy !== null} onClick={() => void preset(['card', 'numbers', 'offers'])} data-shop-only-card
-            className="bg-[#37352F] text-white text-xs px-3 py-1.5 rounded hover:bg-opacity-90 disabled:opacity-40">Only the stamp card</button>
+            className="bg-[#373942] text-white text-xs px-3 py-1.5 rounded-full hover:bg-[#2A2C34] disabled:opacity-40">Only the stamp card</button>
           <button type="button" disabled={busy !== null} onClick={() => void preset(all)} data-shop-everything
-            className="border notion-border text-xs px-3 py-1.5 rounded hover:bg-gray-50 disabled:opacity-40">Show everything</button>
+            className="border notion-border text-xs px-3 py-1.5 rounded-full hover:bg-[#F4F5F9] disabled:opacity-40">Show everything</button>
           {busy === 'preset' && <Loader2 className="w-4 h-4 animate-spin text-gray-400" />}
           <span className="text-xs text-gray-500">"Only the stamp card" keeps the card, Numbers and Send an offer.</span>
         </div>
@@ -934,42 +932,42 @@ function MerchantDetailPanel({ merchant, stripe, onChanged, onViewAs }: { mercha
         <div className="text-gray-500">
           {isStuckMerchant(merchant) && <span className="text-amber-700 font-medium">No stamps yet — {steps.filter(([d]) => d).length} of 4 setup steps done. </span>}
         </div>
-        <button onClick={onViewAs} className="inline-flex items-center gap-1.5 bg-white border notion-border px-3 py-1.5 rounded text-xs font-medium hover:bg-[#F7F7F5]">
+        <button onClick={onViewAs} className="inline-flex items-center gap-1.5 bg-white border notion-border px-3 py-1.5 rounded-full text-xs font-medium hover:bg-[#F4F5F9]">
           <Eye className="w-3.5 h-3.5" /> View as merchant
         </button>
       </div>
       {/* Identity */}
-      <div className="bg-white border notion-border rounded p-3 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Identity</div>
+      <div className="bg-white border notion-border rounded-2xl p-3 space-y-1.5">
+        <div className="text-sm font-semibold text-[#373942]">Identity</div>
         <DetailRow label="Code" value={<span className="font-mono">{merchant.merchant_code}</span>} />
         <DetailRow label="Business" value={merchant.business_name || '—'} />
-        <DetailRow label="Registered" value={merchant.registered_company_name || <span className="text-gray-400 italic">Not set</span>} />
+        <DetailRow label="Registered" value={merchant.registered_company_name || <span className="text-gray-500 italic">Not set</span>} />
         <DetailRow label="Email" value={merchant.email} />
-        <DetailRow label="Phone" value={merchant.phone || <span className="text-gray-400 italic">Not provided</span>} />
+        <DetailRow label="Phone" value={merchant.phone || <span className="text-gray-500 italic">Not provided</span>} />
         <DetailRow label="Country" value={merchant.country ?? '—'} />
       </div>
       {/* Activity */}
-      <div className="bg-white border notion-border rounded p-3 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Activity</div>
+      <div className="bg-white border notion-border rounded-2xl p-3 space-y-1.5">
+        <div className="text-sm font-semibold text-[#373942]">Activity</div>
         <DetailRow label="Joined" value={new Date(merchant.created_at).toLocaleString()} />
         <DetailRow label="Active since" value={
           merchant.first_activity_at
             ? new Date(merchant.first_activity_at).toLocaleString()
-            : <span className="text-gray-400 italic">No customer activity yet</span>
+            : <span className="text-gray-500 italic">No customer activity yet</span>
         } />
         <DetailRow label="Last login" value={
           merchant.last_login_at
             ? new Date(merchant.last_login_at).toLocaleString()
-            : <span className="text-gray-400 italic">Never</span>
+            : <span className="text-gray-500 italic">Never</span>
         } />
         <DetailRow label="Customers (active)" value={merchant.card_count.toString()} />
         <DetailRow label="Activity (7d)" value={merchant.recent_activity_count.toString()} />
       </div>
       {/* Account approval */}
-      <div className="bg-white border notion-border rounded p-3 space-y-2 md:col-span-3">
+      <div className="bg-white border notion-border rounded-2xl p-3 space-y-2 md:col-span-3">
         <div className="flex items-center justify-between">
-          <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Account approval</div>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
+          <div className="text-sm font-semibold text-[#373942]">Account approval</div>
+          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full capitalize ${
             approval === 'approved' ? 'bg-green-100 text-green-700'
               : approval === 'rejected' ? 'bg-red-100 text-red-700'
               : 'bg-amber-100 text-amber-700'
@@ -977,48 +975,48 @@ function MerchantDetailPanel({ merchant, stripe, onChanged, onViewAs }: { mercha
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={() => changeApproval('approved')} disabled={approvalBusy || approval === 'approved'}
-            className="bg-green-600 text-white text-xs px-3 py-1.5 rounded hover:bg-green-700 disabled:opacity-40">Approve</button>
+            className="bg-[#637BEC] text-white text-xs px-3 py-1.5 rounded-full hover:bg-[#5168DB] disabled:opacity-40">Approve</button>
           <button onClick={() => changeApproval('rejected')} disabled={approvalBusy || approval === 'rejected'}
-            className="bg-red-600 text-white text-xs px-3 py-1.5 rounded hover:bg-red-700 disabled:opacity-40">Reject</button>
+            className="bg-red-600 text-white text-xs px-3 py-1.5 rounded-full hover:bg-red-700 disabled:opacity-40">Reject</button>
           {approval && approval !== 'pending' && (
             <button onClick={() => changeApproval('pending')} disabled={approvalBusy}
-              className="border notion-border text-xs px-3 py-1.5 rounded hover:bg-gray-50">Reset to pending</button>
+              className="border notion-border text-xs px-3 py-1.5 rounded-full hover:bg-[#F4F5F9]">Reset to pending</button>
           )}
           {approval === 'rejected' && rejReason && (
-            <div className="w-full text-xs text-red-700 bg-red-50 border border-red-100 rounded px-2 py-1.5 mt-1">Rejection reason: {rejReason}</div>
+            <div className="w-full text-xs text-red-700 bg-red-50 border border-red-100 rounded-2xl px-2 py-1.5 mt-1">Rejection reason: {rejReason}</div>
           )}
         </div>
       </div>
       <ShopFeatureSwitches merchantId={merchant.id} />
       {/* Billing */}
-      <div className="bg-white border notion-border rounded p-3 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Billing</div>
+      <div className="bg-white border notion-border rounded-2xl p-3 space-y-1.5">
+        <div className="text-sm font-semibold text-[#373942]">Billing</div>
         <DetailRow label="Plan" value={
-          <span className={`font-semibold ${merchant.plan === 'pro' ? 'text-amber-700' : 'text-gray-600'}`}>
-            {merchant.plan.toUpperCase()}
+          <span className={`font-semibold capitalize ${merchant.plan === 'pro' ? 'text-amber-700' : 'text-gray-600'}`}>
+            {merchant.plan}
           </span>
         } />
         <DetailRow label="Plan started" value={
           merchant.plan_started_at
             ? new Date(merchant.plan_started_at).toLocaleDateString()
-            : <span className="text-gray-400 italic">—</span>
+            : <span className="text-gray-500 italic">—</span>
         } />
         <DetailRow label="MRR" value={formatCents(stripe?.mrr_cents, stripe?.currency)} />
         <DetailRow label="Total paid" value={formatCents(stripe?.paid_cents, stripe?.currency)} />
-        <div className="pt-1 border-t notion-border text-[10px] text-gray-400 italic">
+        <div className="pt-1 border-t notion-border text-[11px] text-gray-500 italic">
           From Stripe: what this shop pays now, and has paid so far minus refunds.
         </div>
       </div>
       {/* Admin notes */}
-      <div className="bg-white border notion-border rounded p-3 space-y-2 md:col-span-3">
+      <div className="bg-white border notion-border rounded-2xl p-3 space-y-2 md:col-span-3">
         <div className="flex items-center justify-between">
-          <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Admin notes (internal only)</div>
+          <div className="text-sm font-semibold text-[#373942]">Admin notes (internal only)</div>
           <div className="flex items-center gap-2">
-            {savedAt && <span className="text-[10px] text-green-600">✓ Saved</span>}
+            {savedAt && <span className="text-[11px] text-green-600">✓ Saved</span>}
             <button
               onClick={save}
               disabled={saving}
-              className="bg-[#37352F] text-white text-xs px-3 py-1 rounded hover:bg-opacity-90 disabled:opacity-50 flex items-center gap-1"
+              className="bg-[#373942] text-white text-xs px-3 py-1 rounded-full hover:bg-[#2A2C34] disabled:opacity-50 flex items-center gap-1"
             >
               {saving && <Loader2 className="w-3 h-3 animate-spin" />}
               Save notes
@@ -1030,34 +1028,34 @@ function MerchantDetailPanel({ merchant, stripe, onChanged, onViewAs }: { mercha
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
           placeholder="Internal notes — only platform admins can see this. e.g. 'Called Tuesday, follow up Thursday' or 'Comp Pro for 3 months, ends June 1'"
-          className="w-full bg-[#F7F7F5] border notion-border rounded px-2 py-2 text-xs resize-none focus:outline-none focus:ring-1 focus:ring-[#37352F]/20"
+          className="w-full bg-[#F4F5F9] border notion-border rounded-2xl px-2 py-2 text-xs resize-none focus:outline-none focus:ring-1 focus:ring-[#373942]/20"
         />
       </div>
       {/* Getting started */}
-      <div className="bg-white border notion-border rounded p-3 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Getting started</div>
+      <div className="bg-white border notion-border rounded-2xl p-3 space-y-1.5">
+        <div className="text-sm font-semibold text-[#373942]">Getting started</div>
         {steps.map(([done, label]) => (
-          <div key={label} className={`flex items-center gap-2 ${done ? 'text-gray-800' : 'text-gray-400'}`}>
+          <div key={label} className={`flex items-center gap-2 ${done ? 'text-[#373942]' : 'text-gray-500'}`}>
             <span className={`inline-block w-3.5 text-center ${done ? 'text-green-600' : ''}`}>{done ? '✓' : '–'}</span>{label}
           </div>
         ))}
       </div>
       {/* Changes admins made to this account */}
-      <div className="bg-white border notion-border rounded p-3 md:col-span-2">
-        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">Admin history</div>
+      <div className="bg-white border notion-border rounded-2xl p-3 md:col-span-2">
+        <div className="text-sm font-semibold text-[#373942] mb-2">Admin history</div>
         <AdminAuditLog targetId={merchant.id} compact />
       </div>
       {/* Dashboard activity log */}
-      <div className="bg-white border notion-border rounded p-3 md:col-span-3">
-        <div className="text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">Dashboard activity</div>
+      <div className="bg-white border notion-border rounded-2xl p-3 md:col-span-3">
+        <div className="text-sm font-semibold text-[#373942] mb-2">Dashboard activity</div>
         {activity.length === 0 ? (
-          <div className="text-xs text-gray-400 italic">No dashboard activity recorded yet.</div>
+          <div className="text-xs text-gray-500 italic">No dashboard activity recorded yet.</div>
         ) : (
           <ul className="space-y-1.5 max-h-64 overflow-y-auto">
             {activity.map((a) => (
               <li key={a.id} className="flex items-start justify-between gap-3 text-xs border-b notion-border pb-1.5 last:border-0">
-                <span className="text-[#37352F]">{formatMerchantActivity(a)}</span>
-                <span className="text-gray-400 whitespace-nowrap">{new Date(a.created_at).toLocaleString()}</span>
+                <span className="text-[#373942]">{formatMerchantActivity(a)}</span>
+                <span className="text-gray-500 whitespace-nowrap">{new Date(a.created_at).toLocaleString()}</span>
               </li>
             ))}
           </ul>
@@ -1085,7 +1083,7 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
   return (
     <div className="flex justify-between gap-3">
       <span className="text-gray-500 whitespace-nowrap">{label}</span>
-      <span className="text-gray-900 text-right truncate min-w-0">{value}</span>
+      <span className="text-[#373942] text-right truncate min-w-0">{value}</span>
     </div>
   );
 }
@@ -1203,13 +1201,13 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-serif-display font-semibold mb-1">B2B2C Clients</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">B2B2C Clients</h1>
         <p className="text-gray-500 text-sm">Customers across the platform. Click a row to see card-by-card detail.</p>
       </header>
 
       <div className="flex gap-2 flex-wrap">
         <form onSubmit={(e) => { e.preventDefault(); load(); }} className="w-full sm:w-auto sm:flex-1 flex gap-2 min-w-0">
-          <div className="flex-1 min-w-0 flex items-center bg-white border notion-border rounded-md px-3">
+          <div className="flex-1 min-w-0 flex items-center bg-white border notion-border rounded-2xl px-3">
             <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
             <input
               type="text" value={search} onChange={(e) => setSearch(e.target.value)}
@@ -1217,18 +1215,18 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
               className="flex-1 min-w-0 px-2 py-2 bg-transparent outline-none text-sm"
             />
           </div>
-          <button type="submit" className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90">
+          <button type="submit" className={btnDark}>
             Search
           </button>
         </form>
         <button type="button" onClick={() => void exportCsv()} disabled={exporting}
           title={merchantFilter ? 'Download this shop’s customers as a spreadsheet (CSV)' : 'Download all customers as a spreadsheet (CSV)'}
-          className="inline-flex items-center gap-1.5 border notion-border bg-white px-3 py-2 rounded-md text-sm hover:bg-[#F7F7F5] disabled:opacity-50">
+          className="inline-flex items-center gap-1.5 border notion-border bg-white px-3 py-2 rounded-full text-sm hover:bg-[#F4F5F9] disabled:opacity-50">
           {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} CSV
         </button>
         <select
           value={merchantFilter} onChange={(e) => setMerchantFilter(e.target.value)}
-          className="flex-1 sm:flex-none min-w-0 bg-white border notion-border rounded-md px-3 py-2 text-sm"
+          className="flex-1 sm:flex-none min-w-0 bg-white border notion-border rounded-xl px-3 py-2 text-sm"
         >
           <option value="">All merchants</option>
           {merchants.map((m) => (
@@ -1240,16 +1238,16 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
       <div className="flex flex-wrap gap-2 mb-4">
         {(([['all','All'],['new','New'],['deletion','Deletion pending']]) as const).map(([k,label]) => (
           <button key={k} onClick={() => setC2pill(k)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${c2pill===k ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}>
-            {label}<span className={`text-[10px] px-1.5 py-0.5 rounded-full ${c2pill===k ? 'bg-white/25' : (k==='new' && c2counts.new>0 ? 'bg-red-100 text-red-700' : k==='deletion' && c2counts.deletion>0 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500')}`}>{c2counts[k]}</span>
+            className={filterPill(c2pill===k)}>
+            {label}<span className={`text-[11px] px-1.5 py-0.5 rounded-full ${c2pill===k ? 'bg-white/25' : (k==='new' && c2counts.new>0 ? 'bg-red-100 text-red-700' : k==='deletion' && c2counts.deletion>0 ? 'bg-amber-100 text-amber-700' : 'bg-[#F0F1F6] text-gray-500')}`}>{c2counts[k]}</span>
           </button>
         ))}
       </div>
 
       {loading ? <Loader /> : c2shown.length === 0 ? <Empty msg="No customers match this filter." /> : (
-        <div className="bg-white border notion-border rounded-lg overflow-x-auto">
+        <div className="bg-white border notion-border rounded-2xl overflow-x-auto">
           <table className="w-full md:min-w-[1100px] text-sm">
-            <thead className="bg-[#F7F7F5] text-xs uppercase tracking-wider text-gray-500">
+            <thead className="bg-[#F4F5F9] text-xs text-gray-500">
               <tr>
                 <th className="hidden md:table-cell px-3 py-2 text-left">ID</th>
                 <th className="px-3 py-2 text-left">Name</th>
@@ -1270,7 +1268,7 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
                   <Fragment key={c.customer_id}>
                     <tr
                       onClick={() => setExpandedId(isOpen ? null : c.customer_id)}
-                      className="border-t notion-border hover:bg-[#FBFBFA] align-top cursor-pointer"
+                      className="border-t notion-border hover:bg-[#FBFBFD] align-top cursor-pointer"
                     >
                       <td className="hidden md:table-cell px-3 py-3 font-mono text-xs whitespace-nowrap">
                         {c.customer_code}
@@ -1279,7 +1277,7 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
                         )}
                       </td>
                       <td className="px-3 py-3 font-medium text-sm">
-                        <div className="md:hidden font-mono text-[10px] font-normal text-gray-400">
+                        <div className="md:hidden font-mono text-[11px] font-normal text-gray-500">
                           {c.customer_code}
                           {c.any_deletion_pending && <span className="ml-1.5 text-amber-700">· deletion pending</span>}
                         </div>
@@ -1287,7 +1285,7 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
                         {/* Phones: the columns hidden on small screens */}
                         <div className="md:hidden font-normal text-xs text-gray-600 break-all">
                           {c.email || '—'}
-                          {c.phone && <div className="text-gray-400">📞 {c.phone}</div>}
+                          {c.phone && <div className="text-gray-500">📞 {c.phone}</div>}
                         </div>
                         <div className="md:hidden mt-1 font-normal text-[11px] text-gray-500">
                           {c.cards_in_wallet} card{c.cards_in_wallet === 1 ? '' : 's'} · {c.total_stamps} stamp{c.total_stamps === 1 ? '' : 's'} · {c.total_rewards_redeemed} reward{c.total_rewards_redeemed === 1 ? '' : 's'}
@@ -1296,7 +1294,7 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
                       </td>
                       <td className="hidden md:table-cell px-3 py-3 text-xs text-gray-600">
                         {c.email || '—'}
-                        {c.phone && <div className="text-gray-400">📞 {c.phone}</div>}
+                        {c.phone && <div className="text-gray-500">📞 {c.phone}</div>}
                       </td>
                       <td className="hidden md:table-cell px-2 py-3 text-xs text-gray-500 whitespace-nowrap">
                         {new Date(c.active_since).toLocaleDateString()}
@@ -1310,7 +1308,7 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
                           </div>
                         ))}
                         {(c.cards_detail ?? []).length > 2 && (
-                          <div className="text-[10px] text-gray-400">+ {(c.cards_detail ?? []).length - 2} more</div>
+                          <div className="text-[11px] text-gray-500">+ {(c.cards_detail ?? []).length - 2} more</div>
                         )}
                       </td>
                       <td className="hidden md:table-cell px-2 py-3 text-right text-gray-500 text-sm">{c.total_stamps}</td>
@@ -1319,7 +1317,7 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
                         {c.last_stamp_at ? (
                           <div>
                             <div>{relativeTime(new Date(c.last_stamp_at))}</div>
-                            {c.last_stamp_merchant && <div className="text-[10px] text-gray-400 truncate max-w-[140px]">at {c.last_stamp_merchant}</div>}
+                            {c.last_stamp_merchant && <div className="text-[11px] text-gray-500 truncate max-w-[140px]">at {c.last_stamp_merchant}</div>}
                           </div>
                         ) : '—'}
                       </td>
@@ -1328,73 +1326,73 @@ function B2B2CTab({ readOnly }: { readOnly: boolean }) {
                       </td>
                     </tr>
                     {isOpen && (
-                      <tr className="bg-[#F7F7F5]">
+                      <tr className="bg-[#F4F5F9]">
                         <td colSpan={10} className="px-3 md:px-4 py-4">
                           <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-                            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Card-by-card detail</div>
+                            <div className="text-sm font-semibold text-[#373942]">Card-by-card detail</div>
                             {!readOnly && (
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <button onClick={() => startEdit(c)} disabled={delBusy === c.customer_id}
-                                  className="inline-flex items-center gap-1 text-xs text-gray-700 border border-gray-200 px-2.5 py-1 rounded hover:bg-gray-50 disabled:opacity-40">
+                                  className="inline-flex items-center gap-1 text-xs text-gray-700 border border-[#E1E3EA] px-2.5 py-1 rounded-full hover:bg-[#F4F5F9] disabled:opacity-40">
                                   <Pencil className="w-3.5 h-3.5" /> Edit
                                 </button>
                                 <button onClick={() => handleFreeze(c.customer_id)} disabled={delBusy === c.customer_id}
-                                  className="inline-flex items-center gap-1 text-xs text-amber-700 border border-amber-200 px-2.5 py-1 rounded hover:bg-amber-50 disabled:opacity-40">
+                                  className="inline-flex items-center gap-1 text-xs text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full hover:bg-amber-50 disabled:opacity-40">
                                   <Snowflake className="w-3.5 h-3.5" /> Freeze
                                 </button>
                                 <button onClick={() => handleUnfreeze(c.customer_id)} disabled={delBusy === c.customer_id}
-                                  className="inline-flex items-center gap-1 text-xs text-green-700 border border-green-200 px-2.5 py-1 rounded hover:bg-green-50 disabled:opacity-40">
+                                  className="inline-flex items-center gap-1 text-xs text-green-700 border border-green-200 px-2.5 py-1 rounded-full hover:bg-green-50 disabled:opacity-40">
                                   <RotateCcw className="w-3.5 h-3.5" /> Unfreeze
                                 </button>
                                 <button onClick={() => handleResetCode(c.customer_id)} disabled={delBusy === c.customer_id}
-                                  className="inline-flex items-center gap-1 text-xs text-gray-600 border notion-border px-2.5 py-1 rounded hover:bg-[#F7F7F5] disabled:opacity-40">
+                                  className="inline-flex items-center gap-1 text-xs text-gray-600 border notion-border px-2.5 py-1 rounded-full hover:bg-[#F4F5F9] disabled:opacity-40">
                                   <KeyRound className="w-3.5 h-3.5" /> Reset code
                                 </button>
                                 <button onClick={() => handleDeleteCustomer(c.customer_id)} disabled={delBusy === c.customer_id}
-                                  className="inline-flex items-center gap-1 text-xs text-red-600 border border-red-200 px-2.5 py-1 rounded hover:bg-red-50 disabled:opacity-40">
+                                  className="inline-flex items-center gap-1 text-xs text-red-600 border border-red-200 px-2.5 py-1 rounded-full hover:bg-red-50 disabled:opacity-40">
                                   <Trash2 className="w-3.5 h-3.5" /> {delBusy === c.customer_id ? '…' : 'Delete'}
                                 </button>
                               </div>
                             )}
                           </div>
                           {editingId === c.customer_id && (
-                            <div className="mb-3 p-3 border notion-border rounded bg-[#FAFAF9] space-y-2">
-                              <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Edit profile</div>
-                              <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} placeholder="Name" className="w-full bg-white border notion-border rounded px-2 py-1.5 text-sm" />
-                              <input value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} placeholder="Email" className="w-full bg-white border notion-border rounded px-2 py-1.5 text-sm" />
-                              <input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} placeholder="Phone" className="w-full bg-white border notion-border rounded px-2 py-1.5 text-sm" />
+                            <div className="mb-3 p-3 border notion-border rounded-2xl bg-[#FBFBFD] space-y-2">
+                              <div className="text-sm font-semibold text-[#373942]">Edit profile</div>
+                              <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} placeholder="Name" className="w-full bg-white border notion-border rounded-xl px-2 py-1.5 text-sm" />
+                              <input value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} placeholder="Email" className="w-full bg-white border notion-border rounded-xl px-2 py-1.5 text-sm" />
+                              <input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} placeholder="Phone" className="w-full bg-white border notion-border rounded-xl px-2 py-1.5 text-sm" />
                               <div className="flex gap-2">
-                                <button onClick={() => saveEdit(c.customer_id)} disabled={editBusy} className="text-xs bg-[#37352F] text-white px-3 py-1.5 rounded disabled:opacity-40">{editBusy ? 'Saving…' : 'Save'}</button>
-                                <button onClick={() => setEditingId(null)} className="text-xs border notion-border px-3 py-1.5 rounded">Cancel</button>
+                                <button onClick={() => saveEdit(c.customer_id)} disabled={editBusy} className="text-xs bg-[#373942] text-white px-3 py-1.5 rounded-full disabled:opacity-40">{editBusy ? 'Saving…' : 'Save'}</button>
+                                <button onClick={() => setEditingId(null)} className="text-xs border notion-border px-3 py-1.5 rounded-full">Cancel</button>
                               </div>
                             </div>
                           )}
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {(c.cards_detail ?? []).map((d) => (
-                              <div key={d.card_id} className="bg-white border notion-border rounded p-3 text-xs space-y-1">
+                              <div key={d.card_id} className="bg-white border notion-border rounded-2xl p-3 text-xs space-y-1">
                                 <div className="flex items-center justify-between">
                                   <span className="font-semibold">{d.merchant_name}</span>
-                                  {d.deletion_pending && <span className="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded text-[10px] uppercase">Pending deletion</span>}
+                                  {d.deletion_pending && <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-xs">Pending deletion</span>}
                                 </div>
                                 <div className="text-gray-700">{d.current_offer}</div>
                                 {d.campaign_offer && d.campaign_offer !== d.current_offer && (
-                                  <div className="text-[10px] text-amber-600 italic" title="Merchant changed the offer since this customer joined. Auto-migrates on next reward redemption.">
+                                  <div className="text-[11px] text-amber-600 italic" title="Merchant changed the offer since this customer joined. Auto-migrates on next reward redemption.">
                                     Shop&rsquo;s current offer: &ldquo;{d.campaign_offer}&rdquo;
                                   </div>
                                 )}
                                 <div className="flex items-center gap-2 pt-1">
-                                  <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                    <div className="h-full bg-[#37352F]" style={{ width: `${d.max_stamps ? (d.current_stamps / d.max_stamps) * 100 : 0}%` }} />
+                                  <div className="flex-1 h-1.5 bg-[#F0F1F6] rounded-full overflow-hidden">
+                                    <div className="h-full bg-[#373942]" style={{ width: `${d.max_stamps ? (d.current_stamps / d.max_stamps) * 100 : 0}%` }} />
                                   </div>
                                   <span className="text-gray-500 whitespace-nowrap">{d.current_stamps}/{d.max_stamps ?? '?'}</span>
                                 </div>
-                                <div className="text-[10px] text-gray-400 pt-1">
+                                <div className="text-[11px] text-gray-500 pt-1">
                                   {(() => { const jd = d.joined_at ? new Date(d.joined_at) : null; const ok = jd && !Number.isNaN(jd.getTime()); const r = d.rewards_redeemed ?? 0; return `${ok ? `Joined ${jd!.toLocaleDateString()} · ` : ''}${r} reward${r === 1 ? '' : 's'} redeemed`; })()}
                                 </div>
                               </div>
                             ))}
                           </div>
-                          <div className="text-xs font-semibold text-gray-500 mt-4 mb-2 uppercase tracking-wider">Recent activity</div>
+                          <div className="text-sm font-semibold text-[#373942] mt-4 mb-2">Recent activity</div>
                           <CustomerActivityLog customerId={c.customer_id} />
                         </td>
                       </tr>
@@ -1454,7 +1452,7 @@ function ReportsTab({ source, title, subtitle }: { source: 'merchant' | 'custome
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-serif-display font-semibold mb-1">{title}</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">{title}</h1>
         <p className="text-gray-500 text-sm">{subtitle}</p>
       </header>
 
@@ -1463,11 +1461,9 @@ function ReportsTab({ source, title, subtitle }: { source: 'merchant' | 'custome
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`text-xs px-3 py-1.5 rounded-md border transition ${
-              statusFilter === s ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border hover:bg-[#F7F7F5]'
-            }`}
+            className={filterPill(statusFilter === s)}
           >
-            {s === '' ? 'All' : s.replace('_', ' ')}
+            {s === '' ? 'All' : s[0].toUpperCase() + s.slice(1).replace('_', ' ')}
           </button>
         ))}
       </div>
@@ -1477,15 +1473,15 @@ function ReportsTab({ source, title, subtitle }: { source: 'merchant' | 'custome
           {rows.map((t) => {
             const expanded = expandedId === t.id;
             return (
-              <div key={t.id} className="bg-white border notion-border rounded-lg overflow-hidden">
+              <div key={t.id} className="bg-white border notion-border rounded-2xl overflow-hidden">
                 <button
                   onClick={() => setExpandedId(expanded ? null : t.id)}
-                  className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-[#FBFBFA] transition"
+                  className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-[#FBFBFD] transition"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <TicketStatusBadge status={t.status} />
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">{t.category}</span>
+                      <span className="text-xs font-semibold capitalize text-gray-500 bg-[#F0F1F6] px-1.5 py-0.5 rounded-full">{t.category}</span>
                       <span className="font-medium text-sm">{t.subject}</span>
                     </div>
                     <div className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
@@ -1510,31 +1506,31 @@ function ReportsTab({ source, title, subtitle }: { source: 'merchant' | 'custome
                   <ChevronRight className={`w-4 h-4 text-gray-400 transition-transform mt-1 ${expanded ? 'rotate-90' : ''}`} />
                 </button>
                 {expanded && (
-                  <div className="border-t notion-border px-4 py-3 space-y-3 bg-[#FBFBFA]">
+                  <div className="border-t notion-border px-4 py-3 space-y-3 bg-[#FBFBFD]">
                     <div className="text-sm whitespace-pre-wrap">{t.body}</div>
                     {t.admin_notes && (
-                      <div className="text-xs bg-amber-50 border border-amber-100 p-2 rounded">
+                      <div className="text-xs bg-amber-50 border border-amber-100 p-2 rounded-2xl">
                         <strong>Admin notes:</strong> {t.admin_notes}
                       </div>
                     )}
                     <div className="flex gap-2 flex-wrap pt-1">
                       {t.status !== 'in_progress' && (
-                        <button onClick={() => handleUpdate(t.id, 'in_progress')} className="text-xs px-2 py-1 rounded border notion-border hover:bg-white">
+                        <button onClick={() => handleUpdate(t.id, 'in_progress')} className="text-xs px-2 py-1 rounded-full border notion-border hover:bg-white">
                           Mark in progress
                         </button>
                       )}
                       {t.status !== 'resolved' && (
-                        <button onClick={() => handleUpdate(t.id, 'resolved')} className="text-xs px-2 py-1 rounded border border-green-200 bg-green-50 text-green-700 hover:bg-green-100 inline-flex items-center gap-1">
+                        <button onClick={() => handleUpdate(t.id, 'resolved')} className="text-xs px-2 py-1 rounded-full border border-green-200 bg-green-50 text-green-700 hover:bg-green-100 inline-flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" /> Resolve
                         </button>
                       )}
                       {t.status !== 'dismissed' && (
-                        <button onClick={() => handleUpdate(t.id, 'dismissed')} className="text-xs px-2 py-1 rounded border notion-border hover:bg-white text-gray-500">
+                        <button onClick={() => handleUpdate(t.id, 'dismissed')} className="text-xs px-2 py-1 rounded-full border notion-border hover:bg-white text-gray-500">
                           Dismiss
                         </button>
                       )}
                       {t.status !== 'open' && (
-                        <button onClick={() => handleUpdate(t.id, 'open')} className="text-xs px-2 py-1 rounded border notion-border hover:bg-white">
+                        <button onClick={() => handleUpdate(t.id, 'open')} className="text-xs px-2 py-1 rounded-full border notion-border hover:bg-white">
                           Reopen
                         </button>
                       )}
@@ -1576,7 +1572,7 @@ function ContactTab() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-serif-display font-semibold mb-1">Contact Inquiries</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">Contact Inquiries</h1>
         <p className="text-gray-500 text-sm">Messages submitted via the public contact form on stampfix.app.</p>
       </header>
 
@@ -1585,11 +1581,9 @@ function ContactTab() {
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`text-xs px-3 py-1.5 rounded-md border transition ${
-              statusFilter === s ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border hover:bg-[#F7F7F5]'
-            }`}
+            className={filterPill(statusFilter === s)}
           >
-            {s === '' ? 'All' : s}
+            {s === '' ? 'All' : s[0].toUpperCase() + s.slice(1)}
           </button>
         ))}
       </div>
@@ -1597,18 +1591,18 @@ function ContactTab() {
       {loading ? <Loader /> : rows.length === 0 ? <Empty msg="No inquiries here." /> : (
         <div className="space-y-3">
           {rows.map((m) => (
-            <div key={m.id} className="bg-white border notion-border rounded-lg p-4 space-y-2">
+            <div key={m.id} className="bg-white border notion-border rounded-3xl p-4 space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="font-semibold">{m.name}</span>
                     <span className="text-xs text-gray-500">{m.email}</span>
                     {m.business_name && <span className="text-xs text-gray-500">· {m.business_name}</span>}
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
+                    <span className="text-xs font-semibold capitalize text-gray-500 bg-[#F0F1F6] px-1.5 py-0.5 rounded-full">
                       {m.inquiry_type.replace('_', ' ')}
                     </span>
                   </div>
-                  <div className="text-xs text-gray-400">{new Date(m.created_at).toLocaleString()}</div>
+                  <div className="text-xs text-gray-500">{new Date(m.created_at).toLocaleString()}</div>
                 </div>
                 <ContactStatusBadge status={m.status} />
               </div>
@@ -1616,17 +1610,17 @@ function ContactTab() {
               <div className="flex gap-2 pt-2 border-t notion-border flex-wrap">
                 <a
                   href={`mailto:${m.email}?subject=Re: Your inquiry to Stampfix`}
-                  className="text-xs px-2 py-1 rounded border notion-border hover:bg-[#F7F7F5] inline-flex items-center gap-1"
+                  className="text-xs px-2 py-1 rounded-full border notion-border hover:bg-[#F4F5F9] inline-flex items-center gap-1"
                 >
                   <Mail className="w-3 h-3" /> Reply via email
                 </a>
                 {m.status !== 'replied' && (
-                  <button onClick={() => handleStatus(m.id, 'replied')} className="text-xs px-2 py-1 rounded border border-green-200 bg-green-50 text-green-700 hover:bg-green-100">
+                  <button onClick={() => handleStatus(m.id, 'replied')} className="text-xs px-2 py-1 rounded-full border border-green-200 bg-green-50 text-green-700 hover:bg-green-100">
                     Mark replied
                   </button>
                 )}
                 {m.status !== 'archived' && (
-                  <button onClick={() => handleStatus(m.id, 'archived')} className="text-xs px-2 py-1 rounded border notion-border hover:bg-white text-gray-500">
+                  <button onClick={() => handleStatus(m.id, 'archived')} className="text-xs px-2 py-1 rounded-full border notion-border hover:bg-white text-gray-500">
                     Archive
                   </button>
                 )}
@@ -1645,7 +1639,7 @@ function ContactTab() {
 
 function IconButton({ onClick, title, children }: { onClick: () => void; title: string; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} title={title} className="p-1.5 hover:bg-[#F7F7F5] rounded transition">
+    <button onClick={onClick} title={title} className="p-1.5 hover:bg-[#F4F5F9] rounded-full transition">
       {children}
     </button>
   );
@@ -1654,21 +1648,21 @@ function IconButton({ onClick, title, children }: { onClick: () => void; title: 
 function StatusBadge({ status }: { status: MerchantStatus }) {
   const map: Record<MerchantStatus, string> = {
     active: 'bg-green-100 text-green-700',
-    frozen: 'bg-blue-100 text-blue-700',
+    frozen: 'bg-[#EEF1FE] text-[#4058C8]',
     blocked: 'bg-red-100 text-red-700',
     deleted: 'bg-gray-200 text-gray-600',
   };
-  return <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${map[status]}`}>{status.toUpperCase()}</span>;
+  return <span className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full ${map[status]}`}>{status}</span>;
 }
 
 function TicketStatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     open: 'bg-amber-100 text-amber-700',
-    in_progress: 'bg-blue-100 text-blue-700',
+    in_progress: 'bg-[#EEF1FE] text-[#4058C8]',
     resolved: 'bg-green-100 text-green-700',
     dismissed: 'bg-gray-200 text-gray-600',
   };
-  return <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${map[status] ?? ''}`}>{status.replace('_', ' ').toUpperCase()}</span>;
+  return <span className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full ${map[status] ?? ''}`}>{status.replace('_', ' ')}</span>;
 }
 
 function ContactStatusBadge({ status }: { status: string }) {
@@ -1677,7 +1671,7 @@ function ContactStatusBadge({ status }: { status: string }) {
     replied: 'bg-green-100 text-green-700',
     archived: 'bg-gray-200 text-gray-600',
   };
-  return <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${map[status] ?? ''}`}>{status.toUpperCase()}</span>;
+  return <span className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full whitespace-nowrap ${map[status] ?? ''}`}>{status}</span>;
 }
 
 function Loader() {
@@ -1685,7 +1679,7 @@ function Loader() {
 }
 
 function Empty({ msg }: { msg: string }) {
-  return <div className="text-sm text-gray-500 bg-white border notion-border rounded-lg p-8 text-center">{msg}</div>;
+  return <div className="text-sm text-gray-500 bg-white border notion-border rounded-3xl p-8 text-center">{msg}</div>;
 }
 
 function FullPageLoader() {
@@ -1701,9 +1695,9 @@ function NotLoggedIn() {
     <div className="min-h-screen flex items-center justify-center bg-white px-4">
       <div className="max-w-sm text-center space-y-4">
         <Shield className="w-12 h-12 text-gray-300 mx-auto" />
-        <h1 className="text-2xl font-serif-display font-semibold">Sign in required</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">Sign in required</h1>
         <p className="text-sm text-gray-500">The admin panel is only accessible to authorized platform admins.</p>
-        <a href="/" className="inline-block bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium">Go to main site</a>
+        <a href="/" className="inline-block bg-[#373942] text-white px-4 py-2 rounded-full text-sm font-medium">Go to main site</a>
       </div>
     </div>
   );
@@ -1714,9 +1708,9 @@ function NotAuthorized({ email }: { email: string | null }) {
     <div className="min-h-screen flex items-center justify-center bg-white px-4">
       <div className="max-w-sm text-center space-y-4">
         <Shield className="w-12 h-12 text-red-300 mx-auto" />
-        <h1 className="text-2xl font-serif-display font-semibold">Not authorized</h1>
-        <p className="text-sm text-gray-500">You're signed in as <strong className="text-[#37352F]">{email}</strong> but this account isn't a platform admin.</p>
-        <a href="/" className="inline-block bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium">Back to main site</a>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">Not authorized</h1>
+        <p className="text-sm text-gray-500">You're signed in as <strong className="text-[#373942]">{email}</strong> but this account isn't a platform admin.</p>
+        <a href="/" className="inline-block bg-[#373942] text-white px-4 py-2 rounded-full text-sm font-medium">Back to main site</a>
       </div>
     </div>
   );
@@ -1734,10 +1728,10 @@ const ACTIVITY_TYPES = ['', 'STAMP', 'REDEEM', 'JOIN', 'BLOCK', 'UNBLOCK'] as co
 function typeBadge(type: string): string {
   switch (type) {
     case 'STAMP': return 'bg-green-50 text-green-700 border-green-200';
-    case 'REDEEM': return 'bg-blue-50 text-blue-700 border-blue-200';
-    case 'JOIN': return 'bg-purple-50 text-purple-700 border-purple-200';
+    case 'REDEEM': return 'bg-[#EEF1FE] text-[#4058C8] border-[#C9D2FA]';
+    case 'JOIN': return 'sf-lime border-transparent';
     case 'BLOCK': return 'bg-red-50 text-red-700 border-red-200';
-    default: return 'bg-gray-50 text-gray-600 border-gray-200';
+    default: return 'bg-[#F4F5F9] text-gray-600 border-[#E1E3EA]';
   }
 }
 
@@ -1791,10 +1785,10 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-3 mb-1">
-        <h1 className="text-2xl font-serif-display font-semibold">Logs</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold">Logs</h1>
         <button
           onClick={() => setRefreshTick((t) => t + 1)}
-          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#37352F] border notion-border rounded-md px-3 py-1.5 transition"
+          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#373942] border notion-border rounded-full px-3 py-1.5 transition"
         >
           <RotateCcw className="w-3.5 h-3.5" /> Refresh
         </button>
@@ -1802,14 +1796,12 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
       <p className="text-sm text-gray-500 mb-5">Everything worth watching, in one place.</p>
 
       {/* sub-tabs */}
-      <div className="flex flex-wrap gap-1.5 mb-4 border-b notion-border">
+      <div className="flex gap-1 rounded-full bg-[#F0F1F6] p-1 w-fit max-w-full overflow-x-auto no-scrollbar mb-4">
         {SUBS.map(([id, label]) => (
           <button
             key={id}
             onClick={() => setSub(id)}
-            className={`px-3 py-2 text-sm rounded-t-md -mb-px border-b-2 transition ${
-              sub === id ? 'border-[#37352F] text-[#37352F] font-medium' : 'border-transparent text-gray-500 hover:text-[#37352F]'
-            }`}
+            className={`rounded-full px-4 min-h-[38px] text-sm font-semibold whitespace-nowrap transition ${sub === id ? 'bg-[#373942] text-white' : 'text-gray-600 hover:text-[#373942]'}`}
           >
             {label}
           </button>
@@ -1823,9 +1815,7 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
             <button
               key={t || 'ALL'}
               onClick={() => setTypeFilter(t)}
-              className={`text-xs px-2.5 py-1 rounded-full border transition ${
-                typeFilter === t ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white text-gray-600 notion-border hover:border-[#37352F]'
-              }`}
+              className={filterPill(typeFilter === t)}
             >
               {t || 'All'}
             </button>
@@ -1834,7 +1824,7 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
       )}
 
       {err && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3 mb-4">{err}</div>
+        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl px-4 py-3 mb-4">{err}</div>
       )}
 
       {sub === 'ADMIN' ? (
@@ -1842,25 +1832,25 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
       ) : sub === 'DIGEST' ? (
         <DigestSettingsPanel key={refreshTick} readOnly={readOnly} />
       ) : loading ? (
-        <div className="flex items-center gap-2 text-gray-400 text-sm py-10 justify-center">
+        <div className="flex items-center gap-2 text-gray-500 text-sm py-10 justify-center">
           <Loader2 className="w-4 h-4 animate-spin" /> Loading…
         </div>
       ) : (
-        <div className="border notion-border rounded-lg overflow-x-auto">
+        <div className="border notion-border rounded-2xl overflow-x-auto">
           {sub === 'ACTIVITY' && (
             <table className="w-full text-sm">
-              <thead className="bg-[#F7F7F5] text-gray-500 text-left text-xs uppercase tracking-wider">
+              <thead className="bg-[#F4F5F9] text-gray-500 text-left text-xs">
                 <tr><th className="px-3 py-2">Time</th><th className="px-3 py-2">Type</th><th className="px-3 py-2">Customer</th><th className="px-3 py-2">Business</th><th className="px-3 py-2">Source</th></tr>
               </thead>
               <tbody className="divide-y notion-border">
-                {activity.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-400">No activity yet.</td></tr>}
+                {activity.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-500">No activity yet.</td></tr>}
                 {activity.map((r, i) => (
-                  <tr key={i} className="hover:bg-[#FBFBFA]">
+                  <tr key={i} className="hover:bg-[#FBFBFD]">
                     <td className="px-3 py-2 whitespace-nowrap text-gray-500">{fmtTime(r.created_at)}</td>
                     <td className="px-3 py-2"><span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${typeBadge(r.type)}`}>{r.type}</span></td>
                     <td className="px-3 py-2">{r.customer_name ?? '—'}</td>
                     <td className="px-3 py-2 text-gray-600">{r.business_name ?? '—'}</td>
-                    <td className="px-3 py-2 text-gray-400">{r.source ?? '—'}</td>
+                    <td className="px-3 py-2 text-gray-500">{r.source ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1869,13 +1859,13 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
 
           {sub === 'WALLET' && (
             <table className="w-full text-sm">
-              <thead className="bg-[#F7F7F5] text-gray-500 text-left text-xs uppercase tracking-wider">
+              <thead className="bg-[#F4F5F9] text-gray-500 text-left text-xs">
                 <tr><th className="px-3 py-2">Time</th><th className="px-3 py-2">Status</th><th className="px-3 py-2">Detail</th></tr>
               </thead>
               <tbody className="divide-y notion-border">
-                {walletErrors.length === 0 && <tr><td colSpan={3} className="px-3 py-8 text-center text-gray-400">No wallet/edge errors in the recent window. 🎉</td></tr>}
+                {walletErrors.length === 0 && <tr><td colSpan={3} className="px-3 py-8 text-center text-gray-500">No wallet/edge errors in the recent window. 🎉</td></tr>}
                 {walletErrors.map((r, i) => (
-                  <tr key={i} className="hover:bg-[#FBFBFA]">
+                  <tr key={i} className="hover:bg-[#FBFBFD]">
                     <td className="px-3 py-2 whitespace-nowrap text-gray-500">{fmtTime(r.created)}</td>
                     <td className="px-3 py-2"><span className="text-[11px] font-medium px-2 py-0.5 rounded-full border bg-red-50 text-red-700 border-red-200">{r.status_code ?? 'ERR'}</span></td>
                     <td className="px-3 py-2 font-mono text-xs text-gray-600 break-all">{r.detail ?? '—'}</td>
@@ -1887,17 +1877,17 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
 
           {sub === 'SIGNUPS' && (
             <table className="w-full text-sm">
-              <thead className="bg-[#F7F7F5] text-gray-500 text-left text-xs uppercase tracking-wider">
+              <thead className="bg-[#F4F5F9] text-gray-500 text-left text-xs">
                 <tr><th className="px-3 py-2">Joined</th><th className="px-3 py-2">Business</th><th className="px-3 py-2">Email</th><th className="px-3 py-2">Plan</th></tr>
               </thead>
               <tbody className="divide-y notion-border">
-                {signups.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-gray-400">No signups yet.</td></tr>}
+                {signups.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-gray-500">No signups yet.</td></tr>}
                 {signups.map((r, i) => (
-                  <tr key={i} className="hover:bg-[#FBFBFA]">
+                  <tr key={i} className="hover:bg-[#FBFBFD]">
                     <td className="px-3 py-2 whitespace-nowrap text-gray-500">{fmtTime(r.created_at)}</td>
                     <td className="px-3 py-2">{r.business_name ?? '—'}</td>
                     <td className="px-3 py-2 text-gray-600">{r.email ?? '—'}</td>
-                    <td className="px-3 py-2"><span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${r.plan === 'pro' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-gray-50 text-gray-600 border-gray-200'}`}>{r.plan}</span></td>
+                    <td className="px-3 py-2"><span className={`text-[11px] font-medium capitalize px-2 py-0.5 rounded-full border ${r.plan === 'pro' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-[#F4F5F9] text-gray-600 border-[#E1E3EA]'}`}>{r.plan}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -1906,16 +1896,16 @@ function LogsTab({ readOnly }: { readOnly: boolean }) {
 
           {sub === 'JOBS' && (
             <table className="w-full text-sm">
-              <thead className="bg-[#F7F7F5] text-gray-500 text-left text-xs uppercase tracking-wider">
+              <thead className="bg-[#F4F5F9] text-gray-500 text-left text-xs">
                 <tr><th className="px-3 py-2">Time</th><th className="px-3 py-2">Job</th><th className="px-3 py-2">Status</th><th className="px-3 py-2">Result</th></tr>
               </thead>
               <tbody className="divide-y notion-border">
-                {jobs.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-gray-400">No job runs yet (or pg_cron not enabled).</td></tr>}
+                {jobs.length === 0 && <tr><td colSpan={4} className="px-3 py-8 text-center text-gray-500">No job runs yet (or pg_cron not enabled).</td></tr>}
                 {jobs.map((r, i) => (
-                  <tr key={i} className="hover:bg-[#FBFBFA]">
+                  <tr key={i} className="hover:bg-[#FBFBFD]">
                     <td className="px-3 py-2 whitespace-nowrap text-gray-500">{fmtTime(r.start_time)}</td>
                     <td className="px-3 py-2 font-mono text-xs">{r.jobname ?? '—'}</td>
-                    <td className="px-3 py-2"><span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${r.status === 'succeeded' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}`}>{r.status ?? '—'}</span></td>
+                    <td className="px-3 py-2"><span className={`text-[11px] font-medium capitalize px-2 py-0.5 rounded-full border ${r.status === 'succeeded' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}`}>{r.status ?? '—'}</span></td>
                     <td className="px-3 py-2 text-gray-500 text-xs break-all">{r.return_message ?? '—'}</td>
                   </tr>
                 ))}
@@ -1963,7 +1953,7 @@ function FunnelTab() {
 
   const stages = view === 'b2b' ? b2b : b2b2c;
   const top = stages[0]?.n || 0;
-  const COLORS = ['#1132F5', '#510AF5', '#EA33B6', '#EA3323', '#F0A479'];
+  const BOXES = ['sf-blue', 'sf-ink', 'sf-lime', 'sf-pale'];
 
   let lastW = 100;
   const rows = stages.map((s, i) => {
@@ -1978,53 +1968,53 @@ function FunnelTab() {
 
   return (
     <div>
-      <h1 className="text-3xl font-serif-display font-semibold mb-1">Funnel</h1>
+      <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">Funnel</h1>
       <p className="text-gray-500 text-sm mb-6">Where people move forward, and where they drop off. Click any stage for detail.</p>
 
-      <div className="inline-flex rounded-lg border notion-border overflow-hidden mb-8">
+      <div className="inline-flex max-w-full rounded-full bg-[#F0F1F6] p-1 mb-8">
         {(['b2b', 'b2b2c'] as const).map((v) => (
           <button key={v} onClick={() => { setView(v); setOpenIdx(null); }}
-            className={`px-4 py-2 text-sm font-medium transition ${view === v ? 'bg-[#37352F] text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>
+            className={`rounded-full px-4 min-h-[38px] text-sm font-semibold transition ${view === v ? 'bg-[#373942] text-white' : 'text-gray-600 hover:text-[#373942]'}`}>
             {v === 'b2b' ? 'B2B \u00b7 Merchants' : 'B2B2C \u00b7 Customers'}
           </button>
         ))}
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-gray-400 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading&hellip;</div>
+        <div className="flex items-center gap-2 text-gray-500 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading&hellip;</div>
       ) : top === 0 ? (
-        <div className="text-gray-400 text-sm">No data yet.</div>
+        <div className="text-gray-500 text-sm">No data yet.</div>
       ) : (
         <div className="max-w-2xl">
-          <div className="text-[11px] text-gray-400 mb-4">Website visits and registration clicks aren&rsquo;t tracked server-side, so this funnel starts at account creation.</div>
+          <div className="text-[11px] text-gray-500 mb-4">Website visits and registration clicks aren&rsquo;t tracked server-side, so this funnel starts at account creation.</div>
           {rows.map((r, i) => {
             const isOpen = openIdx === i;
             return (
               <div key={i}>
                 {i > 0 && (
-                  <div className="text-center text-[11px] py-1.5 text-gray-400">
+                  <div className="text-center text-[11px] py-1.5 text-gray-500">
                     {r.stepPct.toFixed(0)}% continued
                     {r.dropped > 0 && <span className="text-red-400"> &middot; {r.dropped.toLocaleString()} dropped off</span>}
                   </div>
                 )}
                 <button onClick={() => setOpenIdx(isOpen ? null : i)} className="block mx-auto text-left" style={{ width: `${r.w}%` }}>
-                  <div className="rounded-xl px-5 py-4 text-white shadow-sm flex items-center justify-between transition hover:brightness-110" style={{ background: COLORS[i % COLORS.length] }}>
+                  <div className={`rounded-3xl px-5 py-4 flex items-center justify-between transition hover:brightness-105 ${BOXES[i % BOXES.length]}`}>
                     <div className="min-w-0">
                       <div className="font-semibold text-sm truncate">{r.label}</div>
-                      <div className="text-[11px] text-white/70 truncate">{r.hint}</div>
+                      <div className="text-xs truncate">{r.hint}</div>
                     </div>
                     <div className="text-right pl-3">
-                      <div className="text-2xl font-bold tabular-nums leading-none">{r.n.toLocaleString()}</div>
-                      <div className="text-[11px] text-white/70">{r.pct.toFixed(0)}% of top</div>
+                      <div className="text-2xl font-serif-display font-bold tabular-nums leading-none">{r.n.toLocaleString()}</div>
+                      <div className="text-xs">{r.pct.toFixed(0)}% of top</div>
                     </div>
                   </div>
                 </button>
                 {isOpen && (
-                  <div className="mx-auto mt-1.5 mb-1 rounded-lg bg-[#F7F7F5] border notion-border p-4" style={{ width: `${r.w}%` }}>
+                  <div className="mx-auto mt-1.5 mb-1 rounded-2xl bg-[#F4F5F9] border notion-border p-4" style={{ width: `${r.w}%` }}>
                     <div className="grid grid-cols-3 gap-2 text-center text-sm">
-                      <div><div className="text-[11px] text-gray-400">Reached</div><div className="font-bold tabular-nums">{r.n.toLocaleString()}</div></div>
-                      <div><div className="text-[11px] text-gray-400">From previous</div><div className="font-bold tabular-nums">{i === 0 ? '100%' : `${r.stepPct.toFixed(0)}%`}</div></div>
-                      <div><div className="text-[11px] text-gray-400">Dropped here</div><div className="font-bold tabular-nums text-red-500">{i === 0 ? '\u2014' : r.dropped.toLocaleString()}</div></div>
+                      <div><div className="text-[11px] text-gray-500">Reached</div><div className="font-bold tabular-nums">{r.n.toLocaleString()}</div></div>
+                      <div><div className="text-[11px] text-gray-500">From previous</div><div className="font-bold tabular-nums">{i === 0 ? '100%' : `${r.stepPct.toFixed(0)}%`}</div></div>
+                      <div><div className="text-[11px] text-gray-500">Dropped here</div><div className="font-bold tabular-nums text-red-500">{i === 0 ? '\u2014' : r.dropped.toLocaleString()}</div></div>
                     </div>
                   </div>
                 )}

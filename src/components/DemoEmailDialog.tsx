@@ -3,7 +3,8 @@ import {
   AlertTriangle, Bold, Check, Eye, Italic, Link2, List, ListOrdered, Loader2, MousePointerClick, PenLine, RemoveFormatting, Send, Store, Underline,
 } from 'lucide-react';
 import { useToast } from './ToastProvider';
-import { ConfirmDialog, Dialog, btnDark, btnLight, inputCls } from './addonsUi';
+import { ConfirmDialog, Dialog } from './addonsUi';
+import { btnDark, btnLight, inputCls } from './adminUi';
 import { CONSENT_COUNTRIES } from '../lib/outreach';
 import { demoUrl } from '../lib/demoPages';
 import { demoEmailInfo, editorToHtml, saveDemoEmailTemplate, sendDemoEmail, type DemoEmailInfo } from '../lib/demoEmail';
@@ -166,14 +167,14 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
   const lead = info?.lead;
   const last = info?.history[0];
   const openedSince = !!(last && info?.demo.last_viewed_at && new Date(info.demo.last_viewed_at) > new Date(last.created_at));
-  const tool = 'p-1.5 rounded-md text-gray-500 hover:text-[#37352F] hover:bg-[#F1F1EF] disabled:opacity-30';
-  const chip = 'inline-flex items-center gap-1 rounded-md border notion-border bg-white px-2 py-1 text-xs font-medium text-[#37352F] hover:bg-[#F7F7F5]';
+  const tool = 'p-1.5 rounded-full text-gray-500 hover:text-[#373942] hover:bg-[#F0F1F6] disabled:opacity-30';
+  const chip = 'inline-flex items-center gap-1 rounded-full border notion-border bg-white px-2.5 py-1 text-xs font-medium text-[#373942] hover:bg-[#F4F5F9]';
 
   return (
     <Dialog title={info ? `Email ${info.demo.business_name} their demo` : 'Email the shop'} onClose={close} wide>
       <div className="px-5 pb-5 space-y-4" data-demo-email>
         {loadError ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" data-demo-email-error>
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" data-demo-email-error>
             {loadError} <button type="button" className="ml-1 underline" onClick={() => void load()}>Try again</button>
           </div>
         ) : !info ? (
@@ -181,10 +182,10 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
         ) : (
           <>
             {info.demo.expired && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">This demo is switched off. Extend it from the list before emailing it.</p>
+              <p className="rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-800">This demo is switched off. Extend it from the list before emailing it.</p>
             )}
             {lead && (lead.outreach_queued || ['sent', 'followup_queued', 'followed_up', 'replied'].includes(lead.email_status)) && (
-              <p className="flex gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" data-demo-email-outreach>
+              <p className="flex gap-2 rounded-2xl bg-amber-50 px-3 py-2 text-sm text-amber-900" data-demo-email-outreach>
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 {lead.outreach_queued
                   ? 'An Outreach email to this shop is waiting to go out. Cancel it in Outreach if this email replaces it.'
@@ -192,7 +193,7 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
               </p>
             )}
             {lead?.suppressed && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">The lead's address unsubscribed, bounced or reported spam before. It can't be emailed again.</p>
+              <p className="rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-800">The lead's address unsubscribed, bounced or reported spam before. It can't be emailed again.</p>
             )}
 
             <div className="grid sm:grid-cols-[minmax(0,1fr)_200px_140px] gap-3">
@@ -216,7 +217,7 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
             </div>
 
             {needsConsent && (
-              <label className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-950 cursor-pointer" data-demo-email-consent>
+              <label className="flex items-start gap-2.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-950 cursor-pointer" data-demo-email-consent>
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mo-cb mt-0.5" />
                 <span>
                   <span className="font-medium">This shop agreed to get this demo by email</span> (in person, on the phone or by message).
@@ -236,10 +237,10 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <div className="flex gap-1 rounded-lg bg-[#F1F1EF] p-1">
+                <div className="flex gap-1 rounded-2xl bg-[#F0F1F6] p-1">
                   {(['write', 'preview'] as const).map((k) => (
                     <button key={k} type="button" onClick={() => { sync(); setTab(k); }} data-demo-email-tab={k}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium ${tab === k ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-500'}`}>
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${tab === k ? 'bg-white shadow-sm text-[#373942]' : 'text-gray-500'}`}>
                       {k === 'write' ? <PenLine className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}{k === 'write' ? 'Write' : 'Preview'}
                     </button>
                   ))}
@@ -254,7 +255,7 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
               </div>
 
               <div className={tab === 'write' ? '' : 'hidden'}>
-                <div className="rounded-t-lg border notion-border border-b-0 bg-[#FBFBFA] px-1.5 py-1 flex flex-wrap items-center gap-0.5" role="toolbar" aria-label="Formatting" data-demo-email-toolbar>
+                <div className="rounded-t-lg border notion-border border-b-0 bg-[#FBFBFD] px-1.5 py-1 flex flex-wrap items-center gap-0.5" role="toolbar" aria-label="Formatting" data-demo-email-toolbar>
                   {([
                     ['bold', Bold, 'Bold'], ['italic', Italic, 'Italic'], ['underline', Underline, 'Underline'],
                     ['insertUnorderedList', List, 'Bulleted list'], ['insertOrderedList', ListOrdered, 'Numbered list'],
@@ -276,7 +277,7 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
                   )}
                 </div>
                 <div ref={editor} contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Message" spellCheck
-                  className="min-h-[260px] max-h-[48vh] overflow-y-auto rounded-b-lg border notion-border bg-white px-4 py-3 text-[15px] leading-relaxed text-[#37352F] focus:outline-none focus:ring-2 focus:ring-[#37352F]/10 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_a]:underline"
+                  className="min-h-[260px] max-h-[48vh] overflow-y-auto rounded-b-lg border notion-border bg-white px-4 py-3 text-[15px] leading-relaxed text-[#373942] focus:outline-none focus:ring-2 focus:ring-[#373942]/10 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_a]:underline"
                   onInput={sync} onBlur={sync} data-demo-email-body
                   onPaste={(e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); sync(); }} />
                 <p className="text-[11px] text-gray-500 mt-1">
@@ -284,9 +285,9 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
                 </p>
               </div>
               {tab === 'preview' && preview && (
-                <div className="rounded-lg border notion-border overflow-hidden" data-demo-email-preview>
-                  <div className="bg-[#FBFBFA] border-b notion-border px-4 py-2 text-sm">
-                    <span className="text-gray-500">Subject:</span> <span className="font-medium text-[#37352F]" data-demo-email-preview-subject>{preview.subject}</span>
+                <div className="rounded-2xl border notion-border overflow-hidden" data-demo-email-preview>
+                  <div className="bg-[#FBFBFD] border-b notion-border px-4 py-2 text-sm">
+                    <span className="text-gray-500">Subject:</span> <span className="font-medium text-[#373942]" data-demo-email-preview-subject>{preview.subject}</span>
                   </div>
                   <iframe title="Email preview" sandbox="" srcDoc={preview.html} className="w-full h-[460px] bg-white" />
                 </div>
@@ -324,7 +325,7 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
                 </div>
                 <ul className="space-y-1">
                   {info.history.map((h) => (
-                    <li key={h.id} className="flex flex-wrap items-baseline gap-x-2 text-xs text-[#37352F]">
+                    <li key={h.id} className="flex flex-wrap items-baseline gap-x-2 text-xs text-[#373942]">
                       <span className="text-gray-500 w-28 shrink-0">{when(h.created_at)}</span>
                       <span className={h.status === 'sent' ? 'text-green-700' : h.status === 'sending' ? 'text-gray-500' : 'text-red-700'}>{STATUS[h.status] ?? h.status}</span>
                       <span className="break-all">{h.to}</span>

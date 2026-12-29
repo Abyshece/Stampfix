@@ -34,7 +34,7 @@ export function OutreachAdmin({ readOnly }: { readOnly: boolean }) {
   if (error && !state) {
     return (
       <div className="max-w-xl">
-        <h1 className="text-2xl font-semibold text-[#37352F] mb-2">Outreach</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold text-[#373942] mb-2">Outreach</h1>
         <p className="text-sm text-red-600">{error}</p>
         <p className="text-sm text-gray-500 mt-2">If this is the first time, the outreach database update may not be applied yet.</p>
       </div>
@@ -57,21 +57,21 @@ export function OutreachAdmin({ readOnly }: { readOnly: boolean }) {
     <div className="space-y-5">
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="flex items-center gap-2"><Send className="w-5 h-5 text-[#37352F]" /><h1 className="text-2xl font-semibold text-[#37352F]">Outreach</h1></div>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold text-[#373942]">Outreach</h1>
           <p className="text-gray-500 mt-1 text-sm">Find shops, email them from hello@stampfix.app and message them on Instagram.</p>
         </div>
         <dl className="flex gap-5 text-sm">
           {([['Shops', state.leads], ['With email', state.with_email], ['On Instagram', state.with_instagram], ['Emailed', state.sent_total], ['Replies', replied]] as const).map(([k, v]) => (
-            <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="text-lg font-semibold text-[#37352F] tabular-nums">{v}</dd></div>
+            <div key={k}><dt className="text-xs text-gray-500">{k}</dt><dd className="text-lg font-semibold text-[#373942] tabular-nums">{v}</dd></div>
           ))}
         </dl>
       </header>
 
-      <nav className="flex gap-1 border-b notion-border overflow-x-auto no-scrollbar">
+      <nav className="flex gap-1 rounded-full bg-[#F0F1F6] p-1 w-fit max-w-full overflow-x-auto no-scrollbar">
         {tabs.map(([id, Icon, label, count]) => (
           <button key={id} type="button" onClick={() => setTab(id)} data-outreach-tab={id}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm whitespace-nowrap border-b-2 -mb-px transition ${tab === id ? 'border-[#37352F] text-[#37352F] font-medium' : 'border-transparent text-gray-500 hover:text-[#37352F]'}`}>
-            <Icon className="w-4 h-4" />{label}{count != null && count > 0 && <span className="text-xs text-gray-400">{count}</span>}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 min-h-[38px] text-sm font-semibold whitespace-nowrap transition ${tab === id ? 'bg-[#373942] text-white' : 'text-gray-600 hover:text-[#373942]'}`}>
+            <Icon className="w-4 h-4" />{label}{count != null && count > 0 && <span className="text-xs opacity-70">{count}</span>}
           </button>
         ))}
       </nav>

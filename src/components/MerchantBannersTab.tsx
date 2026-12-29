@@ -7,6 +7,7 @@ import {
 } from '../services/merchantBanners';
 import { MerchantBannerView } from './MerchantBannerBar';
 import { toLocalInput } from '../lib/datetimeLocal';
+import { filterPill } from './adminUi';
 
 /**
  * Admin → Merchant Banners. Announcements shown at the top of every
@@ -59,26 +60,24 @@ export function MerchantBannersTab({ readOnly }: { readOnly: boolean }) {
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-3xl font-serif-display font-semibold mb-1 flex items-center gap-2">
-            <Megaphone className="w-6 h-6 text-gray-500" /> Merchant Banners
-          </h1>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">Merchant Banners</h1>
           <p className="text-gray-500 text-sm max-w-2xl">
             Announcements at the top of every merchant’s dashboard, like new features or tips. Shown to the shop owner only
             (not in staff mode) and never on the scanner screen. When a merchant closes a banner or uses its button, it stays gone for them.
           </p>
         </div>
         <button onClick={openNew} disabled={readOnly}
-          className="bg-[#37352F] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 flex items-center gap-2 disabled:opacity-40">
+          className="bg-[#373942] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#2A2C34] flex items-center gap-2 disabled:opacity-40">
           <Plus className="w-4 h-4" /> New banner
         </button>
       </header>
 
       {loadErr ? (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3">{loadErr}</div>
+        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-2xl px-4 py-3">{loadErr}</div>
       ) : loading ? (
         <PanelSkeleton />
       ) : banners.length === 0 ? (
-        <div className="text-sm text-gray-500 bg-white border notion-border rounded-lg p-8 text-center">No banners yet. Click “New banner” to announce something to your merchants.</div>
+        <div className="text-sm text-gray-500 bg-white border notion-border rounded-3xl p-8 text-center">No banners yet. Click “New banner” to announce something to your merchants.</div>
       ) : (
         <div className="space-y-2">
           {banners.map((b) => (
@@ -129,23 +128,23 @@ function BannerRow({ banner, readOnly, onEdit, onToggleActive, onDelete }: {
     && (!banner.ends_at || new Date(banner.ends_at) > new Date());
 
   return (
-    <div className="bg-white border notion-border rounded-lg p-4">
+    <div className="bg-white border notion-border rounded-3xl p-4">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border ${variantBg[banner.variant]}`}>{banner.variant}</span>
+            <span className={`text-[11px] font-semibold capitalize px-2 py-0.5 rounded-full border ${variantBg[banner.variant]}`}>{banner.variant}</span>
             {isLive ? (
-              <span className="text-[10px] font-semibold uppercase tracking-wider bg-green-100 text-green-700 px-2 py-0.5 rounded">● Live</span>
+              <span className="text-[11px] font-semibold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">● Live</span>
             ) : banner.is_active ? (
-              <span className="text-[10px] font-semibold uppercase tracking-wider bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Scheduled / expired</span>
+              <span className="text-[11px] font-semibold bg-[#F0F1F6] text-gray-600 px-2 py-0.5 rounded-full">Scheduled / expired</span>
             ) : (
-              <span className="text-[10px] font-semibold uppercase tracking-wider bg-gray-100 text-gray-500 px-2 py-0.5 rounded">Inactive</span>
+              <span className="text-[11px] font-semibold bg-[#F0F1F6] text-gray-500 px-2 py-0.5 rounded-full">Inactive</span>
             )}
-            {banner.headline_de && <span className="text-[10px] font-semibold uppercase tracking-wider bg-gray-100 text-gray-500 px-2 py-0.5 rounded">EN + DE</span>}
+            {banner.headline_de && <span className="text-[11px] font-semibold bg-[#F0F1F6] text-gray-500 px-2 py-0.5 rounded-full">EN + DE</span>}
             <span className="font-medium text-sm">{banner.headline}</span>
           </div>
           {banner.body && <div className="text-xs text-gray-500">{banner.body}</div>}
-          <div className="text-[11px] text-gray-400 flex items-center gap-x-2 gap-y-0.5 flex-wrap">
+          <div className="text-[11px] text-gray-500 flex items-center gap-x-2 gap-y-0.5 flex-wrap">
             <span>{whoLine(banner)}</span>
             {banner.cta_label && (banner.cta_tab || banner.cta_url) && (
               <span>· Button “{banner.cta_label}” → {banner.cta_tab ? tabLabel(banner.cta_tab) : banner.cta_url}</span>
@@ -159,13 +158,13 @@ function BannerRow({ banner, readOnly, onEdit, onToggleActive, onDelete }: {
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={onToggleActive} disabled={readOnly} title={banner.is_active ? 'Deactivate' : 'Activate'} className="p-1.5 hover:bg-[#F7F7F5] rounded disabled:opacity-40">
+          <button onClick={onToggleActive} disabled={readOnly} title={banner.is_active ? 'Deactivate' : 'Activate'} className="p-1.5 hover:bg-[#F4F5F9] rounded-full disabled:opacity-40">
             {banner.is_active ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
           </button>
-          <button onClick={onEdit} title="Edit" className="p-1.5 hover:bg-[#F7F7F5] rounded">
+          <button onClick={onEdit} title="Edit" className="p-1.5 hover:bg-[#F4F5F9] rounded-full">
             <Edit2 className="w-4 h-4 text-gray-500" />
           </button>
-          <button onClick={onDelete} disabled={readOnly} title="Delete" className="p-1.5 hover:bg-red-50 rounded disabled:opacity-40">
+          <button onClick={onDelete} disabled={readOnly} title="Delete" className="p-1.5 hover:bg-red-50 rounded-full disabled:opacity-40">
             <Trash2 className="w-4 h-4 text-red-500" />
           </button>
         </div>
@@ -174,7 +173,7 @@ function BannerRow({ banner, readOnly, onEdit, onToggleActive, onDelete }: {
   );
 }
 
-const inp = 'w-full bg-[#F7F7F5] border notion-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#37352F]/20';
+const inp = 'w-full bg-white border border-[#E1E3EA] rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-[#373942]';
 
 function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
   banner: MerchantBanner; isNew: boolean; readOnly: boolean; onClose: () => void; onSaved: () => void;
@@ -232,21 +231,21 @@ function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center p-0 md:p-4" onClick={onClose}>
       <div role="dialog" aria-label={isNew ? 'New merchant banner' : 'Edit merchant banner'}
-        className="bg-white rounded-t-xl md:rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        className="bg-white rounded-t-xl md:rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 bg-white border-b notion-border px-5 py-3 flex items-center justify-between">
-          <h3 className="font-semibold">{isNew ? 'New merchant banner' : 'Edit merchant banner'}</h3>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-[#37352F] text-xl leading-none p-2 -m-2">&times;</button>
+          <h3 className="text-lg font-serif-display font-semibold">{isNew ? 'New merchant banner' : 'Edit merchant banner'}</h3>
+          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-[#373942] text-xl leading-none p-2 -m-2">&times;</button>
         </div>
 
         <div className="px-5 py-4 space-y-4">
           {/* Live preview */}
-          <div className="bg-[#F7F7F5] border notion-border rounded-lg p-3 space-y-2">
+          <div className="bg-[#F4F5F9] border notion-border rounded-2xl p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] uppercase tracking-widest font-bold text-gray-400">Preview on the merchant dashboard</span>
-              <div className="inline-flex flex-shrink-0 rounded-md border notion-border overflow-hidden text-[11px]">
+              <span className="text-[11px] font-bold text-gray-500">Preview on the merchant dashboard</span>
+              <div className="inline-flex flex-shrink-0 rounded-full bg-[#F0F1F6] p-1">
                 {(['EN', 'DE'] as const).map((l) => (
                   <button key={l} type="button" onClick={() => setPreviewDe(l === 'DE')}
-                    className={`px-2.5 py-1 ${previewDe === (l === 'DE') ? 'bg-[#37352F] text-white' : 'bg-white text-gray-500'}`}>{l}</button>
+                    className={`rounded-full px-3.5 min-h-[32px] text-[13px] font-semibold transition ${previewDe === (l === 'DE') ? 'bg-[#373942] text-white' : 'text-gray-600 hover:text-[#373942]'}`}>{l}</button>
                 ))}
               </div>
             </div>
@@ -260,7 +259,7 @@ function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
               }}
               onCta={() => {}} onDismiss={() => {}}
             />
-            {previewDe && !input.headline_de && <p className="text-[11px] text-gray-400">No German version yet, so German dashboards show the English text.</p>}
+            {previewDe && !input.headline_de && <p className="text-[11px] text-gray-500">No German version yet, so German dashboards show the English text.</p>}
           </div>
 
           <Field label="Headline" required hint="One short line, e.g. “New: send a message straight to your customers’ wallet cards”">
@@ -271,7 +270,7 @@ function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
               placeholder="e.g. Like “Double stamps this weekend”, it pops up on their lock screen." />
           </Field>
 
-          <details className="border notion-border rounded-md px-3 py-2" open={!!(banner.headline_de || banner.body_de)}>
+          <details className="border notion-border rounded-2xl px-3 py-2" open={!!(banner.headline_de || banner.body_de)}>
             <summary className="text-xs font-medium text-gray-600 cursor-pointer">German version (optional, shown when the dashboard is in German)</summary>
             <div className="space-y-3 pt-3">
               <Field label="Headline (German)">
@@ -289,10 +288,10 @@ function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
           </details>
 
           <Field label="Button">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex flex-wrap gap-2">
               {([['none', 'No button'], ['tab', 'Opens a dashboard page'], ['url', 'Opens a link']] as const).map(([k, l]) => (
                 <button key={k} type="button" onClick={() => set('cta_kind', k)}
-                  className={`text-xs py-2 px-2 rounded-md border transition ${form.cta_kind === k ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border hover:bg-[#F7F7F5]'}`}>{l}</button>
+                  className={filterPill(form.cta_kind === k)}>{l}</button>
               ))}
             </div>
           </Field>
@@ -319,17 +318,17 @@ function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
             <div className="grid grid-cols-4 gap-2">
               {(['blue', 'green', 'amber', 'red'] as const).map((v: BannerVariant) => (
                 <button key={v} type="button" onClick={() => set('variant', v)}
-                  className={`text-xs py-2 rounded-md border transition capitalize ${
+                  className={`text-xs py-2 rounded-full border transition capitalize ${
                     form.variant === v
                       ? v === 'red' ? 'bg-red-600 text-white border-red-600'
                       : v === 'blue' ? 'bg-blue-600 text-white border-blue-600'
                       : v === 'green' ? 'bg-green-600 text-white border-green-600'
                       : 'bg-amber-500 text-white border-amber-500'
-                      : 'bg-white notion-border hover:bg-[#F7F7F5]'
+                      : 'bg-white notion-border hover:bg-[#F4F5F9]'
                   }`}>{v}</button>
               ))}
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">Blue for news. Green, amber and red already mean approved, under review and rejected on the dashboard.</p>
+            <p className="text-[11px] text-gray-500 mt-1">Blue for news. Green, amber and red already mean approved, under review and rejected on the dashboard.</p>
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -358,16 +357,16 @@ function BannerEditor({ banner, isNew, readOnly, onClose, onSaved }: {
             <input type="checkbox" checked={form.is_active} onChange={(e) => set('is_active', e.target.checked)} className="mo-cb mt-0.5" />
             <span className="text-sm text-gray-700">
               Active — show this banner on merchant dashboards
-              <span className="block text-[11px] text-gray-400 mt-0.5">If dates are set, it only shows between them. The newest active banner is shown first; when a merchant closes it, the next one appears.</span>
+              <span className="block text-[11px] text-gray-500 mt-0.5">If dates are set, it only shows between them. The newest active banner is shown first; when a merchant closes it, the next one appears.</span>
             </span>
           </label>
           {err && <p className="text-sm text-red-600">{err}</p>}
         </div>
 
         <div className="sticky bottom-0 bg-white border-t notion-border px-5 py-3 flex items-center justify-end gap-2">
-          <button onClick={onClose} className="text-sm px-3 py-1.5 rounded notion-border border hover:bg-[#F7F7F5]">Cancel</button>
+          <button onClick={onClose} className="text-sm px-3 py-1.5 rounded-full notion-border border hover:bg-[#F4F5F9]">Cancel</button>
           <button onClick={() => void save()} disabled={saving || readOnly}
-            className="bg-[#37352F] text-white text-sm px-4 py-1.5 rounded hover:bg-opacity-90 disabled:opacity-50 flex items-center gap-2">
+            className="bg-[#373942] text-white text-sm px-4 py-1.5 rounded-full hover:bg-[#2A2C34] disabled:opacity-50 flex items-center gap-2">
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save
           </button>
         </div>
@@ -381,7 +380,7 @@ function Field({ label, required, hint, children }: { label: string; required?: 
     <div className="space-y-1">
       <label className="text-xs font-medium text-gray-600 block">{label} {required && <span className="text-red-500">*</span>}</label>
       {children}
-      {hint && <p className="text-[11px] text-gray-400">{hint}</p>}
+      {hint && <p className="text-[11px] text-gray-500">{hint}</p>}
     </div>
   );
 }

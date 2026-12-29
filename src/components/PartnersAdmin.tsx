@@ -2,7 +2,8 @@ import { TableSkeleton } from '../lib/motion';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Handshake, Loader2, Plus, Copy, ChevronDown, ChevronRight } from 'lucide-react';
 import { useToast } from './ToastProvider';
-import { Dialog, inputCls, btnDark, btnLight } from './addonsUi';
+import { Dialog } from './addonsUi';
+import { inputCls, btnDark, btnLight } from './adminUi';
 import { Pill } from './outreach/common';
 import {
   adminPartnersOverview, adminSavePartner, adminRejectPartnerApplication, adminLinkPartnerShop, adminSetPartnerShop,
@@ -74,7 +75,7 @@ export function PartnersAdmin({ readOnly }: { readOnly: boolean }) {
   if (err && !data) {
     return (
       <div className="max-w-xl">
-        <h1 className="text-2xl font-semibold text-[#37352F] mb-2">Partners</h1>
+        <h1 className="text-2xl md:text-3xl font-serif-display font-semibold text-[#373942] mb-2">Partners</h1>
         <p className="text-sm text-red-600">{words(err)}</p>
         <p className="text-sm text-gray-500 mt-2">If this is the first time, the partners database update may not be applied yet.</p>
       </div>
@@ -107,7 +108,7 @@ export function PartnersAdmin({ readOnly }: { readOnly: boolean }) {
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <div className="flex items-center gap-2"><Handshake className="w-5 h-5 text-[#37352F]" /><h1 className="text-2xl font-semibold text-[#37352F]">Partners</h1></div>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold text-[#373942]">Partners</h1>
           <p className="text-gray-500 mt-1 text-sm max-w-2xl">
             People outside Stampfix bring shops with their link (stampfix.app/p/CODE) and earn a share of every Pro payment, {PARTNER_PCT}% by default.
             Each payment is held 30 days for refunds, then it is ready to pay. Send the money by PayPal or bank, then press Mark paid.
@@ -125,23 +126,23 @@ export function PartnersAdmin({ readOnly }: { readOnly: boolean }) {
           ['Ready to pay', moneys(sumBy(data.partners, 'ready')) || '0'],
           ['Paid so far', moneys(sumBy(data.partners, 'paid')) || '0'],
         ] as const).map(([k, v]) => (
-          <div key={k} className="bg-white border notion-border rounded-xl px-3 py-2.5 min-w-0">
+          <div key={k} className="bg-white border notion-border rounded-2xl px-3 py-2.5 min-w-0">
             <dt className="text-xs text-gray-500">{k}</dt>
-            <dd className="text-lg font-semibold text-[#37352F] tabular-nums break-words" data-stat={k}>{v}</dd>
+            <dd className="text-lg font-semibold text-[#373942] tabular-nums break-words" data-stat={k}>{v}</dd>
           </div>
         ))}
       </dl>
 
       {/* Applications */}
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-[#37352F]">Applications</h2>
-        {fresh.length === 0 && <p className="text-sm text-gray-500 bg-white border notion-border rounded-xl px-5 py-6 text-center">No new applications. They come from stampfix.app/partners.</p>}
+        <h2 className="text-sm font-semibold text-[#373942]">Applications</h2>
+        {fresh.length === 0 && <p className="text-sm text-gray-500 bg-white border notion-border rounded-3xl px-5 py-6 text-center">No new applications. They come from stampfix.app/partners.</p>}
         <ul className="space-y-2">
           {(showDone ? [...fresh, ...done] : fresh).map((a) => (
-            <li key={a.id} className="bg-white border notion-border rounded-xl p-4" data-application={a.email}>
+            <li key={a.id} className="bg-white border notion-border rounded-3xl p-4" data-application={a.email}>
               <div className="flex items-start gap-3 flex-wrap">
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium text-[#37352F] break-words">{a.name}{a.company ? ` · ${a.company}` : ''}</div>
+                  <div className="font-medium text-[#373942] break-words">{a.name}{a.company ? ` · ${a.company}` : ''}</div>
                   <div className="text-xs text-gray-500 break-all">
                     {[a.email, KIND[a.kind] ?? a.kind, [a.city, a.country].filter(Boolean).join(', '), a.shops ? `${a.shops} shops` : null, a.lang?.toUpperCase()].filter(Boolean).join(' · ')}
                   </div>
@@ -149,8 +150,8 @@ export function PartnersAdmin({ readOnly }: { readOnly: boolean }) {
                   {a.message && <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap break-words">{a.message}</p>}
                 </div>
                 <div className="text-right shrink-0 ml-auto">
-                  {a.status !== 'new' && <Pill cls={a.status === 'approved' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}>{a.status === 'approved' ? 'Approved' : 'Rejected'}</Pill>}
-                  <div className="text-[11px] text-gray-400 mt-1">{day(a.created_at)}</div>
+                  {a.status !== 'new' && <Pill cls={a.status === 'approved' ? 'bg-green-50 text-green-700' : 'bg-[#F0F1F6] text-gray-500'}>{a.status === 'approved' ? 'Approved' : 'Rejected'}</Pill>}
+                  <div className="text-[11px] text-gray-500 mt-1">{day(a.created_at)}</div>
                 </div>
               </div>
               {!readOnly && a.status === 'new' && (
@@ -172,30 +173,30 @@ export function PartnersAdmin({ readOnly }: { readOnly: boolean }) {
 
       {/* Partners */}
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-[#37352F]">Partners</h2>
-        {data.partners.length === 0 && <p className="text-sm text-gray-500 bg-white border notion-border rounded-xl px-5 py-6 text-center">No partners yet. Approve an application or add one by hand.</p>}
+        <h2 className="text-sm font-semibold text-[#373942]">Partners</h2>
+        {data.partners.length === 0 && <p className="text-sm text-gray-500 bg-white border notion-border rounded-3xl px-5 py-6 text-center">No partners yet. Approve an application or add one by hand.</p>}
         <ul className="space-y-2">
           {data.partners.map((p) => {
             const isOpen = open === p.id;
             const payingCount = p.shops.filter((s) => s.first_paid_at && s.plan === 'pro' && s.status !== 'rejected').length;
             const flagged = p.shops.filter((s) => s.status === 'flagged').length;
             return (
-              <li key={p.id} className="bg-white border notion-border rounded-xl" data-partner={p.code}>
+              <li key={p.id} className="bg-white border notion-border rounded-2xl" data-partner={p.code}>
                 <div className="p-4 flex items-start gap-3 flex-wrap">
                   <button type="button" className="mt-0.5 text-gray-400" onClick={() => setOpen(isOpen ? null : p.id)} aria-label={isOpen ? 'Hide shops' : 'Show shops'}>
                     {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                   </button>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-medium text-[#37352F] break-words">
-                      {p.company || p.name} {p.status === 'ended' && <Pill cls="bg-gray-100 text-gray-500">Ended</Pill>} {flagged > 0 && <Pill cls="bg-amber-50 text-amber-800">{flagged} to check</Pill>}
+                  <div className="min-w-[180px] flex-1">
+                    <div className="font-medium text-[#373942] break-words">
+                      {p.company || p.name} {p.status === 'ended' && <Pill cls="bg-[#F0F1F6] text-gray-500">Ended</Pill>} {flagged > 0 && <Pill cls="bg-amber-50 text-amber-800">{flagged} to check</Pill>}
                     </div>
                     <div className="text-xs text-gray-500 break-all">{[p.company ? p.name : null, p.email, KIND[p.kind] ?? p.kind, p.country].filter(Boolean).join(' · ')}</div>
-                    <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs font-mono text-[#37352F] bg-[#F7F7F5] rounded px-2 py-1" onClick={() => copy(p.code)}>
+                    <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs font-mono text-[#373942] bg-[#F4F5F9] rounded-full px-2 py-1" onClick={() => copy(p.code)}>
                       stampfix.app/p/{p.code} <Copy className="w-3 h-3" />
                     </button>
                   </div>
                   <div className="text-right text-xs text-gray-500 space-y-0.5 shrink-0 ml-auto">
-                    <div><b className="text-[#37352F]">{Number(p.commission_pct)}%</b> {p.commission_months ? `for ${p.commission_months} months` : 'for life'}</div>
+                    <div><b className="text-[#373942]">{Number(p.commission_pct)}%</b> {p.commission_months ? `for ${p.commission_months} months` : 'for life'}</div>
                     <div>{p.shops.length} shops · {payingCount} paying</div>
                     {Object.entries(p.balances).map(([c, b]) => (
                       <div key={c}>
@@ -224,7 +225,7 @@ export function PartnersAdmin({ readOnly }: { readOnly: boolean }) {
                         {p.shops.map((s) => (
                           <li key={s.id} className="py-2 flex items-start gap-3 flex-wrap text-sm">
                             <div className="min-w-0 flex-1">
-                              <div className="text-[#37352F] break-words">{s.name || '(no name)'}</div>
+                              <div className="text-[#373942] break-words">{s.name || '(no name)'}</div>
                               <div className="text-xs text-gray-500 break-all">
                                 {[s.merchant_code, s.email, s.plan === 'pro' ? 'Pro' : 'Free', `joined ${day(s.created_at)}`, s.source === 'admin' ? 'added by hand' : null,
                                   s.first_paid_at ? `first paid ${day(s.first_paid_at)}` : null].filter(Boolean).join(' · ')}
@@ -255,7 +256,7 @@ export function PartnersAdmin({ readOnly }: { readOnly: boolean }) {
                     )}
                     {p.payouts.length > 0 && (
                       <div>
-                        <div className="text-[11px] uppercase tracking-wide text-gray-400 mb-1">Payouts</div>
+                        <div className="text-[11px] text-gray-500 mb-1">Payouts</div>
                         <ul className="text-xs text-gray-600 space-y-0.5">
                           {p.payouts.map((o) => <li key={o.id}>{day(o.paid_at)} · {money(o.amount_cents, o.currency)}{o.method ? ` · ${o.method}` : ''}{o.reference ? ` · ${o.reference}` : ''}</li>)}
                         </ul>
@@ -289,7 +290,7 @@ function PartnerDialog({ draft, onClose, onDone }: { draft: PartnerDraft; onClos
     <Dialog title={draft.id ? 'Edit partner' : draft.application ? 'Approve partner' : 'Add partner'} onClose={onClose}>
       <div className="px-5 space-y-3">
         <Field label="Code (their link is stampfix.app/p/CODE)">
-          <input className={`${inputCls} font-mono uppercase`} value={d.code} maxLength={16} onChange={(e) => set('code', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+          <input className={`${inputCls} font-mono`} value={d.code} maxLength={16} onChange={(e) => set('code', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Name"><input className={inputCls} value={d.name} onChange={(e) => set('name', e.target.value)} /></Field>

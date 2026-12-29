@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Sparkles, Square, Play, Check, X, RotateCcw, ExternalLink, AlertTriangle, Search, FlaskConical } from 'lucide-react';
 import { useToast } from '../ToastProvider';
-import { Switch, inputCls, btnDark, btnLight } from '../addonsUi';
+import { Switch } from '../addonsUi';
+import { inputCls, btnDark, btnLight } from '../adminUi';
 import {
   getAiState, listAiLeads, startAiSearch, cancelAiSearch, acceptAiEmail, rejectAiEmail, saveAiSettings, runAiNow, testAi,
   getSearchStatus, googleSearchUrl, BLOCK_LABEL,
@@ -150,7 +151,7 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
 
   if (loadError && !ai) {
     return (
-      <div className="rounded-xl border notion-border bg-white p-5 text-sm">
+      <div className="rounded-3xl border notion-border bg-white p-5 text-sm">
         <p className="text-red-600">{loadError}</p>
         <p className="text-gray-500 mt-2">If this is the first time, the AI email finder’s database update may not be applied yet.</p>
       </div>
@@ -161,8 +162,8 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
   const paused = !!ai.paused_until;
   const done = runTotal.current ? runTotal.current - ai.waiting : 0;
   const tiles: Array<{ id: AiView; label: string; count: number; tone: string }> = [
-    { id: 'not_searched', label: 'Not searched', count: ai.not_searched, tone: 'text-[#37352F]' },
-    { id: 'waiting', label: 'Searching', count: ai.waiting, tone: 'text-violet-700' },
+    { id: 'not_searched', label: 'Not searched', count: ai.not_searched, tone: 'text-[#373942]' },
+    { id: 'waiting', label: 'Searching', count: ai.waiting, tone: 'text-[#4058C8]' },
     { id: 'found', label: 'Found', count: ai.found, tone: 'text-green-700' },
     { id: 'suggested', label: 'Check these', count: ai.suggested, tone: 'text-amber-700' },
     { id: 'not_found', label: 'Not found', count: ai.not_found, tone: 'text-gray-500' },
@@ -171,13 +172,13 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
   return (
     <div className="space-y-4" data-ai-tab>
       {hasKey === false && (
-        <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-ai-setup>
+        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-ai-setup>
           <div className="font-semibold mb-1">One-time setup: a Gemini key</div>
           <p className="mb-2">The AI email finder uses Google’s Gemini AI with Google Search:</p>
           <ol className="list-decimal pl-5 space-y-0.5">
             <li>Open <a className="underline font-medium" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>, sign in with a Google account and click <b>Create API key</b>.</li>
             <li>Turn on billing for the key’s project in AI Studio. Google only includes Search with billing on; the first 5,000 searches a month are free, and the AI’s answers cost a fraction of a cent per shop.</li>
-            <li>In Supabase: Edge Functions, Secrets, add <code className="bg-white/70 rounded px-1">GEMINI_API_KEY</code> with that key.</li>
+            <li>In Supabase: Edge Functions, Secrets, add <code className="bg-white/70 rounded-full px-1">GEMINI_API_KEY</code> with that key.</li>
           </ol>
           <p className="mt-2 text-xs">Only public details are sent: the shop’s name, town, address, phone and website.</p>
           <button type="button" className={`${btnLight} mt-3`} onClick={() => void checkKey()}><RotateCcw className="w-4 h-4" />Check again</button>
@@ -185,11 +186,11 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
       )}
 
       {/* What it does, and the controls */}
-      <section className="rounded-xl border notion-border bg-white p-4 sm:p-5">
+      <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></div>
+          <div className="w-9 h-9 rounded-xl bg-[#637BEC] text-white flex items-center justify-center shrink-0"><Sparkles className="w-5 h-5" /></div>
           <div className="min-w-0">
-            <h3 className="font-semibold text-[#37352F]">Find missing email addresses with AI</h3>
+            <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Find missing email addresses with AI</h3>
             <p className="text-sm text-gray-500 mt-0.5 leading-relaxed">
               For each shop without an email address, Google’s Gemini AI searches the web: its website, Google listing, Facebook, Yelp.
               Then we open the page ourselves. An address is used only when that page shows it next to the shop’s name, or it’s on the shop’s own website.
@@ -200,23 +201,23 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
 
         <div className="mt-4">
           {ai.waiting > 0 ? (
-            <div className="rounded-lg bg-violet-50/70 border border-violet-100 px-4 py-3" data-ai-progress>
+            <div className="rounded-2xl bg-[#EEF1FE] border border-[#C9D2FA] px-4 py-3" data-ai-progress>
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2 text-sm text-violet-900">
+                <div className="flex items-center gap-2 text-sm text-[#4058C8]">
                   {paused ? <AlertTriangle className="w-4 h-4 shrink-0" /> : <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
                   <span>
                     {paused ? 'Waiting: ' : 'Searching: '}<b>{ai.waiting}</b> shop{ai.waiting === 1 ? '' : 's'} to go{!paused && `, ${duration(ai.waiting)} left`}
-                    {done > 0 && <span className="text-violet-700/80"> · {done} done</span>}
+                    {done > 0 && <span className="text-[#4058C8]"> · {done} done</span>}
                   </span>
                 </div>
                 {!readOnly && <button type="button" className={btnLight} disabled={busy} onClick={() => void stop()}><Square className="w-4 h-4" />Stop</button>}
               </div>
               {runTotal.current > 0 && (
                 <div className="h-1.5 rounded-full bg-white mt-2.5 overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-violet-600 to-fuchsia-500 transition-all" style={{ width: `${Math.max(3, (done / runTotal.current) * 100)}%` }} />
+                  <div className="h-full bg-[#637BEC] transition-all" style={{ width: `${Math.max(3, (done / runTotal.current) * 100)}%` }} />
                 </div>
               )}
-              <p className="text-xs text-violet-800/80 mt-2">It keeps going when you close this page.</p>
+              <p className="text-xs text-[#4058C8] mt-2">It keeps going when you close this page.</p>
             </div>
           ) : ai.not_searched > 0 ? (
             <div className="flex items-center gap-3 flex-wrap">
@@ -239,7 +240,7 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
           )}
 
           {paused && (
-            <div className="mt-3 flex items-start gap-2 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2" data-ai-paused>
+            <div className="mt-3 flex items-start gap-2 text-sm rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2" data-ai-paused>
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
               <div className="min-w-0 flex-1">
                 <div>Paused until {when(ai.paused_until!)}.{ai.last_error ? ` ${ai.last_error}` : ''}</div>
@@ -253,7 +254,7 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
           <div className="flex items-start gap-3 min-w-0">
             <Switch on={ai.auto_queue} disabled={readOnly || busy} onChange={() => void settings({ auto_queue: !ai.auto_queue })} label="Queue confirmed addresses" />
             <div className="min-w-0">
-              <div className="text-sm font-medium text-[#37352F]">Put confirmed addresses straight into the email queue</div>
+              <div className="text-sm font-medium text-[#373942]">Put confirmed addresses straight into the email queue</div>
               <div className="text-xs text-gray-500">
                 They go out like the others: your daily limit, hours and blocks under Email and Settings.
                 {ai.auto_queue && outreach.settings.paused && ' Sending is paused under Email, so they wait in the queue until you switch it on.'}
@@ -261,7 +262,7 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
             </div>
           </div>
           {!readOnly && hasKey !== false && (
-            <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-[#37352F]" disabled={testing} onClick={() => void test()}>
+            <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-[#373942]" disabled={testing} onClick={() => void test()}>
               {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FlaskConical className="w-3.5 h-3.5" />}Test the AI
             </button>
           )}
@@ -278,7 +279,7 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2" role="tablist">
         {tiles.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={view === t.id} onClick={() => setView(t.id)} data-ai-view={t.id}
-            className={`rounded-xl border px-3 py-2.5 text-left transition ${view === t.id ? 'border-[#37352F] bg-white shadow-sm' : 'notion-border bg-white hover:bg-[#F7F7F5]'}`}>
+            className={`rounded-2xl border px-3 py-2.5 text-left transition ${view === t.id ? 'border-[#373942] bg-white shadow-sm' : 'notion-border bg-white hover:bg-[#F4F5F9]'}`}>
             <div className={`text-xl font-semibold tabular-nums ${t.count ? t.tone : 'text-gray-300'}`}>{t.count}</div>
             <div className="text-xs text-gray-500 truncate">{t.label}</div>
           </button>
@@ -303,7 +304,7 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
       {leads === null ? (
         <div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
       ) : leads.length === 0 ? (
-        <div className="rounded-xl border notion-border bg-white p-8 text-center text-sm text-gray-500">
+        <div className="rounded-3xl border notion-border bg-white p-8 text-center text-sm text-gray-500">
           {view === 'suggested' ? 'Nothing to check. Addresses the AI finds but can’t confirm show up here.'
             : view === 'found' ? 'No addresses found yet.'
               : view === 'waiting' ? 'No shops waiting.'
@@ -311,7 +312,7 @@ export function AiTab({ state: outreach, readOnly, onChanged }: { state: Outreac
                   : 'Every shop without an email address has been searched.'}
         </div>
       ) : (
-        <ul className="rounded-xl border notion-border bg-white divide-y divide-gray-100">
+        <ul className="rounded-2xl border notion-border bg-white divide-y divide-[#ECEEF4]">
           {leads.map((l) => (
             <AiRow key={`${l.id}.${l.ai_status}.${l.ai_email}`} lead={l} view={view!} readOnly={readOnly} autoQueue={ai.auto_queue}
               searchDisabled={busy || hasKey === false} onSearchAgain={() => void start([l.id])} onDone={() => void after()} />
@@ -357,7 +358,7 @@ function AiRow({ lead: l, view, readOnly, autoQueue, searchDisabled, onSearchAga
   };
 
   const google = (
-    <a className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-[#37352F]" href={googleSearchUrl(l)} target="_blank" rel="noopener noreferrer" title="Search Google yourself">
+    <a className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-[#373942]" href={googleSearchUrl(l)} target="_blank" rel="noopener noreferrer" title="Search Google yourself">
       <Search className="w-3.5 h-3.5" />Google
     </a>
   );
@@ -386,7 +387,7 @@ function AiRow({ lead: l, view, readOnly, autoQueue, searchDisabled, onSearchAga
             </div>
             <p className="text-xs text-gray-500 break-words">
               {l.ai_note}
-              {l.ai_source && <> <a className="inline-flex items-center gap-0.5 underline hover:text-[#37352F]" href={l.ai_source} target="_blank" rel="noopener noreferrer">{shortUrl(l.ai_source)}<ExternalLink className="w-3 h-3" /></a></>}
+              {l.ai_source && <> <a className="inline-flex items-center gap-0.5 underline hover:text-[#373942]" href={l.ai_source} target="_blank" rel="noopener noreferrer">{shortUrl(l.ai_source)}<ExternalLink className="w-3 h-3" /></a></>}
             </p>
           </div>
         )}
@@ -394,12 +395,12 @@ function AiRow({ lead: l, view, readOnly, autoQueue, searchDisabled, onSearchAga
         {view === 'found' && (
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-medium text-[#37352F] break-all">{l.email}</span>
+              <span className="font-medium text-[#373942] break-all">{l.email}</span>
               <Pill cls={EMAIL_STATUS[l.email_status][1]}>{EMAIL_STATUS[l.email_status][0]}</Pill>
             </div>
             <p className="text-xs text-gray-500 break-words">
               {l.email_source && /^https?:/.test(l.email_source)
-                ? <>Seen on <a className="inline-flex items-center gap-0.5 underline hover:text-[#37352F]" href={l.email_source} target="_blank" rel="noopener noreferrer">{shortUrl(l.email_source)}<ExternalLink className="w-3 h-3" /></a></>
+                ? <>Seen on <a className="inline-flex items-center gap-0.5 underline hover:text-[#373942]" href={l.email_source} target="_blank" rel="noopener noreferrer">{shortUrl(l.email_source)}<ExternalLink className="w-3 h-3" /></a></>
                 : l.email_source}
             </p>
           </div>
@@ -420,7 +421,7 @@ function AiRow({ lead: l, view, readOnly, autoQueue, searchDisabled, onSearchAga
         {view === 'waiting' && (
           <p className="text-xs pt-1">
             {l.ai_status === 'working'
-              ? <span className="inline-flex items-center gap-1.5 text-violet-700"><Loader2 className="w-3.5 h-3.5 animate-spin" />Searching now…</span>
+              ? <span className="inline-flex items-center gap-1.5 text-[#4058C8]"><Loader2 className="w-3.5 h-3.5 animate-spin" />Searching now…</span>
               : <span className="text-gray-500">In line</span>}
           </p>
         )}

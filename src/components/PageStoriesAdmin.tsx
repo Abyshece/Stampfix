@@ -34,10 +34,10 @@ export function PageStoriesAdmin({ readOnly }: { readOnly: boolean }) {
     <div className="space-y-6" data-admin-stories>
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-serif-display font-semibold mb-1">Stories</h1>
+          <h1 className="text-2xl md:text-3xl font-serif-display font-semibold mb-1">Stories</h1>
           <p className="text-gray-500 text-sm">Stories shops put on their Business page (Pro), newest first. Take one down if it breaks the Terms.</p>
         </div>
-        <button onClick={() => void load()} className="inline-flex items-center gap-1.5 text-sm border notion-border bg-white rounded-md px-3 py-1.5 hover:bg-[#F7F7F5]">
+        <button onClick={() => void load()} className="inline-flex items-center gap-1.5 text-sm border notion-border bg-white rounded-full px-3 py-1.5 hover:bg-[#F4F5F9]">
           <RefreshCw className="w-4 h-4" /> Refresh
         </button>
       </header>
@@ -45,13 +45,13 @@ export function PageStoriesAdmin({ readOnly }: { readOnly: boolean }) {
       {rows === null ? (
         <TableSkeleton />
       ) : rows.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed notion-border py-14 text-center text-sm text-gray-400">
+        <div className="rounded-2xl border-2 border-dashed notion-border py-14 text-center text-sm text-gray-500">
           <CircleDot className="w-7 h-7 mx-auto mb-2 text-gray-300" />No stories yet.
         </div>
       ) : (
         <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {rows.map((s) => (
-            <li key={s.id} className="rounded-xl border notion-border bg-white overflow-hidden" data-admin-story={s.id}>
+            <li key={s.id} className="rounded-2xl border notion-border bg-white overflow-hidden" data-admin-story={s.id}>
               <button type="button" onClick={() => setViewing(s)} className="relative block w-full aspect-[9/14] bg-[#1F1F1F] group">
                 <img src={s.posterUrl} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
                 <span className="absolute inset-0 flex items-center justify-center"><span className="w-10 h-10 rounded-full bg-black/45 flex items-center justify-center text-white"><Play className="w-5 h-5 ml-0.5" /></span></span>
@@ -65,14 +65,14 @@ export function PageStoriesAdmin({ readOnly }: { readOnly: boolean }) {
               <div className="p-2.5 space-y-1.5">
                 <div className="text-sm font-medium truncate" title={s.businessName}>{s.businessName}</div>
                 {s.label && <div className="text-xs text-gray-500 truncate">“{s.label}”</div>}
-                <div className="text-[11px] text-gray-400">{new Date(s.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
+                <div className="text-[11px] text-gray-500">{new Date(s.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
                 <div className="flex items-center justify-between pt-1">
                   {s.slug
                     ? <a href={`/v/${s.slug}`} target="_blank" rel="noopener noreferrer" className="text-xs inline-flex items-center gap-1 text-gray-600 hover:underline"><ExternalLink className="w-3 h-3" />Page</a>
                     : <span />}
                   {!readOnly && (
                     <button type="button" onClick={() => void remove(s)} disabled={busy !== null} data-admin-story-delete
-                      className="inline-flex items-center gap-1 text-xs text-red-600 hover:bg-red-50 rounded px-1.5 py-1 disabled:opacity-50">
+                      className="inline-flex items-center gap-1 text-xs text-red-600 hover:bg-red-50 rounded-full px-1.5 py-1 disabled:opacity-50">
                       {busy === s.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}Delete
                     </button>
                   )}

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Globe, MapPin, Phone, Instagram, Mail, Loader2, Send, Trash2 } from 'lucide-react';
 import { useToast } from '../ToastProvider';
-import { Dialog, inputCls, btnDark, btnLight } from '../addonsUi';
+import { Dialog } from '../addonsUi';
+import { filterPill, inputCls, btnDark, btnLight } from '../adminUi';
 import {
   updateLead, deleteLead, previewEmail, sendTestEmail, mapsUrl, igProfileUrl, countryName, BLOCK_LABEL,
   type Lead, type EmailStatus, type IgStatus, type BlockReason,
@@ -12,24 +13,24 @@ import { useHiddenDemoPills } from '../../lib/demoPills';
 // Shared pieces of Admin > Outreach.
 
 export const EMAIL_STATUS: Record<EmailStatus, [string, string]> = {
-  new: ['Not emailed', 'bg-gray-100 text-gray-600'],
-  queued: ['Queued', 'bg-blue-50 text-blue-700'],
-  sent: ['Emailed', 'bg-indigo-50 text-indigo-700'],
-  followup_queued: ['Follow-up queued', 'bg-blue-50 text-blue-700'],
-  followed_up: ['Followed up', 'bg-indigo-50 text-indigo-700'],
+  new: ['Not emailed', 'bg-[#F0F1F6] text-gray-600'],
+  queued: ['Queued', 'bg-[#EEF1FE] text-[#4058C8]'],
+  sent: ['Emailed', 'bg-[#EEF1FE] text-[#4058C8]'],
+  followup_queued: ['Follow-up queued', 'bg-[#EEF1FE] text-[#4058C8]'],
+  followed_up: ['Followed up', 'bg-[#EEF1FE] text-[#4058C8]'],
   replied: ['Replied', 'bg-green-50 text-green-700'],
-  not_interested: ['Not interested', 'bg-gray-100 text-gray-500'],
+  not_interested: ['Not interested', 'bg-[#F0F1F6] text-gray-500'],
   bounced: ['Bounced', 'bg-red-50 text-red-700'],
   complained: ['Spam report', 'bg-red-50 text-red-700'],
-  unsubscribed: ['Unsubscribed', 'bg-gray-100 text-gray-500'],
-  skipped: ['Skipped', 'bg-gray-100 text-gray-500'],
+  unsubscribed: ['Unsubscribed', 'bg-[#F0F1F6] text-gray-500'],
+  skipped: ['Skipped', 'bg-[#F0F1F6] text-gray-500'],
 };
 export const IG_STATUS: Record<IgStatus, [string, string]> = {
-  new: ['Not messaged', 'bg-gray-100 text-gray-600'],
-  sent: ['Messaged', 'bg-pink-50 text-pink-700'],
+  new: ['Not messaged', 'bg-[#F0F1F6] text-gray-600'],
+  sent: ['Messaged', 'bg-[#EEF1FE] text-[#4058C8]'],
   replied: ['Replied', 'bg-green-50 text-green-700'],
-  not_interested: ['Not interested', 'bg-gray-100 text-gray-500'],
-  skipped: ['Skipped', 'bg-gray-100 text-gray-500'],
+  not_interested: ['Not interested', 'bg-[#F0F1F6] text-gray-500'],
+  skipped: ['Skipped', 'bg-[#F0F1F6] text-gray-500'],
 };
 
 export function Pill({ children, cls }: { children: ReactNode; cls: string }) {
@@ -61,7 +62,7 @@ export function errorText(e: unknown): string {
 export function ShopCell({ lead }: { lead: Pick<Lead, 'business_name' | 'category' | 'city' | 'country' | 'region' | 'address' | 'lat' | 'lon'> }) {
   return (
     <div className="min-w-0">
-      <div className="font-medium text-[#37352F] break-words">{lead.business_name}</div>
+      <div className="font-medium text-[#373942] break-words">{lead.business_name}</div>
       <div className="text-xs text-gray-500 mt-0.5 break-words">
         {[lead.category, lead.city].filter(Boolean).join(' · ')} {flag(lead.country)} <span title={countryName(lead.country)}>{lead.country}</span>
       </div>
@@ -70,7 +71,7 @@ export function ShopCell({ lead }: { lead: Pick<Lead, 'business_name' | 'categor
 }
 
 export function LinkIcons({ lead }: { lead: Pick<Lead, 'business_name' | 'address' | 'city' | 'lat' | 'lon' | 'website' | 'phone' | 'instagram' | 'email'> }) {
-  const a = 'p-1.5 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F1F1EF]';
+  const a = 'p-1.5 rounded-full text-gray-400 hover:text-[#373942] hover:bg-[#F0F1F6]';
   return (
     <div className="flex items-center gap-0.5">
       <a className={a} href={mapsUrl(lead)} target="_blank" rel="noopener noreferrer" title="Open in Google Maps (reviews, photos)"><MapPin className="w-4 h-4" /></a>
@@ -157,8 +158,8 @@ export function LeadEditDialog({ lead, defaultFirstLine, readOnly, onClose, onSa
       <div className="flex items-center gap-2 px-5 py-4 mt-5 border-t notion-border">
         {!readOnly && (confirmDelete ? (
           <span className="flex items-center gap-1 mr-auto">
-            <button type="button" className="px-2.5 py-1.5 rounded-md bg-red-600 text-white text-sm font-medium" disabled={busy} onClick={() => void remove()}>Remove</button>
-            <button type="button" className="px-2 py-1.5 rounded-md text-sm text-gray-500" onClick={() => setConfirmDelete(false)}>Keep</button>
+            <button type="button" className="px-2.5 py-1.5 rounded-full bg-red-600 text-white text-sm font-medium" disabled={busy} onClick={() => void remove()}>Remove</button>
+            <button type="button" className="px-2 py-1.5 rounded-full text-sm text-gray-500" onClick={() => setConfirmDelete(false)}>Keep</button>
           </span>
         ) : (
           <button type="button" onClick={() => setConfirmDelete(true)} className="mr-auto inline-flex items-center gap-1 text-sm text-red-600 hover:underline">
@@ -209,8 +210,8 @@ export function PreviewDialog({ lead, kind, footer, readOnly, onClose }: { lead:
               <dt className="text-gray-500">Subject</dt><dd className="font-medium break-words">{pv.subject}</dd>
             </dl>
             {html
-              ? <iframe title="Email preview" sandbox="" srcDoc={html} className="mt-3 w-full h-[50vh] rounded-lg border notion-border bg-white" data-email-html />
-              : <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-sm text-[#37352F] bg-[#F7F7F5] rounded-lg p-3 max-h-[50vh] overflow-y-auto">{pv.body}</pre>}
+              ? <iframe title="Email preview" sandbox="" srcDoc={html} className="mt-3 w-full h-[50vh] rounded-2xl border notion-border bg-white" data-email-html />
+              : <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-sm text-[#373942] bg-[#F4F5F9] rounded-2xl p-3 max-h-[50vh] overflow-y-auto">{pv.body}</pre>}
           </>
         )}
       </div>
@@ -234,8 +235,8 @@ export function FilterChips<T extends string>({ value, options, onChange }: {
     <div className="flex gap-1.5 flex-wrap">
       {options.map((o) => (
         <button key={o.id} type="button" onClick={() => onChange(o.id)}
-          className={`px-3 py-1.5 rounded-full text-sm border transition ${value === o.id ? 'bg-[#37352F] text-white border-[#37352F]' : 'bg-white notion-border text-gray-600 hover:bg-[#F7F7F5]'}`}>
-          {o.label}{o.count != null && <span className={`ml-1.5 text-xs ${value === o.id ? 'text-white/70' : 'text-gray-400'}`}>{o.count}</span>}
+          className={filterPill(value === o.id)}>
+          {o.label}{o.count != null && <span className={`ml-1.5 text-xs ${value === o.id ? 'text-white/70' : 'text-gray-500'}`}>{o.count}</span>}
         </button>
       ))}
     </div>
