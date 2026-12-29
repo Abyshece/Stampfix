@@ -37,3 +37,7 @@ verify_jwt = false
 # Admin > Demo pages import: checks the caller is a platform admin itself.
 [functions.demo-import]
 verify_jwt = false
+
+# Called by the database triggers on merchants and cards; checks the digest secret itself.
+[functions.signup-alert]
+verify_jwt = false
