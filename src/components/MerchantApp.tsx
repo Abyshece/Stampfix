@@ -77,8 +77,11 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
     }
   }, [user]);
 
+  // By id: saving the details of a Google sign-up updates the user, which must
+  // not reload the form under it.
+  const userId = user?.id;
   const loadAll = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       // Signed out — the render shows the login form directly via the `!user`
       // check below, so keep loading=true. That way, the instant a user
       // appears (e.g. right after login) we show the loader instead of a
@@ -89,12 +92,12 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
     setLoading(true);
     setLoadError(null);
     try {
-      let c = await getCampaignByMerchant(user.id);
+      let c = await getCampaignByMerchant(userId);
       // If the user just confirmed their email, they may have a pending
       // campaign config in sessionStorage from the signup form.
       if (!c) {
-        const consumed = await consumePendingCampaign(user.id);
-        if (consumed) c = await getCampaignByMerchant(user.id);
+        const consumed = await consumePendingCampaign(userId);
+        if (consumed) c = await getCampaignByMerchant(userId);
       }
       setCampaign(c);
       if (c) {
@@ -102,8 +105,8 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
           listCardsForCampaign(c.id),
           listActivityHistory(c.id),
           listLocations(c.id),
-          getOnboardingState(user.id),
-          getMerchantBilling(user.id),
+          getOnboardingState(userId),
+          getMerchantBilling(userId),
         ]);
         setCards(cs);
         setActivities(acts);
@@ -134,7 +137,7 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
     } finally {
       setLoading(false);
     }
-  }, [user, setActiveLocationId]);
+  }, [userId, setActiveLocationId]);
 
   // Silent card-only refresh (no loading screen) — used by the realtime/focus
   // sync so the merchant list stays fresh WITHOUT flashing the full-page loader
@@ -416,20 +419,8 @@ export function MerchantApp({ onLogout, startOnLogin }: MerchantAppProps) {
     onLogout();
   }, [onLogout]);
 
-  // A merchant who just finished signup must always land on the thank-you /
-  // pending-review screen — never a flash of the loader, the dashboard, or a
-  // remounted empty form. Signup briefly creates a session (then signs out),
-  // which churns auth state and would otherwise race us into one of those.
-  // While the just-registered flag is set (cleared when they hit "Sign in" on
-  // the thank-you screen), hold on the onboarding component, whose own
-  // initializer reads the same flag and renders the THANK_YOU step.
-  let justRegistered = false;
-  try { justRegistered = sessionStorage.getItem('sf_just_registered') === '1'; } catch { /* ignore */ }
   // Signed in with Google but no store yet: their sign-up continues at "One last step".
   const googleEmail = isGoogleUser(user) ? user?.email ?? null : null;
-  if (justRegistered) {
-    return <MerchantOnboarding onComplete={loadAll} initialStep="FORM" onBack={onLogout} googleEmail={googleEmail} />;
-  }
 
   // Auth still resolving (e.g. right after a refresh) — show the loader, not
   // the signup form. This useAuth instance starts with user=null until its

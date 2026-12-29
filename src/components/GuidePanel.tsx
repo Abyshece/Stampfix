@@ -60,7 +60,7 @@ export function GuidePanel({ onOpen, canOpen, onShowTour, back, onBack }: {
       <EasyTitle>{title}</EasyTitle>
       <div className="space-y-6">
         <EasyList>
-          {onShowTour && <EasyLink icon={Rocket} tint="#DC2626" testId="guide-tour" label={t('dash.guide.setup', { defaultValue: 'Set up my shop in 3 steps' })} onClick={onShowTour} />}
+          {onShowTour && <EasyLink icon={Rocket} tint="#DC2626" testId="guide-tour" label={t('dash.guide.setup', { defaultValue: 'Set up my shop' })} onClick={onShowTour} />}
           {g.topics.filter((x) => canOpen(x.open.to)).map((x) => <EasyLink key={x.id} icon={LOOK[x.id]?.[0] ?? CircleHelp} tint={LOOK[x.id]?.[1] ?? '#475569'} label={x.title} testId={`guide-${x.id}`} onClick={() => go(x.id)} />)}
         </EasyList>
         <div>

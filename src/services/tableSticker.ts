@@ -41,6 +41,7 @@ export function stickerItemLook(item: StickerItem) {
 
 /** What the page offers right now, in the order they're picked by default. */
 export function availableStickerItems(o: {
+  cardOn: boolean;
   orderingOn: boolean;
   links: Record<string, string> | null | undefined;
   wifiSsid: string | null | undefined;
@@ -50,7 +51,7 @@ export function availableStickerItems(o: {
   const has = (k: string) => typeof o.links?.[k] === 'string' && o.links[k].trim() !== '';
   const on: Record<StickerItem, boolean> = {
     menu: o.orderingOn,
-    rewards: true,
+    rewards: o.cardOn,
     wifi: !!o.wifiSsid?.trim(),
     reviews: has('googleReview'),
     feedback: o.feedbackOn,

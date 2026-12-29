@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'react-qr-code';
 import { Download, Loader2, MapPin, Pencil, QrCode, X } from 'lucide-react';
 import type { Campaign, Location } from '../types';
 import { businessPageUrl, pageIsOn, pagePhotoUrl, type MyBusinessPage } from '../lib/businessPage';
+import { featuresOff } from '../lib/pageFeatures';
 import { STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, buildStickerHtml, downloadStickerPng, downloadStickerLabelSheet, prefetchStickerFonts } from '../services/tableSticker';
 import { LabelSheetPicker } from './LabelSheetPicker';
 import { EasyMore, EasyPills, bigDark, bigLine } from './easyUi';
 import { downloadTableQrPng } from '../services/posterImage';
-import { useStickerDesign } from './stickerShared';
+import { StickerPreview, useStickerDesign } from './stickerShared';
 
 
 /**
@@ -56,7 +57,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
 
   const logoUrl = page?.avatarPath ? pagePhotoUrl(page.avatarPath) : (campaign.logoImage || null);
   const items = useMemo(() => stickerItemsShown(sticker.design.items, availableStickerItems({
-    orderingOn: orderingEnabled, links: campaign.socialLinks ?? null, wifiSsid: page?.extras?.wifiSsid,
+    cardOn: !featuresOff(page).includes('card'), orderingOn: orderingEnabled, links: campaign.socialLinks ?? null, wifiSsid: page?.extras?.wifiSsid,
     feedbackOn: page?.extras?.feedbackOn ?? true, gameOn: page?.extras?.gameOn ?? true,
   })), [sticker.design.items, orderingEnabled, campaign.socialLinks, page?.extras]);
   const input = {
@@ -66,19 +67,6 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
   const html = useMemo(() => (stickerOn && sticker.loaded ? buildStickerHtml(input) : ''),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [stickerOn, sticker.loaded, sticker.design, lang, url, logoUrl, items.join(), campaign.primaryColor, campaign.businessName, campaign.customIcon]);
-
-  // The preview: the real sticker, scaled to the space.
-  const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const fit = () => setScale(Math.min(1, el.clientWidth / STICKER_W));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [open, html]);
 
   const download = async (kind: 'one' | 'sheet' | 'plain') => {
     setBusy(kind);
@@ -122,15 +110,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
             {/* Preview */}
             <div className="rounded-xl bg-[#F1EFEC] p-3 sm:p-4">
               {stickerOn ? (
-                <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: STICKER_W, height: STICKER_H * scale }}>
-                  {html ? (
-                    <iframe title={t('dash.sticker.preview', { defaultValue: 'Sticker preview' })} srcDoc={html} data-quick-qr-preview
-                      className="absolute left-0 top-0 border-0 rounded-[22px] shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)] bg-transparent pointer-events-none"
-                      style={{ width: STICKER_W, height: STICKER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>
-                  )}
-                </div>
+                <StickerPreview html={html} />
               ) : (
                 <div className="mx-auto w-fit p-3 bg-white rounded-xl" data-quick-qr-plain>
                   <QRCode value={url} size={148} data-qr-value={url} />

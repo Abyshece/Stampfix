@@ -9,13 +9,14 @@ import { businessPageUrl } from '../lib/businessPage';
 import { parsePrice, Dialog } from './addonsUi';
 import { BackLink, BigSwitch, Chip, EasyAsk, EasyField, EasyLink, EasyList, EasyMore, EasyTitle, bigDark, bigInput, bigLine, pillCls } from './easyUi';
 import { CouponsAddon } from './CouponsAddon';
+import { MenuFilePicker, useMenuFiles } from './MenuFilePicker';
 import { DietMark, dietName, labelName, spiceName, allergenName } from './MenuDetails';
 import {
   getOrderingSettings, saveOrderingSettings, listMenu, createCategory, updateCategory, deleteCategory,
   createItem, updateItem, deleteItem, orderUrl, menuMoney, menuCurrency, isTableNumber, MAX_TABLES,
-  listMenuUploads, uploadMenu, menuFileUrls, menuFileType, isPreviewableImage, MENU_UPLOAD_MAX_FILES, MENU_UPLOAD_MAX_BYTES,
+  listMenuUploads, menuFileUrls, menuFileType, isPreviewableImage,
   ITEM_DIETS, ITEM_LABELS, ALLERGENS, MAX_SPICE, NO_DETAILS,
-  type OrderingSettings, type MenuCategory, type MenuItem, type ItemInput, type ItemDetails, type MenuUpload, type MenuUploadError,
+  type OrderingSettings, type MenuCategory, type MenuItem, type ItemInput, type ItemDetails, type MenuUpload,
 } from '../lib/ordering';
 
 type Menu = { categories: MenuCategory[]; items: MenuItem[]; details: boolean };
@@ -279,96 +280,22 @@ function UploadStatusCard({ upload, onUploadAgain }: { upload: MenuUpload; onUpl
 
 function UploadMenuDialog({ campaignId, onClose, onSent }: { campaignId: string; onClose: () => void; onSent: () => void }) {
   const { t } = useTranslation();
-  const [files, setFiles] = useState<File[]>([]);
+  const menu = useMenuFiles(campaignId);
+  const { sending, progress } = menu;
   const [note, setNote] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [dragging, setDragging] = useState(false);
-  const sending = progress !== null;
-
-  // Small previews of the chosen photos (PDF and HEIC show a file icon).
-  const previews = useMemo(() => files.map((f) => (isPreviewableImage(menuFileType(f)) ? URL.createObjectURL(f) : null)), [files]);
-  useEffect(() => () => previews.forEach((u) => { if (u) URL.revokeObjectURL(u); }), [previews]);
-
-  const add = (list: FileList | File[] | null) => {
-    if (!list) return;
-    const next = [...files];
-    let badType = false; let tooBig = false; let tooMany = false;
-    for (const f of Array.from(list)) {
-      if (!menuFileType(f)) { badType = true; continue; }
-      if (f.size > MENU_UPLOAD_MAX_BYTES) { tooBig = true; continue; }
-      if (next.some((x) => x.name === f.name && x.size === f.size)) continue;
-      if (next.length >= MENU_UPLOAD_MAX_FILES) { tooMany = true; continue; }
-      next.push(f);
-    }
-    setFiles(next);
-    setError(badType ? t('dash.addons.upBadType', { defaultValue: 'Only photos (JPG, PNG, HEIC) and PDF files work.' })
-      : tooBig ? t('dash.addons.upTooBig', { defaultValue: 'Each file can be up to 15 MB.' })
-      : tooMany ? t('dash.addons.upTooMany', { defaultValue: 'You can send up to 15 files at once.' })
-      : null);
-  };
-
-  const send = async () => {
-    if (files.length === 0 || sending) return;
-    setError(null);
-    setProgress({ done: 0, total: files.length });
-    try {
-      await uploadMenu(campaignId, files, note, (done, total) => setProgress({ done, total }));
-      onSent();
-    } catch (e) {
-      const code = (e as { code?: MenuUploadError }).code ?? 'unknown';
-      setError(code === 'too_many_uploads'
-        ? t('dash.addons.upErrTooMany', { defaultValue: 'You’ve sent a lot of uploads today. Please try again tomorrow.' })
-        : t('dash.addons.upErr', { defaultValue: 'Couldn’t send your menu. Please check your connection and try again.' }));
-      setProgress(null);
-    }
-  };
 
   return (
     <Dialog title={t('dash.addons.upTitle', { defaultValue: 'Upload your menu' })} onClose={() => { if (!sending) onClose(); }}>
       <div className="px-5 space-y-4">
         <p className="text-[15px] leading-snug text-gray-600">{t('dash.menu.upText', { defaultValue: 'Take a photo of every page. A PDF works too.' })}</p>
-        <label
-          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(e) => { e.preventDefault(); setDragging(false); if (!sending) add(e.dataTransfer.files); }}
-          className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center cursor-pointer transition ${
-            dragging ? 'border-[#37352F] bg-[#F7F7F5]' : 'border-[#E0E0DD] hover:bg-[#FBFBFA]'
-          } ${sending ? 'pointer-events-none opacity-60' : ''}`}>
-          <Camera className="w-6 h-6 text-[#37352F]" />
-          <span className="text-[15px] font-medium text-[#37352F]">{t('dash.addons.upPick', { defaultValue: 'Choose photos or a PDF' })}</span>
-          <input type="file" multiple accept="image/*,.heic,.heif,application/pdf" className="sr-only" disabled={sending}
-            onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
-        </label>
-
-        {files.length > 0 && (
-          <ul className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {files.map((f, i) => (
-              <li key={`${f.name}-${f.size}`} className="relative rounded-lg border notion-border bg-white overflow-hidden">
-                <div className="aspect-square bg-[#F7F7F5] flex items-center justify-center">
-                  {previews[i] ? <img src={previews[i]!} alt="" className="w-full h-full object-cover" /> : <FileText className="w-6 h-6 text-gray-400" />}
-                </div>
-                <div className="px-1.5 py-1 text-[11px] text-gray-600 truncate">{f.name}</div>
-                {!sending && (
-                  <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))}
-                    aria-label={t('dash.addons.removeFile', { defaultValue: 'Remove file' })}
-                    className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/70">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-
+        <MenuFilePicker menu={menu} />
         <EasyField label={t('dash.menu.upNote', { defaultValue: 'Anything we should know?' })}>
           <textarea id="upload-note" value={note} maxLength={500} rows={2} disabled={sending} onChange={(e) => setNote(e.target.value)}
             className={`${bigInput} resize-none`} placeholder={t('dash.addons.upNotePh', { defaultValue: 'e.g. The lunch menu is only until 3 pm' })} />
         </EasyField>
-        {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
       </div>
       <div className="px-5 py-5">
-        <button type="button" className={bigDark} disabled={files.length === 0 || sending} onClick={() => void send()} data-menu-send>
+        <button type="button" className={bigDark} disabled={menu.files.length === 0 || sending} onClick={() => void menu.send(note).then((ok) => { if (ok) onSent(); })} data-menu-send>
           {sending && <Loader2 className="w-5 h-5 animate-spin" />}
           {sending
             ? t('dash.addons.upSending', { done: progress!.done, total: progress!.total, defaultValue: 'Uploading {{done}} of {{total}}…' })

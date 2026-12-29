@@ -10,9 +10,11 @@ import { LoyaltyPosterCard } from './LoyaltyPosterCard';
  * Business page > QR code in two taps, with its saved colours. It is the same
  * poster card (same preview and download), without the colour pickers.
  */
-export function QuickCounterPoster({ campaign, page, country, isPro, locations, locationId, onEditDesign, onDownloaded }: {
+export function QuickCounterPoster({ campaign, page, onPageSaved, country, isPro, locations, locationId, onEditDesign, onDownloaded }: {
   campaign: Campaign;
   page: MyBusinessPage | null;
+  /** Left out for staff who may not change the page. */
+  onPageSaved?: (p: MyBusinessPage) => void;
   country: string | null;
   isPro: boolean;
   /** Active branches; the poster starts on the branch picked on the scanner page. */
@@ -65,7 +67,7 @@ export function QuickCounterPoster({ campaign, page, country, isPro, locations, 
             </div>
 
             <LoyaltyPosterCard campaign={campaign} country={country} locations={locations} initialLocationId={locationId}
-              canEdit={false} isPro={isPro} onUpgrade={() => {}} page={shown} onDownloaded={onDownloaded}
+              canEdit={false} isPro={isPro} onUpgrade={() => {}} page={shown} own={page} onPageSaved={onPageSaved} onDownloaded={onDownloaded}
               urlFor={(loc) => (page ? businessPageUrl(page.slug, { locationId: multi ? loc?.id ?? null : null }) : undefined)} />
 
             {onEditDesign && (

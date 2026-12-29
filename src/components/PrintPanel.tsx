@@ -24,11 +24,12 @@ function CopyLink({ url, label, testId }: { url: string; label: string; testId: 
   );
 }
 
-export function PrintPanel({ campaign, page, preview, locations, country, canEdit, isPro, orderingEnabled, on, hasSwitch, switching, onTurnOn, onUpgrade,
+export function PrintPanel({ campaign, page, onPageSaved, preview, locations, country, canEdit, isPro, orderingEnabled, on, hasSwitch, switching, onTurnOn, onUpgrade,
   joinUrlForLocation, stampUrlForLocation, onboarding, onMarkOnboardingStep, onOpenTableCodes, back, onBack }: {
   campaign: Campaign;
   /** null: the page couldn't be loaded; then the codes open the sign-up. */
   page: MyBusinessPage | null;
+  onPageSaved: (p: MyBusinessPage) => void;
   /** The page as customers see it, for the poster's phone. */
   preview: PublicBusinessPage | null;
   /** Active branches. */
@@ -66,7 +67,7 @@ export function PrintPanel({ campaign, page, preview, locations, country, canEdi
       <EasyTitle>{names[view]}</EasyTitle>
       {view === 'poster' ? (
         <LoyaltyPosterCard campaign={campaign} country={country} locations={locations} canEdit={canEdit} isPro={isPro} onUpgrade={onUpgrade}
-          urlFor={(loc) => (page ? urlFor(loc?.id ?? null) : undefined)} page={preview}
+          urlFor={(loc) => (page ? urlFor(loc?.id ?? null) : undefined)} page={preview} own={page} onPageSaved={canEdit ? onPageSaved : undefined}
           onDownloaded={() => { printed(); if (!onboarding.poster_downloaded) void onMarkOnboardingStep({ poster_downloaded: true }); }} />
       ) : (
         <StickerPanel key={view} kind={view} sticker={sticker} campaign={campaign} page={page} orderingEnabled={orderingEnabled} canEdit={canEdit} locations={multi ? locations : view === 'stamp' ? locations.slice(0, 1) : []}

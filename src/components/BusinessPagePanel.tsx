@@ -8,7 +8,7 @@ import {
   setPagePhoto, pagePhotoUrl, ABOUT_MAX, DEFAULT_LOOK,
   type MyBusinessPage, type PublicBusinessPage, type SavePageError, type MyPageStory, type PageLook, type PagePhotoKind,
 } from '../lib/businessPage';
-import { preparePagePhoto, PagePhotoPrepFailed } from '../lib/pagePhoto';
+import { PHOTO_ERRORS, preparePagePhoto, PagePhotoPrepFailed } from '../lib/pagePhoto';
 import { BusinessPageView, pageTheme, pageBanner } from './BusinessPage';
 import { LookFields, sameColours, sameThemeColours, LOOK_ERRORS, EXTRA_ERRORS } from './BusinessPageLook';
 import { StoriesTab } from './BusinessPageStories';
@@ -441,7 +441,7 @@ export function BusinessPagePanel(props: Props) {
         break;
       case 'qr':
         form = { title: '', body: (
-          <PrintPanel {...printProps} page={page} preview={preview} on={on} hasSwitch={hasSwitch}
+          <PrintPanel {...printProps} onPageSaved={onPageSaved} page={page} preview={preview} on={on} hasSwitch={hasSwitch}
             onOpenTableCodes={props.menu ? () => { setMenuTab('tables'); onSection('menu'); } : undefined} />
         ) };
         break;
@@ -474,7 +474,7 @@ export function BusinessPagePanel(props: Props) {
         <div className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" />{t('dash.page.loading', { defaultValue: 'Loading your page…' })}</div>
       )}
       {/* Without the page (it couldn't load) the classic QR codes are still here. */}
-      {pageError && !page && <PrintPanel {...printProps} page={null} preview={null} on={false} hasSwitch={false} />}
+      {pageError && !page && <PrintPanel {...printProps} onPageSaved={onPageSaved} page={null} preview={null} on={false} hasSwitch={false} />}
 
       {page && (
         <div className={wide ? '' : 'grid lg:grid-cols-[minmax(0,1fr)_300px] gap-10 items-start'}>
@@ -586,16 +586,6 @@ function BasicsFields({ campaign, page, slugDraft, setSlugDraft, aboutDraft, set
     </div>
   );
 }
-
-const PHOTO_ERRORS: Record<string, [string, string]> = {
-  unreadable: ['dash.page.photoErrUnreadable', "We couldn't open this photo. Use a JPG or PNG (on iPhone: share it as JPG)."],
-  too_big: ['dash.page.photoErrBig', 'This photo is too big. Try another one.'],
-  failed: ['dash.page.photoErrFailed', 'Something went wrong with this photo. Try again or use another one.'],
-  upload: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
-  bad_file: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
-  no_page: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
-  network: ['dash.page.photoErrUpload', 'The upload failed. Check your connection and try again.'],
-};
 
 /** Header photo and profile photo (every plan). They save as soon as they are picked. */
 function PhotosFields({ campaign, page, canEdit, onPageSaved }: {

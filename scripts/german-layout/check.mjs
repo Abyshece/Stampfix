@@ -40,7 +40,7 @@ const PAGES = [
   '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible',
   '/?offer=1 > [data-price-pick=many] > [data-build-next]', '/ > [data-price-pick=many] > [data-price-pick=year]', '/ > [data-build-next] > [data-build-next] > [data-build-part=review]', '/ > [data-build-next] > [data-build-next] > [data-build-next]', '/ > [data-price-pick=DE]', '/ > [data-price-pick=many] > [data-price-pick=DE]',
   '/business-page?only=1', '/scan?only=1', '/v/koko-cafe?only=1', '/business-page > [data-switch=card]', '/business-page > [data-only-card]',
-  ...[0, 1, 2].map((n) => `/scan?tour=${n} > [data-setup-pill-open]`),
+  ...[0, 1, 2, 3, 4, 5].map((n) => `/scan?tour=${n} > [data-setup-pill-open]`),
   '/campaigns > [data-offer=double]', '/campaigns > [data-offer=close]', '/campaigns > [data-offer=own]', '/campaigns > [data-easy=offer-auto]', '/campaigns > [data-easy=offer-list]',
   '/customers > [data-customer-row]', '/customers > [data-customer-new]', '/my-deals > [data-deal-new]', '/my-deals > [data-deal-new] > [data-deal-type=percent]', '/guide > [data-easy=guide-menu]',
   '/business-page/qr > [data-easy=print-table]', '/business-page/qr > [data-easy=print-poster]', '/business-page/stories > [data-stories-new]', '/business-page/stories > [data-story-open]',

@@ -1,7 +1,6 @@
 import { PhoneField } from './PhoneField';
 import { useEffect, useRef, useState } from 'react';
-import { CelebrateCheck } from '../lib/motion';
-import { ArrowRight, Mail, Loader2, ArrowLeft, Smile, Check, Eye, EyeOff, Info, Gift } from 'lucide-react';
+import { ArrowRight, Mail, Loader2, ArrowLeft, Smile, Check, Eye, EyeOff, Gift } from 'lucide-react';
 import { signUpMerchant, signInMerchant, completeGoogleMerchantSignup } from '../lib/auth';
 import { clearGoogleIntent, useGoogleEnabled } from '../lib/googleAuth';
 import { GoogleButton, OrDivider } from './GoogleButton';
@@ -58,10 +57,9 @@ interface OnboardingProps {
  *  3) Wait for email confirmation OR proceed directly if confirmations are off
  * How far each attempt got is recorded for Admin > Signup drop-offs.
  *
- * After signup, we create the campaign. If Supabase is configured to
- * require email confirmation, we ask the user to confirm before campaign
- * creation (because they need to be authenticated for RLS to allow the
- * insert). Otherwise we create immediately.
+ * The shop's details wait in sessionStorage until there is a session (right
+ * away, or after the email is confirmed). MerchantApp then creates the shop
+ * from them and opens the dashboard with the setup steps.
  */
 /** Sign up and sign in. With the new website on, it wears the new brand (see site/siteDesign.ts). */
 export function MerchantOnboarding(props: OnboardingProps) {
@@ -72,35 +70,16 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
   const { t, i18n } = useTranslation();
   const viaGoogle = Boolean(googleEmail);
   const googleOn = useGoogleEnabled();
-  const [step, setStep] = useState<'FORM' | 'DETAILS' | 'CHECK_EMAIL' | 'LOGIN' | 'THANK_YOU' | 'FINISH'>(() => {
-    // Survive the remount caused by signing out right after signup, so the
-    // thank-you screen shows instead of bouncing back to the empty form.
-    try { if (sessionStorage.getItem('sf_just_registered') === '1') return 'THANK_YOU'; } catch { /* ignore */ }
-    return googleEmail ? 'DETAILS' : initialStep;
-  });
+  const [step, setStep] = useState<'FORM' | 'DETAILS' | 'CHECK_EMAIL' | 'LOGIN' | 'FINISH'>(googleEmail ? 'DETAILS' : initialStep);
   // Website statistics: the two signup screens count as the pages "/signup" and "/signup/details".
   useSiteInsightsPage(step === 'FORM' ? '/signup' : step === 'DETAILS' ? '/signup/details' : null);
-  const clearRegFlags = () => {
-    try {
-      sessionStorage.removeItem('sf_just_registered');
-      sessionStorage.removeItem('sf_registered_email');
-      sessionStorage.removeItem('sf_registered_business');
-      sessionStorage.removeItem('sf_registered_via');
-    } catch { /* ignore */ }
-  };
-  const justRegisteredViaGoogle = () => {
-    try { return sessionStorage.getItem('sf_registered_via') === 'google'; } catch { return false; }
-  };
-
-  const [email, setEmail] = useState(() => {
-    try { return sessionStorage.getItem('sf_registered_email') ?? googleEmail ?? ''; } catch { return googleEmail ?? ''; }
-  });
+  const [email, setEmail] = useState(googleEmail ?? '');
   // Back from Google: continue at "One last step", and count step 1 for Admin > Signup drop-offs.
   const trackedGoogle = useRef(false);
   useEffect(() => {
     if (!googleEmail) return;
     if (step === 'FORM' || step === 'LOGIN') { setEmail(googleEmail); setStep('DETAILS'); }
-    if (!trackedGoogle.current && step !== 'THANK_YOU') { trackedGoogle.current = true; trackSignup(1, googleEmail, null, i18n.language); }
+    if (!trackedGoogle.current) { trackedGoogle.current = true; trackSignup(1, googleEmail, null, i18n.language); }
   }, [googleEmail, step, i18n.language]);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -141,32 +120,13 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const createCampaignForCurrentUser = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error('Not authenticated');
-    const campaign = await createCampaign({
-      merchantId: user.id,
-      businessName: busName,
-      offerTitle,
-      description: `Join ${busName} rewards.`,
-      maxStamps,
-      primaryColor: selectedColor,
-      backgroundColor: '#F5F5F0',
-      // No logo text field any more: the same short default it got when the
-      // field was left empty (only the posters print it, down the side).
-      logoText: busName.substring(0, 10).toUpperCase(),
-      cardPattern: 'solid',
-      customIcon: selectedIcon,
-      logoImage: null,
-    });
-    // Always create a first location so the campaign is immediately usable
-    // by the scanner. If the merchant didn't customise the name, default
-    // to the business name (single-location case).
-    await createLocation({
-      campaignId: campaign.id,
-      name: primaryLocationName.trim() || busName,
-    });
-    await applyBuiltPage(campaign.id);
+  /** The new shop's details, for consumePendingCampaign() below. */
+  const keepForDashboard = () => {
+    sessionStorage.setItem('pending_campaign', JSON.stringify({
+      busName, offerTitle, maxStamps, selectedColor, selectedIcon,
+      primaryLocationName: primaryLocationName.trim() || busName,
+    }));
+    try { sessionStorage.removeItem('sf_registered_business'); } catch { /* ignore */ }
   };
 
   // Step 1: email + password. Nothing is created yet; the account is made in step 2.
@@ -216,18 +176,11 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
     setLoading(true);
     if (viaGoogle) {
       // The Google account already exists (Google did the bot check), so save
-      // the details and create the store. The flags keep this screen up while
-      // the account update re-renders the app (see MerchantApp).
+      // the details and open the dashboard, which creates the store.
       try {
         trackSignup(2, emailTrimmed, null, i18n.language);
-        try {
-          sessionStorage.setItem('sf_just_registered', '1');
-          sessionStorage.setItem('sf_registered_email', emailTrimmed);
-          sessionStorage.setItem('sf_registered_business', busName);
-          sessionStorage.setItem('sf_registered_via', 'google');
-        } catch { /* ignore */ }
         await completeGoogleMerchantSignup(busName, country, marketingOptIn, phone, refName ? refCode : null, partnerCode);
-        await createCampaignForCurrentUser();
+        keepForDashboard();
         trackSignup(3, emailTrimmed, null, i18n.language);
         if (refName) forgetReferralCode();
         if (partnerCode) forgetPartnerCode();
@@ -236,9 +189,8 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
         logConsent({ subjectType: 'merchant', document: 'dpa', version: CONSENT_VERSIONS.dpa });
         clearGoogleIntent();
         siteInsightsForm('signup', 'done');
-        setStep('THANK_YOU');
+        onComplete();
       } catch (err) {
-        clearRegFlags();
         trackSignup(2, emailTrimmed, err instanceof Error ? err.message : 'Signup failed', i18n.language);
         setError(err instanceof Error ? err.message : t('dash.signup.errSignup', { defaultValue: 'Signup failed' }));
       } finally {
@@ -259,6 +211,9 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
         return;
       }
       trackSignup(2, emailTrimmed, null, i18n.language);
+      // Before the account exists: the dashboard opens the moment it does, and
+      // creates the shop. With email confirmation on, that is the first sign-in.
+      keepForDashboard();
       const { needsEmailConfirmation } = await signUpMerchant(
         emailTrimmed, password, busName, country, marketingOptIn, phone, refName ? refCode : null, partnerCode,
       );
@@ -269,39 +224,10 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
       logConsent({ subjectType: 'merchant', document: 'terms', version: CONSENT_VERSIONS.terms });
       logConsent({ subjectType: 'merchant', document: 'privacy', version: CONSENT_VERSIONS.privacy });
       logConsent({ subjectType: 'merchant', document: 'dpa', version: CONSENT_VERSIONS.dpa });
-      if (needsEmailConfirmation) {
-        // Can't create the campaign yet (RLS needs a session). Save form
-        // values in sessionStorage for after confirmation.
-        sessionStorage.setItem(
-          'pending_campaign',
-          JSON.stringify({
-            busName, offerTitle, maxStamps, selectedColor, selectedIcon,
-            primaryLocationName: primaryLocationName.trim() || busName,
-          }),
-        );
-        siteInsightsForm('signup', 'done');
-        setStep('CHECK_EMAIL');
-      } else {
-        // Session is live. Set the post-signup flag FIRST. The app's auth
-        // listener re-renders the moment this session appears and unmounts
-        // this component; the step initializer reads this flag on remount to
-        // restore the thank-you screen. Setting it only after the awaits
-        // below meant the remount found no flag and bounced the merchant back
-        // to the empty signup form (which looked like the page reloading).
-        siteInsightsForm('signup', 'done');
-        try {
-          sessionStorage.setItem('sf_just_registered', '1');
-          sessionStorage.setItem('sf_registered_email', emailTrimmed);
-          sessionStorage.setItem('sf_registered_business', busName);
-        } catch { /* ignore */ }
-        // Create the campaign (starts as 'pending' review), then sign out so
-        // the merchant sees the thank-you message and signs in fresh, rather
-        // than being dropped into an unreviewed dashboard.
-        await createCampaignForCurrentUser();
-        await supabase.auth.signOut();
-        setStep('THANK_YOU');
-      }
+      siteInsightsForm('signup', 'done');
+      if (needsEmailConfirmation) setStep('CHECK_EMAIL');
     } catch (err) {
+      sessionStorage.removeItem('pending_campaign');
       trackSignup(2, emailTrimmed, err instanceof Error ? err.message : 'Signup failed', i18n.language);
       setError(err instanceof Error ? err.message : t('dash.signup.errSignup', { defaultValue: 'Signup failed' }));
     } finally {
@@ -321,7 +247,6 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
     setLoading(true);
     try {
       await signInMerchant(email, password);
-      clearRegFlags();
       onComplete();
     } catch (err) {
       setError(err instanceof Error ? err.message : t('dash.signup.errLogin', { defaultValue: 'Login failed' }));
@@ -329,45 +254,6 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
       setLoading(false);
     }
   };
-
-  // ----- THANK_YOU step (shown right after a successful signup) -----
-  if (step === 'THANK_YOU') {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-6 text-[#37352F]">
-        <div className="max-w-md w-full text-center space-y-6">
-          <div className="w-16 h-16 bg-green-50 rounded-full mx-auto flex items-center justify-center text-green-600 border border-green-100">
-            <CelebrateCheck size={34} />
-          </div>
-          <h1 className="text-3xl font-serif-display font-semibold">{t('dash.signup.thankYou', { defaultValue: 'Thank you for registering!' })}</h1>
-          <p className="text-gray-500 leading-relaxed">
-            {t('dash.signup.tyBusiness', { defaultValue: 'Your business' })} <strong className="text-[#37352F]">{busName || t('dash.signup.account', { defaultValue: 'account' })}</strong> {t('dash.signup.tyRegistered', { defaultValue: 'has been registered.' })}
-          </p>
-          <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800 text-left flex items-start gap-2.5">
-            <Info className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <span>
-              {t('dash.signup.review24a', { defaultValue: 'Please give us' })} <strong>{t('dash.signup.hours24', { defaultValue: '24 hours' })}</strong> {t('dash.signup.review24b', { defaultValue: "while we review your request. You can sign in now and start setting things up — you'll see your approval status on the dashboard." })}
-            </span>
-          </div>
-          {viaGoogle || justRegisteredViaGoogle() ? (
-            // Still signed in with Google: open the dashboard (a fresh load picks up the new store).
-            <button
-              onClick={() => { clearRegFlags(); window.location.assign('/'); }}
-              className="w-full bg-[#37352F] text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition"
-            >
-              {t('dash.signup.openDashboard', { defaultValue: 'Open my dashboard' })}
-            </button>
-          ) : (
-          <button
-            onClick={() => { clearRegFlags(); handleSwitchToLogin(); }}
-            className="w-full bg-[#37352F] text-white py-3 rounded-md font-medium hover:bg-opacity-90 transition"
-          >
-            {t('dash.signup.signIn', { defaultValue: 'Sign in' })}
-          </button>
-          )}
-        </div>
-      </div>
-    );
-  }
 
   // ----- CHECK_EMAIL step -----
   if (step === 'CHECK_EMAIL') {
@@ -451,7 +337,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
             </button>
           </form>
           <button
-            onClick={() => { clearRegFlags(); setStep('FORM'); }}
+            onClick={() => setStep('FORM')}
             className="w-full text-xs text-gray-500 hover:text-[#37352F] flex items-center justify-center gap-1"
           >
             <ArrowLeft className="w-3 h-3" /> {t('dash.signup.backToSignup', { defaultValue: 'Back to signup' })}
@@ -692,11 +578,13 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
 /**
  * Helper called from MerchantApp after a confirmed-and-logged-in user
  * with no campaign appears. Picks up the pending values from sessionStorage
- * and creates the campaign.
+ * and creates the campaign. Throws when it can't, so "Try again" can.
  */
 export function consumePendingCampaign(userId: string): Promise<boolean> {
+  // Nothing to create yet: a Google account signs in before the details are filled in.
+  if (consuming?.userId !== userId && !sessionStorage.getItem('pending_campaign')) return Promise.resolve(false);
   // One shop per person, even when the new session loads the dashboard twice.
-  if (consuming?.userId !== userId) consuming = { userId, done: createPendingCampaign(userId) };
+  if (consuming?.userId !== userId) consuming = { userId, done: createPendingCampaign(userId).catch((err) => { consuming = null; throw err; }) };
   return consuming.done;
 }
 let consuming: { userId: string; done: Promise<boolean> } | null = null;
@@ -704,32 +592,27 @@ let consuming: { userId: string; done: Promise<boolean> } | null = null;
 async function createPendingCampaign(userId: string): Promise<boolean> {
   const raw = sessionStorage.getItem('pending_campaign');
   if (!raw) return false;
-  try {
-    const p = JSON.parse(raw);
-    const campaign = await createCampaign({
-      merchantId: userId,
-      businessName: p.busName,
-      offerTitle: p.offerTitle,
-      description: `Join ${p.busName} rewards.`,
-      maxStamps: p.maxStamps,
-      primaryColor: p.selectedColor,
-      backgroundColor: '#F5F5F0',
-      logoText: (typeof p.logoText === 'string' && p.logoText) || p.busName.substring(0, 10).toUpperCase(),
-      cardPattern: 'solid',
-      customIcon: p.selectedIcon,
-      logoImage: null,
-    });
-    await createLocation({
-      campaignId: campaign.id,
-      name: p.primaryLocationName || p.busName,
-    });
-    await applyBuiltPage(campaign.id);
-    sessionStorage.removeItem('pending_campaign');
-    return true;
-  } catch {
-    sessionStorage.removeItem('pending_campaign');
-    return false;
-  }
+  const p = JSON.parse(raw);
+  const campaign = await createCampaign({
+    merchantId: userId,
+    businessName: p.busName,
+    offerTitle: p.offerTitle,
+    description: `Join ${p.busName} rewards.`,
+    maxStamps: p.maxStamps,
+    primaryColor: p.selectedColor,
+    backgroundColor: '#F5F5F0',
+    logoText: (typeof p.logoText === 'string' && p.logoText) || p.busName.substring(0, 10).toUpperCase(),
+    cardPattern: 'solid',
+    customIcon: p.selectedIcon,
+    logoImage: null,
+  });
+  sessionStorage.removeItem('pending_campaign');
+  await createLocation({
+    campaignId: campaign.id,
+    name: p.primaryLocationName || p.busName,
+  });
+  await applyBuiltPage(campaign.id);
+  return true;
 }
 
 function ConsentCheckbox({

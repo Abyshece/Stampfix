@@ -15,6 +15,9 @@ export const PREVIEW_URL = 'https://preview.invalid';
 /** True inside that frame. The name stays when the frame moves to another page. */
 export const SIGNUP_PREVIEW = window.top !== window && window.name === PREVIEW_FRAME;
 
+/** Photos added in the preview, by their path in the shop's folder. */
+export const previewPhotos = new Map<string, string>();
+
 function emptyStorage(): Storage {
   const m = new Map<string, string>();
   return {

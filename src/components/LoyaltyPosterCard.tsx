@@ -2,16 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Download, Loader2 } from 'lucide-react';
 import type { Campaign, Location } from '../types';
-import type { PublicBusinessPage } from '../lib/businessPage';
+import { pagePhotoUrl, type MyBusinessPage, type PublicBusinessPage } from '../lib/businessPage';
 import { COUNTER_POSTER_DESIGNS, DEFAULT_COUNTER_POSTER, getCounterPosterColors, logMerchantActivity, saveCounterPosterColors, type CounterPosterColors, type CounterPosterDesign } from '../lib/db';
 import { downloadNodePng } from '../services/posterImage';
 import { EasyField, EasyMore, EasyPills, bigDark, bigInput, bigLine } from './easyUi';
+import { AddPagePhoto } from './AddPagePhoto';
 import { CounterPoster, COUNTER_POSTER_H, COUNTER_POSTER_W } from './CounterPoster';
 
 /** Downloads at this pixel ratio, so they print sharp at full size. */
 const PRINT_RATIO = 3;
 /** The preview is shown at this width at most (the poster itself is A5). */
 const PREVIEW_MAX = 300;
+/** Width of the small pictures: two columns fit beside the poster on a phone. */
+const THUMB_W = 46;
+/** The designs with the shop's photo on them. */
+const PHOTO_DESIGNS: CounterPosterDesign[] = ['page', 'reward', 'hello', 'snapshot'];
 
 /**
  * The counter poster for the counter or window (Business page > QR code):
@@ -22,7 +27,7 @@ const PREVIEW_MAX = 300;
  * shop picks its design (saved at once); Pro shops pick each design's four
  * colours: background, circle, square and text.
  */
-export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, canEdit, isPro, onUpgrade, onDownloaded, initialLocationId }: {
+export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, own, onPageSaved, canEdit, isPro, onUpgrade, onDownloaded, initialLocationId, simple }: {
   campaign: Campaign;
   /** The shop's country: Canada prints on US Letter, everyone else on A4. */
   country: string | null;
@@ -32,6 +37,10 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   urlFor: (loc: Location | null) => string | undefined;
   /** The Business page as guests see it, shown in the poster's phone; null: none yet (a plain one is shown). */
   page: PublicBusinessPage | null;
+  /** The shop's own page: its photo goes on the poster, and can be added right here. */
+  own: MyBusinessPage | null;
+  /** Left out for staff who may not change the page. */
+  onPageSaved?: (p: MyBusinessPage) => void;
   /** False for staff who may not change settings: preview and download only. */
   canEdit: boolean;
   isPro: boolean;
@@ -39,6 +48,8 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   onDownloaded: () => void;
   /** The branch picked first (default: the first one). */
   initialLocationId?: string | null;
+  /** Just these designs as small pictures, and the download (the setup steps). */
+  simple?: readonly CounterPosterDesign[];
 }) {
   const { t, i18n } = useTranslation();
   const [lang, setLang] = useState<'en' | 'de'>(i18n.language?.startsWith('de') ? 'de' : 'en');
@@ -56,9 +67,9 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let live = true;
-    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c.colors); setDraft(c.colors); setDesign(c.design); setLoaded(true); } });
+    void getCounterPosterColors(campaign.id).then((c) => { if (live) { setSaved(c.colors); setDraft(c.colors); setDesign(simple && !simple.includes(c.design) ? simple[0] : c.design); setLoaded(true); } });
     return () => { live = false; };
-  }, [campaign.id]);
+  }, [campaign.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // A new design is kept for the next time (with the saved colours, not the ones being picked).
   const pickDesign = (d: CounterPosterDesign) => {
     setDesign(d); setSavedTick(false); setSaveError(false);
@@ -84,7 +95,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   };
   const url = urlFor(loc) ?? joinUrl();
   // No page yet: a plain page with the shop's name and card, so the phone still shows the shop.
-  const shown: PublicBusinessPage = page ?? {
+  const plain: PublicBusinessPage = {
     campaignId: campaign.id, merchantId: campaign.merchantId, slug: '', businessName: campaign.businessName,
     offerTitle: campaign.offerTitle || null, maxStamps: campaign.maxStamps || null, logoImage: campaign.logoImage ?? null,
     logoMode: campaign.logoMode ?? null, customIcon: campaign.customIcon || null, primaryColor: campaign.primaryColor || null,
@@ -92,7 +103,9 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
     selfServe: false, orderingOpen: false, locations: [], look: null, stories: [], wifi: null, feedbackOn: false, gameOn: false,
     enabled: true, coverImage: null, avatarImage: null,
   };
+  const shown: PublicBusinessPage = { ...(page ?? plain), ...(own ? { coverImage: own.coverPath ? pagePhotoUrl(own.coverPath) : null } : {}) };
   const width = COUNTER_POSTER_W[paper];
+  const previewMax = simple ? 190 : PREVIEW_MAX;
 
   const box = useRef<HTMLDivElement>(null);
   const poster = useRef<HTMLDivElement>(null);
@@ -100,12 +113,12 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setScale(Math.min(PREVIEW_MAX, el.clientWidth) / width);
+    const fit = () => setScale(Math.min(previewMax, el.clientWidth) / width);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [width]);
+  }, [width, previewMax]);
 
   const download = async () => {
     if (!poster.current) return;
@@ -130,18 +143,39 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
     hello: t('dash.loyaltyPoster.dHello', { defaultValue: 'Say hi' }),
     snapshot: t('dash.loyaltyPoster.dSnapshot', { defaultValue: 'Photo' }),
   };
+  const posterProps = { name: campaign.businessName, page: shown, url, lang, paper };
   const label = 'mb-2 text-sm font-semibold';
+  const downloadButton = (
+    <button type="button" className={simple ? bigLine : bigDark} onClick={() => void download()} disabled={busy} data-loyalty-poster-download>
+      {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}{t('dash.loyaltyPoster.download', { defaultValue: 'Download poster' })}
+    </button>
+  );
 
   return (
     <div className="space-y-4" data-loyalty-poster>
-      <div className="rounded-2xl bg-[#F1EFEC] p-3 sm:p-5" data-theme-keep>
-        <div ref={box} className="relative w-full mx-auto" style={{ maxWidth: PREVIEW_MAX, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
+      <div className={`rounded-2xl bg-[#F1EFEC] p-3 sm:p-5 ${simple ? 'flex items-center justify-center gap-3' : ''}`} data-theme-keep>
+        <div ref={box} className={`relative w-full ${simple ? '' : 'mx-auto'}`} style={{ maxWidth: previewMax, height: COUNTER_POSTER_H * scale }} data-loyalty-poster-paper={paper}>
           <div className="absolute left-0 top-0 rounded-md overflow-hidden shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)]" data-loyalty-poster-preview
             style={{ width, height: COUNTER_POSTER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-            <CounterPoster ref={poster} name={campaign.businessName} page={shown} url={url} lang={lang} paper={paper} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} design={design} />
+            <CounterPoster ref={poster} {...posterProps} colors={isPro ? colors : DEFAULT_COUNTER_POSTER} design={design} />
           </div>
         </div>
+        {simple && (
+          <div className="grid shrink-0 grid-cols-2 gap-1.5" role="radiogroup" aria-label={t('dash.loyaltyPoster.design', { defaultValue: 'Design' })} data-pills="poster-design">
+            {simple.map((d) => (
+              <div key={d} className={`relative shrink-0 overflow-hidden rounded-md ring-2 ${design === d ? 'ring-green-600' : 'ring-[#E3E2DF]'}`} style={{ width: THUMB_W, height: COUNTER_POSTER_H * THUMB_W / width }}>
+                <div className="absolute left-0 top-0" aria-hidden="true" inert style={{ transform: `scale(${THUMB_W / width})`, transformOrigin: 'top left' }}>
+                  <CounterPoster {...posterProps} colors={isPro ? draft[d] : DEFAULT_COUNTER_POSTER} design={d} />
+                </div>
+                <button type="button" role="radio" aria-checked={design === d} aria-label={designNames[d]} onClick={() => pickDesign(d)} data-option={d} className="absolute inset-0 w-full" />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+      {simple && downloadButton}
+      {!simple && <>
+      {own && onPageSaved && PHOTO_DESIGNS.includes(design) && <AddPagePhoto campaignId={campaign.id} page={own} onPageSaved={onPageSaved} />}
       <EasyPills value={design} onChange={pickDesign} label={t('dash.loyaltyPoster.design', { defaultValue: 'Design' })} testId="poster-design" options={COUNTER_POSTER_DESIGNS.map((d) => [d, designNames[d]])} />
       {locations.length > 1 && (
         <EasyField label={t('dash.qr.which', { defaultValue: 'For which branch?' })}>
@@ -150,9 +184,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
           </select>
         </EasyField>
       )}
-      <button type="button" className={bigDark} onClick={() => void download()} disabled={busy} data-loyalty-poster-download>
-        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}{t('dash.loyaltyPoster.download', { defaultValue: 'Download poster' })}
-      </button>
+      {downloadButton}
       {canEdit && isPro && (
         <EasyMore label={t('dash.qr.colours', { defaultValue: 'Change the colours' })} testId="poster-colours">
           <div className="grid grid-cols-2 gap-2.5">
@@ -180,6 +212,7 @@ export function LoyaltyPosterCard({ campaign, country, locations, urlFor, page, 
         </div>
         {canEdit && !isPro && <button type="button" onClick={onUpgrade} className={bigLine}>{t('dash.loyaltyPoster.proTitle', { defaultValue: 'Poster colours are a Pro feature' })}</button>}
       </EasyMore>
+      </>}
     </div>
   );
 }

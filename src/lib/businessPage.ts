@@ -1,3 +1,4 @@
+import { SIGNUP_PREVIEW, previewPhotos } from './signupPreview';
 import { supabase } from './supabase';
 import { toLookId, type LookId } from '../pageLooks/looks';
 import { toLookColours, type LookColours } from '../pageLooks/lookColours';
@@ -254,6 +255,7 @@ export type PagePhotoError = 'upload' | 'bad_file' | 'no_page' | 'network';
 
 /** The public web address of a header or profile photo. */
 export function pagePhotoUrl(path: string): string {
+  if (SIGNUP_PREVIEW) return previewPhotos.get(path) ?? '';
   return supabase.storage.from('page-photos').getPublicUrl(path).data.publicUrl;
 }
 

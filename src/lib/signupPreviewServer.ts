@@ -2,6 +2,8 @@
 // shop, kept in memory. It knows what sign-up, the setup steps and the everyday
 // screens need; anything else answers with an error, like a failed connection.
 
+import { previewPhotos } from './signupPreview';
+
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
 
@@ -117,6 +119,8 @@ const RPC: Record<string, (b: Row) => unknown> = {
   },
   campaign_private: (b) => [{ stamp_code: table('campaigns').find((c) => c.id === b.p_campaign)?.stamp_code ?? null }],
   my_insights: () => ({}),
+  set_page_photo: (b) => { page(b.p_campaign)[`${b.p_kind}_path`] = b.p_path; return { ok: true, old_path: null }; },
+  submit_menu_upload: (b) => { table('menu_uploads').unshift({ id: crypto.randomUUID(), campaign_id: b.p_campaign, files: b.p_files, note: b.p_note, admin_note: null, status: 'new', created_at: now() }); return null; },
 };
 /** Asked for by the screens of a shop with nothing in it yet, or only counted on the real site. */
 const EMPTY_LIST = ['my_dashboard_banners', 'my_page_stories', 'my_page_feedback', 'my_deals', 'marketing_delivery_summary', 'marketing_campaign_returns', 'marketing_campaign_recipients', 'marketing_recipient_returns', 'coupon_usage'];
@@ -124,11 +128,21 @@ const NOTHING = ['signup_track', 'log_consent', 'log_merchant_activity', 'my_pag
 
 export async function answer(req: Request): Promise<Response> {
   const { pathname, searchParams } = new URL(req.url);
+  const photo = /^\/storage\/v1\/object\/page-photos\/(.+)$/.exec(pathname)?.[1];
+  if (photo && req.method === 'POST') {
+    const file = [...(await req.formData()).values()].find((x) => x instanceof Blob) as Blob;
+    // A data address, because the poster's download can't read a blob one.
+    previewPhotos.set(photo, await new Promise<string>((done) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.readAsDataURL(file); }));
+    return json({ Id: crypto.randomUUID(), Key: pathname });
+  }
   const text = req.method === 'GET' || req.method === 'HEAD' ? '' : await req.text();
   let body: unknown = {};
   try { body = text ? JSON.parse(text) : {}; } catch { /* a file */ }
   if (pathname.startsWith('/auth/v1/')) return auth(pathname.slice(9), req.method, searchParams, body as Row);
   if (pathname === '/functions/v1/verify-turnstile') return json({ ok: true });
+  // Menu photos: taken, but not kept (so no picture of them on the menu page).
+  if (pathname.startsWith('/storage/v1/object/menu-uploads/')) return json({ Id: crypto.randomUUID(), Key: pathname });
+  if (pathname === '/storage/v1/object/sign/menu-uploads') return json([]);
   const rpc = /^\/rest\/v1\/rpc\/(\w+)$/.exec(pathname)?.[1];
   if (rpc) {
     if (RPC[rpc]) return json(RPC[rpc](body as Row));

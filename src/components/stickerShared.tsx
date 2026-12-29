@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Loader2 } from 'lucide-react';
 import { DEFAULT_STICKER, STICKER_NAME_MAX, getMyPageSticker, savePageSticker, type StickerDesign, type StickerBg } from '../lib/businessPage';
-import { stickerAccent } from '../services/tableSticker';
+import { STICKER_H, STICKER_W, stickerAccent } from '../services/tableSticker';
 import { BigSwitch, EasyPills, bigInput, bigLine } from './easyUi';
 
 /**
@@ -53,6 +53,33 @@ export function useStickerDesign(campaignId: string, enabled: boolean): StickerS
       setDesign(r.sticker); setSaved(r.sticker); setSavedTick(true);
     },
   };
+}
+
+/** The real sticker, scaled to the space. No html yet: a spinner. */
+export function StickerPreview({ html, maxWidth = STICKER_W }: { html: string; maxWidth?: number }) {
+  const { t } = useTranslation();
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, el.clientWidth / STICKER_W));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="relative w-full mx-auto" style={{ maxWidth, height: STICKER_H * scale }}>
+      {html ? (
+        <iframe title={t('dash.sticker.preview', { defaultValue: 'Sticker preview' })} srcDoc={html} data-sticker-preview
+          className="absolute left-0 top-0 border-0 rounded-[22px] shadow-[0_10px_30px_-14px_rgba(0,0,0,0.35)] bg-transparent pointer-events-none"
+          style={{ width: STICKER_W, height: STICKER_H, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-gray-400" /></div>
+      )}
+    </div>
+  );
 }
 
 const PRESETS = ['#1F5C4A', '#B4472B', '#1E3A8A', '#7C3AED', '#BE185D', '#111827', '#CA8A04'];
