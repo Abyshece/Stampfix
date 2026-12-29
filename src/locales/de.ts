@@ -436,7 +436,7 @@ const de = {
     saveImage: { title: 'Ihr Bild ist fertig', save: 'Bild speichern', share: 'Teilen', close: 'Schließen', iosHint: 'Oder halten Sie das Bild gedrückt und tippen Sie auf „In Fotos sichern“.' },
     theme: { label: 'Ansicht', white: 'Weiß', dark: 'Dunkel' },
     signupPreview: {
-      open: 'Als neuer Laden starten', bar: 'Vorschau ohne Speichern', newTab: 'In der Vorschau nicht möglich',
+      open: 'Einrichtung als neuer Laden', bar: 'Vorschau ohne Speichern', newTab: 'In der Vorschau nicht möglich',
     },
     easy: {
       home: 'Start', myPage: 'Meine Seite', numbers: 'Zahlen', more: 'Mehr', nNew: '{{n}} neu', save: 'Speichern',

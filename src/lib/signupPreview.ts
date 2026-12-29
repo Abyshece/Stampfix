@@ -1,5 +1,6 @@
-// "See sign-up as a new shop" (founders only, on the Home tab): the real sign-up
-// and dashboard, in a frame, with a made-up database that is gone when it closes.
+// "See the onboarding as a new shop" (founders only, on the Home tab): the real
+// dashboard with its setup steps, as a shop sees it right after signing up, in a
+// frame, with a made-up database that is gone when it closes.
 // This file must load before everything else in that frame (first in index.tsx).
 //
 // Nothing in the frame can reach the real shop or database:
@@ -18,6 +19,16 @@ export const SIGNUP_PREVIEW = window.top !== window && window.name === PREVIEW_F
 /** Photos added in the preview, by their path in the shop's folder. */
 export const previewPhotos = new Map<string, string>();
 
+export const PREVIEW_SHOP = 'Bella Bakery';
+/** The new shop's account. */
+export const PREVIEW_USER = {
+  id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'new@example.com', email_confirmed_at: new Date().toISOString(), created_at: new Date().toISOString(),
+  app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: { role: 'merchant' }, identities: [],
+};
+export const previewSession = () => ({
+  access_token: 'preview.preview.preview', refresh_token: 'preview', token_type: 'bearer', expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400, user: PREVIEW_USER,
+});
+
 function emptyStorage(): Storage {
   const m = new Map<string, string>();
   return {
@@ -35,16 +46,16 @@ if (SIGNUP_PREVIEW) {
   Object.defineProperty(window, 'localStorage', { value: emptyStorage() });
   Object.defineProperty(window, 'sessionStorage', { value: emptyStorage() });
   if (lang) window.localStorage.setItem('lang', lang);
+  // Just signed up: signed in, and the shop's details waiting for the dashboard (see MerchantOnboarding).
+  window.localStorage.setItem('sb-preview-auth-token', JSON.stringify(previewSession()));
+  window.sessionStorage.setItem('pending_campaign', JSON.stringify({
+    busName: PREVIEW_SHOP, offerTitle: 'Buy 6, get 1 free', maxStamps: 6, selectedColor: '#37352F', selectedIcon: '☕️', primaryLocationName: PREVIEW_SHOP,
+  }));
 
   const realUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const realKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
   const realFetch = window.fetch.bind(window);
-  // Two public facts a new shop sees on the sign-up form, read from the real site.
-  const ask = (path: string, init?: RequestInit) => realFetch(`${realUrl}${path}`, { ...init, headers: { apikey: realKey ?? '', 'content-type': 'application/json' } });
   window.fetch = async (input, init) => {
     const req = new Request(input, init);
-    if (realUrl && req.url === `${realUrl}/auth/v1/settings`) return ask('/auth/v1/settings');
-    if (realUrl && req.url === `${PREVIEW_URL}/rest/v1/rpc/founding_offer_status`) return ask('/rest/v1/rpc/founding_offer_status', { method: 'POST', body: '{}' });
     if (realUrl && req.url.startsWith(realUrl)) throw new TypeError('Not in the sign-up preview');
     if (!req.url.startsWith(PREVIEW_URL)) return realFetch(input, init);
     return (await import('./signupPreviewServer')).answer(req);
