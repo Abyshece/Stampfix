@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { PREVIEW_URL, SIGNUP_PREVIEW } from './signupPreview';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -12,7 +13,7 @@ if (!url || !anonKey) {
   );
 }
 
-export const supabase = createClient(url ?? 'http://localhost', anonKey ?? 'placeholder', {
+export const supabase = createClient(SIGNUP_PREVIEW ? PREVIEW_URL : url ?? 'http://localhost', SIGNUP_PREVIEW ? 'preview' : anonKey ?? 'placeholder', {
   auth: {
     persistSession: true,
     autoRefreshToken: true,

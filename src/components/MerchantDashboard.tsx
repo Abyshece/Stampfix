@@ -2,7 +2,7 @@ import { PanelSkeleton, PopNumber } from '../lib/motion';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Campaign, UserCard, ActivityItem, Location, OnboardingState, MerchantBilling } from '../types';
 import { FREE_TIER_CARD_LIMIT, FREE_TIER_WARNING_THRESHOLD } from '../types';
-import { House, ScanLine, Users, X, Menu, BarChart3, Ban, CheckCircle2, MapPin, AlertTriangle, ClipboardList, Store } from 'lucide-react';
+import { House, ScanLine, Users, X, Menu, BarChart3, Ban, CheckCircle2, MapPin, AlertTriangle, ClipboardList, Store, UserPlus } from 'lucide-react';
 import { SendOffer } from './SendOffer';
 import { DealsPanel } from './DealsPanel';
 import { MerchantDashboardBanner } from './MerchantBannerBar';
@@ -14,6 +14,8 @@ import { QuickCounterPoster } from './QuickCounterPoster';
 import { QuickPrinter } from './QuickPrinter';
 import { PRINTER_TRIAL_SHOPS } from '../lib/receiptPrinters';
 import { SupportModal } from './SupportModal';
+import { SignupPreview } from './SignupPreview';
+import { SIGNUP_PREVIEW } from '../lib/signupPreview';
 import { markApprovalBannerSeen, logMerchantActivity } from '../lib/db';
 import type { ScanOutcome } from '../lib/scanOutcome';
 import { useTranslation } from 'react-i18next';
@@ -288,7 +290,8 @@ export function MerchantDashboard({
   // as the database's is_stampfix_admin()).
   const { user } = useAuth();
   const [showSupport, setShowSupport] = useState(false);
-  const isStampfixAdmin = ['abyshece@gmail.com', 'ai4miketomar@gmail.com'].includes((user?.email ?? '').toLowerCase());
+  const [showSignupPreview, setShowSignupPreview] = useState(false);
+  const isStampfixAdmin = !SIGNUP_PREVIEW && ['abyshece@gmail.com', 'ai4miketomar@gmail.com'].includes((user?.email ?? '').toLowerCase());
 
   // Buffered settings
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -842,6 +845,11 @@ export function MerchantDashboard({
                   </div>
                 </div>
               </div>
+              {isStampfixAdmin && !isScannerOpen && (
+                <button type="button" onClick={() => setShowSignupPreview(true)} className={`${bigLine} mt-3`} data-signup-preview-open>
+                  <UserPlus className="w-5 h-5" />{t('dash.signupPreview.open', { defaultValue: 'See sign-up as a new shop' })}
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1003,6 +1011,7 @@ export function MerchantDashboard({
           onClose={tourClose}
         />
       )}
+      {showSignupPreview && <SignupPreview onClose={() => setShowSignupPreview(false)} />}
       {showUpgradeModal && (
         <UpgradeModal country={country ?? null} onClose={() => setShowUpgradeModal(false)} />
       )}
