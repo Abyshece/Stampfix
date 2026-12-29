@@ -4,10 +4,13 @@ import { ArrowLeft, Check, ChevronDown, ChevronRight, type LucideIcon } from 'lu
 // The plain building blocks of the shop's everyday screens (Home, My page,
 // Numbers, More): few words, one icon per thing, one action per row.
 
-export const bigBtn = 'w-full inline-flex items-center justify-center gap-2.5 rounded-2xl min-h-[48px] px-4 py-2 text-[15px] leading-tight font-medium text-center transition active:scale-[0.99] disabled:opacity-50';
-export const bigDark = `${bigBtn} bg-[#37352F] text-white hover:bg-[#2a2a28]`;
-export const bigLine = `${bigBtn} border border-[#37352F] bg-white text-[#37352F] hover:bg-[#F7F7F5]`;
-export const bigInput = 'w-full rounded-2xl border border-[#E3E2DF] bg-white px-4 py-2.5 text-base md:text-[15px] text-[#37352F] focus:outline-none focus:border-[#37352F] disabled:text-gray-500';
+export const bigBtn = 'w-full inline-flex items-center justify-center gap-2.5 rounded-full min-h-[48px] px-4 py-2 text-[15px] leading-tight font-medium text-center transition active:scale-[0.99] disabled:opacity-50';
+export const bigDark = `${bigBtn} bg-[#373942] text-white hover:bg-[#2A2C34]`;
+export const bigLine = `${bigBtn} border-[1.5px] border-[#E1E3EA] bg-white text-[#373942] hover:bg-[#F4F5F9]`;
+export const bigInput = 'w-full rounded-2xl border border-[#E1E3EA] bg-white px-4 py-2.5 text-base md:text-[15px] text-[#373942] focus:outline-none focus:border-[#373942] disabled:text-gray-500';
+
+/** A small button on Home, for what isn't needed every day. */
+export const smallPill = 'inline-flex items-center gap-1.5 min-h-[38px] rounded-full border-[1.5px] border-[#E1E3EA] bg-white px-3.5 text-[13px] font-semibold text-[#373942] whitespace-nowrap transition active:scale-95 hover:border-gray-400';
 
 export function Chip({ icon: Icon, tint, off = false, small = false }: { icon: LucideIcon; tint: string; off?: boolean; small?: boolean }) {
   return (
@@ -31,14 +34,14 @@ export function EasyTitle({ children, right }: { children: ReactNode; right?: Re
 export function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} data-back
-      className="mb-4 -ml-1 inline-flex items-center gap-2 rounded-lg px-1 py-1.5 text-sm font-semibold text-gray-600 hover:text-[#37352F]">
+      className="mb-4 -ml-1 inline-flex items-center gap-2 rounded-lg px-1 py-1.5 text-sm font-semibold text-gray-600 hover:text-[#373942]">
       <ArrowLeft className="w-5 h-5" />{label}
     </button>
   );
 }
 
 export function EasyList({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border notion-border bg-white divide-y divide-[#EFEEEC] overflow-hidden">{children}</div>;
+  return <div className="rounded-3xl border notion-border bg-white divide-y divide-[#ECEDF2] overflow-hidden">{children}</div>;
 }
 
 export function ProPill() {
@@ -50,7 +53,7 @@ export function EasyLink({ icon, tint, label, text, badge, onClick, testId }: {
   icon: LucideIcon; tint: string; label: string; text?: ReactNode; badge?: ReactNode; onClick: () => void; testId?: string;
 }) {
   return (
-    <button type="button" onClick={onClick} data-easy={testId} className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-[#F7F7F5] transition">
+    <button type="button" onClick={onClick} data-easy={testId} className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-[#F4F5F9] transition">
       <Chip icon={icon} tint={tint} />
       <span className="flex-1 min-w-0 text-[15px] font-medium leading-snug">{label}
         {text && <span className="block mt-0.5 text-sm font-normal text-gray-600">{text}</span>}
@@ -64,7 +67,7 @@ export function EasyLink({ icon, tint, label, text, badge, onClick, testId }: {
 export function BigSwitch({ on, onChange, disabled, label, testId }: { on: boolean; onChange: () => void; disabled?: boolean; label: string; testId?: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onChange} data-switch={testId}
-      className={`relative w-12 h-7 rounded-full shrink-0 transition disabled:opacity-50 ${on ? 'bg-green-600' : 'bg-[#C9C8C4]'}`}>
+      className={`relative w-12 h-7 rounded-full shrink-0 transition disabled:opacity-50 ${on ? 'bg-[#637BEC]' : 'bg-[#C6C9D4]'}`}>
       <span className={`absolute top-[3px] left-[3px] w-[22px] h-[22px] rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
     </button>
   );
@@ -88,8 +91,8 @@ export function EasyChoice<T extends string>({ value, options, onChange, testId 
     <div className="space-y-2.5" role="radiogroup" data-choice={testId}>
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} data-option={o.id}
-          className={`w-full flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${value === o.id ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white hover:border-gray-400'}`}>
-          <span className={`mt-0.5 w-5 h-5 rounded-full shrink-0 flex items-center justify-center ${value === o.id ? 'bg-green-600 text-white' : 'border-2 border-[#C9C8C4]'}`}>{value === o.id && <Check className="w-3.5 h-3.5" strokeWidth={3} />}</span>
+          className={`w-full flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition ${value === o.id ? 'border-[#637BEC] bg-[#EEF1FE]' : 'border-[#E1E3EA] bg-white hover:border-gray-400'}`}>
+          <span className={`mt-0.5 w-5 h-5 rounded-full shrink-0 flex items-center justify-center ${value === o.id ? 'bg-[#637BEC] text-white' : 'border-2 border-[#C6C9D4]'}`}>{value === o.id && <Check className="w-3.5 h-3.5" strokeWidth={3} />}</span>
           <span className="min-w-0">
             <span className="block text-[15px] font-medium leading-snug">{o.label}</span>
             {o.text && <span className="block mt-0.5 text-sm leading-snug text-gray-600">{o.text}</span>}
@@ -112,12 +115,12 @@ export function EasyPills<T extends string>({ value, options, onChange, label, t
     </div>
   );
 }
-export const pillCls = (on: boolean) => `inline-flex items-center gap-1.5 rounded-full border px-4 min-h-[42px] text-[15px] font-medium transition disabled:opacity-40 ${on ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white hover:border-gray-400'}`;
+export const pillCls = (on: boolean) => `inline-flex items-center gap-1.5 rounded-full border px-4 min-h-[42px] text-[15px] font-medium transition disabled:opacity-40 ${on ? 'border-[#637BEC] bg-[#EEF1FE]' : 'border-[#E1E3EA] bg-white hover:border-gray-400'}`;
 
 /** Closed until tapped: what few shops need. */
 export function EasyMore({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
   return (
-    <details className="group rounded-2xl border notion-border bg-white" data-more-options={testId}>
+    <details className="group rounded-3xl border notion-border bg-white" data-more-options={testId}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
         {label}<ChevronDown className="w-5 h-5 shrink-0 text-gray-400 transition group-open:rotate-180" />
       </summary>
@@ -131,7 +134,7 @@ export function EasyAsk({ title, text, yes, no, busy, onYes, onNo, testId }: {
   title: string; text?: string; yes: string; no: string; busy?: boolean; onYes: () => void; onNo: () => void; testId?: string;
 }) {
   return (
-    <div className="rounded-2xl border notion-border bg-white px-5 py-4" role="alertdialog" aria-label={title} data-ask={testId}>
+    <div className="rounded-3xl border notion-border bg-white px-5 py-4" role="alertdialog" aria-label={title} data-ask={testId}>
       <p className="text-[15px] font-semibold">{title}</p>
       {text && <p className="mt-1 text-sm leading-snug text-gray-600">{text}</p>}
       <div className="mt-4 grid grid-cols-2 gap-3">

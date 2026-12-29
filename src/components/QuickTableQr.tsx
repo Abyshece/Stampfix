@@ -7,7 +7,7 @@ import { businessPageUrl, pageIsOn, pagePhotoUrl, type MyBusinessPage } from '..
 import { featuresOff } from '../lib/pageFeatures';
 import { STICKER_W, STICKER_H, availableStickerItems, stickerItemsShown, buildStickerHtml, downloadStickerPng, downloadStickerLabelSheet, prefetchStickerFonts } from '../services/tableSticker';
 import { LabelSheetPicker } from './LabelSheetPicker';
-import { EasyMore, EasyPills, bigDark, bigLine } from './easyUi';
+import { EasyMore, EasyPills, bigDark, bigLine, smallPill } from './easyUi';
 import { downloadTableQrPng } from '../services/posterImage';
 import { StickerPreview, useStickerDesign } from './stickerShared';
 
@@ -79,8 +79,8 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} data-quick-qr
-        className="flex-auto md:flex-none inline-flex items-center justify-center gap-1 md:gap-1.5 rounded-md bg-[#37352F] text-white px-2 md:px-3 py-2 min-h-[40px] md:min-h-0 text-sm font-semibold shadow-sm hover:bg-opacity-90 transition active:scale-95 touch-manipulation whitespace-nowrap">
-        <QrCode className="w-4 h-4 shrink-0 max-[359px]:hidden" />{t('dash.quickQr.button', { defaultValue: 'Table QR' })}
+        className={smallPill}>
+        <QrCode className="w-4 h-4 text-[#637BEC]" />{t('dash.quickQr.button', { defaultValue: 'Table QR' })}
       </button>
 
       {open && (
@@ -96,7 +96,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
                     ? t('dash.easy.pageOffHint', { defaultValue: 'Customers who scan your QR code only see the sign-up for your stamp card.' })
                     : t('dash.quickQr.subJoin2', { defaultValue: 'Customers scan it to get your stamp card.' })}</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#37352F] hover:bg-[#F7F7F5]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-qr-close>
+              <button type="button" onClick={() => setOpen(false)} className="p-1.5 -m-1 rounded-md text-gray-400 hover:text-[#373942] hover:bg-[#F4F5F9]" aria-label={t('dash.quickQr.close', { defaultValue: 'Close' })} data-quick-qr-close>
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -108,7 +108,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
             )}
 
             {/* Preview */}
-            <div className="rounded-xl bg-[#F1EFEC] p-3 sm:p-4">
+            <div className="rounded-xl bg-[#EEF0F6] p-3 sm:p-4">
               {stickerOn ? (
                 <StickerPreview html={html} />
               ) : (
@@ -134,7 +134,7 @@ export function QuickTableQr({ campaign, page, orderingEnabled, locations, locat
 
             {onEditDesign && (
               <button type="button" onClick={() => { setOpen(false); onEditDesign(); }} data-quick-qr-edit
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#37352F] underline underline-offset-2">
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#373942] underline underline-offset-2">
                 <Pencil className="w-3.5 h-3.5" />{stickerOn
                   ? t('dash.quickQr.editDesign', { defaultValue: 'Change the design' })
                   : t('dash.quickQr.openPage', { defaultValue: 'Open my page' })}

@@ -46,13 +46,13 @@ export function AccountBilling({ billing, country, cards }: AccountBillingProps)
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border notion-border bg-white p-5" data-plan={billing.plan}>
+      <div className="rounded-3xl border notion-border bg-white p-5" data-plan={billing.plan}>
         <p className="text-sm text-gray-600">{t('dash.plan.now', { defaultValue: 'You have' })}</p>
         <p className="text-2xl font-semibold">{isPro ? 'Pro' : t('dash.billing.free', { defaultValue: 'Free' })}</p>
         {isPro && billing.planStartedAt && <p className="mt-1 text-sm text-gray-600">{t('dash.plan.since', { date: billing.planStartedAt.toLocaleDateString(i18n.language), defaultValue: 'Since {{date}}' })}</p>}
         {!isPro && <>
           <p className="mt-3 text-[15px]">{t('dash.plan.used', { n: used, max: FREE_TIER_CARD_LIMIT, defaultValue: '{{n}} of {{max}} free customers' })}</p>
-          <div className="mt-2 h-2 rounded-full bg-[#F1F1EF] overflow-hidden"><div className={`h-full ${pct >= 100 ? 'bg-red-500' : 'bg-green-600'}`} style={{ width: `${pct}%` }} /></div>
+          <div className="mt-2 h-2 rounded-full bg-[#F0F1F6] overflow-hidden"><div className={`h-full ${pct >= 100 ? 'bg-red-500' : 'bg-[#637BEC]'}`} style={{ width: `${pct}%` }} /></div>
           {pct >= 100 && <p className="mt-2 text-sm leading-snug text-red-700">{t('dash.plan.full', { defaultValue: 'Full. New customers can’t join until you get Pro.' })}</p>}
         </>}
       </div>

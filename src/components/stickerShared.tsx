@@ -95,13 +95,13 @@ export function StickerColourField({ state, cardColor, scope }: { state: Sticker
       <div className={stickerLabel}>{t('dash.sticker.colour', { defaultValue: 'Colour' })}</div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => set({ color: null })} {...tag(scope, 'color', 'card')}
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${design.color === null ? 'border-[#37352F] ring-2 ring-[#37352F]/10' : 'notion-border'}`}>
+          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium ${design.color === null ? 'border-[#373942] ring-2 ring-[#373942]/10' : 'notion-border'}`}>
           <span className="w-4 h-4 rounded-full border border-black/10" style={{ background: stickerAccent({ ...design, color: null }, cardColor) }} />
           {t('dash.sticker.cardColour', { defaultValue: 'My card colour' })}
         </button>
         {PRESETS.map((c) => (
           <button key={c} type="button" onClick={() => set({ color: c })} aria-label={c} {...tag(scope, 'color', c)}
-            className={`w-8 h-8 rounded-full border-2 ${design.color?.toLowerCase() === c.toLowerCase() ? 'border-[#37352F]' : 'border-white shadow-[0_0_0_1px_rgba(0,0,0,0.1)]'}`} style={{ background: c }} />
+            className={`w-8 h-8 rounded-full border-2 ${design.color?.toLowerCase() === c.toLowerCase() ? 'border-[#373942]' : 'border-white shadow-[0_0_0_1px_rgba(0,0,0,0.1)]'}`} style={{ background: c }} />
         ))}
         <label className="relative w-8 h-8 rounded-full overflow-hidden border border-black/10 cursor-pointer" title={t('dash.sticker.custom', { defaultValue: 'Any colour' })}
           style={{ background: 'conic-gradient(#ef4444,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#ef4444)' }}>

@@ -171,9 +171,9 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
 
   const tile = (key: string, Icon: LucideIcon, label: string, picked: boolean, pick: () => void, wide = false) => (
     <button key={key} type="button" aria-pressed={picked} onClick={pick} data-tour-pick={key}
-      className={`${wide ? 'col-span-2 ' : ''}relative rounded-2xl border min-h-[92px] px-2 py-4 flex flex-col items-center justify-center gap-2.5 text-[15px] leading-snug font-medium text-center transition ${picked ? 'border-green-600 bg-green-50' : 'border-[#E3E2DF] bg-white'}`}>
+      className={`${wide ? 'col-span-2 ' : ''}relative rounded-2xl border min-h-[92px] px-2 py-4 flex flex-col items-center justify-center gap-2.5 text-[15px] leading-snug font-medium text-center transition ${picked ? 'border-[#637BEC] bg-[#EEF1FE]' : 'border-[#E1E3EA] bg-white'}`}>
       <Icon className="w-7 h-7" />{label}
-      {picked && <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center"><Check className="w-4 h-4" strokeWidth={3} /></span>}
+      {picked && <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#637BEC] text-white flex items-center justify-center"><Check className="w-4 h-4" strokeWidth={3} /></span>}
     </button>
   );
 
@@ -211,7 +211,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
         )}
         <StampCounts value={stamps} onChange={setStamps} />
         {offer.trim() && (
-          <div className="rounded-2xl bg-[#F7F7F5] px-4 py-3.5 flex items-start gap-3 text-[15px] leading-snug" data-tour-says>
+          <div className="rounded-2xl bg-[#F4F5F9] px-4 py-3.5 flex items-start gap-3 text-[15px] leading-snug" data-tour-says>
             <Gift className="w-6 h-6 shrink-0" />{t('dash.tour.cardText', { n: stamps, reward: offer.trim(), defaultValue: '{{n}} stamps, then: {{reward}}' })}
           </div>
         )}
@@ -252,7 +252,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
             urlFor={() => (page ? businessPageUrl(page.slug) : undefined)} onDownloaded={wasPrinted} />
         ) : (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-[#F1EFEC] p-3 sm:p-4"><StickerPreview html={html} maxWidth={340} /></div>
+            <div className="rounded-2xl bg-[#EEF0F6] p-3 sm:p-4"><StickerPreview html={html} maxWidth={340} /></div>
             <button type="button" className={bigLine} onClick={() => void download()} disabled={saving || !html} data-tour-download>
               {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}{t('dash.sticker.downloadSheet', { defaultValue: 'A4 sheet (5 stickers)' })}
             </button>
@@ -288,7 +288,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
             <EasyList>{later.map(([icon, label, to]) => <EasyLink key={label} icon={icon} tint="#475569" label={label} onClick={() => onStep(steps.indexOf(to))} testId={`tour-later-${to}`} />)}</EasyList>
           </div>
         )}
-        {menuSent && !menuOn && <p className="rounded-2xl bg-[#F7F7F5] px-4 py-3.5 text-sm leading-snug">{t('dash.tour.menuSoon', { defaultValue: 'We are typing in your menu. Then switch it on under My page.' })}</p>}
+        {menuSent && !menuOn && <p className="rounded-2xl bg-[#F4F5F9] px-4 py-3.5 text-sm leading-snug">{t('dash.tour.menuSoon', { defaultValue: 'We are typing in your menu. Then switch it on under My page.' })}</p>}
         {campaign.approvalStatus === 'pending' && (
           <p className="rounded-2xl bg-blue-50 px-4 py-3.5 text-sm leading-snug text-blue-900" data-tour-pending>
             {t('dash.tour.pending', { defaultValue: 'We are checking your account, usually within 6 to 12 hours. You can try everything now. Customers can join once you are approved.' })}
@@ -303,14 +303,14 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
       <div className="w-full sm:max-w-lg h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col bg-white sm:rounded-[24px] shadow-xl">
         <div className="px-5 pt-5">
           <div className="flex gap-1.5" aria-hidden="true">
-            {steps.map((x, i) => <span key={x} className={`h-1.5 flex-1 rounded-full ${i <= index ? 'bg-green-600' : 'bg-[#E3E2DF]'}`} />)}
+            {steps.map((x, i) => <span key={x} className={`h-1.5 flex-1 rounded-full ${i <= index ? 'bg-[#637BEC]' : 'bg-[#E1E3EA]'}`} />)}
           </div>
           <div className="mt-2.5 flex items-center gap-2 text-sm text-gray-600">
             {index > 0 && (
-              <button type="button" onClick={() => { setError(null); onStep(index - 1); }} disabled={saving} aria-label={t('dash.tour.back', { defaultValue: 'Back' })} data-tour-back className="-ml-2 p-2 rounded-lg hover:bg-[#EFEFEE]"><ArrowLeft className="w-5 h-5" /></button>
+              <button type="button" onClick={() => { setError(null); onStep(index - 1); }} disabled={saving} aria-label={t('dash.tour.back', { defaultValue: 'Back' })} data-tour-back className="-ml-2 p-2 rounded-lg hover:bg-[#ECEEF4]"><ArrowLeft className="w-5 h-5" /></button>
             )}
             <span data-tour-count>{t('dash.tour.count', { n: index + 1, total: steps.length, defaultValue: 'Step {{n}} of {{total}}' })}</span>
-            <button type="button" onClick={close} aria-label={t('dash.tour.close', { defaultValue: 'Close' })} data-tour-close className="ml-auto -mr-2 p-2 rounded-lg hover:bg-[#EFEFEE]"><X className="w-5 h-5" /></button>
+            <button type="button" onClick={close} aria-label={t('dash.tour.close', { defaultValue: 'Close' })} data-tour-close className="ml-auto -mr-2 p-2 rounded-lg hover:bg-[#ECEEF4]"><X className="w-5 h-5" /></button>
           </div>
         </div>
         <div className="px-5 pt-1 pb-5 flex-1 overflow-y-auto space-y-5">
@@ -341,7 +341,7 @@ export function SetupTour({ campaign, page, pageError, menuOn, step: at, onStep,
 export function SetupTourPill({ onOpen, onDismiss }: { onOpen: () => void; onDismiss: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-6 flex items-center rounded-xl bg-[#37352F] text-white" data-setup-pill>
+    <div className="mb-6 flex items-center rounded-xl bg-[#373942] text-white" data-setup-pill>
       <button type="button" onClick={onOpen} className="flex-1 min-w-0 flex items-center gap-2 pl-4 pr-2 py-2.5 text-left text-sm font-medium" data-setup-pill-open>
         <Rocket className="w-4 h-4 shrink-0" />
         <span className="truncate">{t('dash.tour.pill', { defaultValue: 'Continue setup' })}</span>

@@ -68,10 +68,10 @@ export function MenuFilePicker({ menu: { files, add, remove, sending, error } }:
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); if (!sending) add(e.dataTransfer.files); }}
         className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-8 text-center cursor-pointer transition ${
-          dragging ? 'border-[#37352F] bg-[#F7F7F5]' : 'border-[#E0E0DD] hover:bg-[#FBFBFA]'
+          dragging ? 'border-[#373942] bg-[#F4F5F9]' : 'border-[#E0E0DD] hover:bg-[#FBFBFD]'
         } ${sending ? 'pointer-events-none opacity-60' : ''}`}>
-        <Camera className="w-6 h-6 text-[#37352F]" />
-        <span className="text-[15px] font-medium text-[#37352F]">{t('dash.addons.upPick', { defaultValue: 'Choose photos or a PDF' })}</span>
+        <Camera className="w-6 h-6 text-[#373942]" />
+        <span className="text-[15px] font-medium text-[#373942]">{t('dash.addons.upPick', { defaultValue: 'Choose photos or a PDF' })}</span>
         <input type="file" multiple accept="image/*,.heic,.heif,application/pdf" className="sr-only" disabled={sending}
           onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
       </label>
@@ -80,7 +80,7 @@ export function MenuFilePicker({ menu: { files, add, remove, sending, error } }:
         <ul className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {files.map((f, i) => (
             <li key={`${f.name}-${f.size}`} className="relative rounded-lg border notion-border bg-white overflow-hidden">
-              <div className="aspect-square bg-[#F7F7F5] flex items-center justify-center">
+              <div className="aspect-square bg-[#F4F5F9] flex items-center justify-center">
                 {previews[i] ? <img src={previews[i]!} alt="" className="w-full h-full object-cover" /> : <FileText className="w-6 h-6 text-gray-400" />}
               </div>
               <div className="px-1.5 py-1 text-[11px] text-gray-600 truncate">{f.name}</div>

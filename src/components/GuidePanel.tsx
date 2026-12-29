@@ -44,12 +44,12 @@ export function GuidePanel({ onOpen, canOpen, onShowTour, back, onBack }: {
       <ol className="space-y-4">
         {topic.steps.map((s, i) => (
           <li key={s} className="flex gap-3.5 text-[15px] leading-snug">
-            <span className="w-7 h-7 shrink-0 rounded-full bg-green-600 text-white text-sm font-semibold flex items-center justify-center">{i + 1}</span>
+            <span className="w-7 h-7 shrink-0 rounded-full bg-[#637BEC] text-white text-sm font-semibold flex items-center justify-center">{i + 1}</span>
             <span className="pt-1">{rich(s)}</span>
           </li>
         ))}
       </ol>
-      {topic.note && <p className="mt-5 rounded-2xl bg-[#F7F7F5] px-4 py-3 text-sm leading-snug">{topic.note}</p>}
+      {topic.note && <p className="mt-5 rounded-2xl bg-[#F4F5F9] px-4 py-3 text-sm leading-snug">{topic.note}</p>}
       <button type="button" onClick={() => onOpen(topic.open.to)} data-guide-open className={`${bigDark} mt-5`}>{topic.open.label}</button>
     </div>
   );

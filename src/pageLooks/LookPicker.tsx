@@ -11,11 +11,11 @@ export function LookPicker({ value, onChange, disabled }: { value: LookId | null
     return (
       <button key={id ?? 'classic'} type="button" disabled={disabled} onClick={() => onChange(id)} aria-pressed={active} title={name}
         data-look-pick={id ?? 'classic'}
-        className={`min-w-0 text-left rounded-xl border-2 p-1 transition disabled:opacity-60 ${active ? 'border-[#37352F]' : 'border-transparent hover:border-[#E9E9E7]'}`}>
-        <span className="relative block aspect-[3/4] rounded-lg overflow-hidden bg-[#F7F7F5]" style={{ boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }} data-theme-keep>
+        className={`min-w-0 text-left rounded-xl border-2 p-1 transition disabled:opacity-60 ${active ? 'border-[#373942]' : 'border-transparent hover:border-[#E6E8EE]'}`}>
+        <span className="relative block aspect-[3/4] rounded-lg overflow-hidden bg-[#F4F5F9]" style={{ boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }} data-theme-keep>
           <img src={lookThumb(id ?? 'classic')} alt="" loading="lazy" draggable={false} className="w-full h-full object-cover object-top" />
           {active && (
-            <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#37352F] text-white flex items-center justify-center shadow">
+            <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#373942] text-white flex items-center justify-center shadow">
               <Check className="w-3 h-3" />
             </span>
           )}

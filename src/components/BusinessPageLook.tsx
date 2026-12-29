@@ -65,7 +65,7 @@ export function LookColourFields({ look, value, onChange, disabled }: {
         <div className="text-sm font-medium">{t('dash.page.lookColours', { defaultValue: 'Colours' })}</div>
         {value && (
           <button type="button" disabled={disabled} onClick={() => onChange(null)} data-look-colours-reset
-            className="text-xs text-gray-500 hover:text-[#37352F] inline-flex items-center gap-1">
+            className="text-xs text-gray-500 hover:text-[#373942] inline-flex items-center gap-1">
             <RotateCcw className="w-3 h-3" />{t('dash.page.lookColoursResetAll', { defaultValue: "Use the look's colours" })}
           </button>
         )}
@@ -76,7 +76,7 @@ export function LookColourFields({ look, value, onChange, disabled }: {
           const shown = mine ?? own[k] ?? '#FFFFFF';
           const name = t(`dash.page.colour.${k}`, { defaultValue: COLOUR_NAMES[k] });
           return (
-            <div key={k} className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 ${mine ? 'border-[#37352F]' : 'notion-border'}`} data-look-colour={k}>
+            <div key={k} className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 ${mine ? 'border-[#373942]' : 'notion-border'}`} data-look-colour={k}>
               <input type="color" disabled={disabled} value={shown.toLowerCase()} onChange={(e) => put(k, e.target.value)} aria-label={name}
                 className="w-8 h-8 rounded-md border notion-border cursor-pointer bg-white p-0.5 shrink-0" />
               <span className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export function LookColourFields({ look, value, onChange, disabled }: {
               </span>
               {mine && (
                 <button type="button" disabled={disabled} onClick={() => put(k, null)} title={t('dash.page.lookColourReset', { defaultValue: 'Reset' })}
-                  aria-label={t('dash.page.lookColourReset', { defaultValue: 'Reset' })} className="text-gray-400 hover:text-[#37352F] shrink-0">
+                  aria-label={t('dash.page.lookColourReset', { defaultValue: 'Reset' })} className="text-gray-400 hover:text-[#373942] shrink-0">
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -104,7 +104,7 @@ export function sameColours(a: PageLook, b: PageLook): boolean {
 export function Switch({ on, onChange, disabled, label, testId }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string; testId: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} data-switch={testId}
-      className={`relative w-11 h-6 rounded-full transition shrink-0 disabled:opacity-50 ${on ? 'bg-green-600' : 'bg-gray-300'}`}>
+      className={`relative w-11 h-6 rounded-full transition shrink-0 disabled:opacity-50 ${on ? 'bg-[#637BEC]' : 'bg-gray-300'}`}>
       <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition ${on ? 'translate-x-5' : ''}`} />
     </button>
   );
@@ -129,7 +129,7 @@ export function LookFields({ campaign, draft, setDraft, disabled }: {
     const color = hex ?? campaign.primaryColor ?? '#2F2A26';
     return (
       <button key={key} type="button" disabled={disabled} onClick={() => pick(hex)} aria-label={label} title={label} aria-pressed={active} data-accent={hex ?? 'card'}
-        className={`relative w-9 h-9 rounded-full border-2 transition ${active ? 'border-[#37352F] scale-110' : 'border-white shadow-[0_0_0_1px_#E9E9E7] hover:scale-105'}`}
+        className={`relative w-9 h-9 rounded-full border-2 transition ${active ? 'border-[#373942] scale-110' : 'border-white shadow-[0_0_0_1px_#E9E9E7] hover:scale-105'}`}
         style={{ background: color }}>
         {active && <Check className="absolute inset-0 m-auto w-4 h-4 text-white drop-shadow-[0_0_1.5px_rgba(0,0,0,0.9)]" />}
       </button>

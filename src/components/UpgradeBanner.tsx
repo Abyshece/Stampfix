@@ -44,7 +44,7 @@ export function UpgradeBanner({ customerCount, country, onUpgrade, onDismiss }: 
           : t('dash.plan.left', { n: left, defaultValue: 'Room for {{n}} more free customers.' })}
       </p>
       <button type="button" onClick={onUpgrade} className={`${bigDark} !w-auto !min-h-[42px] shrink-0`}>{t('dash.plan.get', { price, defaultValue: 'Get Pro, {{price}}' })}</button>
-      {onDismiss && <button type="button" onClick={onDismiss} aria-label={t('dash.upgradeBanner.dismiss', { defaultValue: 'Dismiss' })} className="shrink-0 p-1 text-gray-500 hover:text-[#37352F]"><X className="w-5 h-5" /></button>}
+      {onDismiss && <button type="button" onClick={onDismiss} aria-label={t('dash.upgradeBanner.dismiss', { defaultValue: 'Dismiss' })} className="shrink-0 p-1 text-gray-500 hover:text-[#373942]"><X className="w-5 h-5" /></button>}
     </div>
   );
 }

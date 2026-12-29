@@ -45,10 +45,11 @@ const PAGES = [
   '/customers > [data-customer-row]', '/customers > [data-customer-new]', '/my-deals > [data-deal-new]', '/my-deals > [data-deal-new] > [data-deal-type=percent]', '/guide > [data-easy=guide-menu]',
   '/business-page/qr > [data-easy=print-table]', '/business-page/qr > [data-easy=print-poster]', '/business-page/stories > [data-stories-new]', '/business-page/stories > [data-story-open]',
   '/business-page/menu > [data-easy=menu-tables]', '/business-page/menu > [data-easy=menu-coupons]', '/business-page/menu > [data-easy=menu-coupons] > [data-coupon-new]', '/business-page/menu > [data-menu-item] button', '/business-page/menu > [data-menu-cat]',
-  ...['checks', 'limit', 'log', 'owner', 'till'].map((s) => `/settings/staff > [data-easy=${s}]`), '/settings/staff > main button.bg-\\[\\#37352F\\]', '/settings/locations > main button.bg-\\[\\#37352F\\]',
+  ...['checks', 'limit', 'log', 'owner', 'till'].map((s) => `/settings/staff > [data-easy=${s}]`), '/settings/staff > main button.bg-\\[\\#373942\\]', '/settings/locations > main button.bg-\\[\\#373942\\]',
   ...['company', 'notice', 'data'].map((s) => `/settings/privacy > [data-more-options=${s}] summary`), ...['email', 'password'].map((s) => `/settings/account > [data-more-options=${s}] summary`),
   '/scan?team=1', '/settings/billing?free=1 > [data-get-pro]', '/settings/staff?team=owner > [data-easy=person]',
   '/scan > [data-quick-qr]', '/scan > [data-quick-poster]',
+  '/scan > [data-give-stamp]', '/scan > fill 0 > [data-stamp-typed]', '/scan > fill nobody > [data-stamp-typed]', '/scan?stamps=8 > fill 0 > [data-stamp-typed]', '/scan?stamps=0 > fill 0 > [data-stamp-typed]',
   '/my-deals > [data-deal-edit] >> nth=0', '/deals > [data-deal-open] >> nth=0', `/order/${CID}?table=4 > button:has(svg.lucide-plus) >> nth=0`,
 ];
 
@@ -155,7 +156,7 @@ await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => 
       await p.setViewportSize({ width: WIDTHS[0], height: 900 }); await p.goto(base + address);
       await p.waitForFunction(() => document.querySelector('#root')?.innerText.trim().length > 10, null, { timeout: 15000 }).catch(() => console.error('nothing to see on', url));
       await p.waitForTimeout(700); await p.evaluate(() => document.fonts.ready); if (ROOM) await p.addStyleTag({ content: ROOM });
-      for (const click of clicks) { await p.locator(click).first().click({ timeout: 3000 }).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
+      for (const click of clicks) { await (click.startsWith('fill ') ? p.locator('[data-home] input').fill(click.slice(5)) : p.locator(click).first().click({ timeout: 3000 })).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
       const res = [];
       for (const w of widths) {
         await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(150); res.push(await p.evaluate(measure, SKIP));

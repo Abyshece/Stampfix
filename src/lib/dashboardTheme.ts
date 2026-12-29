@@ -1,8 +1,8 @@
 // The merchant dashboard's look: White (as always) or Dark. Saved on
 // this device only (a shared tablet switches for everyone using it). The
 // choice is a class on <html> while the dashboard is open; the styles for it
-// are in src/styles/dashboardThemes.css. White adds no class, so it is
-// exactly the dashboard as before.
+// are in src/styles/dashboardThemes.css. The class sf-dash is on in
+// both: it brings the headline font.
 
 export type DashTheme = 'white' | 'dark';
 export const DASH_THEMES: DashTheme[] = ['white', 'dark'];
@@ -26,5 +26,6 @@ export function saveDashTheme(theme: DashTheme): void {
 
 /** Puts the theme's class on <html>; null removes it (dashboard closed). */
 export function applyDashTheme(theme: DashTheme | null): void {
+  document.documentElement.classList.toggle('sf-dash', theme !== null);
   document.documentElement.classList.toggle('sf-dark', theme === 'dark');
 }

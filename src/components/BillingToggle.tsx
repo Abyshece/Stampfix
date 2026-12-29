@@ -23,11 +23,11 @@ export function BillingToggle({ value, onChange, savePct }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, i18n.language]);
   const btn = (v: BillingInterval) =>
-    `relative z-[1] px-3 py-1.5 rounded-md transition-colors duration-300 inline-flex items-center gap-2 ${value === v ? 'text-white font-medium' : 'text-gray-600 hover:text-[#37352F]'}`;
+    `relative z-[1] px-3 py-1.5 rounded-md transition-colors duration-300 inline-flex items-center gap-2 ${value === v ? 'text-white font-medium' : 'text-gray-600 hover:text-[#373942]'}`;
   return (
     <div className="inline-flex rounded-lg border notion-border bg-white p-0.5 text-sm" style={{ position: 'relative' }} role="group" aria-label={t('pricing.billing', { defaultValue: 'Billing period' })}>
       {pill && (
-        <span aria-hidden="true" className="absolute top-0.5 bottom-0.5 rounded-md bg-[#37352F]"
+        <span aria-hidden="true" className="absolute top-0.5 bottom-0.5 rounded-md bg-[#373942]"
           style={{ left: pill.left, width: pill.width, transition: 'left .45s var(--mo-spring), width .45s var(--mo-spring)' }} />
       )}
       <button ref={refs.month} type="button" className={btn('month')} aria-pressed={value === 'month'} onClick={() => onChange('month')}>

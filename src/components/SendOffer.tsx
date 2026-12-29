@@ -200,7 +200,7 @@ export function SendOffer({ campaignId, onIntroDone, back, onBack }: {
                 <BigSwitch on={r.saved?.status === 'active'} disabled={busy} label={r.when} testId={`auto-${r.key}`} onChange={() => flip(r)} />
               </div>
               {asking === r.key && (
-                <div className="mt-3 rounded-2xl bg-[#F7F7F5] px-4 py-3.5" data-ask="auto">
+                <div className="mt-3 rounded-2xl bg-[#F4F5F9] px-4 py-3.5" data-ask="auto">
                   <p className="text-[15px] font-semibold">{t('dash.offer.askOn', { defaultValue: 'Switch it on?' })}</p>
                   {autoReach !== null && <p className="mt-1 text-sm text-gray-600">{t('dash.offer.onNow', { n: autoReach, defaultValue: '{{n}} customers get it today.' })}</p>}
                   <div className="mt-3 grid grid-cols-2 gap-3">
@@ -219,7 +219,7 @@ export function SendOffer({ campaignId, onIntroDone, back, onBack }: {
   if (step === 'sent') {
     return (
       <div className="max-w-md py-10 text-center mx-auto md:mx-0" data-offer-step="sent">
-        <span className="mx-auto w-16 h-16 rounded-full bg-green-600 text-white flex items-center justify-center"><Check className="w-8 h-8" strokeWidth={3} /></span>
+        <span className="mx-auto w-16 h-16 rounded-full bg-[#637BEC] text-white flex items-center justify-center"><Check className="w-8 h-8" strokeWidth={3} /></span>
         <h1 className="mt-5 text-2xl font-serif-display font-semibold">
           {planned ? t('dash.offer.plannedFor', { defaultValue: 'Your offer is planned' }) : sent === null ? t('dash.offer.onItsWay', { defaultValue: 'Your offer is on its way' }) : t('dash.offer.sentTo', { n: sent, defaultValue: 'Sent to {{n}} customers' })}
         </h1>
@@ -237,7 +237,7 @@ export function SendOffer({ campaignId, onIntroDone, back, onBack }: {
     <div className="max-w-xl" data-offer-step={step}>
       {step === 'what' ? back && <BackLink label={back} onClick={onBack} /> : <BackLink label={t('dash.tour.back', { defaultValue: 'Back' })} onClick={goBack} />}
       <div className="flex gap-1.5" aria-hidden="true">
-        {Array.from({ length: total }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < at ? 'bg-green-600' : 'bg-[#E3E2DF]'}`} />)}
+        {Array.from({ length: total }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < at ? 'bg-[#637BEC]' : 'bg-[#E1E3EA]'}`} />)}
       </div>
       <p className="mt-2.5 mb-1 text-sm text-gray-600">{t('dash.tour.count', { n: at, total, defaultValue: 'Step {{n}} of {{total}}' })}</p>
 
@@ -246,7 +246,7 @@ export function SendOffer({ campaignId, onIntroDone, back, onBack }: {
           <EasyTitle>{t('dash.offer.what', { defaultValue: 'What do you want to say?' })}</EasyTitle>
           <EasyList>
             {offers.map((o) => (
-              <button key={o.key} type="button" onClick={() => pick(o)} data-offer={o.key} className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-[#F7F7F5] transition">
+              <button key={o.key} type="button" onClick={() => pick(o)} data-offer={o.key} className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-[#F4F5F9] transition">
                 <Chip icon={o.icon} tint={o.tint} />
                 <span className="flex-1 min-w-0">
                   <span className="block text-[15px] font-medium leading-snug">{o.name}</span>
@@ -271,7 +271,7 @@ export function SendOffer({ campaignId, onIntroDone, back, onBack }: {
           <EasyList>
             {offer?.who.map((s) => (
               <button key={s} type="button" disabled={reach[s] === 0} onClick={() => { setWho(s); setStep('send'); }} data-offer-who={s}
-                className="w-full flex items-center gap-3 px-4 min-h-[56px] py-3 text-left hover:bg-[#F7F7F5] transition disabled:opacity-50">
+                className="w-full flex items-center gap-3 px-4 min-h-[56px] py-3 text-left hover:bg-[#F4F5F9] transition disabled:opacity-50">
                 <span className="flex-1 min-w-0 text-[15px] font-medium leading-snug">{whoLabel[s]}</span>
                 <span className="text-sm text-gray-600 tabular-nums">{reach[s] ?? ''}</span>
                 <ArrowRight className="w-5 h-5 text-gray-400 shrink-0" />
@@ -290,7 +290,7 @@ export function SendOffer({ campaignId, onIntroDone, back, onBack }: {
               placeholder={t('dash.offer.placeholder', { defaultValue: 'Today only: free cake with every coffee!' })} className={`${bigInput} mt-1.5 font-normal resize-none`} />
           </label>
           <p className="mt-1 text-right text-xs text-gray-500 tabular-nums">{message.length} / {MAX_MESSAGE}</p>
-          <p className="mt-3 mb-5 rounded-2xl bg-[#F7F7F5] px-4 py-3 text-[15px] leading-snug" data-offer-to>
+          <p className="mt-3 mb-5 rounded-2xl bg-[#F4F5F9] px-4 py-3 text-[15px] leading-snug" data-offer-to>
             <span className="font-semibold">{whoLabel[who]}</span>
             {n !== undefined && <> · {n === 0 ? t('dash.offer.nobody', { defaultValue: 'Nobody can get this right now.' }) : t('dash.offer.customers', { n, defaultValue: '{{n}} customers' })}</>}
           </p>

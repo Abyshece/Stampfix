@@ -56,12 +56,12 @@ export function ScanRejection({ data, onClose }: { data: RejectionData; onClose:
         <div className="relative mx-auto mb-6" style={{ width: 136, height: 88 }}>
           <div className="absolute -inset-4 rounded-[28px] bg-[#EA3323]" style={{ animation: 'sr-pulse 1.2s ease-in-out infinite' }} />
           <div
-            className="absolute inset-0 rounded-2xl bg-[#ECECEA] border border-black/10 shadow-md flex items-center justify-center"
+            className="absolute inset-0 rounded-2xl bg-[#E9EBF1] border border-black/10 shadow-md flex items-center justify-center"
             style={{ animation: 'sr-shake 0.9s ease-in-out infinite' }}
           >
             <div className="flex items-center gap-1.5 opacity-40">
-              <span className="block w-4 h-4 rounded-[3px] bg-[#37352F]" />
-              <span className="block w-4 h-4 rounded-full bg-[#37352F]" />
+              <span className="block w-4 h-4 rounded-[3px] bg-[#373942]" />
+              <span className="block w-4 h-4 rounded-full bg-[#373942]" />
               <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="#37352F" strokeWidth={3.5} strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
             </div>
           </div>
@@ -75,7 +75,7 @@ export function ScanRejection({ data, onClose }: { data: RejectionData; onClose:
 
         <h2 className="text-3xl font-serif-display font-semibold text-[#EA3323] leading-tight">{t('cust.reject.wrongCard', { defaultValue: 'Wrong card' })}</h2>
         <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-          {t('cust.reject.notFromA', { defaultValue: 'This card isn’t from' })} <span className="font-semibold text-[#37352F]">{data.businessName}</span>{t('cust.reject.notFromB', { defaultValue: '. It belongs to a different shop.' })}
+          {t('cust.reject.notFromA', { defaultValue: 'This card isn’t from' })} <span className="font-semibold text-[#373942]">{data.businessName}</span>{t('cust.reject.notFromB', { defaultValue: '. It belongs to a different shop.' })}
         </p>
 
         <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-red-50 text-red-700 px-4 py-2 text-sm font-medium">

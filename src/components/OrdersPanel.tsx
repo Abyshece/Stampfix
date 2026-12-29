@@ -109,13 +109,13 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
     <div key={o.id} className={`rounded-2xl border bg-white p-4 ${fresh.has(o.id) ? 'border-amber-400 ring-2 ring-amber-200' : 'notion-border'}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-lg font-bold text-[#37352F]">#{o.number}<span className="font-semibold"> · {o.tableLabel ? tableName(o.tableLabel) : t('dash.orders.pickup', { defaultValue: 'Counter pickup' })}</span></div>
+          <div className="text-lg font-bold text-[#373942]">#{o.number}<span className="font-semibold"> · {o.tableLabel ? tableName(o.tableLabel) : t('dash.orders.pickup', { defaultValue: 'Counter pickup' })}</span></div>
           <div className="text-sm text-gray-600 mt-0.5">
             {clock(o.createdAt)} · {ago(o.createdAt)}{locName(o.locationId) ? ` · ${locName(o.locationId)}` : ''}
           </div>
-          {o.customerName && <div className="text-sm text-[#37352F] mt-1 break-words">{o.customerName}</div>}
+          {o.customerName && <div className="text-sm text-[#373942] mt-1 break-words">{o.customerName}</div>}
         </div>
-        <div className="text-sm font-semibold text-[#37352F] shrink-0">{money(o.total)}</div>
+        <div className="text-sm font-semibold text-[#373942] shrink-0">{money(o.total)}</div>
       </div>
       <ul className="mt-3 space-y-1.5">
         {o.items.map((it, i) => (
@@ -132,7 +132,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
             <span className="inline-flex items-center gap-1.5 min-w-0"><Ticket className="w-3.5 h-3.5 shrink-0" /><span className="truncate">{t('dash.orders.coupon', { code: o.couponCode ?? '', defaultValue: 'Coupon {{code}}' })}</span></span>
             <span className="shrink-0">−{money(o.discount)}</span>
           </div>
-          <div className="flex justify-between gap-3 font-semibold text-[#37352F]">
+          <div className="flex justify-between gap-3 font-semibold text-[#373942]">
             <span>{t('dash.orders.toCharge', { defaultValue: 'To charge' })}</span><span className="shrink-0">{money(o.total)}</span>
           </div>
         </div>
@@ -146,7 +146,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
               {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{t('dash.ord.yes', { defaultValue: 'Accept' })}
             </button>
             <button disabled={busyId === o.id} onClick={() => setRejecting(o)}
-              className={`${bigBtn} !w-auto border border-[#E3E2DF] bg-white text-red-600 hover:bg-red-50`}>
+              className={`${bigBtn} !w-auto border border-[#E1E3EA] bg-white text-red-600 hover:bg-red-50`}>
               {t('dash.ord.no', { defaultValue: 'No' })}
             </button>
           </>
@@ -154,11 +154,11 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
         {o.status === 'accepted' && (
           <>
             <button disabled={busyId === o.id} onClick={() => void act(o, 'ready')}
-              className={`${bigBtn} flex-1 !w-auto bg-green-600 text-white hover:bg-green-700`}>
+              className={`${bigBtn} flex-1 !w-auto bg-[#637BEC] text-white hover:bg-[#566FE4]`}>
               {busyId === o.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <BellRing className="w-4 h-4" />}{t('dash.ord.ready', { defaultValue: 'It’s ready' })}
             </button>
             <button disabled={busyId === o.id} onClick={() => setRejecting(o)}
-              className={`${bigBtn} !w-auto border border-[#E3E2DF] bg-white text-red-600 hover:bg-red-50`}>
+              className={`${bigBtn} !w-auto border border-[#E1E3EA] bg-white text-red-600 hover:bg-red-50`}>
               {t('dash.ord.no', { defaultValue: 'No' })}
             </button>
           </>
@@ -190,16 +190,16 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
       {orders !== null && (
         <>
           {done.length === orders.length && (
-            <p className="lg:hidden rounded-2xl bg-[#F7F7F5] px-4 py-8 text-center text-[15px] text-gray-600" data-orders-none>{t('dash.ord.none', { defaultValue: 'No orders right now. New ones appear here by themselves, with a sound.' })}</p>
+            <p className="lg:hidden rounded-2xl bg-[#F4F5F9] px-4 py-8 text-center text-[15px] text-gray-600" data-orders-none>{t('dash.ord.none', { defaultValue: 'No orders right now. New ones appear here by themselves, with a sound.' })}</p>
           )}
           <div className="grid gap-6 lg:gap-4 lg:grid-cols-3">
             {cols.map((c) => {
               const list = orders.filter((o) => o.status === c.key).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
               return (
-                <section key={c.key} data-orders={c.key} className={`${list.length ? '' : 'hidden lg:block'} lg:rounded-2xl lg:bg-[#F7F7F5] lg:p-4 min-w-0`}>
-                  <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#37352F] mb-3 px-1">
+                <section key={c.key} data-orders={c.key} className={`${list.length ? '' : 'hidden lg:block'} lg:rounded-2xl lg:bg-[#F4F5F9] lg:p-4 min-w-0`}>
+                  <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#373942] mb-3 px-1">
                     {c.title}
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${c.key === 'new' && list.length ? 'bg-amber-500 text-white' : 'bg-[#F1F1EF] lg:bg-white text-gray-600'}`}>{list.length}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${c.key === 'new' && list.length ? 'bg-[#637BEC] text-white' : 'bg-[#F0F1F6] lg:bg-white text-gray-600'}`}>{list.length}</span>
                   </h2>
                   <div className="space-y-3">
                     {list.length === 0 ? <p className="text-sm text-gray-500 px-1 py-4">{c.empty}</p> : list.map(card)}
@@ -211,7 +211,7 @@ export function OrdersPanel({ campaignId, country, locations, orderingEnabled, o
 
           {done.length > 0 && (
             <div className="mt-6">
-              <button onClick={() => setShowDone((v) => !v)} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[#37352F]">
+              <button onClick={() => setShowDone((v) => !v)} className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[#373942]">
                 <ChevronDown className={`w-4 h-4 transition ${showDone ? 'rotate-180' : ''}`} />
                 {t('dash.ord.finished', { n: done.length, defaultValue: 'Finished today ({{n}})' })}
               </button>

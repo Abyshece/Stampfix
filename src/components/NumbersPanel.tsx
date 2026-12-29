@@ -37,11 +37,11 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
 
   const now = useMemo(() => computeResults(activities, range.from, range.to), [activities, range]);
   const before = useMemo(() => computeResults(activities, range.prevFrom, range.prevTo), [activities, range]);
-  const tiles: Array<{ key: string; icon: LucideIcon; tint: string; label: string; n: number | null; prev: number }> = [
-    { key: 'new', icon: UserPlus, tint: '#7C3AED', label: t('dash.easy.newCustomers', { defaultValue: 'new customers' }), n: now.newMembers, prev: before.newMembers },
-    { key: 'back', icon: Repeat, tint: '#16A34A', label: t('dash.easy.cameBack', { defaultValue: 'came back' }), n: now.returningCustomers, prev: before.returningCustomers },
-    { key: 'rewards', icon: Gift, tint: '#DB2777', label: t('dash.easy.rewardsGiven', { defaultValue: 'rewards given' }), n: now.rewardsRedeemed, prev: before.rewardsRedeemed },
-    ...(showOrders ? [{ key: 'orders', icon: ClipboardList, tint: '#D97706', label: t('dash.easy.orders', { defaultValue: 'orders' }), n: server?.orders.count ?? null, prev: server?.orders.prevCount ?? 0 }] : []),
+  const tiles: Array<{ key: string; icon: LucideIcon; box: string; label: string; n: number | null; prev: number }> = [
+    { key: 'new', icon: UserPlus, box: 'sf-blue', label: t('dash.easy.newCustomers', { defaultValue: 'new customers' }), n: now.newMembers, prev: before.newMembers },
+    { key: 'back', icon: Repeat, box: 'sf-lime', label: t('dash.easy.cameBack', { defaultValue: 'came back' }), n: now.returningCustomers, prev: before.returningCustomers },
+    { key: 'rewards', icon: Gift, box: 'sf-ink', label: t('dash.easy.rewardsGiven', { defaultValue: 'rewards given' }), n: now.rewardsRedeemed, prev: before.rewardsRedeemed },
+    ...(showOrders ? [{ key: 'orders', icon: ClipboardList, box: 'sf-pale', label: t('dash.easy.orders', { defaultValue: 'orders' }), n: server?.orders.count ?? null, prev: server?.orders.prevCount ?? 0 }] : []),
   ];
 
   // One sentence: the best news first, never a scolding.
@@ -87,16 +87,16 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
   return (
     <div className="max-w-3xl" data-numbers>
       <EasyTitle right={(
-        <div className="flex w-full sm:w-auto rounded-2xl bg-[#F1F1EF] p-1" role="tablist">
+        <div className="flex w-full sm:w-auto rounded-full bg-[#F0F1F6] p-1" role="tablist">
           {([['today', t('dash.easy.today', { defaultValue: 'Today' })], ['week', t('dash.easy.week', { defaultValue: 'Week' })], ['month', t('dash.easy.month', { defaultValue: 'Month' })]] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={period === id} onClick={() => setPeriod(id)} data-period={id}
-              className={`flex-1 sm:flex-none sm:px-6 min-h-[44px] rounded-xl text-sm font-semibold transition ${period === id ? 'bg-white shadow-sm text-[#37352F]' : 'text-gray-600'}`}>{label}</button>
+              className={`flex-1 sm:flex-none sm:px-6 min-h-[42px] rounded-full text-sm font-semibold transition ${period === id ? 'bg-[#373942] text-white' : 'text-gray-600'}`}>{label}</button>
           ))}
         </div>
       )}>{t('dash.easy.myNumbers', { defaultValue: 'My numbers' })}</EasyTitle>
 
       {(empty || better) && (
-        <div className={`rounded-2xl px-5 py-4 mb-3 ${empty ? 'bg-[#F7F7F5]' : 'bg-green-50'}`} data-numbers-says={empty ? 'empty' : better}>
+        <div className={`rounded-3xl px-5 py-4 mb-3 ${empty ? 'bg-[#F4F5F9]' : 'bg-[#EEF1FE]'}`} data-numbers-says={empty ? 'empty' : better}>
           <div className="text-base font-semibold">{empty ? t('dash.easy.quiet', { defaultValue: 'Nothing here yet' }) : good}</div>
           <p className="mt-0.5 text-sm leading-snug text-gray-700">{empty ? t('dash.easy.quietText', { defaultValue: 'Give a stamp, and your numbers show up here.' }) : why}</p>
         </div>
@@ -106,14 +106,14 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
         {tiles.map((x) => {
           const diff = (x.n ?? 0) - x.prev;
           return (
-            <div key={x.key} className="rounded-2xl border notion-border bg-white px-4 py-4" data-number={x.key}>
+            <div key={x.key} className={`rounded-3xl px-5 py-5 ${x.box}`} data-number={x.key}>
               <div className="flex items-start justify-between gap-2">
-                <div className="text-[28px] leading-none font-bold tabular-nums">{x.n ?? '–'}</div>
-                <Chip small icon={x.icon} tint={x.tint} />
+                <div className="text-[34px] leading-none font-serif-display tabular-nums">{x.n ?? '–'}</div>
+                <x.icon className="w-5 h-5 shrink-0" />
               </div>
-              <div className="mt-2 text-sm leading-snug">{x.label}</div>
+              <div className="mt-5 text-sm font-medium leading-snug">{x.label}</div>
               {x.n !== null && diff !== 0 && (
-                <div className={`mt-1.5 inline-flex items-center gap-1 text-sm font-semibold ${diff > 0 ? 'text-green-700' : 'text-gray-600'}`}>
+                <div className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold">
                   {diff > 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
                   {diff > 0 ? t('dash.easy.nMore', { n: diff, defaultValue: '{{n}} more' }) : t('dash.easy.nLess', { n: -diff, defaultValue: '{{n}} fewer' })}
                 </div>
@@ -125,12 +125,12 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
 
       <div className="grid md:grid-cols-2 gap-3 mt-3">
         {period !== 'today' && top > 0 && (
-          <div className="rounded-2xl border notion-border bg-white px-5 py-4" data-busiest>
+          <div className="rounded-3xl border notion-border bg-white px-5 py-4" data-busiest>
             <h2 className="flex items-center gap-3 text-[15px] font-semibold"><Chip small icon={CalendarDays} tint="#DB2777" />{t('dash.easy.busiest', { day: dayName(best, 'long'), defaultValue: '{{day}} is your busiest day' })}</h2>
             <div className="mt-4 flex items-end gap-2 h-28" aria-hidden="true">
               {days.map((n, i) => (
                 <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2">
-                  <div className={`w-full rounded-lg ${i === best ? 'bg-green-600' : 'bg-[#DAD9D5]'}`} style={{ height: `${Math.max(6, (n / top) * 100)}%` }} />
+                  <div className={`w-full rounded-lg ${i === best ? 'bg-[#637BEC]' : 'bg-[#D9DCE6]'}`} style={{ height: `${Math.max(6, (n / top) * 100)}%` }} />
                   <span className={`text-sm ${i === best ? 'font-bold' : 'text-gray-600'}`}>{dayName(i, 'short').slice(0, 2)}</span>
                 </div>
               ))}
@@ -138,13 +138,13 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
           </div>
         )}
         {!!feedback?.count && feedback.avg !== null && (
-          <div className="rounded-2xl border notion-border bg-white px-5 py-4" data-rating>
+          <div className="rounded-3xl border notion-border bg-white px-5 py-4" data-rating>
             <h2 className="text-[15px] font-semibold">
               {t('dash.easy.rating', { avg: feedback.avg.toLocaleString(i18n.language, { maximumFractionDigits: 1 }), defaultValue: '{{avg}} out of 5 stars' })}
               <Star className="inline w-5 h-5 ml-2 -mt-1 text-amber-500 fill-current" />
             </h2>
             {comment && <p className="mt-2 text-sm leading-snug text-gray-700 line-clamp-3">“{comment.message}”</p>}
-            {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="mt-2 py-1 text-sm font-semibold text-[#2F5BD8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
+            {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="mt-2 py-1 text-sm font-semibold text-[#4058C8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
           </div>
         )}
       </div>

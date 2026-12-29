@@ -459,7 +459,7 @@ const de = {
       websiteDesc: 'Ihre Website, Online-Bestellung und Lieferdienst.', instagramDesc: 'Ihr Instagram, und Facebook, TikTok oder LinkedIn, wenn Sie es nutzen.',
       qr: 'QR-Code drucken', sendOffer: 'Angebot senden', plan: 'Einstellungen', guide: 'So funktioniert es',
       doIt: 'Für mich erledigen', doItText: 'Sagen Sie uns, was Sie möchten. Wir machen es für Sie.', writeUs: 'Schreiben Sie uns',
-      myNumbers: 'Meine Zahlen', today: 'Heute', week: 'Woche', month: 'Monat', allNumbers: 'Alle Zahlen ansehen',
+      latest: 'Letzte Kunden', myNumbers: 'Meine Zahlen', today: 'Heute', week: 'Woche', month: 'Monat', allNumbers: 'Alle Zahlen ansehen',
       newCustomers: 'neue Kunden', cameBack: 'kamen wieder', rewardsGiven: 'Belohnungen', orders: 'Bestellungen', nMore: '{{n}} mehr', nLess: '{{n}} weniger',
       goodToday: 'Ein guter Tag!', goodWeek: 'Eine gute Woche!', goodMonth: 'Ein guter Monat!',
       moreBackToday: 'Es kamen mehr Kunden wieder als gestern.', moreBackWeek: 'Es kamen mehr Kunden wieder als in der Woche davor.', moreBackMonth: 'Es kamen mehr Kunden wieder als im Monat davor.',
@@ -765,8 +765,8 @@ const de = {
     scan: {
       errFull: 'Diese Karte ist bereits voll – lösen Sie zuerst die Belohnung ein.', errNotFull: 'Diese Karte ist noch nicht voll, es gibt noch keine Belohnung.', errFrozen: 'Stempeln ist für dieses Konto vorübergehend deaktiviert. Bitte wenden Sie sich an den Support.', errInactive: 'Dieses Konto ist nicht aktiv.', errSignedOut: 'Sie wurden abgemeldet. Bitte melden Sie sich erneut an.',
       hi: 'Hallo,', there: 'da',
-      loggedInAs: 'Sie sind angemeldet als',
-      staffOpt: 'Team…',
+      staffOpt: 'Team…', notFound: 'Kunde nicht gefunden', notACard: 'Das ist keine Stampfix-Karte',
+      hasOne: '{{name}} hat 1 Stempel', hasMany: '{{name}} hat {{n}} Stempel', toGo: 'Noch {{n}} bis: {{offer}}', next: 'Nächster Kunde', done: 'Fertig',
       manualPlaceholder: 'Kunden-ID oder E-Mail',
       stampBtn: 'Stempeln',
       stamps: 'Stempel',
@@ -1130,7 +1130,7 @@ const de = {
       launchSubGoogle: 'Beginnen Sie mit Google oder Ihrer E-Mail-Adresse. Keine Kreditkarte nötig.',
       errGoogle: 'Die Google-Anmeldung konnte nicht geöffnet werden. Bitte versuchen Sie es erneut oder nutzen Sie Ihre E-Mail-Adresse.',
     },
-    scanner: {
+    scanner: { holdUp: 'Karte hochhalten', typeId: 'Kunden-ID eingeben',
       errDenied: 'Kamerazugriff verweigert. Erlauben Sie den Zugriff in Ihren Browser-Einstellungen.',
       errNoCamera: 'Auf diesem Gerät wurde keine Kamera gefunden.',
       errGeneric: 'Zugriff auf die Kamera nicht möglich',
@@ -1473,11 +1473,8 @@ const de = {
       tapDismiss: 'Zum Schließen tippen',
     },
     celebrate: {
-      hRedeemed: 'Belohnung eingelöst!', hUnlocked: 'Belohnung freigeschaltet!', hOneMore: 'Nur noch einer!', hStamp: 'Stempel hinzugefügt!',
-      sRedeemed: '{{name}} hat gerade „{{offer}}" genossen', sUnlocked: '{{name}} hat „{{offer}}" verdient', sOneMore: '{{name}} braucht nur noch 1 Stempel', sNice: 'Gut gemacht, {{name}}!',
-      pFresh: 'Frische Karte – zurück auf null ✨', pComplete: 'Karte voll 🎯',
-      pLeftOne: 'Noch {{count}} Stempel bis zur Belohnung', pLeftOther: 'Noch {{count}} Stempel bis zur Belohnung',
-      tapDismiss: 'Zum Schließen tippen',
+      hRedeemed: 'Belohnung eingelöst!', hUnlocked: 'Belohnung freigeschaltet!',
+      sRedeemed: '{{name}} hat gerade „{{offer}}" genossen', sUnlocked: '{{name}} hat „{{offer}}" verdient',
     },
     stamp: {
       err: {

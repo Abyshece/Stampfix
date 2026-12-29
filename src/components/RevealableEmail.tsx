@@ -28,7 +28,7 @@ export function RevealableEmail({ email, className = '' }: { email: string; clas
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); setRevealed(!revealed); }}
-      className={`inline-flex items-center gap-1 hover:text-[#37352F] transition group ${className}`}
+      className={`inline-flex items-center gap-1 hover:text-[#373942] transition group ${className}`}
       title={revealed ? 'Hide email' : 'Click to reveal email'}
     >
       <span className={revealed ? '' : 'font-mono'}>{revealed ? email : masked}</span>

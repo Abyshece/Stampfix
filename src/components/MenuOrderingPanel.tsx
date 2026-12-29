@@ -383,7 +383,7 @@ function TablesTab({ campaignId, businessName, locations, settings, busy, onSave
         {settings.tables.length > 0 && (
           <div ref={gridRef} className="grid grid-cols-3 gap-3">
             {settings.tables.map((tb) => (
-              <div key={tb} data-qr-card data-table={tb} className="relative rounded-2xl border notion-border bg-white p-3 text-center">
+              <div key={tb} data-qr-card data-table={tb} className="relative rounded-3xl border notion-border bg-white p-3 text-center">
                 <div className="rounded-lg bg-white p-1" data-theme-keep><QRCode value={tableQrUrl(tb)} data-qr-value={tableQrUrl(tb)} size={256} style={{ width: '100%', height: 'auto', maxWidth: 112 }} className="mx-auto" /></div>
                 <div className="mt-2 text-sm font-semibold break-words">{tableName(tb)}</div>
                 <button type="button" className="mt-1 text-sm text-red-600" disabled={busy} data-table-remove onClick={() => void onSave({ ...settings, tables: settings.tables.filter((x) => x !== tb) })}>{t('dash.page.photoRemove', { defaultValue: 'Remove' })}</button>

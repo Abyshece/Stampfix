@@ -43,7 +43,7 @@ export function StampReasonModal({
           <EasyList>
             {STAMP_REASONS.map((r, i) => (
               <button key={r} type="button" disabled={busy} data-reason={i} onClick={() => (r === OTHER ? setOther(true) : void submit(r))}
-                className="w-full px-4 min-h-[50px] py-2.5 text-left text-[15px] font-medium leading-snug hover:bg-[#F7F7F5] transition disabled:opacity-50">
+                className="w-full px-4 min-h-[50px] py-2.5 text-left text-[15px] font-medium leading-snug hover:bg-[#F4F5F9] transition disabled:opacity-50">
                 {r === OTHER ? t('dash.reason.other', { defaultValue: 'Something else' }) : t(`dash.reason.opt${i}`, { defaultValue: r })}
               </button>
             ))}

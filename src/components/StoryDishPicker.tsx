@@ -85,7 +85,7 @@ export function StoryDishPicker({ storyId, menu, linked, canEdit, onSaved, draft
             placeholder={t('dash.stories.dishSearch', { defaultValue: 'Search your menu…' })}
             aria-label={t('dash.stories.dishSearch', { defaultValue: 'Search your menu…' })}
             role="combobox" aria-expanded={!!q} aria-controls={listId} aria-autocomplete="list"
-            className="w-full border notion-border rounded-2xl pl-8 pr-3 py-2.5 text-base md:text-sm disabled:bg-[#FBFBFA]" />
+            className="w-full border notion-border rounded-2xl pl-8 pr-3 py-2.5 text-base md:text-sm disabled:bg-[#FBFBFD]" />
           </div>
           {q && (
             <ul id={listId} role="listbox" className="mt-1 max-h-44 overflow-auto rounded-md border notion-border bg-white shadow-sm py-1" data-story-dish-results>
@@ -94,7 +94,7 @@ export function StoryDishPicker({ storyId, menu, linked, canEdit, onSaved, draft
               ) : matches.map((m) => (
                 <li key={m.id} role="option" aria-selected={false}>
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => add(m.id)} data-story-dish-option={m.id}
-                    className="w-full text-left px-2.5 py-2.5 text-sm hover:bg-[#F7F7F5] flex items-center gap-2">
+                    className="w-full text-left px-2.5 py-2.5 text-sm hover:bg-[#F4F5F9] flex items-center gap-2">
                     <span className="flex-1 min-w-0 truncate">{m.name}</span>
                     {!m.available && <span className="shrink-0 text-xs text-gray-400">{t('dash.stories.dishOff', { defaultValue: 'sold out' })}</span>}
                   </button>

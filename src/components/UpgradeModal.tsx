@@ -100,7 +100,7 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-[#37352F] transition p-1 z-20"
+          className="absolute top-4 right-4 text-gray-400 hover:text-[#373942] transition p-1 z-20"
           aria-label={t('dash.upgrade.close', { defaultValue: 'Close' })}
         >
           <X className="w-5 h-5" />
@@ -184,7 +184,7 @@ function PricingView({
         </button>
       )}
       {offer && stripeAvailable && (
-        <button type="button" onClick={onRegularPlans} className="block mx-auto text-sm text-gray-600 underline underline-offset-2 hover:text-[#37352F]">
+        <button type="button" onClick={onRegularPlans} className="block mx-auto text-sm text-gray-600 underline underline-offset-2 hover:text-[#373942]">
           {t('dash.upgrade.haveCode', { defaultValue: 'Have a promo code? Use it on the regular price' })}
         </button>
       )}
@@ -217,7 +217,7 @@ function CheckoutView({
       <div className="px-6 py-4 border-b notion-border flex items-center justify-between bg-white sticky top-0 z-10">
         <button
           onClick={onBack}
-          className="text-sm text-gray-500 hover:text-[#37352F] transition"
+          className="text-sm text-gray-500 hover:text-[#373942] transition"
         >
           ← {t('dash.upgrade.backToPlans', { defaultValue: 'Back' })}
         </button>

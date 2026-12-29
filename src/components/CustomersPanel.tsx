@@ -128,13 +128,13 @@ export function CustomersPanel({ cards, activities, locations, maxStamps, busy, 
       <div className="max-w-xl" data-customer={c.id}>
         <BackLink label={title} onClick={() => { setOpenId(null); setAsking(null); }} />
         <EasyTitle right={c.customerCode ? <span className="text-sm text-gray-500 tabular-nums">{c.customerCode}</span> : undefined}>{c.customerName}</EasyTitle>
-        <div className="rounded-2xl border notion-border bg-white px-5 py-5">
+        <div className="rounded-3xl border notion-border bg-white px-5 py-5">
           <div className={`text-base font-semibold ${ready && !blocked ? 'text-green-700' : ''}`} data-customer-stamps={c.currentStamps}>
             {blocked ? names.blocked : ready ? names.reward : t('dash.cust.stamps', { n: c.currentStamps, goal, defaultValue: '{{n}} of {{goal}} stamps' })}
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5" aria-hidden="true">
             {Array.from({ length: goal }, (_, i) => (
-              <span key={i} className={`w-7 h-7 rounded-full flex items-center justify-center ${i < c.currentStamps ? (blocked ? 'bg-gray-400 text-white' : 'bg-green-600 text-white') : 'border-2 border-[#E3E2DF]'}`}>
+              <span key={i} className={`w-7 h-7 rounded-full flex items-center justify-center ${i < c.currentStamps ? (blocked ? 'bg-gray-400 text-white' : 'bg-[#637BEC] text-white') : 'border-2 border-[#E1E3EA]'}`}>
                 {i < c.currentStamps && <Check className="w-4 h-4" strokeWidth={3} />}
               </span>
             ))}
@@ -147,7 +147,7 @@ export function CustomersPanel({ cards, activities, locations, maxStamps, busy, 
           )}
         </div>
         {c.deletionRequestedAt && <p className="mt-3 rounded-2xl bg-amber-50 px-5 py-3 text-sm text-amber-900">{t('dash.cust.leaving', { defaultValue: 'This customer asked to be deleted. That happens within 24 hours.' })}</p>}
-        <dl className="mt-3 rounded-2xl border notion-border bg-white divide-y divide-[#EFEEEC]">
+        <dl className="mt-3 rounded-3xl border notion-border bg-white divide-y divide-[#ECEDF2]">
           {facts.map(([k, v]) => (
             <div key={k} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-5 py-3 text-sm"><dt className="text-gray-600">{k}</dt><dd className="font-medium break-all">{v}</dd></div>
           ))}
@@ -162,7 +162,7 @@ export function CustomersPanel({ cards, activities, locations, maxStamps, busy, 
           </div>
         ) : (
           <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 px-1">
-            <button type="button" onClick={() => (blocked ? onBlock(c.id) : setAsking('block'))} disabled={!!c.deletionRequestedAt} className="inline-flex items-center gap-2 py-2 text-sm font-medium text-gray-600 hover:text-[#37352F] disabled:opacity-40" data-customer-block>
+            <button type="button" onClick={() => (blocked ? onBlock(c.id) : setAsking('block'))} disabled={!!c.deletionRequestedAt} className="inline-flex items-center gap-2 py-2 text-sm font-medium text-gray-600 hover:text-[#373942] disabled:opacity-40" data-customer-block>
               <Ban className="w-4 h-4" />{blocked ? t('dash.cust.unblock', { defaultValue: 'Unblock' }) : t('dash.cust.yesBlock', { defaultValue: 'Block' })}
             </button>
             <button type="button" onClick={() => setAsking('delete')} className="inline-flex items-center gap-2 py-2 text-sm font-medium text-red-600 hover:text-red-700" data-customer-delete>
@@ -191,20 +191,20 @@ export function CustomersPanel({ cards, activities, locations, maxStamps, busy, 
       <div className="mt-3 -mx-6 px-6 md:mx-0 md:px-0 flex md:flex-wrap gap-2 overflow-x-auto no-scrollbar">
         {(Object.keys(names) as Group[]).filter((g) => g === 'all' || groups[g].length > 0).map((g) => (
           <button key={g} type="button" aria-pressed={group === g} onClick={() => { setGroup(g); setShown(PAGE); }} data-customer-group={g}
-            className={`shrink-0 whitespace-nowrap rounded-full border px-4 min-h-[40px] text-sm font-medium transition ${group === g ? 'bg-[#37352F] text-white border-[#37352F]' : 'notion-border bg-white text-gray-700'}`}>
+            className={`shrink-0 whitespace-nowrap rounded-full border px-4 min-h-[40px] text-sm font-medium transition ${group === g ? 'bg-[#373942] text-white border-[#373942]' : 'notion-border bg-white text-gray-700'}`}>
             {names[g]} <span className="opacity-60 tabular-nums">{groups[g].length}</span>
           </button>
         ))}
       </div>
       <div className="mt-4">
         {list.length === 0 ? (
-          <p className="rounded-2xl bg-[#F7F7F5] px-5 py-6 text-sm text-gray-600">{cards.length === 0 ? t('dash.cust.none', { defaultValue: 'No customers yet. They show up here once they get your card.' }) : t('dash.cust.noMatch', { defaultValue: 'Nobody found.' })}</p>
+          <p className="rounded-2xl bg-[#F4F5F9] px-5 py-6 text-sm text-gray-600">{cards.length === 0 ? t('dash.cust.none', { defaultValue: 'No customers yet. They show up here once they get your card.' }) : t('dash.cust.noMatch', { defaultValue: 'Nobody found.' })}</p>
         ) : (
           <EasyList>
             {list.slice(0, shown).map((x) => {
               const ready = x.currentStamps >= goalOf(x) && x.status === 'ACTIVE';
               return (
-                <button key={x.id} type="button" onClick={() => setOpenId(x.id)} data-customer-row={x.id} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F7F7F5] transition">
+                <button key={x.id} type="button" onClick={() => setOpenId(x.id)} data-customer-row={x.id} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F4F5F9] transition">
                   <span className="flex-1 min-w-0">
                     <span className="block text-[15px] font-medium truncate">{x.customerName}</span>
                     <span className={`block text-sm ${ready ? 'font-medium text-green-700' : 'text-gray-600'}`}>
@@ -220,7 +220,7 @@ export function CustomersPanel({ cards, activities, locations, maxStamps, busy, 
       </div>
       {list.length > shown && <button type="button" onClick={() => setShown((n) => n + PAGE)} className={`${bigLine} mt-3`} data-customer-more>{t('dash.cust.more', { defaultValue: 'Show more' })}</button>}
       {list.length > 0 && (
-        <button type="button" onClick={downloadList} className="mt-3 inline-flex items-center gap-2 px-1 py-2 text-sm font-medium text-gray-600 hover:text-[#37352F]" data-customer-download>
+        <button type="button" onClick={downloadList} className="mt-3 inline-flex items-center gap-2 px-1 py-2 text-sm font-medium text-gray-600 hover:text-[#373942]" data-customer-download>
           <Download className="w-4 h-4" />{t('dash.cust.download', { defaultValue: 'Download this list' })}
         </button>
       )}

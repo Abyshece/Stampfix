@@ -118,7 +118,7 @@ export function DealsPanel({ campaign, country, locations, back, onBack }: { cam
     const { from, to } = dateRange(d.starts_at, d.ends_at, lang);
     return (
       <div key={d.id} className="flex items-center gap-3 pr-4" data-deal-row={d.title}>
-        <button type="button" onClick={() => setDraft(fromDeal(d))} data-deal-edit className="flex-1 min-w-0 px-4 py-3 text-left hover:bg-[#F7F7F5] transition">
+        <button type="button" onClick={() => setDraft(fromDeal(d))} data-deal-edit className="flex-1 min-w-0 px-4 py-3 text-left hover:bg-[#F4F5F9] transition">
           <span className="block text-[15px] font-medium leading-snug break-words">{d.title}</span>
           <span className="block mt-0.5 text-sm text-gray-600" data-deal-state={d.state}>
             {d.state === 'live' ? t('deals.card.dates', { defaultValue: '{{from}} to {{to}}', from, to }) : <>{stateLabel(d.state ?? 'live')} · {t('deals.card.dates', { defaultValue: '{{from}} to {{to}}', from, to })}</>}
@@ -146,7 +146,7 @@ export function DealsPanel({ campaign, country, locations, back, onBack }: { cam
         <button type="button" className={bigDark} onClick={() => setDraft(newDraft())} data-deal-new><Plus className="w-5 h-5" />{t('dash.deal.new', { defaultValue: 'Add a deal' })}</button>
         {deals === null ? <PanelSkeleton /> : <>
           {current.length > 0 && <EasyList>{current.map(row)}</EasyList>}
-          {ended.length > 0 && <EasyMore label={t('dash.deal.ended', { n: ended.length, defaultValue: 'Finished ({{n}})' })}><div className="-m-4 divide-y divide-[#EFEEEC]">{ended.map(row)}</div></EasyMore>}
+          {ended.length > 0 && <EasyMore label={t('dash.deal.ended', { n: ended.length, defaultValue: 'Finished ({{n}})' })}><div className="-m-4 divide-y divide-[#ECEDF2]">{ended.map(row)}</div></EasyMore>}
         </>}
         <a href="/deals" target="_blank" rel="noopener noreferrer" className={bigLine}><ExternalLink className="w-5 h-5" />{t('dash.deal.see', { defaultValue: 'See the deals page' })}</a>
       </div>
@@ -204,7 +204,7 @@ function DealForm({ draft, setDraft, campaign, country, locations, saving, error
     <div className={step === 3 ? 'max-w-md' : 'max-w-xl'} data-deal-form={step}>
       <BackLink label={step === 1 || (step === 2 && draft.id) ? t('deals.title', { defaultValue: 'Deals' }) : t('dash.tour.back', { defaultValue: 'Back' })} onClick={() => (step === 1 || (step === 2 && draft.id) ? onCancel() : setStep(step - 1))} />
       {!draft.id && <>
-        <div className="flex gap-1.5" aria-hidden="true">{[1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-green-600' : 'bg-[#E3E2DF]'}`} />)}</div>
+        <div className="flex gap-1.5" aria-hidden="true">{[1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-[#637BEC]' : 'bg-[#E1E3EA]'}`} />)}</div>
         <p className="mt-2.5 mb-1 text-sm text-gray-600">{t('dash.tour.count', { n: step, total: 3, defaultValue: 'Step {{n}} of {{total}}' })}</p>
       </>}
 
@@ -212,7 +212,7 @@ function DealForm({ draft, setDraft, campaign, country, locations, saving, error
         <EasyTitle>{t('dash.deal.q1', { defaultValue: 'What is your deal?' })}</EasyTitle>
         <EasyList>
           {kinds.map(([k, label]) => (
-            <button key={k} type="button" data-deal-type={k} onClick={() => { set('deal_type', k); setStep(2); }} className="w-full flex items-center gap-3 px-4 min-h-[60px] py-3 text-left hover:bg-[#F7F7F5] transition">
+            <button key={k} type="button" data-deal-type={k} onClick={() => { set('deal_type', k); setStep(2); }} className="w-full flex items-center gap-3 px-4 min-h-[60px] py-3 text-left hover:bg-[#F4F5F9] transition">
               <span className="flex-1 min-w-0"><span className="block text-[15px] font-medium">{label}</span><span className="block mt-0.5 text-sm text-gray-600">{placeholder[k]}</span></span>
               <ChevronRight className="w-5 h-5 text-gray-400 shrink-0" />
             </button>
