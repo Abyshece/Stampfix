@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, BarChart3, Star } from 'lucide-react';
+import { ArrowDown, ArrowUp, BarChart3, CalendarDays, ClipboardList, Gift, Repeat, Star, UserPlus, type LucideIcon } from 'lucide-react';
 import type { ActivityItem } from '../types';
 import { computeResults } from '../lib/results';
 import { getMyInsights, type ShopInsights } from '../lib/insights';
-import { EasyTitle, bigLine } from './easyUi';
+import { Chip, EasyTitle, bigLine } from './easyUi';
 
 type Period = 'today' | 'week' | 'month';
 
@@ -37,11 +37,11 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
 
   const now = useMemo(() => computeResults(activities, range.from, range.to), [activities, range]);
   const before = useMemo(() => computeResults(activities, range.prevFrom, range.prevTo), [activities, range]);
-  const tiles: Array<{ key: string; label: string; n: number | null; prev: number }> = [
-    { key: 'new', label: t('dash.easy.newCustomers', { defaultValue: 'new customers' }), n: now.newMembers, prev: before.newMembers },
-    { key: 'back', label: t('dash.easy.cameBack', { defaultValue: 'came back' }), n: now.returningCustomers, prev: before.returningCustomers },
-    { key: 'rewards', label: t('dash.easy.rewardsGiven', { defaultValue: 'rewards given' }), n: now.rewardsRedeemed, prev: before.rewardsRedeemed },
-    ...(showOrders ? [{ key: 'orders', label: t('dash.easy.orders', { defaultValue: 'orders' }), n: server?.orders.count ?? null, prev: server?.orders.prevCount ?? 0 }] : []),
+  const tiles: Array<{ key: string; icon: LucideIcon; tint: string; label: string; n: number | null; prev: number }> = [
+    { key: 'new', icon: UserPlus, tint: '#7C3AED', label: t('dash.easy.newCustomers', { defaultValue: 'new customers' }), n: now.newMembers, prev: before.newMembers },
+    { key: 'back', icon: Repeat, tint: '#16A34A', label: t('dash.easy.cameBack', { defaultValue: 'came back' }), n: now.returningCustomers, prev: before.returningCustomers },
+    { key: 'rewards', icon: Gift, tint: '#DB2777', label: t('dash.easy.rewardsGiven', { defaultValue: 'rewards given' }), n: now.rewardsRedeemed, prev: before.rewardsRedeemed },
+    ...(showOrders ? [{ key: 'orders', icon: ClipboardList, tint: '#D97706', label: t('dash.easy.orders', { defaultValue: 'orders' }), n: server?.orders.count ?? null, prev: server?.orders.prevCount ?? 0 }] : []),
   ];
 
   // One sentence: the best news first, never a scolding.
@@ -107,7 +107,10 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
           const diff = (x.n ?? 0) - x.prev;
           return (
             <div key={x.key} className="rounded-2xl border notion-border bg-white px-4 py-4" data-number={x.key}>
-              <div className="text-[28px] leading-none font-bold tabular-nums">{x.n ?? '–'}</div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="text-[28px] leading-none font-bold tabular-nums">{x.n ?? '–'}</div>
+                <Chip small icon={x.icon} tint={x.tint} />
+              </div>
               <div className="mt-2 text-sm leading-snug">{x.label}</div>
               {x.n !== null && diff !== 0 && (
                 <div className={`mt-1.5 inline-flex items-center gap-1 text-sm font-semibold ${diff > 0 ? 'text-green-700' : 'text-gray-600'}`}>
@@ -123,7 +126,7 @@ export function NumbersPanel({ campaignId, activities, showOrders, onOpenFeedbac
       <div className="grid md:grid-cols-2 gap-3 mt-3">
         {period !== 'today' && top > 0 && (
           <div className="rounded-2xl border notion-border bg-white px-5 py-4" data-busiest>
-            <h2 className="text-[15px] font-semibold">{t('dash.easy.busiest', { day: dayName(best, 'long'), defaultValue: '{{day}} is your busiest day' })}</h2>
+            <h2 className="flex items-center gap-3 text-[15px] font-semibold"><Chip small icon={CalendarDays} tint="#DB2777" />{t('dash.easy.busiest', { day: dayName(best, 'long'), defaultValue: '{{day}} is your busiest day' })}</h2>
             <div className="mt-4 flex items-end gap-2 h-28" aria-hidden="true">
               {days.map((n, i) => (
                 <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2">

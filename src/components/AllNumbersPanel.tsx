@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Gift, Lock, RefreshCw, Star, Stamp, UserPlus, Ban } from 'lucide-react';
+import {
+  Ban, Bike, CalendarDays, ClipboardList, Clock, Coins, Eye, Facebook, Footprints, Gift, Linkedin, Lock, MapPin, MessageSquareHeart, Music2, Receipt, RefreshCw,
+  Repeat, ShoppingBag, Star, Stamp, TicketPercent, UserPlus, Users, UtensilsCrossed, WalletCards, type LucideIcon,
+} from 'lucide-react';
 import type { ActivityItem, Location, UserCard } from '../types';
 import { getMyInsights, type ShopInsights } from '../lib/insights';
 import { computeResults, getAverageSpend, setAverageSpend } from '../lib/results';
 import { menuCurrency, menuMoney } from '../lib/ordering';
+import { PAGE_FEATURES } from '../lib/pageFeatures';
 import { useToast } from './ToastProvider';
 import { Chip, EasyTitle, bigDark, bigInput, bigLine } from './easyUi';
 
@@ -16,6 +20,15 @@ const TAPS: Record<string, string> = {
   game: 'Game', story: 'Stories', website: 'Website', order_online: 'Order online', delivery: 'Delivery', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', linkedin: 'LinkedIn',
 };
 
+type Look = readonly [LucideIcon, string];
+/** The same icon and colour as the switch on My page. */
+const featureLook = (key: string): Look => { const f = PAGE_FEATURES.find((x) => x.key === key)!; return [f.icon, f.tint]; };
+const TAP_LOOK: Record<string, Look> = {
+  join: [WalletCards, '#7C3AED'], stamp: featureLook('card'), menu: featureLook('menu'), review: featureLook('review'), wifi: featureLook('wifi'), feedback: featureLook('feedback'),
+  game: featureLook('game'), story: featureLook('stories'), website: featureLook('website'), order_online: [ShoppingBag, '#D97706'], delivery: [Bike, '#0F766E'],
+  instagram: featureLook('instagram'), facebook: [Facebook, '#2563EB'], tiktok: [Music2, '#475569'], linkedin: [Linkedin, '#0369A1'],
+};
+
 function Box({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl border notion-border bg-white px-5 py-4 min-w-0" data-all={id}>
@@ -24,12 +37,19 @@ function Box({ title, id, children }: { title: string; id: string; children: Rea
     </section>
   );
 }
-/** "New customers … 12" */
-function Rows({ rows }: { rows: Array<[string, ReactNode]> }) {
+/** One colour per dish. */
+const DISH = ['#EA580C', '#16A34A', '#7C3AED', '#0EA5E9', '#DB2777'];
+
+type Row = [label: string, value: ReactNode, look: Look];
+/** "New customers … 12", each with its coloured icon. */
+function Rows({ rows }: { rows: Row[] }) {
   return (
     <dl className="divide-y divide-[#EFEEEC]">
-      {rows.map(([k, v], i) => (
-        <div key={`${k}${i}`} className="flex items-baseline justify-between gap-4 py-2.5 text-[15px]"><dt className="min-w-0 break-words text-gray-700">{k}</dt><dd className="shrink-0 font-semibold tabular-nums">{v}</dd></div>
+      {rows.map(([k, v, [icon, tint]], i) => (
+        <div key={`${k}${i}`} className="flex items-center justify-between gap-4 py-2 text-[15px]">
+          <dt className="min-w-0 flex items-center gap-3 text-gray-700"><Chip small icon={icon} tint={tint} /><span className="min-w-0 break-words leading-snug">{k}</span></dt>
+          <dd className="shrink-0 font-semibold tabular-nums">{v}</dd>
+        </div>
       ))}
     </dl>
   );
@@ -122,28 +142,28 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
           <div className="grid md:grid-cols-2 gap-3 items-start">
             <Box id="card" title={t('dash.all.card', { defaultValue: 'Stamp card' })}>
               <Rows rows={[
-                [t('dash.all.newCustomers', { defaultValue: 'New customers' }), r.newMembers],
-                [t('dash.all.cameBack', { defaultValue: 'Came back' }), r.returningCustomers],
-                [t('dash.all.visits', { defaultValue: 'Visits' }), r.visits],
-                [t('dash.all.stamps', { defaultValue: 'Stamps given' }), stamps.length],
-                [t('dash.all.rewards', { defaultValue: 'Rewards given' }), r.rewardsRedeemed],
-                [t('dash.all.total', { defaultValue: 'All customers' }), total],
+                [t('dash.all.newCustomers', { defaultValue: 'New customers' }), r.newMembers, [UserPlus, '#7C3AED']],
+                [t('dash.all.cameBack', { defaultValue: 'Came back' }), r.returningCustomers, [Repeat, '#16A34A']],
+                [t('dash.all.visits', { defaultValue: 'Visits' }), r.visits, [Footprints, '#EA580C']],
+                [t('dash.all.stamps', { defaultValue: 'Stamps given' }), stamps.length, [Stamp, '#0EA5E9']],
+                [t('dash.all.rewards', { defaultValue: 'Rewards given' }), r.rewardsRedeemed, [Gift, '#DB2777']],
+                [t('dash.all.total', { defaultValue: 'All customers' }), total, [Users, '#2563EB']],
               ]} />
             </Box>
             <div className="space-y-3 min-w-0">
               {bestDay !== null && bestHour !== null && (
                 <Box id="busy" title={t('dash.all.busy', { defaultValue: 'When it’s busy' })}>
                   <Rows rows={[
-                    [t('dash.all.bestDay', { defaultValue: 'Best day' }), dayName(bestDay)],
-                    [t('dash.all.bestTime', { defaultValue: 'Best time' }), hours(bestHour)],
+                    [t('dash.all.bestDay', { defaultValue: 'Best day' }), dayName(bestDay), [CalendarDays, '#DB2777']],
+                    [t('dash.all.bestTime', { defaultValue: 'Best time' }), hours(bestHour), [Clock, '#D97706']],
                   ]} />
                 </Box>
               )}
               {!!feedback?.count && feedback.avg !== null && (
                 <Box id="feedback" title={t('dash.all.feedback', { defaultValue: 'Feedback' })}>
                   <Rows rows={[
-                    [t('dash.all.stars', { defaultValue: 'Stars' }), <span key="s" className="inline-flex items-center gap-1">{feedback.avg.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}<Star className="w-4 h-4 text-amber-500 fill-current" /></span>],
-                    [t('dash.all.ratings', { defaultValue: 'Ratings' }), feedback.count],
+                    [t('dash.all.stars', { defaultValue: 'Stars' }), <span key="s" className="inline-flex items-center gap-1">{feedback.avg.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}<Star className="w-4 h-4 text-amber-500 fill-current" /></span>, [Star, '#F59E0B']],
+                    [t('dash.all.ratings', { defaultValue: 'Ratings' }), feedback.count, [MessageSquareHeart, '#2563EB']],
                   ]} />
                   {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="py-1 text-sm font-semibold text-[#2F5BD8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
                 </Box>
@@ -152,30 +172,30 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
             {orders?.ever && (
               <Box id="orders" title={t('dash.all.orders', { defaultValue: 'Orders' })}>
                 <Rows rows={[
-                  [t('dash.all.orders', { defaultValue: 'Orders' }), orders.count],
-                  [t('dash.all.sales', { defaultValue: 'Sales' }), money(orders.sales)],
-                  ...(orders.count > 0 ? [[t('dash.all.avgOrder', { defaultValue: 'One order, on average' }), money(orders.sales / orders.count)] as [string, ReactNode]] : []),
-                  ...(orders.discount > 0 ? [[t('dash.all.coupons', { defaultValue: 'Given in coupons' }), money(orders.discount)] as [string, ReactNode]] : []),
-                  ...(orderHour !== null ? [[t('dash.all.bestTime', { defaultValue: 'Best time' }), hours(orderHour)] as [string, ReactNode]] : []),
+                  [t('dash.all.orders', { defaultValue: 'Orders' }), orders.count, [ClipboardList, '#D97706']],
+                  [t('dash.all.sales', { defaultValue: 'Sales' }), money(orders.sales), [Coins, '#16A34A']],
+                  ...(orders.count > 0 ? [[t('dash.all.avgOrder', { defaultValue: 'One order, on average' }), money(orders.sales / orders.count), [Receipt, '#2563EB']] as Row] : []),
+                  ...(orders.discount > 0 ? [[t('dash.all.coupons', { defaultValue: 'Given in coupons' }), money(orders.discount), [TicketPercent, '#DB2777']] as Row] : []),
+                  ...(orderHour !== null ? [[t('dash.all.bestTime', { defaultValue: 'Best time' }), hours(orderHour), [Clock, '#7C3AED']] as Row] : []),
                 ]} />
               </Box>
             )}
             {!!orders?.topItems.length && (
               <Box id="top" title={t('dash.all.top', { defaultValue: 'Ordered most' })}>
-                <Rows rows={orders.topItems.slice(0, 5).map((x) => [x.name, x.qty])} />
+                <Rows rows={orders.topItems.slice(0, 5).map((x, i) => [x.name, x.qty, [UtensilsCrossed, DISH[i]]])} />
               </Box>
             )}
             {page?.since && (
               <Box id="page" title={t('dash.easy.myPage', { defaultValue: 'My page' })}>
                 <Rows rows={[
-                  [t('dash.all.opened', { defaultValue: 'Times opened' }), page.views],
-                  ...taps.map(([k, n]) => [t(`dash.insights.tap_${k}`, { defaultValue: TAPS[k] }), n] as [string, ReactNode]),
+                  [t('dash.all.opened', { defaultValue: 'Times opened' }), page.views, [Eye, '#0F766E']],
+                  ...taps.map(([k, n]) => [t(`dash.insights.tap_${k}`, { defaultValue: TAPS[k] }), n, TAP_LOOK[k]] as Row),
                 ]} />
               </Box>
             )}
             {branches.length > 1 && !loc && (
               <Box id="branches" title={t('dash.all.perBranch', { defaultValue: 'Stamps per branch' })}>
-                <Rows rows={branches.map((l) => [l.name, stamps.filter((a) => a.locationId === l.id).length])} />
+                <Rows rows={branches.map((l) => [l.name, stamps.filter((a) => a.locationId === l.id).length, [MapPin, '#0F766E']])} />
               </Box>
             )}
           </div>
