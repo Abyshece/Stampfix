@@ -11,7 +11,7 @@ import { DEAL_CATEGORIES, type DealCategory } from '../../lib/deals';
 // each with its icon. Tapping a tile filters the deals to that type; tapping it
 // again shows all of them.
 
-const ICON: Record<DealCategory, LucideIcon> = {
+export const ICON: Record<DealCategory, LucideIcon> = {
   cafe: Coffee, restaurant: UtensilsCrossed, bakery: Croissant, iceCream: IceCreamCone, snackBar: Sandwich, pizzeria: Pizza,
   bar: Martini, florist: Flower2, nailStudio: Hand, hairdresser: Scissors, barbershop: Brush, tattoo: PenTool,
   gym: Dumbbell, retail: ShoppingBag, doner: Beef, bubbleTea: CupSoda, foodTruck: Truck, lashBrow: Eye,
