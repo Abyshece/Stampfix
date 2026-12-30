@@ -115,6 +115,7 @@ function ProductsMenu({ active }: { active: boolean }) {
 export function SiteNav({ active, actions, xmas }: { active?: string; actions?: NavActions; xmas?: boolean }) {
   const { t } = useTranslation();
   const start = t('nav.startFreeShort', { defaultValue: 'Start free' });
+  const login = t('nav.login', { defaultValue: 'Log in' });
   return (
     <nav className="top">
       <a className="logo" href="/" aria-label="Stampfix home">
@@ -133,12 +134,13 @@ export function SiteNav({ active, actions, xmas }: { active?: string; actions?: 
           <button type="button" className="btn b-ink" onClick={actions.onDashboard}>{t('nav.dashboard', { defaultValue: 'Go to dashboard' })}</button>
         ) : (
           <>
+            {/* Phones have room for one button: Log in, so nobody has to look for it in the menu. */}
             {actions?.onLogin
-              ? <button type="button" className="login nav-wide" onClick={actions.onLogin}>{t('nav.login', { defaultValue: 'Log in' })}</button>
-              : <a className="nav-wide" href="/?login=1">{t('nav.login', { defaultValue: 'Log in' })}</a>}
+              ? <><button type="button" className="login hide-s" onClick={actions.onLogin}>{login}</button><button type="button" className="btn b-ink show-s" onClick={actions.onLogin}>{login}</button></>
+              : <><a className="hide-s" href="/?login=1">{login}</a><a className="btn b-ink show-s" href="/?login=1">{login}</a></>}
             {actions?.onStart
-              ? <button type="button" className="btn b-ink" onClick={actions.onStart}>{start}</button>
-              : <a className="btn b-ink" href="/?signup=1">{start}</a>}
+              ? <button type="button" className="btn b-ink hide-s" onClick={actions.onStart}>{start}</button>
+              : <a className="btn b-ink hide-s" href="/?signup=1">{start}</a>}
           </>
         )}
         <span className="nav-burger">
@@ -153,7 +155,6 @@ export function SiteNav({ active, actions, xmas }: { active?: string; actions?: 
               { href: '/use-cases', label: t('footer.useCases', { defaultValue: 'Use cases' }) },
               { href: '/deals', label: t('nav.deals', { defaultValue: 'Deals' }) },
               { href: '/about', label: t('nav.about', { defaultValue: 'About' }) },
-              { href: '/?login=1', label: t('nav.login', { defaultValue: 'Log in' }) },
             ]}
           />
         </span>
