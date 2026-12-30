@@ -10,7 +10,7 @@ const P = '/brand/photos';
 const stop = (e: MouseEvent) => e.preventDefault();
 
 /** A shop put together in the home page's builder; `show` lists what is on its page. */
-export interface BuiltShop { name: string; photo: string; offer: string; about: string; priceList?: boolean; show: string[] }
+export interface BuiltShop { name: string; photo?: string; offer: string; about: string; priceList?: boolean; show: string[] }
 
 /** A sample café's Business page in one look, for the phones on the home page. Nothing on it navigates.
  *  With its own colours it also shows the shop's initials instead of the photo logo. With `shop`, it is that shop's page. */
@@ -26,9 +26,9 @@ export default function LookPhone({ look, colours, shop }: { look: LookId; colou
     look: colours ? { ...DEFAULT_LOOK, theme: look, themeColors: colours } : null,
     priceList: shop?.priceList,
     stories: !has('stories') ? [] : (shop ? [
-      { file: shop.photo, label: t('site.looks.sNew', { defaultValue: 'Fresh' }) },
+      { file: shop.photo ?? 'owner-serving', label: t('site.looks.sNew', { defaultValue: 'Fresh' }) },
       { file: 'friends-phone', label: t('site.looks.sGuests', { defaultValue: 'Guests' }) },
-      { file: 'owner-serving', label: t('site.looks.sTeam', { defaultValue: 'Team' }) },
+      { file: shop.photo ? 'owner-serving' : 'women-team', label: t('site.looks.sTeam', { defaultValue: 'Team' }) },
     ] : [
       { file: 'baker-oven', label: t('site.looks.sNew', { defaultValue: 'Fresh' }) },
       { file: 'woman-pizza', label: t('site.looks.sLunch', { defaultValue: 'Lunch' }) },
@@ -36,7 +36,7 @@ export default function LookPhone({ look, colours, shop }: { look: LookId; colou
       { file: 'chef', label: t('site.looks.sTeam', { defaultValue: 'Team' }) },
     ]).map(({ file, label }) => ({ id: file, kind: 'photo', mediaUrl: `${P}/${file}.webp`, posterUrl: `${P}/${file}.webp`, label, durationMs: null, hasSound: false })),
     wifi: { ssid: 'Koko-Guests', password: null }, feedbackOn: true, gameOn: true, enabled: true,
-    coverImage: `${P}/${shop?.photo ?? 'barista'}.webp`, avatarImage: colours || shop ? null : `${P}/owner-serving.webp`,
+    coverImage: shop && !shop.photo ? null : `${P}/${shop?.photo ?? 'barista'}.webp`, avatarImage: colours || shop ? null : `${P}/owner-serving.webp`,
   };
   return (
     <ThemedPage look={look} page={page} preview showCard={has('card')} join="#" onJoin={stop} onStamp={shop ? null : () => {}}

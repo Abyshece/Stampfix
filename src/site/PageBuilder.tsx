@@ -1,23 +1,44 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Cake, Check, Coffee, Flower2, Gamepad2, Images, MessageSquareHeart, Pizza, Scissors, Share2, Stamp, Star, Store, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react';
+import { Check, Gamepad2, Images, MessageSquareHeart, Share2, Stamp, Star, Store, UtensilsCrossed, Wifi, type LucideIcon } from 'lucide-react';
 import { RevealText, reducedMotion } from '../lib/motion';
 import { LOOK_IDS, LOOK_NAMES, lookThumb, type LookId } from '../pageLooks/looks';
 import { saveBuiltPage } from '../lib/builtPage';
+import type { DealCategory } from '../lib/deals';
+import { ICON as KIND_ICON } from '../components/marketing/DealCategoryTiles';
 import { BuilderSignup } from './BuilderSignup';
 import { PhoneScreen } from './PhoneScreen';
 
 const LookPhone = lazy(() => import('./LookPhone'));
 
-interface Kind { id: string; icon: LucideIcon; label: string; name: string; photo: string; stamp: string; offer: string; about: string; looks: LookId[]; priceList?: boolean }
+interface Kind { id: DealCategory; name: string; photo?: string; stamp: string; offer: string; about: string; looks: LookId[]; priceList?: boolean }
 
+/** The same business types as on the Deals page, the most common first; "Other" stays last. */
 const KINDS: Kind[] = [
-  { id: 'cafe', icon: Coffee, label: 'Café', name: 'Koko Cafe', photo: 'barista', stamp: '☕️', offer: 'a free coffee', about: 'Specialty coffee, homemade cakes and a cosy spot to sit.', looks: ['bold', 'crema', 'matcha', 'azulejo'] },
-  { id: 'restaurant', icon: UtensilsCrossed, label: 'Restaurant', name: 'Harbour Table', photo: 'waiters', stamp: '🍝', offer: 'a free dessert', about: 'Fresh, seasonal cooking and a sunny terrace.', looks: ['bistro', 'bold', 'izakaya', 'greenhouse'] },
-  { id: 'bakery', icon: Cake, label: 'Bakery', name: 'Morning Loaf', photo: 'baker-oven', stamp: '🥐', offer: 'a free loaf', about: 'Bread and pastries, baked here every morning.', looks: ['patisserie', 'bold', 'floursack', 'cakebox'] },
-  { id: 'pizzeria', icon: Pizza, label: 'Pizzeria', name: 'Pizza Lina', photo: 'woman-pizza', stamp: '🍕', offer: 'a free pizza', about: 'Neapolitan pizza from the wood-fired oven.', looks: ['amalfi', 'bold', 'pizzabox', 'slice'] },
-  { id: 'florist', icon: Flower2, label: 'Florist', name: 'Wild Stems', photo: 'bouquet', stamp: '💐', offer: 'a free bouquet', about: 'Seasonal bouquets, tied by hand.', looks: ['wildflower', 'bold', 'herbarium', 'gardenparty'], priceList: true },
-  { id: 'salon', icon: Scissors, label: 'Hair salon', name: 'Studio Mila', photo: 'women-team', stamp: '💇‍♀️', offer: 'a free treatment', about: 'Cuts, colour and time for yourself.', looks: ['salon', 'bold', 'groovy', 'chrome'], priceList: true },
+  { id: 'cafe', name: 'Koko Cafe', photo: 'barista', stamp: '☕️', offer: 'a free coffee', about: 'Specialty coffee, homemade cakes and a cosy spot to sit.', looks: ['bold', 'crema', 'matcha', 'azulejo'] },
+  { id: 'restaurant', name: 'Harbour Table', photo: 'waiters', stamp: '🍝', offer: 'a free dessert', about: 'Fresh, seasonal cooking and a sunny terrace.', looks: ['bistro', 'bold', 'izakaya', 'greenhouse'] },
+  { id: 'bakery', name: 'Morning Loaf', photo: 'baker-oven', stamp: '🥐', offer: 'a free loaf', about: 'Bread and pastries, baked here every morning.', looks: ['patisserie', 'bold', 'floursack', 'cakebox'] },
+  { id: 'hairdresser', name: 'Studio Mila', photo: 'women-team', stamp: '💇‍♀️', offer: 'a free treatment', about: 'Cuts, colour and time for yourself.', looks: ['salon', 'bold', 'groovy', 'chrome'], priceList: true },
+  { id: 'nailStudio', name: 'Rosé Nails', stamp: '💅', offer: 'a free nail design', about: 'Manicures, gel and nail art in a calm studio.', looks: ['frenchtip', 'bold', 'coquette', 'swatches'], priceList: true },
+  { id: 'pizzeria', name: 'Pizza Lina', photo: 'woman-pizza', stamp: '🍕', offer: 'a free pizza', about: 'Neapolitan pizza from the wood-fired oven.', looks: ['amalfi', 'bold', 'pizzabox', 'slice'] },
+  { id: 'barbershop', name: 'Sharp & Son', stamp: '💈', offer: 'a free beard trim', about: 'Fades, classic cuts and hot towel shaves.', looks: ['barberpole', 'bold', 'chrome', 'concrete'], priceList: true },
+  { id: 'gym', name: 'Move Studio', photo: 'gym', stamp: '🏋️', offer: 'a free class', about: 'Strength, cardio and small group classes for every level.', looks: ['varsity', 'bold', 'night', 'concrete'], priceList: true },
+  { id: 'bar', name: 'Velvet Hour', photo: 'bartender', stamp: '🍸', offer: 'a free drink', about: 'Classics done right and a menu that changes with the seasons.', looks: ['tasting', 'bold', 'neon', 'tavern'] },
+  { id: 'iceCream', name: 'Sweet Scoops', stamp: '🍦', offer: 'a free scoop', about: 'Homemade ice cream, made fresh every day.', looks: ['gelato', 'bold', 'softserve', 'sprinkles'] },
+  { id: 'florist', name: 'Wild Stems', photo: 'bouquet', stamp: '💐', offer: 'a free bouquet', about: 'Seasonal bouquets, tied by hand.', looks: ['wildflower', 'bold', 'herbarium', 'gardenparty'], priceList: true },
+  { id: 'spa', name: 'Still Water', stamp: '💆', offer: 'a free 30-minute massage', about: 'Massages, facials and an hour that belongs to you.', looks: ['herbarium', 'bold', 'luxe', 'aura'], priceList: true },
+  { id: 'retail', name: 'Corner Goods', stamp: '🛍️', offer: 'a free gift', about: 'Lovely things for home, for gifts and for you.', looks: ['editorial', 'bold', 'colourblock', 'playful'], priceList: true },
+  { id: 'snackBar', name: 'Corner Burger', photo: 'burger', stamp: '🍔', offer: 'a free meal', about: 'Burgers, wraps and fries, ready in minutes.', looks: ['diner', 'bold', 'menuboard', 'hotsauce'] },
+  { id: 'doner', name: 'Anatolia Grill', photo: 'doner', stamp: '🥙', offer: 'a free döner', about: 'Fresh from the spit, in bread baked here.', looks: ['streetfood', 'bold', 'hotsauce', 'menuboard'] },
+  { id: 'bubbleTea', name: 'Boba Bloom', photo: 'bubble-tea', stamp: '🧋', offer: 'a free bubble tea', about: 'Fresh tea, real fruit and chewy pearls.', looks: ['candy', 'bold', 'drip', 'digicute'] },
+  { id: 'foodTruck', name: 'Rolling Grill', photo: 'grill', stamp: '🚚', offer: 'a free portion', about: 'Straight from the grill, at a different spot every day.', looks: ['hotsauce', 'bold', 'comic', 'streetfood'] },
+  { id: 'lashBrow', name: 'Glow Studio', stamp: '👁️', offer: 'a free brow shaping', about: 'Lashes and brows that look like you, only rested.', looks: ['coquette', 'bold', 'cateye', 'salon'], priceList: true },
+  { id: 'tattoo', name: 'Black Needle', stamp: '🖋️', offer: 'a free touch-up', about: 'Custom designs, fine lines and walk-in days.', looks: ['chrome', 'bold', 'night', 'concrete'], priceList: true },
+  { id: 'yoga', name: 'Still Studio', photo: 'yoga', stamp: '🧘', offer: 'a free class', about: 'Yoga and Pilates in small groups, for every level.', looks: ['greenhouse', 'bold', 'aura', 'herbarium'], priceList: true },
+  { id: 'dogGrooming', name: 'Happy Paws', stamp: '🐶', offer: 'a free bath', about: 'Baths, haircuts and nail trims for dogs of every size.', looks: ['pawprint', 'bold', 'bathtime', 'fetch'], priceList: true },
+  { id: 'carWash', name: 'Shine Garage', photo: 'car-wash', stamp: '🚗', offer: 'a free hand wash', about: 'Hand wash, interior cleaning and polish.', looks: ['drivein', 'bold', 'chrome', 'grid'], priceList: true },
+  { id: 'dryCleaner', name: 'Fresh Press', stamp: '👔', offer: 'a free shirt service', about: 'Shirts, suits and dresses, clean and pressed.', looks: ['grid', 'bold', 'editorial', 'playful'], priceList: true },
+  { id: 'other', name: 'Your Business', stamp: '🎁', offer: 'a thank-you gift', about: 'What makes your business special, in a sentence or two.', looks: ['bold', 'editorial', 'playful', 'grid'], priceList: true },
 ];
 
 /** What can be on the page, whether it is part of Pro, and where it is on the page. */
@@ -43,6 +64,7 @@ export function PageBuilder() {
   const [look, setLook] = useState<LookId>(KINDS[0].looks[0]);
   const [typed, setTyped] = useState('');
   const [show, setShow] = useState(['card', 'menu']);
+  const [allKinds, setAllKinds] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   const phone = useRef<HTMLDivElement>(null);
 
@@ -102,14 +124,18 @@ export function PageBuilder() {
                 <span className="bd-dot" aria-hidden="true">{typed.trim() && <Check size={13} strokeWidth={3} />}</span>
               </label>
               <p className="bd-sub">{t('site.build.kind', { defaultValue: 'And what kind of business is it?' })}</p>
-              <div className="bd-tiles three" role="radiogroup" aria-label={t('site.build.kind', { defaultValue: 'And what kind of business is it?' })}>
-                {KINDS.map((x) => (
-                  <button key={x.id} type="button" role="radio" aria-checked={kind === x} className={kind === x ? 'on' : undefined} onClick={() => pick(x)} data-build-kind={x.id}>
-                    <x.icon size={26} aria-hidden="true" /><b>{t(`site.build.${x.id}.label`, { defaultValue: x.label })}</b>
-                    <span className="bd-dot" aria-hidden="true">{kind === x && <Check size={13} strokeWidth={3} />}</span>
-                  </button>
-                ))}
+              <div className={`bd-tiles kinds${allKinds ? ' all' : ''}`} role="radiogroup" aria-label={t('site.build.kind', { defaultValue: 'And what kind of business is it?' })}>
+                {KINDS.map((x) => {
+                  const Icon = KIND_ICON[x.id];
+                  return (
+                    <button key={x.id} type="button" role="radio" aria-checked={kind === x} className={kind === x ? 'on' : undefined} onClick={() => pick(x)} data-build-kind={x.id}>
+                      <Icon size={22} aria-hidden="true" /><b>{t(`industries.${x.id}`, { defaultValue: 'Other' })}</b>
+                      {kind === x && <span className="bd-dot" aria-hidden="true"><Check size={11} strokeWidth={3} /></span>}
+                    </button>
+                  );
+                })}
               </div>
+              {!allKinds && <button type="button" className="bd-more" onClick={() => setAllKinds(true)} data-build-all>{t('site.build.all', { count: KINDS.length, defaultValue: 'Show all {{count}} business types' })}</button>}
             </>}
             {step === 2 && <>
               <h3 className="h4">{typed.trim() ? t('site.build.q2n', { name, defaultValue: 'How should {{name}} look?', interpolation: { escapeValue: false } }) : t('site.build.q2', { defaultValue: 'How should it look?' })}</h3>

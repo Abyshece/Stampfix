@@ -592,7 +592,7 @@
 .sf .wd-go { margin-top: auto; background: var(--lime); color: var(--ink); } .sf .wd-tile.lime .wd-go { background: var(--ink); color: var(--paper); }
 
 .sf .bd { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 24px; }
-.sf .bd-stage { display: grid; place-items: center; height: 700px; border-radius: 32px; background: var(--blue); overflow: hidden; }
+.sf .bd-stage { display: grid; place-items: center; min-height: 700px; border-radius: 32px; background: var(--blue); overflow: hidden; }
 .sf .bd-stage .look-phone { width: 300px; height: 632px; border-radius: 44px; padding: 9px; } .sf .bd-stage .screen { border-radius: 35px; } .sf .bd-stage .scroll { overscroll-behavior: auto; }
 .sf .bd-panel { display: flex; flex-direction: column; min-width: 0; border-radius: 32px; padding: 36px 40px; box-shadow: inset 0 0 0 1.5px var(--line); }
 .sf .bd-bar { display: flex; gap: 8px; } .sf .bd-bar i { flex: 1; height: 5px; border-radius: 9px; background: var(--line); transition: background .3s ease; } .sf .bd-bar i.on { background: var(--blue); }
@@ -605,7 +605,8 @@
 .sf .bd-tiles svg { flex: none; } .sf .bd-tiles .tx { min-width: 0; } .sf .bd-tiles b { font-size: 16px; line-height: 1.3; font-weight: 600; } .sf .bd-tiles small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
 .sf .bd-tiles em { font-style: normal; font-size: 11.5px; font-weight: 700; margin-left: 7px; padding: 2px 7px; border-radius: 99px; background: var(--blue); color: var(--paper); }
 .sf .bd-dot { position: absolute; right: 14px; top: 14px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); } .sf .bd-tiles .on .bd-dot { background: var(--ink); color: var(--lime); box-shadow: none; }
-.sf .bd-tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sf .bd-tiles.three button { flex-direction: column; justify-content: center; min-height: 112px; padding: 16px 10px; text-align: center; }
+.sf .bd-tiles.kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .sf .bd-tiles.kinds button { flex-direction: column; justify-content: center; gap: 7px; min-height: 76px; padding: 10px 6px; border-radius: 16px; text-align: center; } .sf .bd-tiles.kinds b { font-size: 14px; line-height: 1.2; } .sf .bd-tiles.kinds .bd-dot { right: 7px; top: 7px; width: 18px; height: 18px; }
+.sf .bd-more { display: none; margin-top: 12px; padding: 8px 0; border: 0; background: none; color: inherit; font: 600 15px/1.3 Inter, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .sf .bd-name { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 48px 14px 20px; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--blue); cursor: text; transition: background .2s ease, box-shadow .2s ease; }
 .sf .bd-name.on { background: rgba(183,245,53,.28); box-shadow: inset 0 0 0 2px var(--ink); } .sf .bd-name.on .bd-dot { background: var(--ink); color: var(--lime); box-shadow: none; }
 .sf .bd-name:focus-within { box-shadow: inset 0 0 0 2.5px var(--blue); } .sf .bd-name svg { flex: none; } .sf .bd-name > span:not(.bd-dot) { flex: 1; min-width: 0; }
@@ -646,7 +647,7 @@
 @media (max-width: 1080px) {
   .sf .wd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sf .wp-pair { zoom: .38; }
   .sf .bd { grid-template-columns: 320px minmax(0, 1fr); } .sf .bd-stage .look-phone { width: 270px; height: 569px; } .sf .bd-panel { padding: 28px; }
-  .sf .bd-tiles:not(.three) { grid-template-columns: minmax(0, 1fr); } .sf .bd-tiles:not(.three) button { padding-block: 10px; } .sf .bd-stage { height: 100%; min-height: 640px; } .sf .bd-tiles.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sf .bd-tiles.three button { min-height: 116px; }
+  .sf .bd-tiles:not(.kinds) { grid-template-columns: minmax(0, 1fr); } .sf .bd-tiles:not(.kinds) button { padding-block: 10px; } .sf .bd-stage { height: 100%; min-height: 640px; } .sf .bd-tiles.kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sf .bd-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sf .bd-looks img { aspect-ratio: 4 / 3; }
   .sf .pc-in { padding: 30px; } .sf .pc-out { padding: 24px; } .sf .pc-price b { font-size: 50px; }
 }
@@ -658,8 +659,10 @@
   .sf .bd-stage { place-items: end center; height: 420px; min-height: 0; border-radius: 26px; } .sf .bd-stage .look-phone { width: 262px; height: 392px; border-radius: 38px 38px 0 0; padding-bottom: 0; } .sf .bd-stage .screen { border-radius: 30px 30px 0 0; }
   .sf .bd-name { gap: 12px; padding: 14px 42px 12px 16px; } .sf .bd-name input { font-size: 19px; }
   .sf .bd-panel { padding: 24px 20px; border-radius: 26px; } .sf .bd-panel .h4 { font-size: 24px; margin-bottom: 20px; }
-  .sf .bd-tiles:not(.three) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .sf .bd-tiles:not(.three) button { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
-  .sf .bd-tiles b { font-size: 15px; } .sf .bd-looks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .sf .bd-looks img { aspect-ratio: 3 / 4; } .sf .bd-looks button { font-size: 12px; }
+  .sf .bd-tiles:not(.kinds) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .sf .bd-tiles:not(.kinds) button { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+  .sf .bd-tiles b { font-size: 15px; } .sf .bd-tiles.kinds b { font-size: 13px; } .sf .bd-tiles.kinds:not(.all) button:nth-child(n + 12):not(:last-child) { display: none; } .sf .bd-more { display: block; }
+  .sf .bd-looks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .sf .bd-looks img { aspect-ratio: 3 / 4; } .sf .bd-looks button { font-size: 12px; }
   .sf .pc { grid-template-columns: minmax(0, 1fr); border-radius: 26px; } .sf .pc-in { padding: 28px 22px 14px; gap: 26px; } .sf .pc-out { margin: 10px; padding: 24px 18px; }
 }
 @media (max-width: 385px) { .sf .ls-phone { zoom: .52; } .sf .wd-shot.campaigns { height: 262px; } .sf .wp-pair { zoom: .29; } .sf .wd-shot.stamps { height: 262px; } }
+@media (max-width: 385px) { .sf .bd-tiles.kinds { gap: 6px; } .sf .bd-tiles.kinds button { padding-inline: 4px; } .sf .bd-tiles.kinds b { font-size: 12px; } }
