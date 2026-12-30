@@ -76,8 +76,8 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
       {/* Hero */}
       <section className="band cream h-hero" data-home="hero">
         <div className="wrap center">
-          <h1 className="display hero-h1"><RevealText text={t('site.home.h1', { defaultValue: 'Your shop, on every customer’s phone.' })} /></h1>
-          <p className="lead">{t('site.home.sub', { defaultValue: 'Stamp card, menu, reviews and offers. In your colours, live in minutes.' })}</p>
+          <h1 className="display hero-h1"><RevealText text={t('site.home.h1', { defaultValue: 'The marketing and retention tool for your business.' })} /></h1>
+          <p className="lead">{t('site.home.sub', { defaultValue: 'Stamp cards, offers and reviews, all from one QR code.' })}</p>
           <div className="btns mt">
             <button type="button" className="btn b-ink" onClick={onEnterMerchantFlow}><span className="mo-shimmer">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</span></button>
             <a className="btn b-lime" data-try-demo {...tryDemoLink(HERO_DEMO)}>{t('site.home.tryDemo', { defaultValue: 'Try the live demo' })}</a>

@@ -9,8 +9,8 @@ import { DEFAULT_LOOK, type PublicBusinessPage } from '../lib/businessPage';
 const P = '/brand/photos';
 const stop = (e: MouseEvent) => e.preventDefault();
 
-/** A shop put together in the home page's builder; `show` lists what is on its page. */
-export interface BuiltShop { name: string; photo?: string; offer: string; about: string; priceList?: boolean; show: string[] }
+/** A shop put together in the home page's builder; `show` lists what is on its page, `stories` its own story pictures from public/brand/stories. */
+export interface BuiltShop { name: string; photo?: string; offer: string; about: string; priceList?: boolean; show: string[]; stories?: { file: string; label: string }[] }
 
 /** A sample café's Business page in one look, for the phones on the home page. Nothing on it navigates.
  *  With its own colours it also shows the shop's initials instead of the photo logo. With `shop`, it is that shop's page. */
@@ -25,7 +25,7 @@ export default function LookPhone({ look, colours, shop }: { look: LookId; colou
     links: {}, approved: true, available: true, selfServe: true, orderingOpen: true, locations: [],
     look: colours ? { ...DEFAULT_LOOK, theme: look, themeColors: colours } : null,
     priceList: shop?.priceList,
-    stories: !has('stories') ? [] : (shop ? [
+    stories: !has('stories') ? [] : (shop?.stories?.map((s) => ({ ...s, file: `../stories/${s.file}` })) ?? (shop ? [
       { file: shop.photo ?? 'owner-serving', label: t('site.looks.sNew', { defaultValue: 'Fresh' }) },
       { file: 'friends-phone', label: t('site.looks.sGuests', { defaultValue: 'Guests' }) },
       { file: shop.photo ? 'owner-serving' : 'women-team', label: t('site.looks.sTeam', { defaultValue: 'Team' }) },
@@ -34,7 +34,7 @@ export default function LookPhone({ look, colours, shop }: { look: LookId; colou
       { file: 'woman-pizza', label: t('site.looks.sLunch', { defaultValue: 'Lunch' }) },
       { file: 'friends-phone', label: t('site.looks.sGuests', { defaultValue: 'Guests' }) },
       { file: 'chef', label: t('site.looks.sTeam', { defaultValue: 'Team' }) },
-    ]).map(({ file, label }) => ({ id: file, kind: 'photo', mediaUrl: `${P}/${file}.webp`, posterUrl: `${P}/${file}.webp`, label, durationMs: null, hasSound: false })),
+    ])).map(({ file, label }) => ({ id: file, kind: 'photo', mediaUrl: `${P}/${file}.webp`, posterUrl: `${P}/${file}.webp`, label, durationMs: null, hasSound: false })),
     wifi: { ssid: 'Koko-Guests', password: null }, feedbackOn: true, gameOn: true, enabled: true,
     coverImage: shop && !shop.photo ? null : `${P}/${shop?.photo ?? 'barista'}.webp`, avatarImage: colours || shop ? null : `${P}/owner-serving.webp`,
   };

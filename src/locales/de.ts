@@ -1586,8 +1586,13 @@ const de = {
     try: { title: 'Live-Demo', frame: 'Beispiel einer Geschäftsseite auf dem Handy', hint: 'Klicken Sie sich durch wie ein Kunde. Es wird nichts wirklich bestellt.' },
     home: {
       tryDemo: 'Live-Demo ausprobieren',
-      h1: 'Ihr Geschäft auf dem Handy jedes Kunden.',
-      sub: 'Stempelkarte, Speisekarte, Bewertungen und Angebote. In Ihren Farben, in wenigen Minuten online.',
+      h1: 'Das Tool für Marketing und Kundenbindung in Ihrem Geschäft.',
+      sub: 'Stempelkarten, Angebote und Bewertungen, alles über einen QR-Code.',
+      story: {
+        tulips: 'Tulpen', roses: 'Rosen', 'flower-shop': 'Unser Laden', arrangements: 'Hochzeiten', pizza: 'Pizza', tomatoes: 'Tomaten', oven: 'Der Ofen', chef: 'Küche',
+        'latte-art': 'Latte Art', 'strawberry-tart': 'Kuchen', 'coffee-beans': 'Bohnen', barista: 'Team', 'red-nails': 'Rote Nägel', 'nail-looks': 'Designs', beauty: 'Beauty', 'skin-care': 'Hautpflege',
+        burger: 'Burger', 'crispy-chicken': 'Chicken', grill: 'Vom Grill', doner: 'Wraps',
+      },
       altPhones: 'Die Geschäftsseiten von fünf verschiedenen Geschäften auf Handys',
       tRestaurants: 'Restaurants', tKitchens: 'Küchen', tCafes: 'Cafés', tFlorists: 'Blumenläden', tBakeries: 'Bäckereien',
       allFaq: 'Alle Fragen',
