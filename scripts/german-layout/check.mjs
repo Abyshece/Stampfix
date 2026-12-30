@@ -38,7 +38,7 @@ const PAGES = [
   // On the free plan, and with something opened ("page > what to click > then this").
   '/scan?free=1', '/customers?free=1', '/campaigns?free=1', '/insights?free=1', '/settings/billing?free=1', '/settings/wallet?free=1', '/business-page/look?free=1',
   '/scan > button:has(svg.lucide-receipt-text):visible',   '/ > .btn.b-ink', '/ > button:has(svg.lucide-menu):visible',
-  '/?offer=1 > [data-price-pick=many] > [data-build-next]', '/ > [data-build-kind=other]', '/ > [data-price-pick=many] > [data-price-pick=year]', '/ > [data-build-next] > [data-build-next] > [data-build-part=review]', '/ > [data-build-next] > [data-build-next] > [data-build-next]', '/ > [data-price-pick=DE]', '/ > [data-price-pick=many] > [data-price-pick=DE]',
+  '/?offer=1 > [data-price-pick=many] > fill Studio Mila > [data-build-next]', '/ > [data-build-next]', '/ > [data-build-kind=other]', '/ > [data-price-pick=many] > [data-price-pick=year]', '/ > fill Studio Mila > [data-build-next] > [data-build-next] > [data-build-part=review]', '/ > fill Studio Mila > [data-build-next] > [data-build-next] > [data-build-next]', '/ > [data-price-pick=DE]', '/ > [data-price-pick=many] > [data-price-pick=DE]',
   '/business-page?only=1', '/scan?only=1', '/v/koko-cafe?only=1', '/business-page > [data-switch=card]', '/business-page > [data-only-card]',
   ...[0, 1, 2, 3, 4, 5].map((n) => `/scan?tour=${n} > [data-setup-pill-open]`),
   '/campaigns > [data-offer=double]', '/campaigns > [data-offer=close]', '/campaigns > [data-offer=own]', '/campaigns > [data-easy=offer-auto]', '/campaigns > [data-easy=offer-list]',
@@ -156,7 +156,7 @@ await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => 
       await p.setViewportSize({ width: WIDTHS[0], height: 900 }); await p.goto(base + address);
       await p.waitForFunction(() => document.querySelector('#root')?.innerText.trim().length > 10, null, { timeout: 15000 }).catch(() => console.error('nothing to see on', url));
       await p.waitForTimeout(700); await p.evaluate(() => document.fonts.ready); if (ROOM) await p.addStyleTag({ content: ROOM });
-      for (const click of clicks) { await (click.startsWith('fill ') ? p.locator('[data-home] input').fill(click.slice(5)) : p.locator(click).first().click({ timeout: 3000 })).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
+      for (const click of clicks) { await (click.startsWith('fill ') ? p.locator('[data-home] input').first().fill(click.slice(5)) : p.locator(click).first().click({ timeout: 3000 })).catch((e) => console.error('could not click', url, e.message.split('\n')[0])); await p.waitForTimeout(500); }
       const res = [];
       for (const w of widths) {
         await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(150); res.push(await p.evaluate(measure, SKIP));
