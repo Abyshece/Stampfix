@@ -33,7 +33,7 @@ const PAGES: Record<string, Product> = {
   stamps: {
     h1: 'The stamp card that never gets lost',
     sub: 'Your loyalty card sits in Apple Wallet or Google Wallet, next to the bank cards. Customers scan one QR code and start collecting.',
-    hero: { screen: 'card-settings', over: 'wallet-card', kind: 'card' },
+    hero: { screen: 'home', over: 'wallet-card', kind: 'card' },
     rows: [
       { h: 'Customers join in seconds', p: 'They scan your QR code, sign up with Google or their email, and add the card. There is no app to download.',
         ticks: ['Works on iPhone and Android', 'One QR code for the counter, the table or the window', 'Lost phone? They can get their card back'], shot: { phones: ['join'] } },
@@ -95,8 +95,8 @@ const PAGES: Record<string, Product> = {
     sub: 'Visits, rewards, orders and feedback in one place, in plain numbers you can read between two customers.',
     hero: { screen: 'insights', over: 'insights-phone', kind: 'phone' },
     rows: [
-      { h: 'Is it worth it? Look here first', p: 'Your results show how many customers came back and what those visits are roughly worth.',
-        ticks: ['This week, this month or this year', 'You enter your average sale, and only you can see it'], shot: { phones: ['results-phone'] } },
+      { h: 'Is it worth it? Look here first', p: 'See how many customers are new, how many came back and how many rewards you gave.',
+        ticks: ['This week, this month or this year', 'Your best day and your best time'], shot: { phones: ['results-phone'] } },
       { h: 'Know your busy days', p: 'See how your loyalty card grows, and when people collect stamps.',
         ticks: ['New members, stamps and rewards', 'Compared with the period before'], shot: { panel: 'ins-loyalty' } },
       { h: 'What sells, and when', p: 'If guests order at the table, you see your orders and sales here too.',
