@@ -1,26 +1,22 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import QRCode from 'react-qr-code';
-import { CalendarHeart, Images, Loader2, MessageSquareHeart, ShoppingBag, Star, Store, Stamp, UtensilsCrossed, Wifi } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { GoogleOneTap } from '../components/GoogleOneTap';
 import { SiteShell, BOOK_DEMO_URL, type NavActions } from './SiteShell';
 import { LoginChoice, LoginDialog } from './LoginDialogs';
-import { christmasOn, Holly, SantaHat, SnowGround } from '../components/ChristmasDecor';
-import { HOMEPAGE_DEMO_URL } from '../components/RetentionSections';
+import { christmasOn, SnowGround } from '../components/ChristmasDecor';
 import { submitContactMessage } from '../services/admin';
 import { siteInsightsForm } from '../lib/siteInsights';
-import { PhoneScreen } from './PhoneScreen';
+import { HeroPhones } from './HeroPhones';
 import { tryDemoLink } from './TryDemoPage';
 import { PageBuilder } from './PageBuilder';
 import { PriceGuide } from './PriceGuide';
 import { WhatWeDo } from './WhatWeDo';
 import { useFoundingOffer } from '../lib/foundingOffer';
-import { DrawCheck, RevealText, burst, shake, useTilt } from '../lib/motion';
+import { DrawCheck, RevealText, burst, shake } from '../lib/motion';
 
-const LookPhone = lazy(() => import('./LookPhone'));
 /** The sample page behind the green hero button: any address that works as stampfix.app/demo/<kind>. */
 const HERO_DEMO = 'korean-restaurants';
-const HERO_COLOURS = { bg: '#B7F535' };
 
 const P = '/brand/photos';
 type Css = CSSProperties & Record<string, string | number>;
@@ -31,13 +27,6 @@ const INDUSTRIES = ['hairdresser', 'barbershop', 'nailStudio', 'spa', 'gym', 'yo
 const SHOPS = [
   ['tRestaurants', 'Restaurants', 'waiters', '40% 50%'], ['tKitchens', 'Kitchens', 'chef', '30% 40%'], ['tCafes', 'Cafés', 'barista', '70% 50%'],
   ['tFlorists', 'Florists', 'bouquet', '50% 50%'], ['tBakeries', 'Bakeries', 'baker-oven', '50% 50%'],
-] as const;
-
-/** What Stampfix does, as pills under the hero's phone. */
-const FEATURE_PILLS = [
-  ['stamps', Stamp, 'Digital stamp cards'], ['page', Store, 'Business page'], ['menu', UtensilsCrossed, 'Online menu'],
-  ['order', ShoppingBag, 'Table ordering'], ['reviews', Star, 'Google reviews'], ['winback', CalendarHeart, 'Win-back offers'],
-  ['stories', Images, 'Photo and video stories'], ['feedback', MessageSquareHeart, 'Private feedback'], ['wifi', Wifi, 'Guest Wi-Fi'],
 ] as const;
 
 /** How a shop gets going, in the order it happens. */
@@ -72,7 +61,6 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
   useEffect(() => { if (autoOpenLoginChoice) setChoice(true); }, [autoOpenLoginChoice]);
   // Christmas decorations (20 Nov to 6 Jan); see ChristmasDecor.
   const xmas = christmasOn();
-  const heroPhone = useTilt<HTMLDivElement>(9);
 
   const actions: NavActions = isAuthenticated && onResumeMerchant
     ? { onDashboard: onResumeMerchant, onStart: onEnterMerchantFlow }
@@ -95,38 +83,8 @@ export function HomePage({ onEnterMerchantFlow, isAuthenticated, onResumeMerchan
             <a className="btn b-lime" data-try-demo {...tryDemoLink(HERO_DEMO)}>{t('site.home.tryDemo', { defaultValue: 'Try the live demo' })}</a>
             <a className="btn b-blue" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
           </div>
-          <p className="note-s">{t('site.home.note', { defaultValue: 'No credit card needed.' })}</p>
         </div>
-        {/* The logo's square, circle and cross, each holding one part of the product. */}
-        <div className="wrap">
-          <div className="h-stage">
-            <div className="h-sq">
-              <img src={`${P}/owner-serving.webp`} alt="" />
-            </div>
-            <div className="h-ci">
-              <div ref={heroPhone} className="look-phone mo-tilt" role="group" aria-label={t('site.home.altPage', { defaultValue: 'A café Business page on a phone' })}>
-                <PhoneScreen autoScroll>
-                  <Suspense fallback={<img src="/brand/pages/cafe-bold.webp" alt="" className="ph-wait" />}>
-                    <LookPhone look="bold" colours={HERO_COLOURS} />
-                  </Suspense>
-                </PhoneScreen>
-                <span className="island" aria-hidden="true" />
-                {xmas && <SantaHat className="xmas-phone-hat" />}
-                {xmas && <Holly className="xmas-holly" />}
-              </div>
-              <div className="h-plus">{t('site.home.plusOne', { defaultValue: '+1' })}<br />{t('site.home.stamp', { defaultValue: 'stamp' })}</div>
-            </div>
-            <div className="h-cr">
-              <div className="h-qr">
-                <QRCode value={HOMEPAGE_DEMO_URL} size={150} style={{ width: '100%', height: 'auto' }} fgColor="#373942" bgColor="#FBFBFD" />
-                <b>{t('site.home.scanStamp', { defaultValue: 'Scan for your stamp' })}</b>
-              </div>
-            </div>
-          </div>
-          <ul className="h-pills">
-            {FEATURE_PILLS.map(([k, Icon, en]) => <li key={k}><Icon size={17} aria-hidden="true" />{t(`site.home.pill.${k}`, { defaultValue: en })}</li>)}
-          </ul>
-        </div>
+        <HeroPhones xmas={xmas} />
         {xmas && <SnowGround className="xmas-ground" />}
       </section>
 

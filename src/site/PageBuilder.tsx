@@ -63,10 +63,12 @@ export function PageBuilder() {
   const [kind, setKind] = useState(KINDS[0]);
   const [look, setLook] = useState<LookId>(KINDS[0].looks[0]);
   const [typed, setTyped] = useState('');
+  const [noName, setNoName] = useState(false);
   const [show, setShow] = useState(['card', 'menu']);
   const [allKinds, setAllKinds] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   const phone = useRef<HTMLDivElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
 
   const k = (key: string, en: string) => t(`site.build.${kind.id}.${key}`, { defaultValue: en });
   const name = typed.trim() || k('name', kind.name);
@@ -85,9 +87,14 @@ export function PageBuilder() {
 
   // The sign-up (here, or after Continue with Google) starts with what they built.
   const finish = () => {
-    try { if (typed.trim()) sessionStorage.setItem('sf_registered_business', typed.trim()); } catch { /* ignore */ }
+    try { sessionStorage.setItem('sf_registered_business', typed.trim()); } catch { /* ignore */ }
     saveBuiltPage({ offer: k('offer', kind.offer), stamps: 8, icon: kind.stamp, show });
     setStep(STEPS + 1);
+  };
+  // The name is asked for once, in step 1; the sign-up at the end uses it.
+  const next = () => {
+    if (!typed.trim()) { setNoName(true); nameInput.current?.focus(); return; }
+    setStep(step + 1);
   };
   const pick = (next: Kind) => { setKind(next); setLook(next.looks[0]); };
   const toggle = (id: string) => {
@@ -120,9 +127,10 @@ export function PageBuilder() {
               <label className={`bd-name${typed.trim() ? ' on' : ''}`}>
                 <Store size={26} aria-hidden="true" />
                 <span><small>{t('site.build.name', { defaultValue: 'Your business name' })}</small>
-                  <input value={typed} maxLength={28} autoComplete="organization" onChange={(e) => setTyped(e.target.value)} placeholder={t('site.build.namePh', { defaultValue: 'Type it here' })} data-build-name /></span>
+                  <input ref={nameInput} value={typed} maxLength={28} autoComplete="organization" aria-invalid={noName} onChange={(e) => { setTyped(e.target.value); setNoName(false); }} placeholder={t('site.build.namePh', { defaultValue: 'Type it here' })} data-build-name /></span>
                 <span className="bd-dot" aria-hidden="true">{typed.trim() && <Check size={13} strokeWidth={3} />}</span>
               </label>
+              {noName && <p className="bd-err" role="alert">{t('site.build.errName', { defaultValue: 'Please enter your business name.' })}</p>}
               <p className="bd-sub">{t('site.build.kind', { defaultValue: 'And what kind of business is it?' })}</p>
               <div className={`bd-tiles kinds${allKinds ? ' all' : ''}`} role="radiogroup" aria-label={t('site.build.kind', { defaultValue: 'And what kind of business is it?' })}>
                 {KINDS.map((x) => {
@@ -138,7 +146,7 @@ export function PageBuilder() {
               {!allKinds && <button type="button" className="bd-more" onClick={() => setAllKinds(true)} data-build-all>{t('site.build.all', { count: KINDS.length, defaultValue: 'Show all {{count}} business types' })}</button>}
             </>}
             {step === 2 && <>
-              <h3 className="h4">{typed.trim() ? t('site.build.q2n', { name, defaultValue: 'How should {{name}} look?', interpolation: { escapeValue: false } }) : t('site.build.q2', { defaultValue: 'How should it look?' })}</h3>
+              <h3 className="h4">{t('site.build.q2n', { name, defaultValue: 'How should {{name}} look?', interpolation: { escapeValue: false } })}</h3>
               <div className="bd-looks" role="radiogroup" aria-label={t('site.looks.pick', { defaultValue: 'Business page looks' })}>
                 {kind.looks.map((id) => (
                   <button key={id} type="button" role="radio" aria-checked={look === id} className={look === id ? 'on' : undefined} onClick={() => setLook(id)} data-build-look={id}>
@@ -164,14 +172,14 @@ export function PageBuilder() {
               </div>
             </>}
             {step > STEPS && <>
-              <h3 className="h4">{typed.trim() ? t('site.build.q4n', { name, defaultValue: '{{name}} is ready.', interpolation: { escapeValue: false } }) : t('site.build.q4', { defaultValue: 'Your page is ready.' })}</h3>
+              <h3 className="h4">{t('site.build.q4n', { name, defaultValue: '{{name}} is ready.', interpolation: { escapeValue: false } })}</h3>
               <p className="bd-fast">{t('site.build.fast', { defaultValue: 'Enter your email and a password and start within 10 seconds.' })}</p>
-              <BuilderSignup typedName={typed.trim()} />
+              <BuilderSignup shop={typed.trim()} />
             </>}
             <div className="bd-nav">
               {step > 1 && <button type="button" className="btn b-line" onClick={() => setStep(step - 1)}>{t('site.build.back', { defaultValue: 'Back' })}</button>}
               {step < STEPS
-                ? <button type="button" className="btn b-ink" onClick={() => setStep(step + 1)} data-build-next>{t('site.build.next', { defaultValue: 'Next' })} <span className="arr" aria-hidden="true">→</span></button>
+                ? <button type="button" className="btn b-ink" onClick={next} data-build-next>{t('site.build.next', { defaultValue: 'Next' })} <span className="arr" aria-hidden="true">→</span></button>
                 : step === STEPS && <button type="button" className="btn b-lime" onClick={finish} data-build-next>{t('site.build.done', { defaultValue: 'Create it for free' })} <span className="arr" aria-hidden="true">→</span></button>}
             </div>
             <p className="bd-note">{step === 1

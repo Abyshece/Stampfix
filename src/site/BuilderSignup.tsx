@@ -26,10 +26,9 @@ function guessCountry(): string {
  * details wait in sessionStorage (pending_campaign); once the new session
  * appears, App opens the dashboard and MerchantApp creates the shop from them.
  */
-export function BuilderSignup({ typedName }: { typedName: string }) {
+export function BuilderSignup({ shop }: { shop: string }) {
   const { t, i18n } = useTranslation();
   const googleOn = useGoogleEnabled();
-  const [name, setName] = useState(typedName);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [country, setCountry] = useState(guessCountry);
@@ -41,9 +40,8 @@ export function BuilderSignup({ typedName }: { typedName: string }) {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const mail = email.trim(), shop = name.trim();
+    const mail = email.trim();
     siteInsightsForm('signup', 'submit');
-    if (!shop) return setError(t('site.build.errName', { defaultValue: 'Please enter your business name.' }));
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return setError(t('dash.signup.errInvalidEmail', { defaultValue: 'Please enter a valid email address.' }));
     if (password.length < 6) return setError(t('dash.signup.errPasswordShort', { defaultValue: 'Please choose a password with at least 6 characters.' }));
     if (!country) return setError(t('site.build.errCountry', { defaultValue: 'Please choose your country.' }));
@@ -86,8 +84,6 @@ export function BuilderSignup({ typedName }: { typedName: string }) {
   return (
     <form className="bd-sign" onSubmit={submit} noValidate data-insight-form="signup">
       {googleOn && <><GoogleButton intent={{ kind: 'merchant' }} returnPath="/?signup=1" onError={setError} pill /><OrDivider /></>}
-      {!typedName && <label><span>{t('site.build.name', { defaultValue: 'Your business name' })}</span>
-        <input value={name} maxLength={60} autoComplete="organization" onChange={(e) => setName(e.target.value)} data-sign-name /></label>}
       <label><span>{t('dash.signup.email', { defaultValue: 'Email' })}</span>
         <input type="email" value={email} autoComplete="email" onChange={(e) => setEmail(e.target.value)} data-sign-email /></label>
       <label><span>{t('dash.signup.password', { defaultValue: 'Password' })}</span>

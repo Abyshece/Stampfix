@@ -288,7 +288,7 @@
   .sf .nav-row:has(.xmas-lights) { margin-bottom: 14px; }
 }
 .sf .nav-row { position: relative; }
-.sf .xmas-ground { position: relative; height: 112px; margin: 24px 0 -72px; }
+.sf .xmas-ground { position: relative; height: 112px; margin-top: -110px; z-index: 4; pointer-events: none; }
 
 /* A live sample page in a drawn phone */
 .sf .look-phone { width: 360px; height: 757px; border-radius: 48px; padding: 10px; background: var(--ink); box-shadow: 0 24px 48px -20px rgba(55,57,66,.5); }
@@ -387,32 +387,19 @@
 
 /* Home page */
 /* Hero */
-.sf .h-hero { padding-block: 56px 72px; }
-.sf .h-hero .lead { max-width: 660px; margin: 24px auto 0; font-size: 21px; text-wrap: balance; }
+.sf .h-hero { padding-block: 56px 0; overflow: clip; }
+.sf .h-hero .lead { max-width: 760px; margin: 24px auto 0; font-size: 21px; text-wrap: balance; }
 .sf .h-hero .btns { justify-content: center; gap: 12px 14px; margin-top: 32px; }
-.sf .h-hero .note-s { font-weight: 400; opacity: 1; color: var(--muted); margin-top: 16px; }
-.sf .h-pills { list-style: none; padding: 0; margin: 72px auto 0; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.sf .h-pills li { display: inline-flex; align-items: center; gap: 9px; border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 17px 10px 14px; font-weight: 600; font-size: 15px; }
-.sf .h-pills svg { color: var(--blue); }
-.sf .h-stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: center; margin-top: 84px; }
-.sf .h-sq, .sf .h-ci, .sf .h-cr { position: relative; aspect-ratio: 1; }
-.sf .h-sq > img { width: 100%; height: 100%; object-fit: cover; object-position: 25% 50%; border-radius: 24px; display: block; }
-.sf .h-ci { background: var(--blue); border-radius: 50%; }
-.sf .h-ci .look-phone { position: absolute; left: 50%; top: 50%; width: 208px; height: 448px; margin: -224px 0 0 -104px; border-radius: 38px; padding: 7px; }
-.sf .h-ci .screen { border-radius: 31px; }
-.sf .h-ci .scroll { overscroll-behavior: auto; } /* at the end of the sample page, the website scrolls on */
-.sf .h-ci .island { position: absolute; left: 50%; top: 13px; width: 58px; height: 17px; margin-left: -29px; border-radius: 99px; background: #000; pointer-events: none; }
-.sf .h-ci .h-plus { box-shadow: 0 0 0 5px var(--paper); pointer-events: none; }
-/* The hero's sample page: the look's small orange and yellow parts in the brand colours */
-.sf .h-ci .pl-bold .cover { height: 290px; } .sf .h-ci .pl-bold .cover img { object-position: 55% 0; }
-.sf .h-ci .pl-bold .logo { background: var(--blue); box-shadow: 0 0 0 5px var(--lime); }
-.sf .h-ci .pl-bold .pass { box-shadow: 5px 5px 0 var(--blue); }
-.sf .h-ci .pl-bold .pi { background: var(--lime); } .sf .h-ci .pl-bold .pa { background: var(--blue); } .sf .h-ci .pl-bold .dots i { color: var(--lime); }
-.sf .h-plus { position: absolute; right: 10px; top: 34px; width: 92px; height: 92px; border-radius: 50%; background: var(--lime); color: var(--ink); display: grid; place-content: center; text-align: center; font: 700 18px/1.05 'Bricolage Grotesque', Inter, sans-serif; }
-.sf .h-cr::before, .sf .h-cr::after { content: ''; position: absolute; left: -9%; top: 37%; width: 118%; height: 26%; border-radius: 999px; background: var(--lime); transform: rotate(45deg); }
-.sf .h-cr::after { transform: rotate(-45deg); }
-.sf .h-qr { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 190px; background: var(--paper); border-radius: 22px; padding: 20px 20px 16px; text-align: center; box-shadow: 0 20px 40px -20px rgba(55,57,66,.45); }
-.sf .h-qr b { display: block; margin-top: 12px; font: 700 17px/1.1 'Bricolage Grotesque', Inter, sans-serif; }
+/* The fan of phones, cut off at the bottom of the hero */
+.sf .h-fan { position: relative; height: 510px; margin-top: 56px; }
+.sf .h-fan .look-phone { position: absolute; left: 50%; top: 0; width: 317px; height: 667px; margin-left: -158px; padding: 9px; border-radius: 52px; transform-origin: 50% 160%; background: #0B0B0C; box-shadow: inset 0 0 0 2px #8A8B92, 0 30px 60px -24px rgba(55,57,66,.5); }
+.sf .h-fan .screen { border-radius: 43px; }
+.sf .h-fan .look-phone:nth-child(1) { transform: translateX(-165px) rotate(-17deg) scale(.92); z-index: 1; } .sf .h-fan .look-phone:nth-child(5) { transform: translateX(165px) rotate(17deg) scale(.92); z-index: 1; }
+.sf .h-fan .look-phone:nth-child(2) { transform: translateX(-90px) rotate(-10deg) scale(.96); z-index: 2; } .sf .h-fan .look-phone:nth-child(4) { transform: translateX(90px) rotate(10deg) scale(.96); z-index: 2; }
+.sf .h-fan .look-phone:nth-child(3) { z-index: 3; }
+.sf .h-fan .pl .cover { margin-top: 62px; height: 112px; } .sf .h-fan .pl-bold .cover { height: 210px; } /* room for the status bar, and for the stories below */
+.sf .h-fan .island { position: absolute; left: 50%; top: 18px; width: 86px; height: 25px; margin-left: -43px; border-radius: 99px; background: #000; }
+.sf .h-status { position: absolute; left: 34px; right: 28px; top: 21px; height: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #1A1423; } .sf .h-status svg { width: 62px; height: auto; }
 
 /* Picture panels beside the text */
 .sf .ticks li:nth-child(even)::before { border-radius: 50%; }
@@ -450,17 +437,13 @@
 
 @media (max-width: 1080px) and (min-width: 761px) {
   .sf .hero-h1 { font-size: 64px; } .sf .h2 { font-size: 42px; } .sf .split { gap: 44px; }
-  .sf .h-ci .look-phone { width: 150px; height: 324px; margin: -162px 0 0 -75px; border-radius: 28px; } .sf .h-ci .screen { border-radius: 22px; } .sf .h-ci .island { top: 11px; width: 42px; height: 12px; margin-left: -21px; }
-  .sf .h-qr { width: 140px; padding: 14px; } .sf .h-plus { width: 72px; height: 72px; font-size: 15px; }
   .sf .h-faq { grid-template-columns: 240px 1fr; column-gap: 44px; }
 }
 @media (max-width: 760px) {
   .sf .bar { font-size: 13px; }
-  .sf .h-hero { padding-block: 28px 40px; } .sf .xmas-ground { margin-bottom: -40px; }
-  .sf .h-hero .lead { font-size: 18px; margin-top: 16px; } .sf .h-hero .btns { margin-top: 24px; flex-direction: column; gap: 6px; } .sf .h-hero .btns .btn { width: 100%; } .sf .h-hero .btns .btn + .btn { margin-top: 6px; } .sf .h-hero .note-s { margin-top: 14px; }
-  .sf .h-pills { gap: 8px; margin: 0 -18px; padding: 0 18px; max-width: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } .sf .h-pills::-webkit-scrollbar { display: none; } .sf .h-pills li { flex: none; font-size: 14px; padding: 8px 13px 8px 11px; gap: 7px; }
-  .sf .h-stage { display: flow-root; margin-top: 0; } .sf .h-sq, .sf .h-cr { display: none; } /* on a phone, just the phone */
-  .sf .h-ci { --w: min(100vw - 36px, 360px); width: var(--w); margin: 0 auto; margin-block: calc((448px - var(--w)) / 2 + 26px); }
+  .sf .h-hero { padding-block: 28px 0; }
+  .sf .h-hero .lead { font-size: 18px; margin-top: 16px; } .sf .h-hero .btns { margin-top: 24px; flex-direction: column; gap: 6px; } .sf .h-hero .btns .btn { width: 100%; } .sf .h-hero .btns .btn + .btn { margin-top: 6px; }
+  .sf .h-fan { height: 400px; margin-top: 34px; } .sf .h-fan .look-phone { zoom: .66; }
   .sf .h-shops { display: flex; overflow-x: auto; margin-inline: -18px; padding-inline: 18px; scrollbar-width: none; } .sf .h-shops figure { flex: 0 0 44%; }
   .sf .h-faq { grid-template-columns: minmax(0, 1fr); } .sf .h-faq .qa { grid-column: 1; grid-row: auto; margin-top: 24px; }
   .sf footer.site .pre .h3 { font-size: 34px; }
@@ -558,24 +541,17 @@
 .sf .wd-shot { display: block; width: 100%; height: 290px; margin: 20px 0 24px; overflow: hidden; border-radius: 0 0 4px 4px; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 .sf .wd-shot img { display: block; width: 224px; margin-inline: auto; border-radius: 26px 26px 0 0; border: 6px solid var(--ink); border-bottom: 0; }
 .sf .wd-tile.ink .wd-shot img { border-color: rgba(251,251,253,.2); }
-.sf .wd-shot.stamps { width: calc(100% + 56px); height: 310px; margin: 14px -28px 12px; -webkit-mask-image: none; mask-image: none; }
+.sf .wd-shot.stamps { height: 310px; margin: 14px 0 12px; -webkit-mask-image: none; mask-image: none; }
 /* The two phones in the stamp cards tile (WalletPhones), at real size and scaled down */
-.sf .wp-pair { display: flex; justify-content: center; gap: 24px; zoom: .42; text-align: left; }
-.sf .wp { position: relative; flex: none; width: 417px; height: 940px; padding: 12px; border-radius: 66px; background: #0B0B0C; box-shadow: inset 0 0 0 3px #8A8B92; color: #0B0B0C; font-family: -apple-system, 'SF Pro Text', Inter, sans-serif; }
+.sf .wp { position: relative; display: block; margin: 0 auto; zoom: .68; text-align: left; width: 417px; height: 940px; padding: 12px; border-radius: 66px; background: #0B0B0C; box-shadow: inset 0 0 0 3px #8A8B92; color: #0B0B0C; font-family: -apple-system, 'SF Pro Text', Inter, sans-serif; }
 .sf .wp::before, .sf .wp::after { content: ''; position: absolute; width: 4px; border-radius: 3px; background: #8A8B92; } .sf .wp::before { left: -4px; top: 150px; height: 54px; box-shadow: 0 74px 0 #8A8B92; } .sf .wp::after { right: -4px; top: 176px; height: 92px; }
-.sf .wp.android { border-radius: 48px; background: #17181B; box-shadow: inset 0 0 0 3px #6E6F75; } .sf .wp.android::before { display: none; } .sf .wp.android::after { top: 130px; height: 60px; background: #6E6F75; box-shadow: 0 90px 0 #6E6F75; }
-.sf .wp-screen { position: relative; display: block; height: 100%; border-radius: 54px; overflow: hidden; background: #F2F2F7; } .sf .android .wp-screen { border-radius: 37px; background: #fff; font-family: Roboto, Inter, sans-serif; }
-.sf .wp-screen > span { position: absolute; } .sf .wp-status { left: 44px; right: 30px; top: 19px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; } .sf .android .wp-status { left: 26px; right: 20px; top: 16px; } .sf .android .wp-status b { font-weight: 500; }
-.sf .wp-island { left: 50%; top: 12px; width: 122px; height: 35px; margin-left: -61px; border-radius: 99px; background: #000; } .sf .wp-hole { left: 50%; top: 15px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: #000; }
+.sf .wp-screen { position: relative; display: block; height: 100%; border-radius: 54px; overflow: hidden; background: #F2F2F7; }
+.sf .wp-screen > span { position: absolute; } .sf .wp-status { left: 44px; right: 30px; top: 19px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
+.sf .wp-island { left: 50%; top: 12px; width: 122px; height: 35px; margin-left: -61px; border-radius: 99px; background: #000; }
 .sf .wp-title { left: 18px; top: 66px; font-size: 34px; line-height: 44px; font-weight: 700; letter-spacing: -.02em; }
 .sf .wp-tools { right: 16px; top: 66px; display: flex; gap: 10px; } .sf .wp-tools > span { display: flex; align-items: center; justify-content: center; gap: 18px; height: 44px; min-width: 44px; padding: 0 12px; border-radius: 99px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 .sf .wp-other { left: 16px; right: 16px; top: 172px; height: 80px; border-radius: 16px 16px 0 0; padding: 12px 18px; display: flex; justify-content: space-between; font-size: 16px; line-height: 1.3; font-weight: 600; background: #fff; box-shadow: 0 -1px 4px rgba(0,0,0,.14); } .sf .wp-other.bank { top: 128px; background: #15161A; color: #fff; }
 .sf .wp-pass { left: 16px; top: 216px; } .sf .wp-pass > div { zoom: 1.347; } .sf .wp-pass .truncate { line-height: 1.3; } /* room for letters like p and g */
-.sf .wp-appbar { left: 18px; right: 14px; top: 62px; display: flex; align-items: center; gap: 16px; font-size: 21px; } .sf .wp-appbar > span { flex: 1; }
-.sf .wp-google { left: 16px; right: 16px; top: 112px; border-radius: 28px; padding: 19px 24px 28px; background: var(--lime); color: #202124; } .sf .wp-google > span { display: block; }
-.sf .wp-google .wp-shop { display: flex; align-items: center; gap: 14px; margin: 0 -24px; padding: 0 24px 15px; border-bottom: 1px solid rgba(0,0,0,.14); font-size: 17px; font-weight: 500; } .sf .wp-shop svg { width: 41px; height: 41px; padding: 7px; border-radius: 50%; background: #2E2E2E; }
-.sf .wp-name { margin-top: 15px; font-size: 26px; line-height: 1.25; } .sf .wp-google .wp-counts { display: flex; justify-content: space-between; margin-top: 18px; font-size: 14px; } .sf .wp-counts > span:last-child { text-align: right; } .sf .wp-counts b { display: block; margin-top: 3px; font-size: 19px; }
-.sf .wp-qr { width: 210px; margin: 24px auto 0; padding: 15px; border-radius: 20px; background: #fff; } .sf .wp-code { margin-top: 15px; font-size: 16px; text-align: center; letter-spacing: .03em; }
 .sf .wd-shot.campaigns { height: 308px; margin: 14px 0 12px; }
 .sf .ls-phone { position: relative; display: block; zoom: .66; width: 417px; margin: 0 auto; padding: 12px 12px 0; border-radius: 66px 66px 0 0; background: #0B0B0C; box-shadow: inset 0 0 0 3px #6E6F75; }
 .sf .ls-phone::before, .sf .ls-phone::after { content: ''; position: absolute; width: 4px; border-radius: 3px; background: #6E6F75; } .sf .ls-phone::before { left: -4px; top: 150px; height: 54px; box-shadow: 0 74px 0 #6E6F75; } .sf .ls-phone::after { right: -4px; top: 176px; height: 92px; }
@@ -645,7 +621,7 @@
 .sf .pc-out .btn { width: 100%; margin-top: auto; } .sf .pc-out .pc-text + .btn { translate: 0 0; } .sf .pc-out .pc-text:last-of-type { margin-bottom: 24px; }
 
 @media (max-width: 1080px) {
-  .sf .wd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sf .wp-pair { zoom: .38; }
+  .sf .wd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sf .wp { zoom: .62; }
   .sf .bd { grid-template-columns: 320px minmax(0, 1fr); } .sf .bd-stage .look-phone { width: 270px; height: 569px; } .sf .bd-panel { padding: 28px; }
   .sf .bd-tiles:not(.kinds) { grid-template-columns: minmax(0, 1fr); } .sf .bd-tiles:not(.kinds) button { padding-block: 10px; } .sf .bd-stage { height: 100%; min-height: 640px; } .sf .bd-tiles.kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sf .bd-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sf .bd-looks img { aspect-ratio: 4 / 3; }
@@ -653,7 +629,7 @@
 }
 @media (max-width: 760px) {
   .sf .wd-tiles { display: flex; gap: 12px; margin-inline: -18px; padding: 4px 18px 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 18px; scrollbar-width: none; } .sf .wd-tiles::-webkit-scrollbar { display: none; }
-  .sf .ls-phone { zoom: .58; } .sf .wd-shot.campaigns { height: 290px; } .sf .wp-pair { zoom: .32; } .sf .wd-shot.stamps { width: calc(100% + 44px); height: 290px; margin-inline: -22px; }
+  .sf .ls-phone { zoom: .58; } .sf .wd-shot.campaigns { height: 290px; } .sf .wp { zoom: .56; } .sf .wd-shot.stamps { height: 290px; }
   .sf .wd-tile { flex: 0 0 84%; scroll-snap-align: start; padding: 20px 22px 24px; border-radius: 26px; }
   .sf .bd { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .sf .bd-stage { place-items: end center; height: 420px; min-height: 0; border-radius: 26px; } .sf .bd-stage .look-phone { width: 262px; height: 392px; border-radius: 38px 38px 0 0; padding-bottom: 0; } .sf .bd-stage .screen { border-radius: 30px 30px 0 0; }
@@ -664,5 +640,5 @@
   .sf .bd-looks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .sf .bd-looks img { aspect-ratio: 3 / 4; } .sf .bd-looks button { font-size: 12px; }
   .sf .pc { grid-template-columns: minmax(0, 1fr); border-radius: 26px; } .sf .pc-in { padding: 28px 22px 14px; gap: 26px; } .sf .pc-out { margin: 10px; padding: 24px 18px; }
 }
-@media (max-width: 385px) { .sf .ls-phone { zoom: .52; } .sf .wd-shot.campaigns { height: 262px; } .sf .wp-pair { zoom: .29; } .sf .wd-shot.stamps { height: 262px; } }
+@media (max-width: 385px) { .sf .ls-phone { zoom: .52; } .sf .wd-shot.campaigns { height: 262px; } .sf .wp { zoom: .5; } .sf .wd-shot.stamps { height: 262px; } }
 @media (max-width: 385px) { .sf .bd-tiles.kinds { gap: 6px; } .sf .bd-tiles.kinds button { padding-inline: 4px; } .sf .bd-tiles.kinds b { font-size: 12px; } }

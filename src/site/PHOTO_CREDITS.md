@@ -17,3 +17,5 @@ All photos are CC0 (public domain), found through Openverse with its CC0 filter.
 | women-team.webp | Women Working, Direct Media | https://stocksnap.io/photo/women-working-K8V1WEIS2D | CC0 per Openverse search; re-check |
 
 `public/brand/pages/*.webp` are screenshots of our own demo Business pages.
+
+The small story pictures in `public/brand/stories` (hero phones) are cut from the photos above and from the covers of our stock story videos (Mixkit and Pexels licences, free for commercial use without credit). From Pexels: tomatoes 16396273, strawberry-tart 7662218, burger 19834780, crispy-chicken 9829921.
