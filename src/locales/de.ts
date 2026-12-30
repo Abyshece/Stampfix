@@ -1604,6 +1604,7 @@ const de = {
     },
     what: {
       now: 'jetzt', note: 'Dein Gratis-Kaffee wartet. Zeig deine Karte an der Theke!',
+      bankCard: 'Bankkarte', boardingPass: 'Bordkarte', freeCoffee: 'Ein Kaffee gratis', gStamps: 'Stempel', gRewards: 'Eingelöste Belohnungen',
       kick: 'Was wir machen', h2: 'Sechs Dinge, die wir für Ihr Geschäft richtig gut machen.', sub: 'Alles arbeitet zusammen, mit einem QR-Code und einem Login.',
       free: 'Kostenlos starten', pro: 'Teil von Pro', more: 'Mehr erfahren', all: 'Alle Funktionen ansehen',
       stamps0: 'Apple Wallet', stamps1: 'Google Wallet', campaigns0: 'Sperrbildschirm', campaigns1: 'Rückhol-Angebote', page0: 'Ein QR-Code', page1: 'Fertige Designs',
