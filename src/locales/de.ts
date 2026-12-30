@@ -1957,8 +1957,14 @@ const de = {
     planTitle: 'Was kostet es?', seePricing: 'Preise ansehen', more: 'Mehr von Stampfix',
     stamps: {
       name: 'Stempelkarten', line: 'Eine Treuekarte in Apple und Google Wallet',
-      h1: 'Die Stempelkarte, die nie verloren geht',
-      sub: 'Ihre Treuekarte liegt in Apple Wallet oder Google Wallet, direkt neben den Bankkarten. Kunden scannen einen QR-Code und sammeln los.',
+      h1: 'Papierkarten gehen verloren. Diese nicht.',
+      sub: 'Ersetzen Sie die Papierkarte durch eine, die im Handy Ihrer Kunden steckt und Ihnen zeigt, wer wiederkommt.',
+      vs: {
+        card: 'KAFFEEKARTE', free: 'GRATIS', deal: '9 Kaffee kaufen, der 10. ist gratis',
+        old0: 'Zu Hause vergessen', old1: 'Sie wissen nie, wer da war', old2: 'Sie erreichen niemanden',
+        new0: 'Immer dabei', new1: 'Sie sehen jeden Besuch', new2: 'Sie senden Angebote',
+        altPaper: 'Eine geknickte Kaffeekarte aus Papier mit drei gestanzten Löchern', altPhone: 'Dieselbe Karte in Apple Wallet auf einem iPhone',
+      },
       r0h: 'In Sekunden dabei', r0p: 'Kunden scannen Ihren QR-Code, melden sich mit Google oder E-Mail an und fügen die Karte hinzu. Eine App brauchen sie nicht.',
       r0t0: 'Für iPhone und Android', r0t1: 'Ein QR-Code für Theke, Tisch oder Schaufenster', r0t2: 'Handy verloren? Die Karte lässt sich wiederherstellen',
       r1h: 'Ein Scan, ein Stempel', r1p: 'Scannen Sie die Karte mit dem Handy oder Tablet, das Sie schon haben. Die Karte in der Wallet aktualisiert sich von selbst.',
