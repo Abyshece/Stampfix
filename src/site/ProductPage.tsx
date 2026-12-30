@@ -4,6 +4,7 @@ import { SiteShell, BOOK_DEMO_URL } from './SiteShell';
 import { GoogleOneTap } from '../components/GoogleOneTap';
 import { LockScreen } from './LockScreen';
 import { PRODUCTS } from './products';
+import { WalletPhone } from './WalletPhone';
 
 /**
  * "Our products" pages at /products/<slug>. English is in the defaults here, German in locales/de.ts
@@ -21,8 +22,8 @@ interface Row { h: string; p: string; ticks: string[]; shot: Shot }
 interface Product {
   h1: string;
   sub: string;
-  /** The dashboard screen, and what the customer sees on top of it (a picture, or the drawn lock screen). */
-  hero: { screen: string; over?: string; kind: 'phone' | 'card' | 'lock' };
+  /** The dashboard screen, and what the customer sees on top of it (a picture, or the drawn iPhone wallet or lock screen). */
+  hero: { screen: string; over?: string; kind: 'phone' | 'wallet' | 'lock' };
   rows: Row[];
   /** What is free and what is Pro. */
   plan: string;
@@ -33,7 +34,7 @@ const PAGES: Record<string, Product> = {
   stamps: {
     h1: 'The stamp card that never gets lost',
     sub: 'Your loyalty card sits in Apple Wallet or Google Wallet, next to the bank cards. Customers scan one QR code and start collecting.',
-    hero: { screen: 'card-settings', over: 'wallet-card', kind: 'card' },
+    hero: { screen: 'home', kind: 'wallet' },
     rows: [
       { h: 'Customers join in seconds', p: 'They scan your QR code, sign up with Google or their email, and add the card. There is no app to download.',
         ticks: ['Works on iPhone and Android', 'One QR code for the counter, the table or the window', 'Lost phone? They can get their card back'], shot: { phones: ['join'] } },
@@ -95,8 +96,8 @@ const PAGES: Record<string, Product> = {
     sub: 'Visits, rewards, orders and feedback in one place, in plain numbers you can read between two customers.',
     hero: { screen: 'insights', over: 'insights-phone', kind: 'phone' },
     rows: [
-      { h: 'Is it worth it? Look here first', p: 'Your results show how many customers came back and what those visits are roughly worth.',
-        ticks: ['This week, this month or this year', 'You enter your average sale, and only you can see it'], shot: { phones: ['results-phone'] } },
+      { h: 'Is it worth it? Look here first', p: 'See how many customers are new, how many came back and how many rewards you gave.',
+        ticks: ['This week, this month or this year', 'Your best day and your best time'], shot: { phones: ['results-phone'] } },
       { h: 'Know your busy days', p: 'See how your loyalty card grows, and when people collect stamps.',
         ticks: ['New members, stamps and rewards', 'Compared with the period before'], shot: { panel: 'ins-loyalty' } },
       { h: 'What sells, and when', p: 'If guests order at the table, you see your orders and sales here too.',
@@ -141,11 +142,11 @@ export function ProductPage({ slug }: { slug: string }) {
             <a className="btn b-ink" href="/?signup=1">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</a>
             <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
           </div>
-          <div className={`pp-stage ${page.hero.kind}-bg`}>
+          <div className="pp-stage">
             <div className="pp-screen"><i /><i /><i /><img src={img(page.hero.screen)} width={1700} height={1062} alt={t('products.altScreen', { defaultValue: '{{name}} in the Stampfix dashboard', name })} /></div>
             {page.hero.over
               ? <div className={`pp-over ${page.hero.kind}`}><img src={img(page.hero.over)} alt={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })} /></div>
-              : <div className={`pp-over ${page.hero.kind}`} role="img" aria-label={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })}><LockScreen /></div>}
+              : <div className={`pp-over ${page.hero.kind}`} role="img" aria-label={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })}>{page.hero.kind === 'wallet' ? <WalletPhone /> : <LockScreen />}</div>}
           </div>
           <p className="pp-note">{t('products.note', { defaultValue: 'Real Stampfix screens, shown with a sample café.' })}</p>
         </div>
