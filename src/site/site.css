@@ -483,11 +483,19 @@
 .sf .pp-screen img { display: block; width: 100%; height: auto; border-top: 1px solid var(--line); }
 .sf .pp-over { position: absolute; right: 48px; bottom: 40px; } .sf .pp-over img { display: block; width: 100%; height: auto; }
 .sf .pp-over.phone { width: 238px; padding: 7px; border-radius: 38px; background: var(--ink); } .sf .pp-over.phone img { border-radius: 31px; }
-.sf .pp-over .wp { height: 876px; }
-.sf .pp-over .ls-phone, .sf .pp-over .wp { zoom: .62; }
+.sf .pp-over .ls-phone { zoom: .62; }
 .sf .pp-over .ls-phone { padding-bottom: 12px; border-radius: 66px; } .sf .pp-over .ls-screen { height: 852px; border-radius: 54px; }
-.sf .pp-over .ls-screen::after, .sf .pp-over .wp-screen::after { content: ''; position: absolute; left: 50%; bottom: 9px; width: 140px; height: 5px; margin-left: -70px; border-radius: 9px; background: #fff; }
-.sf .pp-over .wp-screen::after { background: #0B0B0C; }
+.sf .pp-over .ls-screen::after { content: ''; position: absolute; left: 50%; bottom: 9px; width: 140px; height: 5px; margin-left: -70px; border-radius: 9px; background: #fff; }
+/* Stamp cards: the paper card against the phone. The fold lines and the coffee ring are drawn in the background. */
+.sf .pp-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 44px; text-align: left; }
+.sf .pp-vs > div { position: relative; height: 430px; border-radius: 36px; overflow: hidden; } .sf .pp-vs .old { background: #ECEDF1; } .sf .pp-vs .new { background: var(--lime); }
+.sf .pp-vs ul { list-style: none; padding: 0; margin: 0; position: absolute; left: 36px; bottom: 34px; display: grid; gap: 12px; font-weight: 600; font-size: 17px; line-height: 1.4; }
+.sf .pp-vs li { display: flex; gap: 10px; align-items: center; } .sf .pp-vs li svg { flex: none; }
+.sf .pp-vs .wp { position: absolute; right: 44px; top: 50px; height: 876px; zoom: .64; }
+.sf .pp-paper { position: absolute; right: 38px; top: 46px; width: 340px; padding: 20px 22px; border-radius: 8px; transform: rotate(7deg); color: #6B4A2B; box-shadow: 0 18px 30px -16px rgba(60,40,20,.5); background: linear-gradient(103deg, transparent 49.6%, rgba(107,74,43,.22) 50%, rgba(255,255,255,.6) 50.6%, transparent 52%), linear-gradient(12deg, transparent 61%, rgba(107,74,43,.14) 61.4%, transparent 63%), radial-gradient(circle at 86% 88%, transparent 34px, rgba(120,72,30,.25) 36px, rgba(120,72,30,.12) 40px, transparent 42px), #F7F1E3; }
+.sf .pp-paper b { font: 700 22px Georgia, serif; letter-spacing: .08em; } .sf .pp-paper small { font: italic 14px Georgia, serif; }
+.sf .pp-paper .holes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin: 14px 0; } .sf .pp-paper .holes i { display: grid; place-items: center; aspect-ratio: 1; border: 1.5px solid #6B4A2B; border-radius: 50%; font: 700 11px Georgia, serif; }
+.sf .pp-paper .holes .punched { background: #ECEDF1; border-color: transparent; box-shadow: inset 2px 3px 4px rgba(60,40,20,.4); }
 .sf .pp-note { margin-top: 16px; font-size: 14px; color: var(--muted); }
 .sf .pp-rows { display: grid; gap: 112px; }
 .sf .pp-row { gap: 72px; grid-template-columns: 1fr 1.15fr; }
@@ -510,16 +518,18 @@
 .sf .pp-more a:hover { border-color: var(--blue); } .sf .pp-more a:hover .go { transform: translateX(4px); }
 @media (max-width: 1080px) {
   .sf .pp-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sf .pp-stage { padding: 40px 90px 0 32px; height: 520px; } .sf .pp-over { right: 28px; bottom: 28px; } .sf .pp-over.phone { width: 200px; } .sf .pp-over .ls-phone, .sf .pp-over .wp { zoom: .5; }
+  .sf .pp-stage { padding: 40px 90px 0 32px; height: 520px; } .sf .pp-over { right: 28px; bottom: 28px; } .sf .pp-over.phone { width: 200px; } .sf .pp-over .ls-phone { zoom: .5; }
+  .sf .pp-vs > div { height: 400px; } .sf .pp-vs ul { left: 24px; bottom: 24px; font-size: 16px; } .sf .pp-paper { zoom: .82; right: 26px; top: 34px; } .sf .pp-vs .wp { zoom: .46; right: 34px; top: 50px; }
   .sf .pp-row, .sf .pp-row:nth-child(even) { gap: 40px; grid-template-columns: 1fr 1fr; } .sf .pp-row .h2 { font-size: 36px; }
   .sf .pp-panel { padding: 28px 28px 0; height: 460px; } .sf .pp-panel:has(> img:only-child) { padding-bottom: 28px; } .sf .pp-panel:has(> img) { padding-bottom: 28px; }
   .sf .foot { grid-template-columns: repeat(3, 1fr); } .sf .foot > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .sf .pp-hero { padding-top: 32px; } .sf .pp-hero .h1 { font-size: 42px; } .sf .pp-hero .btns .btn { width: 100%; }
+  .sf .pp-vs { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 28px; } .sf .pp-vs > div { height: 330px; border-radius: 28px; } .sf .pp-vs ul { left: 22px; bottom: 20px; gap: 8px; font-size: 15px; } .sf .pp-paper { zoom: .74; right: 30px; } .sf .pp-vs .wp { zoom: .4; right: 34px; top: 40px; }
   .sf .pp-stage { margin-top: 36px; padding: 20px 0 32px 20px; height: auto; border-radius: 24px; }
   .sf .pp-screen { border-radius: 14px 0 0 14px; } .sf .pp-screen img { width: 640px; max-width: none; }
-  .sf .pp-over { position: relative; right: auto; bottom: auto; margin: -150px auto 0; left: -10px; } .sf .pp-over.phone { width: 216px; } .sf .pp-over .ls-phone, .sf .pp-over .wp { zoom: .56; }
+  .sf .pp-over { position: relative; right: auto; bottom: auto; margin: -150px auto 0; left: -10px; } .sf .pp-over.phone { width: 216px; } .sf .pp-over .ls-phone { zoom: .56; }
   .sf .pp-rows { gap: 64px; } .sf .pp-row, .sf .pp-row:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 28px; } .sf .pp-row:nth-child(even) > :first-child { order: 0; } .sf .pp-row .h2 { font-size: 34px; }
   .sf .pp-panel:has(> img) { padding-bottom: 20px; }
   .sf .pp-panel { height: auto; max-height: 440px; padding: 20px 20px 0; border-radius: 24px; } .sf .pp-panel:has(> img:only-child) { padding-bottom: 20px; } .sf .pp-phones { gap: 14px; } .sf .pp-phones .phone { padding: 6px; border-radius: 30px; } .sf .pp-phones .phone img { border-radius: 24px; } .sf .pp-looks { gap: 10px; }
@@ -527,6 +537,8 @@
   .sf .pp-more { grid-template-columns: minmax(0, 1fr); }
   .sf .foot { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 1000px) { .sf .pp-vs .new ul { max-width: 128px; font-size: 14px; } .sf .pp-vs .wp { zoom: .4; } }
+@media (max-width: 385px) { .sf .pp-vs .wp { right: -20px; } }
 
 /* Home: what we do, the page builder and the price calculator */
 .sf .kick { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-weight: 600; font-size: 15px; color: var(--muted); }

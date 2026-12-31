@@ -4,7 +4,8 @@ import { SiteShell, BOOK_DEMO_URL } from './SiteShell';
 import { GoogleOneTap } from '../components/GoogleOneTap';
 import { LockScreen } from './LockScreen';
 import { PRODUCTS } from './products';
-import { WalletPhone } from './WalletPhone';
+import { PaperVsPhone } from './PaperVsPhone';
+import { tryDemoLink } from './TryDemoPage';
 
 /**
  * "Our products" pages at /products/<slug>. English is in the defaults here, German in locales/de.ts
@@ -22,8 +23,8 @@ interface Row { h: string; p: string; ticks: string[]; shot: Shot }
 interface Product {
   h1: string;
   sub: string;
-  /** The dashboard screen, and what the customer sees on top of it (a picture, or the drawn iPhone wallet or lock screen). */
-  hero: { screen: string; over?: string; kind: 'phone' | 'wallet' | 'lock' };
+  /** The dashboard screen, and what the customer sees on top of it (a picture, or the drawn lock screen). Stamp cards: paper card against phone. */
+  hero: { screen: string; over?: string; kind: 'phone' | 'lock' } | 'paper-vs-phone';
   rows: Row[];
   /** What is free and what is Pro. */
   plan: string;
@@ -32,9 +33,9 @@ interface Product {
 
 const PAGES: Record<string, Product> = {
   stamps: {
-    h1: 'The stamp card that never gets lost',
-    sub: 'Your loyalty card sits in Apple Wallet or Google Wallet, next to the bank cards. Customers scan one QR code and start collecting.',
-    hero: { screen: 'home', kind: 'wallet' },
+    h1: 'Paper cards get lost. This one won’t.',
+    sub: 'Swap the punch card for one that lives in your customer’s phone and tells you who came back.',
+    hero: 'paper-vs-phone',
     rows: [
       { h: 'Customers join in seconds', p: 'They scan your QR code, sign up with Google or their email, and add the card. There is no app to download.',
         ticks: ['Works on iPhone and Android', 'One QR code for the counter, the table or the window', 'Lost phone? They can get their card back'], shot: { phones: ['join'] } },
@@ -129,26 +130,31 @@ export function ProductPage({ slug }: { slug: string }) {
   const k = (key: string, en: string) => t(`products.${product.key}.${key}`, { defaultValue: en });
   const img = (name: string) => `/products/${i18n.language.startsWith('de') ? 'de' : 'en'}/${name}.webp`;
   const name = k('name', product.name);
+  const { hero } = page;
+  const versus = hero === 'paper-vs-phone';
 
   return (
     <SiteShell active="/products">
       <GoogleOneTap />
       <header className="band cream pp-hero">
         <div className="wrap center">
-          <span className="eyebrow"><product.icon size={16} aria-hidden="true" />{name}</span>
+          {!versus && <span className="eyebrow"><product.icon size={16} aria-hidden="true" />{name}</span>}
           <h1 className="display h1">{k('h1', page.h1)}</h1>
           <p className="lead mt">{k('sub', page.sub)}</p>
           <div className="btns mt">
             <a className="btn b-ink" href="/?signup=1">{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</a>
-            <a className="btn b-line" href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
+            {versus && <a className="btn b-lime" {...tryDemoLink('cafe')}>{t('site.home.tryDemo', { defaultValue: 'Try the live demo' })}</a>}
+            <a className={`btn ${versus ? 'b-blue' : 'b-line'}`} href={BOOK_DEMO_URL} target="_blank" rel="noopener noreferrer">{t('hero.bookDemo', { defaultValue: 'Book a demo' })}</a>
           </div>
-          <div className="pp-stage">
-            <div className="pp-screen"><i /><i /><i /><img src={img(page.hero.screen)} width={1700} height={1062} alt={t('products.altScreen', { defaultValue: '{{name}} in the Stampfix dashboard', name })} /></div>
-            {page.hero.over
-              ? <div className={`pp-over ${page.hero.kind}`}><img src={img(page.hero.over)} alt={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })} /></div>
-              : <div className={`pp-over ${page.hero.kind}`} role="img" aria-label={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })}>{page.hero.kind === 'wallet' ? <WalletPhone /> : <LockScreen />}</div>}
-          </div>
-          <p className="pp-note">{t('products.note', { defaultValue: 'Real Stampfix screens, shown with a sample café.' })}</p>
+          {versus ? <PaperVsPhone /> : <>
+            <div className="pp-stage">
+              <div className="pp-screen"><i /><i /><i /><img src={img(hero.screen)} width={1700} height={1062} alt={t('products.altScreen', { defaultValue: '{{name}} in the Stampfix dashboard', name })} /></div>
+              {hero.over
+                ? <div className={`pp-over ${hero.kind}`}><img src={img(hero.over)} alt={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })} /></div>
+                : <div className={`pp-over ${hero.kind}`} role="img" aria-label={t('products.altPhone', { defaultValue: '{{name}} on a customer’s phone', name })}><LockScreen /></div>}
+            </div>
+            <p className="pp-note">{t('products.note', { defaultValue: 'Real Stampfix screens, shown with a sample café.' })}</p>
+          </>}
         </div>
       </header>
 
