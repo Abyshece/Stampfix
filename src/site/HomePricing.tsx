@@ -54,7 +54,7 @@ export function HomePricing({ onStart, country, onCountry, interval, onInterval 
             <div className="hp-price"><b>{offer ? foundingPrice(country).amount : isYear ? yearly.amount : `${symbol}${amount}`}</b>{isYear ? t('pricing.year', { defaultValue: '/year' }) : month}{offer && <s>{foundingPrice(country).regular}</s>}</div>
             {isYear && <p className="hp-save">{t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })} · {t('pricing.savePct', { pct: yearly.savePct, defaultValue: 'Save {{pct}}%' })}</p>}
             {offer && <FoundingNote offer={offer} className="hp-founding" />}
-            <p className="hp-desc">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}</p>
+            <p className="hp-desc">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })} {t('pricing.inclTax', { defaultValue: 'Prices include tax.' })}</p>
             <ul className="ticks">{PRO_PLAN.map((f, i) => <li key={f}>{t(`pricing.pro.${i}`, { defaultValue: f })}</li>)}</ul>
             <button type="button" className="btn b-ink" onClick={onStart}>{t('pricing.proCta', { defaultValue: 'Start free, upgrade anytime' })}</button>
           </div>

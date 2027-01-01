@@ -30,7 +30,8 @@
 // Errors:
 //   401 - not authenticated
 //   404 - merchant record not found (shouldn't happen for a real user)
-//   400 - no price configured for merchant's country
+//   400 - no price configured for merchant's country, or Pro is not sold there
+//         (code 'country', see SOLD_IN)
 //   409 - founding price asked for, but the offer is over
 //   500 - Stripe call failed
 
@@ -49,6 +50,17 @@ const APP_ORIGIN = Deno.env.get('PUBLIC_APP_ORIGIN') ?? 'https://stampfix.app';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+// Stripe is the legal seller (Managed Payments) and handles sales tax in these
+// countries only: https://docs.stripe.com/payments/managed-payments/tax-compliance
+// Shops anywhere else stay on Free. Belarus is on Stripe's list but closed on the site.
+const SOLD_IN = new Set((
+  'CA US MX BB BM KY VG ' +
+  'AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK ' +
+  'AL CH GB GI IS LI MD NO RS UA ' +
+  'AM AU AZ BN GE HK ID IL IN JP KG KR KW KZ LA MO MY NP NZ PH QA SA SG TH TJ TR TW VN ' +
+  'CM EG GH KE NG UG ZA ZM ZW'
+).split(' '));
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -128,6 +140,11 @@ Deno.serve(async (req) => {
     return json(400, { error: 'Already on Pro plan' });
   }
 
+  // Older accounts may have no country; Stripe asks for the address anyway.
+  if (merchant.country && !SOLD_IN.has(merchant.country)) {
+    return json(400, { code: 'country', error: 'Pro is not available in your country yet. You can keep using the Free plan.' });
+  }
+
   const body = await req.json().catch(() => ({}));
   const founding = body?.founding === true;
   const yearly = !founding && body?.interval === 'year';
@@ -151,7 +168,8 @@ Deno.serve(async (req) => {
   }
 
   const stripe = new Stripe(STRIPE_SECRET, {
-    apiVersion: '2024-12-18.acacia',
+    // Managed Payments needs this version or later; newer than this SDK's types know.
+    apiVersion: '2025-03-31.basil' as Stripe.LatestApiVersion,
     httpClient: Stripe.createFetchHttpClient(),
   });
 
@@ -178,13 +196,14 @@ Deno.serve(async (req) => {
       // After payment, redirect (within the embedded iframe) back to
       // a confirmation page. CHECKOUT_SESSION_ID is replaced by Stripe.
       return_url: `${APP_ORIGIN}/?upgraded=1&session_id={CHECKOUT_SESSION_ID}`,
-      // Don't auto-charge tax for now — we'll add Stripe Tax later when
-      // the BC entity is registered and tax IDs are configured.
-      automatic_tax: { enabled: false },
+      // Stripe is the legal seller and works out, collects and pays the sales
+      // tax. It refuses automatic_tax and tax_id_collection next to this.
+      // Our prices include the tax: Stripe Settings > Tax > "Include tax in prices" must be on.
+      managed_payments: { enabled: true },
       // Allow promotion codes for early-customer discounts, but not on top of
       // the founding price: they were sized for the regular one.
       allow_promotion_codes: !founding,
-    });
+    } as Stripe.Checkout.SessionCreateParams);
 
     return json(200, { clientSecret: session.client_secret });
   } catch (err) {

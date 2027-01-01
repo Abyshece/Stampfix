@@ -13,7 +13,7 @@ import { LegalPage, LegalH2, Placeholder } from './LegalPage';
  */
 export function TermsOfService() {
   return (
-    <LegalPage title="Terms of Service" lastUpdated="1 January 2027 (v2.5)">
+    <LegalPage title="Terms of Service" lastUpdated="January 2027 (v2.6)">
       <p>
         These Terms of Service (“Terms”) govern your use of the Stampfix loyalty-card platform (the
         “Service”) provided by 17999658 Canada Inc. (d/b/a Stampfix) (“Stampfix”, “we”, “us”).
@@ -57,15 +57,26 @@ export function TermsOfService() {
       <p>
         The Service is offered free of charge up to 50 Cardholders per Merchant. Beyond that limit, a
         paid subscription is required: CA$29.99 per month for Merchants in Canada or EUR 19.99 per
-        month for Merchants in all other countries, billed monthly through our payment provider, Stripe, and
+        month for Merchants in all other countries, including any tax, billed monthly and
         cancellable at any time from your dashboard. Where a special offer is shown at checkout, the
         price shown there applies.
       </p>
       <p>
-        <strong>Taxes.</strong> The price, the currency, and any tax are shown at checkout before you pay.
-        Where no tax is shown, none has been charged, and as a business you may have to report VAT, GST,
-        or a similar tax yourself under the reverse-charge rules of your country. You are responsible for
-        any other taxes your country places on your purchase.
+        <strong>Who sells you the subscription.</strong> Paid plans are sold by Sold through
+        Link, LLC, a Stripe company (“Link”). Link is the seller (merchant of record): it takes
+        your payment, sends your invoice and receipt, and helps with payment questions and refunds. Its
+        terms, shown at checkout, apply to the payment. We provide the Service and support for it, and these
+        Terms apply to your use of it. Paid subscriptions started before Link became the seller
+        continue to be sold by us.
+      </p>
+      <p>
+        <strong>Taxes.</strong> Prices include any VAT, GST, or sales tax. The total, the currency, and that tax are shown at checkout before you pay. Link collects that tax and pays it to the tax authorities.
+        Where no tax is shown, none has been charged, and as a business you may have to report it yourself
+        under the rules of your country.
+      </p>
+      <p>
+        <strong>Where paid plans are sold.</strong> We sell paid plans only in countries where Link handles
+        the tax. In other countries you can use the free plan until paid plans become available there.
       </p>
       <p>
         Subscriptions renew automatically each month until cancelled. You may cancel at any time from
@@ -73,8 +84,8 @@ export function TermsOfService() {
         retain access until then. Because the paid Service is provided to business customers (B2B),
         the German § 312k BGB consumer "cancellation button" requirement does not apply; we
         provide one-click in-dashboard cancellation regardless. Except where mandatory law provides
-        otherwise, fees paid by a business Merchant are non-refundable, including for partial use or
-        mid-period cancellation.
+        otherwise, and except where Link grants a refund under its own terms, fees paid by a business
+        Merchant are non-refundable, including for partial use or mid-period cancellation.
       </p>
 
       <LegalH2>4. Data protection and Merchant responsibilities</LegalH2>
@@ -267,7 +278,7 @@ export function TermsOfService() {
       </p>
 
       <p className="text-xs text-gray-400 pt-8 border-t notion-border mt-8">
-        Last updated: 1 January 2027 · Version 2.5
+        Last updated: January 2027 · Version 2.6
       </p>
     </LegalPage>
   );

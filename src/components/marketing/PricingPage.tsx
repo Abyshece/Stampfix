@@ -127,7 +127,7 @@ export function PricingPage() {
               </p>
             )}
             {offer && <FoundingNote offer={offer} className="text-sm mt-2" />}
-            <p className="text-gray-500 mt-2 text-sm">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}</p>
+            <p className="text-gray-500 mt-2 text-sm">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })} {t('pricing.inclTax', { defaultValue: 'Prices include tax.' })}</p>
             <ul className="mt-6 space-y-3 flex-1">
               {PRO_PLAN.map((f, i) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-[#37352F]">

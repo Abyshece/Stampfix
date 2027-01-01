@@ -57,7 +57,7 @@ const de = {
     pro: ['Unbegrenzte Kundenkarten', 'Unbegrenzte Standorte', 'Individuelles Kartendesign + Live-Vorschau', 'Analysen pro Standort und pro Angebot', 'Mitarbeiter-PINs, Aktivität & Berechtigungen', 'Individuelle Links auf Ihren Karten', 'CSV-Export', 'Stempellimits pro Kunde', 'Individuell gestaltete Poster (3 Größen)', 'Kundensegmente & animierte Stempel', 'Eigene Seitenfarben, Stories und Google-Bewertungs-Button'],
     freeDesc: 'Alles, was Sie brauchen, um Treuekarte, Geschäftsseite und Bestellen per QR-Code zu starten.',
     startFree: 'Shop kostenlos starten',
-    proDesc: 'Alles aus Kostenlos, plus das komplette Toolkit.',
+    proDesc: 'Alles aus Kostenlos, plus das komplette Toolkit.', inclTax: 'Preise inkl. Steuern.',
     proCta: 'Gratis starten, später upgraden',
     compareAll: 'Alle Funktionen vergleichen',
     founding: {
@@ -1059,6 +1059,7 @@ const de = {
     upgrade: {
       close: 'Schließen',
       title: 'Pro holen', pay: 'Jetzt bezahlen',
+      errCountry: 'Pro gibt es in Ihrem Land noch nicht. Den kostenlosen Tarif können Sie weiter nutzen.',
       noteMonthDE: 'Monatlich in Euro.', noteYearDE: 'Einmal im Jahr in Euro.', noteMonthCA: 'Monatlich in kanadischen Dollar.', noteYearCA: 'Einmal im Jahr in kanadischen Dollar.',
       dropLineA: 'Schreiben Sie uns an',
       dropLineB: 'und wir richten Sie noch heute persönlich mit dem Pro-Tarif ein.',
