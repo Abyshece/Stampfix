@@ -30,7 +30,7 @@ export function Impressum() {
 
       <LegalH2>Vertreten durch / Represented by</LegalH2>
       <p>
-        Mohit Tomar (Direktor / Director)<br />
+        Mohit Tomar (CEO)<br />
         28-16223 23A Ave, Surrey, BC V3Z 6P4, Kanada / Canada<br />
         E-Mail: hello@stampfix.app
       </p>
