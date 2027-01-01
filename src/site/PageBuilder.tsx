@@ -46,7 +46,7 @@ const PARTS: { id: string; icon: LucideIcon; label: string; line: string; pro?: 
   { id: 'card', icon: Stamp, label: 'Stamp card', line: 'In their phone’s wallet', at: '[data-page-card]' },
   { id: 'menu', icon: UtensilsCrossed, label: 'Menu and prices', line: 'With ordering, if you like', at: '[data-page-order]' },
   { id: 'wifi', icon: Wifi, label: 'Wi-Fi', line: 'Connect with one tap', at: '[data-page-tile=wifi]' },
-  { id: 'feedback', icon: MessageSquareHeart, label: 'Private feedback', line: 'Only you can read it', at: '[data-page-tile=feedback]' },
+  { id: 'feedback', icon: MessageSquareHeart, label: 'Suggestion box', line: 'Only you can read it', at: '[data-page-tile=feedback]' },
   { id: 'game', icon: Gamepad2, label: 'A small game', line: 'For while they wait', at: '[data-page-tile=game]' },
   { id: 'review', icon: Star, label: 'Google review', line: 'Straight to your profile', pro: true, at: '[data-page-tile=review]' },
   { id: 'stories', icon: Images, label: 'Stories', line: 'Your photos and videos', pro: true, at: '[data-story-rail]' },

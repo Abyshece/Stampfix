@@ -20,7 +20,7 @@ export const PAGE_FEATURES: FeatureInfo[] = [
   { key: 'menu', icon: UtensilsCrossed, tint: '#EA580C', label: 'Menu' },
   { key: 'orders', icon: ClipboardList, tint: '#D97706', label: 'Table orders' },
   { key: 'wifi', icon: Wifi, tint: '#16A34A', label: 'Wi-Fi' },
-  { key: 'feedback', icon: MessageSquareHeart, tint: '#2563EB', label: 'Private feedback' },
+  { key: 'feedback', icon: MessageSquareHeart, tint: '#2563EB', label: 'Suggestion box' },
   { key: 'review', icon: Star, tint: '#F59E0B', label: 'Google review', pro: true },
   { key: 'instagram', icon: Instagram, tint: '#DD2A7B', label: 'Instagram', pro: true },
   { key: 'stories', icon: Images, tint: '#DB2777', label: 'Photos and videos', pro: true },

@@ -1,10 +1,11 @@
 import { CelebrateCheck, IconSwap, SwapText, burst, popLike } from '../lib/motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy, Loader2, MessageSquareHeart, Star, Wifi, X } from 'lucide-react';
+import { Camera, Check, Copy, Loader2, MessageSquareHeart, Star, Wifi, X } from 'lucide-react';
 import { submitPageFeedback, FEEDBACK_MAX, type FeedbackError } from '../lib/businessPage';
+import { PHOTO_ERRORS, PagePhotoPrepFailed, prepareFeedbackPhoto } from '../lib/pagePhoto';
 
-// The Wi-Fi and feedback sheets on the Business page. They slide up from the
+// The Wi-Fi and suggestion box sheets on the Business page. They slide up from the
 // bottom on phones and sit in the middle on bigger screens.
 
 type Accent = { bg: string; ink: string };
@@ -114,14 +115,17 @@ export function WifiSheet({ wifi, accent, onClose }: { wifi: { ssid: string; pas
 }
 
 const FEEDBACK_ERRORS: Record<FeedbackError, [string, string]> = {
-  bad_rating: ['cust.page.fbErrRating', 'Pick how many stars first.'],
+  bad_rating: ['cust.page.fbErrNetwork', "Couldn't send it. Check your connection and try again."],
+  empty: ['cust.page.fbErrEmpty', 'Write a message first.'],
+  bad_photo: PHOTO_ERRORS.failed,
+  photos_full: ['cust.page.fbErrPhotos', "This shop can't take more photos right now. Please write a message instead."],
   too_long: ['cust.page.fbErrLong', 'Please keep it to 500 characters.'],
   off: ['cust.page.fbErrOff', "This shop isn't taking feedback right now."],
   too_many: ['cust.page.fbErrMany', "Thanks, we already have your feedback for today."],
   network: ['cust.page.fbErrNetwork', "Couldn't send it. Check your connection and try again."],
 };
 
-/** Anonymous feedback: stars and a message, only the shop reads it. */
+/** The suggestion box: an anonymous message with a photo and stars if the guest likes, only the shop reads it. */
 export function FeedbackSheet({ campaignId, businessName, accent, preview, demo, locationId, table, onClose }: {
   campaignId: string; businessName: string; accent: Accent; preview?: boolean; locationId: string | null; table: string | null; onClose: () => void;
   /** A demo page: shows the thank-you without sending anything. */
@@ -132,26 +136,39 @@ export function FeedbackSheet({ campaignId, businessName, accent, preview, demo,
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoLost, setPhotoLost] = useState(false);
+  const empty = !message.trim() && !photo && rating < 1;
   const [error, setError] = useState<string | null>(null);
 
   const send = async () => {
-    if (preview || busy) return;
-    if (rating < 1) { setError(t(FEEDBACK_ERRORS.bad_rating[0], { defaultValue: FEEDBACK_ERRORS.bad_rating[1] })); return; }
+    if (preview || busy || photoBusy || empty) return;
     if (demo) { setSent(true); return; }
     setBusy(true); setError(null);
-    const r = await submitPageFeedback(campaignId, rating, message, { locationId, table });
+    const r = await submitPageFeedback(campaignId, rating || null, message, { locationId, table, photo: photo?.split(',')[1] ?? null });
     setBusy(false);
     if (!r.ok) { const [k, d] = FEEDBACK_ERRORS[r.error]; setError(t(k, { defaultValue: d })); return; }
+    setPhotoLost(!!photo && !r.photoSaved);
     setSent(true);
+  };
+  const pickPhoto = async (file: File) => {
+    setPhotoBusy(true); setError(null);
+    try { setPhoto(await prepareFeedbackPhoto(file)); } catch (e) {
+      const [k, d] = PHOTO_ERRORS[e instanceof PagePhotoPrepFailed ? e.code : 'failed'];
+      setError(t(k, { defaultValue: d }));
+    }
+    setPhotoBusy(false);
   };
 
   return (
-    <Sheet label={t('cust.page.fbTitle', { defaultValue: 'How was your visit?' })} onClose={onClose} testId="feedback">
+    <Sheet label={t('cust.page.fbTitle', { defaultValue: 'Suggestion box' })} onClose={onClose} testId="feedback">
       {sent ? (
         <div className="text-center py-4" data-feedback-sent>
           <span className="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: accent.bg, color: accent.ink }}><CelebrateCheck size={30} /></span>
           <h2 className="text-xl font-semibold mb-1">{t('cust.page.fbThanks', { defaultValue: 'Thank you!' })}</h2>
-          <p className="text-sm text-[#5B544D]">{t('cust.page.fbThanksSub', { name: businessName, defaultValue: 'Your feedback went straight to {{name}}.' })}</p>
+          <p className="text-sm text-[#5B544D]">{t('cust.page.fbThanksSub', { name: businessName, defaultValue: 'Your message went straight to {{name}}.' })}</p>
+          {photoLost && <p className="mt-2 text-sm text-[#5B544D]" data-feedback-photo-lost>{t('cust.page.fbPhotoLost', { defaultValue: "Only the photo couldn't be added." })}</p>}
           <button type="button" onClick={onClose} className="mt-6 w-full rounded-xl py-3.5 font-semibold" style={{ background: accent.bg, color: accent.ink }}>
             {t('cust.page.done', { defaultValue: 'Done' })}
           </button>
@@ -160,34 +177,48 @@ export function FeedbackSheet({ campaignId, businessName, accent, preview, demo,
         <>
           <div className="flex items-center gap-3 mb-1 pr-10">
             <span className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style={{ background: accent.bg, color: accent.ink }}><MessageSquareHeart className="w-5 h-5" /></span>
-            <h2 className="text-xl font-semibold">{t('cust.page.fbTitle', { defaultValue: 'How was your visit?' })}</h2>
+            <h2 className="text-xl font-semibold">{t('cust.page.fbTitle', { defaultValue: 'Suggestion box' })}</h2>
           </div>
           <p className="text-sm text-[#5B544D] mt-3">{t('cust.page.fbSub', { name: businessName, defaultValue: "Only {{name}} sees this. We don't ask for your name." })}</p>
-          <div className="mt-5 flex justify-center gap-1.5" role="radiogroup" aria-label={t('cust.page.fbStars', { defaultValue: 'Your rating' })}>
+          <label className="block mt-5">
+            <span className="text-sm font-medium">{t('cust.page.fbMessage', { defaultValue: 'Your idea or wish' })}</span>
+            <textarea value={message} maxLength={FEEDBACK_MAX} rows={4} data-feedback-message
+              onChange={(e) => { setMessage(e.target.value); setError(null); }}
+              placeholder={t('cust.page.fbPh', { defaultValue: 'What could we do better? What would you like to see here?' })}
+              className="mt-1.5 w-full rounded-xl border border-black/10 bg-[#FAF7F2] px-3.5 py-3 text-[15px] resize-none focus:outline-none focus:ring-2 focus:ring-black/10" />
+            <span className="block text-right text-xs text-[#8A8178]">{message.length}/{FEEDBACK_MAX}</span>
+          </label>
+          {photo ? (
+            <div className="mt-1 relative w-24 h-24" data-feedback-photo>
+              <img src={photo} alt={t('cust.page.fbPhotoAlt', { defaultValue: 'Your photo' })} className="w-full h-full rounded-xl object-cover border border-black/10" />
+              <button type="button" onClick={() => setPhoto(null)} disabled={busy} aria-label={t('cust.page.fbPhotoRemove', { defaultValue: 'Remove photo' })} data-feedback-photo-remove
+                className="absolute -right-3 -top-3 w-9 h-9 rounded-full bg-white border border-black/10 shadow-sm flex items-center justify-center"><X className="w-4 h-4" /></button>
+            </div>
+          ) : (
+            <label className={`mt-1 inline-flex items-center gap-2 rounded-xl border border-black/10 px-3.5 py-2.5 text-sm font-semibold cursor-pointer hover:bg-[#F4F1EC] focus-within:ring-2 focus-within:ring-black/20 ${photoBusy || busy ? 'pointer-events-none opacity-60' : ''}`} data-feedback-photo-add>
+              {photoBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}{t('cust.page.fbPhoto', { defaultValue: 'Add a photo' })}
+              <input type="file" accept="image/*" className="sr-only" disabled={busy || photoBusy}
+                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pickPhoto(f); }} />
+            </label>
+          )}
+          <p className="mt-5 text-sm font-medium">{t('cust.page.fbStarsAsk', { defaultValue: 'How was your visit? (optional)' })}</p>
+          <div className="mt-1 flex justify-center gap-1.5" role="radiogroup" aria-label={t('cust.page.fbStars', { defaultValue: 'Your rating' })}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={rating === n} data-star={n}
                 aria-label={t('cust.page.fbStarN', { count: n, defaultValue: n === 1 ? '1 star' : '{{count}} stars' })}
-                onClick={(e) => { setRating(n); setError(null); popStars(e.currentTarget, n); }}
+                onClick={(e) => { setRating(n === rating ? 0 : n); setError(null); if (n !== rating) popStars(e.currentTarget, n); }}
                 className="mo-like w-12 h-12 rounded-xl flex items-center justify-center hover:bg-[#F4F1EC] transition" style={{ color: '#F2B33D' }}>
                 <Star className="w-9 h-9 transition" strokeWidth={1.6}
                   style={n <= rating ? { fill: '#F2B33D', color: '#E0A020' } : { color: '#CFC8BF' }} />
               </button>
             ))}
           </div>
-          <label className="block mt-5">
-            <span className="text-sm font-medium">{t('cust.page.fbMessage', { defaultValue: 'Anything to tell the team? (optional)' })}</span>
-            <textarea value={message} maxLength={FEEDBACK_MAX} rows={4} data-feedback-message
-              onChange={(e) => { setMessage(e.target.value); setError(null); }}
-              placeholder={t('cust.page.fbPh', { defaultValue: 'What did you like? What could be better?' })}
-              className="mt-1.5 w-full rounded-xl border border-black/10 bg-[#FAF7F2] px-3.5 py-3 text-[15px] resize-none focus:outline-none focus:ring-2 focus:ring-black/10" />
-            <span className="block text-right text-xs text-[#8A8178]">{message.length}/{FEEDBACK_MAX}</span>
-          </label>
           {error && <p key={error} className="mo-shake text-sm text-red-600 mt-1" data-feedback-error>{error}</p>}
           {preview && <p className="text-xs text-[#8A8178] mt-1">{t('cust.page.fbPreview', { defaultValue: 'This is a preview, so nothing is sent.' })}</p>}
-          <button type="button" onClick={() => void send()} disabled={busy || preview || rating < 1} data-feedback-send
+          <button type="button" onClick={() => void send()} disabled={busy || photoBusy || preview || empty} data-feedback-send
             className="mt-4 w-full rounded-xl py-3.5 font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
             style={{ background: accent.bg, color: accent.ink }}>
-            {busy && <Loader2 className="w-4 h-4 animate-spin" />}{t('cust.page.fbSend', { defaultValue: 'Send feedback' })}
+            {busy && <Loader2 className="w-4 h-4 animate-spin" />}{t('cust.page.fbSend', { defaultValue: 'Send' })}
           </button>
         </>
       )}

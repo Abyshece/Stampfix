@@ -335,7 +335,7 @@ export async function savePageExtras(campaignId: string, x: PageExtras):
 
 // ---- Feedback ----------------------------------------------------------------------
 
-export type FeedbackError = 'bad_rating' | 'too_long' | 'off' | 'too_many' | 'network';
+export type FeedbackError = 'bad_rating' | 'empty' | 'bad_photo' | 'photos_full' | 'too_long' | 'off' | 'too_many' | 'network';
 export const FEEDBACK_MAX = 500;
 
 /** A random id for this phone, so one phone can't send feedback all day. */
@@ -352,22 +352,25 @@ function deviceId(): string | null {
   }
 }
 
-/** A guest's anonymous feedback (no sign-in). */
-export async function submitPageFeedback(campaignId: string, rating: number, message: string,
-  opts: { locationId?: string | null; table?: string | null } = {}): Promise<{ ok: true } | { ok: false; error: FeedbackError }> {
+/** A guest's anonymous message (no sign-in), with optional stars and one photo (base64 JPEG). */
+export async function submitPageFeedback(campaignId: string, rating: number | null, message: string,
+  opts: { locationId?: string | null; table?: string | null; photo?: string | null } = {}): Promise<{ ok: true; photoSaved: boolean } | { ok: false; error: FeedbackError }> {
   const { data, error } = await supabase.rpc('submit_page_feedback', {
     p_campaign: campaignId, p_rating: rating, p_message: message.trim() || null,
     p_location: opts.locationId ?? null, p_table: opts.table ?? null, p_device: deviceId(),
+    ...(opts.photo ? { p_photo: opts.photo } : {}),
   });
   if (error) return { ok: false, error: 'network' };
-  const d = data as { ok: boolean; error?: FeedbackError };
+  const d = data as { ok: boolean; error?: FeedbackError; photo_saved?: boolean };
   if (!d?.ok) return { ok: false, error: d?.error ?? 'network' };
-  return { ok: true };
+  return { ok: true, photoSaved: d.photo_saved === true };
 }
 
 export interface PageFeedback {
   id: string;
-  rating: number;
+  /** Null when the guest gave no stars. */
+  rating: number | null;
+  hasPhoto: boolean;
   message: string | null;
   table: string | null;
   locationName: string | null;
@@ -379,10 +382,16 @@ export async function getMyPageFeedback(campaignId: string): Promise<PageFeedbac
   const { data, error } = await supabase.rpc('my_page_feedback', { p_campaign: campaignId });
   if (error) throw error;
   return (Array.isArray(data) ? data : []).map((x: Record<string, unknown>) => ({
-    id: String(x.id), rating: Number(x.rating), message: (x.message as string | null) ?? null,
+    id: String(x.id), rating: typeof x.rating === 'number' ? x.rating : null, hasPhoto: x.has_photo === true, message: (x.message as string | null) ?? null,
     table: (x.table_label as string | null) ?? null, locationName: (x.location_name as string | null) ?? null,
     createdAt: String(x.created_at), read: !!x.read_at,
   }));
+}
+
+/** The photo of one message, ready for an <img>; null when it can't be loaded. */
+export async function getFeedbackPhoto(id: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('my_page_feedback_photo', { p_id: id });
+  return error || typeof data !== 'string' ? null : `data:image/jpeg;base64,${data}`;
 }
 
 /** Unread feedback for the badge; 0 when it can't be checked. */

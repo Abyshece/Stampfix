@@ -85,7 +85,9 @@ const publicPage = { ...row, offer_title: L('a free coffee', 'einen Kaffee grati
 const feedback = [
   [5, L('Best cappuccino in town and lovely staff.', 'Der beste Cappuccino der Stadt und super nettes Team.'), '4', 0.05, false], [4, L('Great food. The wait was a little long though.', 'Tolles Essen. Die Wartezeit war nur etwas lang.'), '9', 0.8, false],
   [5, L('The banana bread is so good. Back on Saturday!', 'Das Bananenbrot ist so gut. Bis Samstag!'), null, 1.2, true], [3, L('Music was a bit loud near the window.', 'Am Fenster war die Musik etwas laut.'), '2', 2.1, true], [5, L('Lovely breakfast, very friendly.', 'Schönes Frühstück, sehr freundlich.'), '7', 3.3, true],
-].map(([rating, message, table_label, d, read], i) => ({ id: uid(400 + i), rating, message, table_label, location_name: null, created_at: iso(now - (d as number) * D), read_at: read ? iso(now) : null }));
+].map(([rating, message, table_label, d, read], i) => ({ id: uid(400 + i), rating, message, table_label, location_name: null, created_at: iso(now - (d as number) * D), read_at: read ? iso(now) : null, has_photo: false }));
+// One without stars, with a photo.
+Object.assign(feedback[1], { rating: null, has_photo: true });
 
 const mc = (n: number, o: Record<string, unknown>) => ({ id: uid(500 + n), location_ids: null, segment: null, trigger_type: null, trigger_value: null, timezone: L('America/Vancouver', 'Europe/Berlin'), ends_at: null, created_at: iso(now - n * D), ...o });
 const camps = [
@@ -123,7 +125,7 @@ const insights = {
 };
 const q = new URLSearchParams(location.search);
 const RPC: Record<string, unknown> = {
-  my_business_page: page, business_page: publicPage, my_page_stories: stories, my_page_feedback: feedback, page_feedback_unread: 2, my_insights: insights, my_deals: deals, my_page_story_items: {},
+  my_business_page: page, business_page: publicPage, my_page_stories: stories, my_page_feedback: feedback, page_feedback_unread: 2, submit_page_feedback: { ok: true, photo_saved: true }, my_page_feedback_photo: '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', my_insights: insights, my_deals: deals, my_page_story_items: {},
   public_deals: { total: publicDeals.length, deals: publicDeals }, public_deal_filters: { total: publicDeals.length, countries: [], cities: [], categories: [], types: [] },
   marketing_estimate: 118, launch_marketing_campaign: 118, save_deal: deals[0], set_deal_status: deals[0], marketing_reach_breakdown: { total: 148, eligible: 118, no_consent: 19, no_wallet: 11, inactive: 0 }, marketing_delivery_summary: summary, marketing_campaign_returns: returns,
   marketing_campaign_recipients: recips, marketing_recipient_returns: recips.slice(6, 15).map((r, i) => ({ card_id: r.card_id, returned_at: iso(now - i * 0.35 * D) })),

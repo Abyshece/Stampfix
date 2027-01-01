@@ -61,3 +61,32 @@ export async function preparePagePhoto(file: Blob, kind: PagePhotoKind): Promise
     bmp.close();
   }
 }
+
+const FEEDBACK_MAX_BYTES = 300 * 1024;
+
+/** A guest's photo for the suggestion box: a small JPEG data URL (drawing it again drops the location data). Throws PagePhotoPrepFailed. */
+export async function prepareFeedbackPhoto(file: Blob): Promise<string> {
+  let bmp: ImageBitmap;
+  try {
+    bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new PagePhotoPrepFailed('unreadable');
+  }
+  try {
+    const c = document.createElement('canvas');
+    const x = c.getContext('2d');
+    if (!x) throw new PagePhotoPrepFailed('failed');
+    for (const [side, quality] of [[1200, 0.8], [1200, 0.6], [800, 0.6]]) {
+      const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+      c.width = Math.max(1, Math.round(bmp.width * k));
+      c.height = Math.max(1, Math.round(bmp.height * k));
+      x.fillStyle = '#FFFFFF';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(bmp, 0, 0, c.width, c.height);
+      if ((await toJpeg(c, quality)).size <= FEEDBACK_MAX_BYTES) return c.toDataURL('image/jpeg', quality);
+    }
+    throw new PagePhotoPrepFailed('too_big');
+  } finally {
+    bmp.close();
+  }
+}
