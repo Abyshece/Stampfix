@@ -98,6 +98,8 @@ export interface UserCard {
   customerConsentAt?: string | null;
   /** Did the customer opt in to marketing (offers by email and wallet-card notifications)? */
   marketingOptIn?: boolean;
+  /** Lets the customer stop offers for this card (same token as the email link). */
+  unsubscribeToken?: string | null;
   /** When the customer requested deletion. 24h grace before scrub. */
   deletionRequestedAt?: string | null;
 }

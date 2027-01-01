@@ -18,7 +18,7 @@ export default async function handler(): Promise<Response> {
     '/compare/paper-punch-cards', '/compare/loopy-loyalty', '/compare/boomerangme', '/compare/candour', '/creator-rewards', '/partners',
     '/products/stamp-cards', '/products/campaigns', '/products/business-page', '/products/deals',
     '/products/insights', '/products/table-ordering',
-    '/privacy', '/terms', '/cardholder-terms', '/countries', '/impressum', '/dpa', '/subprocessors', '/cookies', '/cardholder-privacy', '/accessibility',
+    '/privacy', '/terms', '/cardholder-terms', '/countries', '/impressum', '/dpa', '/subprocessors', '/cookies', '/cardholder-privacy', '/india-privacy', '/accessibility',
   ];
   const staticUrls = pages.map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('');
   const postUrls = rows

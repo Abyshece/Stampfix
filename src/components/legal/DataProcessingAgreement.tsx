@@ -19,7 +19,7 @@ import { LegalPage } from './LegalPage';
  */
 export function DataProcessingAgreement() {
   return (
-    <LegalPage title="Data Processing Agreement" lastUpdated="14 August 2026">
+    <LegalPage title="Data Processing Agreement" lastUpdated="1 January 2027">
       <p className="text-sm text-gray-500 italic">
         This Data Processing Agreement ("DPA") forms part of the agreement between you (the "Controller", referred to as "you" or "the Merchant") and 17999658 Canada Inc. (d/b/a Stampfix) ("Stampfix", "we", "the Processor") and applies whenever Stampfix processes Personal Data on the Merchant's behalf.
       </p>
@@ -119,7 +119,27 @@ export function DataProcessingAgreement() {
         This DPA is governed by the laws of British Columbia, Canada, with the GDPR taking precedence for processing of EU data subjects.
       </p>
 
-      <h2>13. Contact</h2>
+      <h2>13. Customers in India</h2>
+      <p>
+        This section applies to personal data covered by India's Digital Personal Data Protection Act, 2023 and the Digital Personal Data Protection Rules, 2025 (together, the "DPDP Act"). For that data it takes priority over the rest of this DPA. The Merchant is the "Data Fiduciary" and Stampfix is the "Data Processor".
+      </p>
+      <p><strong>The Merchant will:</strong></p>
+      <ul>
+        <li>have each customer's consent, or another ground the DPDP Act allows, before their data is added. The Stampfix sign-up form shows customers in India the notice and asks for consent; when the Merchant adds a customer by hand, the Merchant gives the notice and gets the consent itself;</li>
+        <li>add only customers who are 18 or older;</li>
+        <li>answer customers' requests and complaints within 90 days at the latest, and publish a contact for questions about their data;</li>
+        <li>report a Personal Data Breach to the customers affected and to the Data Protection Board of India, as the DPDP Act requires.</li>
+      </ul>
+      <p><strong>Stampfix will:</strong></p>
+      <ul>
+        <li>process the data only for the Merchant and under this DPA, with the security measures in section 6;</li>
+        <li>tell the Merchant about a Personal Data Breach within 24 hours of becoming aware of it, with the details the Merchant needs to inform its customers without delay and to send the Board its full report within 72 hours;</li>
+        <li>stop processing and delete a customer's data when the customer withdraws consent or the Merchant asks, and have its sub-processors do the same, except for records the DPDP Act requires to be kept;</li>
+        <li>keep records of customers' consent and make them available to the Merchant on request;</li>
+        <li>store and process the data outside India only as the DPDP Act and orders of the Government of India allow.</li>
+      </ul>
+
+      <h2>14. Contact</h2>
       <p>
         For DPA-related questions or data subject requests escalated to Stampfix as Processor, contact: hello@stampfix.app.
       </p>

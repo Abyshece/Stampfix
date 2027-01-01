@@ -91,7 +91,7 @@ export function PrivacyPolicy() {
       <p>
         <strong>Children.</strong> Stampfix is not directed to children. Cardholders must be at least
         16 years old, the age of digital consent under the GDPR in Germany and the EU (and any
-        higher age required by local law). We do not knowingly collect personal data from children
+        higher age required by local law). In India, Cardholders must be at least 18. We do not knowingly collect personal data from children
         under this age. If you believe a child has signed up, contact us or the Merchant and we will
         delete the data.
       </p>
@@ -232,7 +232,8 @@ export function PrivacyPolicy() {
         include access, rectification, erasure, restriction, portability, and objection, as well as
         the right to withdraw consent and to lodge a complaint with a supervisory authority. Under
         PIPEDA you have the right to access your information and challenge its accuracy, and to
-        complain to the Office of the Privacy Commissioner of Canada.
+        complain to the Office of the Privacy Commissioner of Canada. If you are in India, see{' '}
+        <a href="/india-privacy" className="underline">Your data in India</a>.
       </p>
       <p>
         Cardholders should direct requests to the Merchant whose program they joined, as that

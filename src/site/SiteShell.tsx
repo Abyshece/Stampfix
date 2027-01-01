@@ -228,6 +228,7 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
           <Col title={t('footer.legal', { defaultValue: 'Legal' })} links={[
             ['/privacy', t('footer.privacy', { defaultValue: 'Privacy' })],
             ['/cardholder-privacy', t('footer.cardholderPrivacy', { defaultValue: 'Cardholder Privacy' })],
+            ['/india-privacy', t('footer.india', { defaultValue: 'India privacy' })],
             ['/terms', t('footer.terms', { defaultValue: 'Terms' })],
             ['/countries', t('footer.countries', { defaultValue: 'Available countries' })],
             ['/dpa', t('footer.dpa', { defaultValue: 'DPA' })],
