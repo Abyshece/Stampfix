@@ -59,8 +59,8 @@ export function UpgradeModal({ country, onClose }: UpgradeModalProps) {
   const offer = regularPlans ? null : runningOffer;
 
   // Price shown in the currency the merchant is actually billed (see
-  // create-checkout-session): CA → CAD, DE → EUR (incl. USt.).
-  const land = country === 'DE' ? 'DE' : 'CA';
+  // create-checkout-session): CA → CAD, everyone else → EUR.
+  const land = country === 'CA' ? 'CA' : 'DE';
   const pricing = proPrice(country);
   const yearly = proYearly(country);
   const note = interval === 'year' ? t(`dash.upgrade.noteYear${land}`, { defaultValue: yearly.note }) : t(`dash.upgrade.noteMonth${land}`, { defaultValue: pricing.note });

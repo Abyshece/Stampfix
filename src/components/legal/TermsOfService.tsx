@@ -2,7 +2,7 @@ import { LegalPage, LegalH2, Placeholder } from './LegalPage';
 
 /**
  * Terms of Service for Stampfix. Written for a Canadian company (governing
- * law: British Columbia) serving Merchants in Canada and Germany.
+ * law: British Columbia) serving Merchants worldwide.
  *
  * PLACEHOLDERS to fill once the company is registered:
  *  - Legal entity name
@@ -13,7 +13,7 @@ import { LegalPage, LegalH2, Placeholder } from './LegalPage';
  */
 export function TermsOfService() {
   return (
-    <LegalPage title="Terms of Service" lastUpdated="7 December 2026 (v2.4)">
+    <LegalPage title="Terms of Service" lastUpdated="1 January 2027 (v2.5)">
       <p>
         These Terms of Service (“Terms”) govern your use of the Stampfix loyalty-card platform (the
         “Service”) provided by 17999658 Canada Inc. (d/b/a Stampfix) (“Stampfix”, “we”, “us”).
@@ -33,6 +33,15 @@ export function TermsOfService() {
         (“Cardholders”) can save to a mobile wallet, and lets Merchants record stamps and rewards.
         We may add, change, or remove features over time.
       </p>
+      <p>
+        <strong>Where it is available.</strong> Stampfix is operated from Canada and offered online to
+        businesses worldwide, except in the countries and regions listed at{' '}
+        <a href="/countries" className="underline">stampfix.app/countries</a>. Some features, including
+        paid plans, Apple Wallet, and Google Wallet, are not available everywhere. We may add or remove
+        a country where the law, sanctions, or our payment and technology providers require it. If we
+        remove yours, we will give you as much notice as we can, let you export your data, and refund
+        any prepaid period you cannot use.
+      </p>
 
       <LegalH2>2. Accounts and authority</LegalH2>
       <p>
@@ -40,24 +49,23 @@ export function TermsOfService() {
         credentials secure. You are responsible for activity that occurs under your account. Notify
         us promptly of any unauthorised use. By registering, you confirm you are acting in the course
         of a trade, business, or profession (an <em>Unternehmer</em> within § 14 BGB where German
-        law applies), not as a consumer.
+        law applies), not as a consumer, and that the country and business details you give are correct.
+        We may ask for proof, such as a tax number or business registration.
       </p>
 
       <LegalH2>3. Plans, fees, billing, and taxes</LegalH2>
       <p>
         The Service is offered free of charge up to 50 Cardholders per Merchant. Beyond that limit, a
-        paid subscription is required: EUR 19.99 per month for Merchants in Germany or CA$29.99 per
-        month for Merchants in Canada, billed monthly through our payment provider, Stripe, and
+        paid subscription is required: CA$29.99 per month for Merchants in Canada or EUR 19.99 per
+        month for Merchants in all other countries, billed monthly through our payment provider, Stripe, and
         cancellable at any time from your dashboard. Where a special offer is shown at checkout, the
         price shown there applies.
       </p>
       <p>
-        <strong>Taxes.</strong> Prices shown to EU Merchants are inclusive of any applicable VAT
-        (USt.), which Stampfix collects and remits through the EU non-Union One-Stop-Shop (OSS)
-        scheme. A VAT-registered EU business may enter a valid EU VAT ID (USt-IdNr.) at checkout;
-        where a valid ID is provided and verified via the EU VIES database, the reverse-charge
-        mechanism applies and Stampfix charges no VAT. For Canadian Merchants, applicable GST/HST is
-        added where required.
+        <strong>Taxes.</strong> The price, the currency, and any tax are shown at checkout before you pay.
+        Where no tax is shown, none has been charged, and as a business you may have to report VAT, GST,
+        or a similar tax yourself under the reverse-charge rules of your country. You are responsible for
+        any other taxes your country places on your purchase.
       </p>
       <p>
         Subscriptions renew automatically each month until cancelled. You may cancel at any time from
@@ -86,9 +94,11 @@ export function TermsOfService() {
         responsible for, the messages you initiate, including consent, sender identification, and a
         working unsubscribe mechanism under Canada's CASL); honouring the rewards you advertise;
         providing required information to Cardholders and honouring their data-subject requests; and
-        complying with consumer-protection, marketing, and data-protection laws applicable to your
-        business, including the GDPR (German Merchants), Quebec Law 25, and PIPEDA (Canadian
-        Merchants).
+        complying with consumer-protection, marketing, and data-protection laws of every
+        country where you operate. This includes the GDPR in the EU and the UK, and PIPEDA and Quebec Law
+        25 in Canada, where they apply. You are also responsible for the prices, taxes, receipts, and
+        product information you give your customers. We do not promise that the Service meets every rule
+        that applies to your type of business in your country.
       </p>
 
       <p>
@@ -99,8 +109,8 @@ export function TermsOfService() {
         interest) for contacting your customers, that notification content is lawful, accurate, and not
         misleading, and that you will not send unsolicited commercial or marketing messages without the
         prior consent required by applicable law, including the German Act Against Unfair Competition
-        (<em>Gesetz gegen den unlauteren Wettbewerb</em>, UWG) for German Merchants, the GDPR, and
-        Canada's CASL. Where consent is required, you must obtain and record it before sending, and you
+        (<em>Gesetz gegen den unlauteren Wettbewerb</em>, UWG) for German Merchants, the GDPR,
+        Canada's CASL, and the equivalent rules in your country. Where consent is required, you must obtain and record it before sending, and you
         accept full responsibility for notifications that breach these requirements.
       </p>
 
@@ -121,6 +131,7 @@ export function TermsOfService() {
         <li>Upload content that infringes others’ rights or is unlawful</li>
         <li>Attempt to disrupt, reverse-engineer, or gain unauthorised access to the Service</li>
         <li>Use the Service to send unsolicited bulk messages in violation of anti-spam laws (including Canada’s CASL and EU rules)</li>
+        <li>Use the Service from a country or region we exclude, or while you, your owners, or your business are on a sanctions list that applies to us or to our providers</li>
       </ul>
 
       <LegalH2>6. Intellectual property</LegalH2>
@@ -184,14 +195,20 @@ export function TermsOfService() {
       <p>
         You may stop using the Service and delete your account at any time. We may suspend or
         terminate access if you breach these Terms or if required to protect the Service or other
-        users. On termination, your right to use the Service ends; provisions that by their nature
+        users, including where we reasonably believe that sanctions apply to you. On termination, your right to use the Service ends; provisions that by their nature
         should survive (such as limitation of liability) will survive.
+      </p>
+      <p>
+        <strong>Your data.</strong> On request we will give you your data in a common format, such as CSV
+        or JSON, free of charge and on any plan. We keep it available for at least 30 days after your
+        account ends and then delete it, unless the law requires us to keep it. Merchants in the EU may
+        switch to another provider with no more than two months’ notice and without a switching fee.
       </p>
 
       <LegalH2>12. Governing law</LegalH2>
       <p>
         These Terms are governed by the laws of the Province of British Columbia and the federal laws
-        of Canada applicable there, without regard to conflict-of-laws rules. Mandatory consumer
+        of Canada applicable there, without regard to conflict-of-laws rules, wherever you use the Service. Mandatory consumer
         protections of your country of residence are unaffected. Where you are a consumer resident in
         the EU, nothing in these Terms deprives you of protections guaranteed by the mandatory law of
         your country of residence.
@@ -223,6 +240,10 @@ export function TermsOfService() {
         assignment in breach of this section is void.
       </p>
       <p>
+        <strong>Language.</strong> If a translation of these Terms differs from the English version, the
+        English version applies, unless your local law says otherwise.
+      </p>
+      <p>
         <strong>Waiver.</strong> Our failure to enforce any provision is not a waiver of our right to
         enforce it later.
       </p>
@@ -246,7 +267,7 @@ export function TermsOfService() {
       </p>
 
       <p className="text-xs text-gray-400 pt-8 border-t notion-border mt-8">
-        Last updated: 7 December 2026 · Version 2.4
+        Last updated: 1 January 2027 · Version 2.5
       </p>
     </LegalPage>
   );

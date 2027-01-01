@@ -229,6 +229,7 @@ export function SiteFooter({ actions }: { actions?: NavActions }) {
             ['/privacy', t('footer.privacy', { defaultValue: 'Privacy' })],
             ['/cardholder-privacy', t('footer.cardholderPrivacy', { defaultValue: 'Cardholder Privacy' })],
             ['/terms', t('footer.terms', { defaultValue: 'Terms' })],
+            ['/countries', t('footer.countries', { defaultValue: 'Available countries' })],
             ['/dpa', t('footer.dpa', { defaultValue: 'DPA' })],
             ['/impressum', t('footer.impressum', { defaultValue: 'Impressum' })],
             ['/cookies', t('footer.cookies', { defaultValue: 'Cookies' })],

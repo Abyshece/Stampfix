@@ -47,7 +47,7 @@ function Slider({
 }
 
 export function MerchantValueCalculator({ country, businessName }: Props) {
-  const { amount: monthly, symbol, vat } = proMonthly(country);
+  const { amount: monthly, symbol } = proMonthly(country);
   const money = (n: number) => symbol + Math.round(n).toLocaleString('en-CA');
 
   const [regulars, setRegulars] = useState(120);
@@ -154,7 +154,7 @@ export function MerchantValueCalculator({ country, businessName }: Props) {
         <div>
           <h3 className="font-semibold text-[#37352F]">Basically pays for itself</h3>
           <p className="text-gray-600 text-sm mt-1 leading-relaxed">
-            At {money(monthly)}/month{vat ? ' (incl. USt.)' : ''}, Stampfix costs about the price of{' '}
+            At {money(monthly)}/month, Stampfix costs about the price of{' '}
             <span className="font-semibold text-[#37352F]">{coffees} {coffees === 1 ? 'coffee' : 'coffees'}</span>
             , covered by just{' '}
             <span className="font-semibold text-[#37352F]">{paybackCustomers} returning {paybackCustomers === 1 ? 'regular' : 'regulars'}</span>

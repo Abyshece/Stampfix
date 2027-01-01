@@ -16,7 +16,7 @@ const FAQ: [string, string][] = [
   ['Does Stampfix work across multiple locations?', 'Yes. Manage several locations from one dashboard and track performance per location. Multi-location support is available on the Pro plan.'],
   ['Can my staff give out stamps?', 'Yes. Add staff members with their own PIN so anyone on shift can give stamps, while you stay in control — set a daily stamp limit and see exactly who stamped what.'],
   ['How does Stampfix prevent stamp fraud?', 'Several safeguards work together: a cap on how many stamps a single customer can collect per day, automatic anomaly detection, and per-staff PINs so every stamp is attributable.'],
-  ['What does it cost?', 'Stampfix is free to start. The Pro plan is CA$29.99/month in Canada, or €19.99/month incl. USt. in Germany. You can upgrade or cancel any time.'],
+  ['What does it cost?', 'Stampfix is free to start. The Pro plan is CA$29.99/month in Canada, or €19.99/month in all other countries. You can upgrade or cancel any time.'],
   ['Which wallets are supported?', "Both Apple Wallet (iPhone) and Google Wallet (Android). Cards update over the air, so a customer's stamp count stays current without any action on their part."],
   ['Can I send my customers notifications?', "Yes. When you give a stamp, the customer's wallet card updates automatically and can show a notification on their phone, and you can also send announcements. You remain responsible for consent where the law requires it."],
   ['Can customers turn notifications off?', 'Yes — at any time, from the Wallet settings for your card on their phone. Nothing is installed, so there is nothing to uninstall.'],
@@ -44,7 +44,7 @@ const PAGES: Record<string, { title: string; desc: string; h1: string; body: str
     title: 'Pricing — Stampfix digital loyalty cards',
     desc: 'Stampfix is free to start. Pro is €19.99/month (Germany) or CA$29.99/month (Canada): unlimited customers, no setup fees, no hardware, cancel anytime.',
     h1: 'Simple pricing for independent merchants',
-    body: `<p>Stampfix is free to start. The Pro plan is €19.99/month incl. USt. in Germany, or CA$29.99/month in Canada.</p>
+    body: `<p>Stampfix is free to start. The Pro plan is CA$29.99/month in Canada, or €19.99/month in all other countries.</p>
 <h2>What's included</h2>
 <p>Unlimited customers and cards, digital passes in Apple &amp; Google Wallet, customer insights, custom card branding, multiple locations, staff PINs, and fraud protection. No setup fees, no hardware to buy, and you can cancel any time from your dashboard.</p>`,
   },

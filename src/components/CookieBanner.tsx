@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 /**
  * GDPR / ePrivacy cookie banner. Shows on first visit (and when reopened from
  * the footer, or when it asks something new). Nothing non-essential runs before
- * consent: error-monitoring (Sentry) and our own website statistics only start
+ * consent: error-monitoring (Sentry) and website statistics (our own and DataFast) only start
  * if the user accepts. "Essential only" is as prominent as "Accept all", and no
  * non-essential option is pre-ticked.
  */
@@ -47,7 +47,7 @@ export function CookieBanner() {
       <div className="mx-auto max-w-3xl bg-white border notion-border rounded-xl shadow-2xl p-5 sm:p-6">
         <h2 className="text-base font-semibold text-[#373942]">{t('cust.cookie.title', { defaultValue: 'We use cookies' })}</h2>
         <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">
-          {t('cust.cookie.bodyA', { defaultValue: 'We use' })} <strong>{t('cust.cookie.essential', { defaultValue: 'essential' })}</strong> {t('cust.cookie.bodyB2', { defaultValue: "cookies to run Stampfix, for example to keep you signed in, process payments and keep the site secure. With your consent, we also use error monitoring to fix problems, and our own website statistics to see how visitors use stampfix.app. No advertising cookies, no third-party trackers. See our" })}{' '}
+          {t('cust.cookie.bodyA', { defaultValue: 'We use' })} <strong>{t('cust.cookie.essential', { defaultValue: 'essential' })}</strong> {t('cust.cookie.bodyB2', { defaultValue: "cookies to run Stampfix, for example to keep you signed in, process payments and keep the site secure. With your consent, we also use error monitoring to fix problems, and website statistics to see how visitors use stampfix.app. No advertising cookies. See our" })}{' '}
           <a href="/cookies" className="underline text-[#373942] hover:text-black">{t('cust.cookie.cookiePolicy', { defaultValue: 'Cookie Policy' })}</a>.
         </p>
 
@@ -79,7 +79,7 @@ export function CookieBanner() {
                 data-consent-analytics
               />
               <span className="text-sm text-gray-600">
-                <b className="text-[#373942]">{t('cust.cookie.analyticsB', { defaultValue: 'Website statistics' })}</b>: {t('cust.cookie.analyticsRest', { defaultValue: 'our own statistics on how visitors use stampfix.app (pages, scrolling, clicks), to make it better. Kept by us only, no IP address, deleted after 13 months.' })}
+                <b className="text-[#373942]">{t('cust.cookie.analyticsB', { defaultValue: 'Website statistics' })}</b>: {t('cust.cookie.analyticsRest', { defaultValue: 'how visitors use stampfix.app (pages, scrolling, clicks), to make it better. We use our own statistics and DataFast, which sets cookies and receives your IP address.' })}
               </span>
             </label>
           </div>

@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SpotsLeft } from '../components/FoundingNote';
 import { useFoundingOffer } from '../lib/foundingOffer';
+import { guessCountry } from '../lib/countries';
 import { RevealText } from '../lib/motion';
 import { YEARLY_ENABLED, foundingPrice, proMonthly, proYearly, type BillingInterval } from '../lib/pricing';
 import { HomePricing } from './HomePricing';
@@ -16,17 +17,17 @@ const EXTRAS = [
 
 /** Home page: what it would roughly cost, worked out from a few questions, then the two plans. */
 export function PriceGuide({ onStart }: { onStart: () => void }) {
-  const { t, i18n } = useTranslation();
-  // German visitors see euros first, everyone else Canadian dollars, until they pick.
+  const { t } = useTranslation();
+  // Visitors in Canada see Canadian dollars first, everyone else euros, until they pick.
   const [picked, setPicked] = useState<'CA' | 'DE' | null>(null);
-  const country = picked ?? (i18n.language === 'de' ? 'DE' : 'CA');
+  const country = picked ?? (guessCountry() === 'CA' ? 'CA' : 'DE');
   const [interval, setInterval] = useState<BillingInterval>('month');
   const [customers, setCustomers] = useState(FREE_CARDS); // opens on the free price
   const [many, setMany] = useState(false);
   const [extras, setExtras] = useState<string[]>([]);
   const offer = useFoundingOffer();
 
-  const { amount: regular, symbol, vat } = proMonthly(country);
+  const { amount: regular, symbol } = proMonthly(country);
   const yearly = proYearly(country);
   const money = (n: number) => `${symbol}${n.toFixed(2)}`;
   const pro = customers > FREE_CARDS || many || extras.length > 0;
@@ -51,7 +52,7 @@ export function PriceGuide({ onStart }: { onStart: () => void }) {
             <div className="pc-in">
               <div className="pc-q"><b>{t('site.cost.where', { defaultValue: 'Where is your shop?' })}</b>
                 <div className="pc-pills">
-                  {pill(country === 'DE', t('site.cost.de', { defaultValue: 'Germany (€)' }), () => setPicked('DE'), 'DE')}
+                  {pill(country === 'DE', t('site.cost.de', { defaultValue: 'Another country (€)' }), () => setPicked('DE'), 'DE')}
                   {pill(country === 'CA', t('site.cost.ca', { defaultValue: 'Canada (CA$)' }), () => setPicked('CA'), 'CA')}
                 </div>
               </div>
@@ -94,7 +95,7 @@ export function PriceGuide({ onStart }: { onStart: () => void }) {
               ) : <p className="pc-text">{t('site.cost.freeText', { count: FREE_CARDS, defaultValue: 'No subscription and no credit card. You only think about Pro when you pass {{count}} customers or want one of the extras.' })}</p>}
               {pro && <p className="pc-text">{offer
                 ? t('site.cost.offerText', { spots: offer.spots, month: money(regular), year: yearly.amount, defaultValue: 'Price for the first {{spots}} businesses, for as long as you stay on Pro. After that, Pro is {{month}} a month or {{year}} a year.' })
-                : t('site.cost.proText', { defaultValue: 'No contract and no fee per customer. Cancel anytime.' })}{vat && t('pricing.proVat', { defaultValue: ' Prices include VAT.' })}</p>}
+                : t('site.cost.proText', { defaultValue: 'No contract and no fee per customer. Cancel anytime.' })}</p>}
               <button type="button" className="btn b-lime" onClick={onStart}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
             </div>
           </div>

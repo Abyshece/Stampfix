@@ -27,7 +27,7 @@ const LOOKS = [...fs.readFileSync(new URL('../../src/pageLooks/looks.ts', import
 
 const PAGES = [
   '/', '/features', '/pricing', '/about', '/use-cases', '/deals', '/partners', '/creator-rewards', '/savings', '/faq', '/wallet-guide', '/find-card', `/stamp?campaign=${CID}`,
-  '/unsubscribe', '/stop-emails', '/my-card', '/not-a-page', '/privacy', '/terms', '/impressum', '/cookies', '/accessibility',
+  '/unsubscribe', '/stop-emails', '/my-card', '/not-a-page', '/privacy', '/terms', '/cardholder-terms', '/countries', '/impressum', '/cookies', '/accessibility',
   ...['stamp-cards', 'campaigns', 'business-page', 'deals', 'insights', 'table-ordering'].map((s) => `/products/${s}`),
   ...['paper-punch-cards', 'loopy-loyalty', 'boomerangme', 'candour'].map((s) => `/compare/${s}`),
   '/v/koko-cafe', '/v/koko-cafe?classic=1', '/demo/restaurant', '/demo/bakery', '/demo/hair-salons', '/demo/nail-studios', '/demo/dog-groomers', '/try/cafe', `/order/${CID}?table=4`, `/?campaign=${CID}`,

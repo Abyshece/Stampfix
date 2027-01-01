@@ -547,7 +547,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
                     {t('cust.app.privacyNoticeLink', { name: campaign.businessName, defaultValue: "{{name}}'s privacy notice" })}
                   </button>
                   {' '}{t('cust.app.agreeAnd', { defaultValue: 'and' })}{' '}
-                  <a href="/terms" target="_blank" rel="noreferrer" className="underline text-[#37352F] font-medium">
+                  <a href="/cardholder-terms" target="_blank" rel="noreferrer" className="underline text-[#37352F] font-medium">
                     {t('cust.app.termsLink', { defaultValue: "Stampfix's terms" })}
                   </a>
                   {t('cust.app.agreeEnd', { defaultValue: '.' })}

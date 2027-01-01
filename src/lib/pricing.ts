@@ -4,37 +4,33 @@ export type MerchantCountry = 'DE' | 'CA' | null | undefined;
  * Merchant-facing Pro pricing.
  *
  * Prices are shown in the currency the merchant is actually billed — see
- * supabase/functions/create-checkout-session (CA → CAD, DE → EUR, default EUR).
- * German prices are shown inclusive of VAT ("incl. USt.") per German pricing law
- * (Preisangabenverordnung).
+ * supabase/functions/create-checkout-session (CA → CAD, everyone else → EUR).
  */
 export function proPrice(country: MerchantCountry): {
   amount: string;    // headline amount, e.g. '€19.99' or 'CA$29.99'
-  perMonth: string;  // amount + cadence, e.g. '€19.99/mo incl. USt.'
+  perMonth: string;  // amount + cadence, e.g. '€19.99/mo'
   note: string;      // billing sentence shown under the price
 } {
-  if (country === 'DE') {
+  if (country === 'CA') {
     return {
-      amount: '€19.99',
-      perMonth: '€19.99/mo incl. USt.',
-      note: 'Billed monthly in euros, incl. USt.',
+      amount: 'CA$29.99',
+      perMonth: 'CA$29.99/mo',
+      note: 'Billed monthly in Canadian dollars.',
     };
   }
   return {
-    amount: 'CA$29.99',
-    perMonth: 'CA$29.99/mo',
-    note: country === 'CA'
-      ? 'Billed monthly in Canadian dollars.'
-      : 'Billed monthly in Canadian dollars — your bank converts to your local currency.',
+    amount: '€19.99',
+    perMonth: '€19.99/mo',
+    note: 'Billed monthly in euros.',
   };
 }
 
 /** Numeric price + currency symbol, for calculators that do maths on the amount. */
 export function proMonthly(country: MerchantCountry): {
-  amount: number; symbol: string; vat: boolean;
+  amount: number; symbol: string;
 } {
-  if (country === 'DE') return { amount: 19.99, symbol: '€', vat: true };
-  return { amount: 29.99, symbol: 'CA$', vat: false };
+  if (country === 'CA') return { amount: 29.99, symbol: 'CA$' };
+  return { amount: 19.99, symbol: '€' };
 }
 
 /**
@@ -47,10 +43,10 @@ export function foundingPrice(country: MerchantCountry): {
   value: number;     // the same as a number
   amount: string;    // e.g. '€9.99'
   regular: string;   // the regular price it replaces, e.g. '€19.99'
-  perMonth: string;  // e.g. '€9.99/mo incl. USt.'
+  perMonth: string;  // e.g. '€9.99/mo'
 } {
   if (country === 'CA') return { value: 9.99, amount: 'CA$9.99', regular: 'CA$29.99', perMonth: 'CA$9.99/mo' };
-  return { value: 9.99, amount: '€9.99', regular: '€19.99', perMonth: '€9.99/mo incl. USt.' };
+  return { value: 9.99, amount: '€9.99', regular: '€19.99', perMonth: '€9.99/mo' };
 }
 
 export type BillingInterval = 'month' | 'year';
@@ -79,20 +75,15 @@ export function proYearly(country: MerchantCountry): {
   savePct: number;    // e.g. 33
   note: string;       // billing sentence shown under the price
 } {
-  const de = country === 'DE';
-  const yearly = de ? YEARLY_EUR : YEARLY_CAD;
-  const monthly = de ? 19.99 : 29.99;
-  const symbol = de ? '€' : 'CA$';
+  const ca = country === 'CA';
+  const yearly = ca ? YEARLY_CAD : YEARLY_EUR;
+  const { amount: monthly, symbol } = proMonthly(country);
   return {
     total: yearly,
     amount: `${symbol}${yearly.toFixed(2)}`,
     perMonth: `${symbol}${(yearly / 12).toFixed(2)}`,
     savePct: Math.floor((1 - yearly / (monthly * 12)) * 100),
-    note: de
-      ? 'Billed once a year in euros, incl. USt.'
-      : country === 'CA'
-        ? 'Billed once a year in Canadian dollars.'
-        : 'Billed once a year in Canadian dollars — your bank converts to your local currency.',
+    note: ca ? 'Billed once a year in Canadian dollars.' : 'Billed once a year in euros.',
   };
 }
 

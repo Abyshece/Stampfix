@@ -6,8 +6,8 @@ import { LegalPage, LegalH2 } from './LegalPage';
  * card and collects stamps.
  *
  * Written for a Canadian company (governing law: British Columbia) whose
- * merchants operate in Canada and Germany. Canadian-specific coverage:
- *   - CASL (consent + unsubscribe for commercial electronic messages)
+ * merchants operate worldwide. Canadian-specific coverage:
+ *   - CASL (optional consent + unsubscribe for commercial electronic messages)
  *   - PIPEDA (privacy), with GDPR noted for EU cardholders
  *   - Mandatory consumer-protection carve-outs (provincial + EU)
  *
@@ -15,7 +15,7 @@ import { LegalPage, LegalH2 } from './LegalPage';
  */
 export function CardholderTerms() {
   return (
-    <LegalPage title="Cardholder Terms" lastUpdated="14 August 2026">
+    <LegalPage title="Cardholder Terms" lastUpdated="1 January 2027">
       <p>
         These Cardholder Terms (“Terms”) govern your use of the digital loyalty cards offered through
         Stampfix, a platform operated by 17999658 Canada Inc. (d/b/a Stampfix) (“Stampfix”, “we”,
@@ -75,14 +75,12 @@ export function CardholderTerms() {
         We may suspend or terminate your access if you breach these Terms.
       </p>
 
-      <LegalH2>6. Messages and your consent (CASL)</LegalH2>
+      <LegalH2>6. Messages and your consent</LegalH2>
       <p>
-        When you join a Merchant’s loyalty program, you consent to receive electronic messages (such
-        as email or SMS) from that Merchant and from Stampfix relating to the program and the
-        Service, in accordance with Canada’s Anti-Spam Legislation (CASL). Every commercial
-        electronic message includes a way to unsubscribe, and you may withdraw your consent at any
-        time; we will give effect to your request promptly. Withdrawing consent to marketing messages
-        does not stop essential service messages, such as sign-in links.
+        We send you the messages needed to run your card, such as sign-in links and stamp updates. You
+        receive offers and news from a Merchant only if you chose to when you joined, or later. That
+        choice is optional, and you can withdraw it at any time; every such email includes a way to
+        unsubscribe. Withdrawing it does not stop the messages needed to run your card.
       </p>
 
       <LegalH2>7. Your privacy</LegalH2>
@@ -154,7 +152,7 @@ export function CardholderTerms() {
       </p>
 
       <p className="text-xs text-gray-400 pt-8 border-t notion-border mt-8">
-        Last updated: 18 July 2026
+        Last updated: 1 January 2027
       </p>
     </LegalPage>
   );

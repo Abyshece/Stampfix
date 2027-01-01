@@ -12,6 +12,8 @@ import { CustomerApp } from './components/CustomerApp';
 import { EmailConfirmed } from './components/EmailConfirmed';
 import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
 import { TermsOfService } from './components/legal/TermsOfService';
+import { CardholderTerms } from './components/legal/CardholderTerms';
+import { Countries } from './components/legal/Countries';
 import { DataProcessingAgreement } from './components/legal/DataProcessingAgreement';
 import { Impressum } from './components/legal/Impressum';
 import { Subprocessors } from './components/legal/Subprocessors';
@@ -113,6 +115,8 @@ const PAGE_TITLES: Record<string, string> = {
   '/find-card': 'Find my card | Stampfix',
   '/privacy': 'Privacy policy | Stampfix',
   '/terms': 'Terms of service | Stampfix',
+  '/cardholder-terms': 'Cardholder terms | Stampfix',
+  '/countries': 'Where Stampfix is available | Stampfix',
   '/impressum': 'Impressum | Stampfix',
   '/dpa': 'Data processing agreement | Stampfix',
   '/subprocessors': 'Sub-processors | Stampfix',
@@ -290,6 +294,8 @@ export default function App() {
 
   if (path === '/privacy') return <PrivacyPolicy />;
   if (path === '/terms') return <TermsOfService />;
+  if (path === '/cardholder-terms') return <CardholderTerms />;
+  if (path === '/countries') return <Countries />;
   if (path === '/dpa') return <DataProcessingAgreement />;
   if (path === '/impressum') return <Impressum />;
   if (path === '/subprocessors') return <Subprocessors />;

@@ -44,9 +44,10 @@ export const CONSENT_VERSIONS = {
   // v2.2: the free plan covers 5 Cardholders (was 10).
   // v2.3: Business page content (stories, Wi-Fi details, guest feedback).
   // v2.4: the free plan covers 50 Cardholders (was 5).
-  terms: 'ToS_v2.4_2026-12',
-  cardholder_terms: 'CardholderTerms_v1_2026-08',
-  privacy: 'Privacy_v1_2026-08',
+  // v2.5: available worldwide (countries, sanctions, data export), business-only, taxes.
+  terms: 'ToS_v2.5_2027-01',
+  cardholder_terms: 'CardholderTerms_v2_2027-01',
+  privacy: 'Privacy_v2_2027-01',
   dpa: 'DPA_v1_2026-08',
   // v2: covers offers by email AND as wallet-card notifications (v1 named emails only).
   marketing: 'MarketingConsent_v2_2026-11',
