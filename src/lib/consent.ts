@@ -44,8 +44,8 @@ export const CONSENT_VERSIONS = {
   // v2.2: the free plan covers 5 Cardholders (was 10).
   // v2.3: Business page content (stories, Wi-Fi details, guest feedback).
   // v2.4: the free plan covers 50 Cardholders (was 5).
-  // v2.5: available worldwide (countries, sanctions, data export), business-only, taxes.
-  terms: 'ToS_v2.5_2027-01',
+  // v2.6: Stripe's company Link sells the paid plans and handles the tax.
+  terms: 'ToS_v2.6_2027-01',
   cardholder_terms: 'CardholderTerms_v2_2027-01',
   privacy: 'Privacy_v2_2027-01',
   dpa: 'DPA_v1_2026-08',

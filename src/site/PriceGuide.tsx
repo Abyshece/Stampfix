@@ -95,7 +95,7 @@ export function PriceGuide({ onStart }: { onStart: () => void }) {
               ) : <p className="pc-text">{t('site.cost.freeText', { count: FREE_CARDS, defaultValue: 'No subscription and no credit card. You only think about Pro when you pass {{count}} customers or want one of the extras.' })}</p>}
               {pro && <p className="pc-text">{offer
                 ? t('site.cost.offerText', { spots: offer.spots, month: money(regular), year: yearly.amount, defaultValue: 'Price for the first {{spots}} businesses, for as long as you stay on Pro. After that, Pro is {{month}} a month or {{year}} a year.' })
-                : t('site.cost.proText', { defaultValue: 'No contract and no fee per customer. Cancel anytime.' })}</p>}
+                : t('site.cost.proText', { defaultValue: 'No contract and no fee per customer. Cancel anytime.' })} {t('pricing.inclTax', { defaultValue: 'Prices include tax.' })}</p>}
               <button type="button" className="btn b-lime" onClick={onStart}>{t('hero.startFree', { defaultValue: 'Launch your store for free' })}</button>
             </div>
           </div>

@@ -171,6 +171,7 @@ function PricingView({
         {offer
           ? <FoundingNote offer={offer} className="text-sm text-gray-600 mt-2" />
           : <p className="text-sm text-gray-600 mt-1">{note}</p>}
+        <p className="text-sm text-gray-600 mt-1">{t('pricing.inclTax', { defaultValue: 'Prices include tax.' })}</p>
       </div>
       <ProPoints />
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

@@ -118,7 +118,7 @@ export function PrivacyPolicy() {
         <li><strong>Vercel</strong>: website hosting</li>
         <li><strong>Resend</strong>: transactional email delivery (confirmation and magic-link emails)</li>
         <li><strong>Google</strong>: Google Wallet pass issuance, when a Cardholder chooses to save a card to Google Wallet</li>
-        <li><strong>Stripe</strong>: payment processing for paid Merchant subscriptions</li>
+        <li><strong>Stripe</strong>, including its company Sold through Link, LLC: seller of paid Merchant subscriptions, payment processing, invoices, and tax</li>
         <li><strong>DataFast</strong> (JustShipIt Pte. Ltd., Singapore): website statistics, only with your consent</li>
       </ul>
 

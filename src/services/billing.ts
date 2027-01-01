@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { supabase } from '../lib/supabase';
 import type { BillingInterval } from '../lib/pricing';
 
@@ -25,7 +26,7 @@ export async function createCheckoutSession(interval: BillingInterval = 'month',
       const ctx = (error as unknown as { context?: Response }).context;
       if (ctx && typeof ctx.json === 'function') {
         const body = await ctx.json();
-        serverMessage = body?.error;
+        serverMessage = body?.code === 'country' ? i18n.t('dash.upgrade.errCountry', { defaultValue: body.error }) : body?.error;
       }
     } catch { /* ignore */ }
     throw new Error(serverMessage || error.message || 'Could not start checkout');
