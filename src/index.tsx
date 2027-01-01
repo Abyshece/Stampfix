@@ -13,6 +13,7 @@ import { initSentry, SentryErrorBoundary } from './lib/sentry';
 import { ToastProvider } from './components/ToastProvider';
 import { CookieBanner } from './components/CookieBanner';
 import { getCookieConsent } from './lib/cookieConsent';
+import { syncDataFast } from './lib/datafast';
 import './i18n';
 import './styles/motion.css';
 
@@ -58,6 +59,8 @@ window.addEventListener('vite:preloadError', () => {
 // Error-monitoring is a consented, non-essential cookie: only start Sentry
 // if the user has opted in. The banner starts it immediately on consent.
 if (getCookieConsent()?.functional) initSentry();
+syncDataFast();
+window.addEventListener('sf-cookie-consent', syncDataFast);
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Could not find root element');

@@ -39,7 +39,7 @@ const TERMS = [
 
 const FAQ = [
   ['sell', 'Do I have to do sales?', 'No. Mention Stampfix where it fits, share your link, and we take it from there. Shops can set themselves up in minutes, and we help them by email.'],
-  ['price', 'What do shops pay?', 'Stampfix is free for up to 50 customers. Pro is CA$29.99 a month in Canada and €19.99 a month in Germany (or less on a yearly plan). Your share comes from what the shop really pays.'],
+  ['price', 'What do shops pay?', 'Stampfix is free for up to 50 customers. Pro is CA$29.99 a month in Canada and €19.99 a month in all other countries (or less on a yearly plan). Your share comes from what the shop really pays.'],
   ['when', 'When and how am I paid?', 'Once a month, by PayPal or bank transfer. Each payment is held for 30 days first, in case the shop asks for its money back.'],
   ['mine', 'Which shops count as mine?', 'Shops that sign up through your link, on the same device within 90 days. If a shop signed up another way, tell us within 30 days and we add it to you.'],
   ['shop', 'I run a shop on Stampfix. Can I join?', 'Shops already have “give a month, get a month”: invite another shop and both get a free month of Pro. The partner program is for people who bring several shops and want cash instead.'],

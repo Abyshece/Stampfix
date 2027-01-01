@@ -440,7 +440,7 @@ function OnboardingScreens({ onComplete, initialStep = 'FORM', onBack, googleEma
                 checked={legalAccepted}
                 onChange={setLegalAccepted}
                 required
-                label={<>{t('dash.signup.legalA', { defaultValue: 'I agree to the' })} <a href="/terms" target="_blank" className="underline">{t('dash.signup.termsLink', { defaultValue: 'Terms of Service' })}</a>{t('dash.signup.legalAnd', { defaultValue: ' and the ' })}<a href="/dpa" target="_blank" className="underline">{t('dash.signup.dpaLink', { defaultValue: 'Data Processing Agreement' })}</a>{t('dash.signup.legalRead', { defaultValue: ', and I have read the ' })}<a href="/privacy" target="_blank" className="underline">{t('dash.signup.privacyLink', { defaultValue: 'Privacy Policy' })}</a>{t('dash.signup.legalEnd', { defaultValue: '.' })}</>}
+                label={<>{t('dash.signup.legalA', { defaultValue: 'I am signing up for a business. I agree to the' })} <a href="/terms" target="_blank" className="underline">{t('dash.signup.termsLink', { defaultValue: 'Terms of Service' })}</a>{t('dash.signup.legalAnd', { defaultValue: ' and the ' })}<a href="/dpa" target="_blank" className="underline">{t('dash.signup.dpaLink', { defaultValue: 'Data Processing Agreement' })}</a>{t('dash.signup.legalRead', { defaultValue: ', and I have read the ' })}<a href="/privacy" target="_blank" className="underline">{t('dash.signup.privacyLink', { defaultValue: 'Privacy Policy' })}</a>{t('dash.signup.legalEnd', { defaultValue: '.' })}</>}
               />
               <ConsentCheckbox
                 checked={marketingOptIn}

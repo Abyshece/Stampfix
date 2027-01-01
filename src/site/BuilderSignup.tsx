@@ -5,6 +5,7 @@ import { signUpMerchant } from '../lib/auth';
 import { useGoogleEnabled } from '../lib/googleAuth';
 import { readBuiltPage } from '../lib/builtPage';
 import { CONSENT_VERSIONS, logConsent } from '../lib/consent';
+import { guessCountry } from '../lib/countries';
 import { forgetPartnerCode, storedPartnerCode } from '../lib/partners';
 import { forgetReferralCode, lookupReferral, storedReferralCode } from '../lib/referrals';
 import { siteInsightsForm } from '../lib/siteInsights';
@@ -13,13 +14,6 @@ import { verifyTurnstile } from '../services/turnstile';
 import { CountrySelect } from '../components/CountrySelect';
 import { GoogleButton, OrDivider } from '../components/GoogleButton';
 import { Turnstile } from '../components/Turnstile';
-
-/** The visitor's likely country, from their clock. They can change it. */
-function guessCountry(): string {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
-  if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton)$/.test(zone)) return 'CA';
-  return ({ 'Europe/Berlin': 'DE', 'Europe/Vienna': 'AT', 'Europe/Zurich': 'CH' } as Record<string, string>)[zone] ?? '';
-}
 
 /**
  * Last step of the home page builder: the account, right there. The shop's
@@ -91,7 +85,7 @@ export function BuilderSignup({ shop }: { shop: string }) {
       <div><span>{t('dash.signup.country', { defaultValue: 'Country' })}</span><CountrySelect value={country} onChange={setCountry} /></div>
       <label className="bd-agree">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} data-sign-agree />
-        <span>{t('dash.signup.legalA', { defaultValue: 'I agree to the' })} <a href="/terms" target="_blank">{t('dash.signup.termsLink', { defaultValue: 'Terms of Service' })}</a>{t('dash.signup.legalAnd', { defaultValue: ' and the ' })}<a href="/dpa" target="_blank">{t('dash.signup.dpaLink', { defaultValue: 'Data Processing Agreement' })}</a>{t('dash.signup.legalRead', { defaultValue: ', and I have read the ' })}<a href="/privacy" target="_blank">{t('dash.signup.privacyLink', { defaultValue: 'Privacy Policy' })}</a>{t('dash.signup.legalEnd', { defaultValue: '.' })}</span>
+        <span>{t('dash.signup.legalA', { defaultValue: 'I am signing up for a business. I agree to the' })} <a href="/terms" target="_blank">{t('dash.signup.termsLink', { defaultValue: 'Terms of Service' })}</a>{t('dash.signup.legalAnd', { defaultValue: ' and the ' })}<a href="/dpa" target="_blank">{t('dash.signup.dpaLink', { defaultValue: 'Data Processing Agreement' })}</a>{t('dash.signup.legalRead', { defaultValue: ', and I have read the ' })}<a href="/privacy" target="_blank">{t('dash.signup.privacyLink', { defaultValue: 'Privacy Policy' })}</a>{t('dash.signup.legalEnd', { defaultValue: '.' })}</span>
       </label>
       <div className="bd-bot"><Turnstile onVerify={setToken} onError={() => setToken(null)} theme="light" /></div>
       {error && <p className="bd-err" role="alert">{error}</p>}

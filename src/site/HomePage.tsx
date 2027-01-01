@@ -39,7 +39,7 @@ const STEPS = [
 /** The six questions on the home page, with their answers from the FAQ page. */
 const FAQ = [
   ['q1', 'a1', 'Do my customers need to install an app?', 'No. Customers add their card to Apple Wallet or Google Wallet straight from a link or QR code. It sits alongside their boarding passes and payment cards.'],
-  ['q9', 'a9', 'What does it cost?', 'Stampfix is free to start. The Pro plan is CA$29.99/month in Canada, or €19.99/month incl. USt. in Germany. You can upgrade or cancel any time from your dashboard.'],
+  ['q9', 'a9', 'What does it cost?', 'Stampfix is free to start. The Pro plan is CA$29.99/month in Canada, or €19.99/month in all other countries. You can upgrade or cancel any time from your dashboard.'],
   ['q4', 'a4', 'Do I need any special hardware?', "No. Stampfix runs on the phone, tablet, or computer you already have. You scan a customer's QR code from your dashboard to give a stamp. There are no NFC readers, terminals, or cards to buy."],
   ['q7', 'a7', 'Can my staff give out stamps?', 'Yes. Add staff members with their own PIN so anyone on shift can give stamps, while you stay in control. Set a daily stamp limit and see exactly who stamped what.'],
   ['q15', 'a15', 'What customer data do I see, and who owns it?', 'Your dashboard shows customer names, email addresses, how often they visit, and their stamp and reward activity, with filtering and insights. The data belongs to you, and you can export your full customer list any time.'],

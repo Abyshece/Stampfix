@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { CLOSED_COUNTRIES } from '../lib/countries';
 
 // ISO 3166-1 alpha-2 code + English name. Flags are derived from the code.
-const COUNTRIES: [string, string][] = [
+const ALL_COUNTRIES: [string, string][] = [
   ['AF', 'Afghanistan'], ['AX', 'Åland Islands'], ['AL', 'Albania'], ['DZ', 'Algeria'], ['AS', 'American Samoa'],
   ['AD', 'Andorra'], ['AO', 'Angola'], ['AI', 'Anguilla'], ['AG', 'Antigua and Barbuda'], ['AR', 'Argentina'],
   ['AM', 'Armenia'], ['AW', 'Aruba'], ['AU', 'Australia'], ['AT', 'Austria'], ['AZ', 'Azerbaijan'],
@@ -50,6 +51,7 @@ const COUNTRIES: [string, string][] = [
   ['VN', 'Vietnam'], ['VG', 'British Virgin Islands'], ['VI', 'U.S. Virgin Islands'], ['YE', 'Yemen'], ['ZM', 'Zambia'],
   ['ZW', 'Zimbabwe'],
 ];
+const COUNTRIES = ALL_COUNTRIES.filter(([iso]) => !CLOSED_COUNTRIES.some(([closed]) => closed === iso));
 
 function flagOf(iso: string): string {
   return iso.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));

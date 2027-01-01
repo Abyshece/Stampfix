@@ -16,7 +16,7 @@ import { LegalPage, LegalH2, Placeholder } from './LegalPage';
  */
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Privacy Policy" lastUpdated="25 November 2026">
+    <LegalPage title="Privacy Policy" lastUpdated="1 January 2027">
       <p>
         This Privacy Policy explains how 17999658 Canada Inc. (d/b/a Stampfix) (“Stampfix”,
         “we”, “us”) collects, uses, and protects personal information when you use our digital
@@ -85,7 +85,7 @@ export function PrivacyPolicy() {
       </ul>
       <p><strong>From visitors of our website, only with consent:</strong></p>
       <ul className="list-disc pl-6 space-y-1">
-        <li>Website statistics: a random visitor number kept in your browser, the public pages you view, how long and how far you read, what you click, whether you play the feature video, whether you start or send a form (never what you type), the referring website&rsquo;s domain, campaign tags, device type and language. No IP address is stored. See section 12 and our <a href="/cookies" className="underline">Cookie Policy</a>.</li>
+        <li>Website statistics: a random visitor number kept in your browser, the public pages you view, how long and how far you read, what you click, whether you play the feature video, whether you start or send a form (never what you type), the referring website&rsquo;s domain, campaign tags, device type and language. Our own statistics store no IP address; DataFast, which we also use, receives it. See section 12 and our <a href="/cookies" className="underline">Cookie Policy</a>.</li>
       </ul>
 
       <p>
@@ -119,6 +119,7 @@ export function PrivacyPolicy() {
         <li><strong>Resend</strong>: transactional email delivery (confirmation and magic-link emails)</li>
         <li><strong>Google</strong>: Google Wallet pass issuance, when a Cardholder chooses to save a card to Google Wallet</li>
         <li><strong>Stripe</strong>: payment processing for paid Merchant subscriptions</li>
+        <li><strong>DataFast</strong> (JustShipIt Pte. Ltd., Singapore): website statistics, only with your consent</li>
       </ul>
 
       <LegalH2>6. International data transfers</LegalH2>
@@ -269,11 +270,14 @@ export function PrivacyPolicy() {
         choice. With your consent, given in our cookie banner, we also use error monitoring (Sentry)
         to find and fix problems, and our own website statistics on the public pages of stampfix.app:
         a random visitor number kept in your browser, the pages you view, how long and how far you
-        read, what you click, and whether you start or send a form (never what you type). The
+        read, what you click, and whether you start or send a form (never what you type). Those
         statistics stay in our own database, contain no IP address, are never shared or sold, and
-        are deleted after 13 months. You can change your choice at any time under &ldquo;Cookie
-        settings&rdquo;. We do <strong>not</strong> use advertising or cross-site tracking cookies or
-        third-party analytics, and we do not sell or share data for behavioural advertising. Details
+        are deleted after 13 months. With the same consent we load DataFast, a statistics service from
+        JustShipIt Pte. Ltd. (Singapore), which sets cookies and receives your IP address, browser,
+        device, country and the pages you view, and processes them outside the EU, including in the
+        United States. You can change your choice at any time under &ldquo;Cookie
+        settings&rdquo;. We do <strong>not</strong> use advertising or cross-site tracking cookies, and
+        we do not sell or share data for behavioural advertising. Details
         are in our <a href="/cookies" className="underline">Cookie Policy</a>. You can clear cookies in
         your browser at any time; doing so will sign you out.
       </p>
@@ -286,7 +290,7 @@ export function PrivacyPolicy() {
       </p>
 
       <p className="text-xs text-gray-400 pt-8 border-t notion-border mt-8">
-        Last updated: 25 November 2026
+        Last updated: 1 January 2027
       </p>
     </LegalPage>
   );

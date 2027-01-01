@@ -36,7 +36,7 @@ export function HomePricing({ onStart, country, onCountry, interval, onInterval 
             {(['CA', 'DE'] as const).map((c) => (
               <button key={c} type="button" onClick={() => onCountry(c)} aria-pressed={country === c}
                 className={`px-4 py-1.5 rounded-md transition ${country === c ? 'bg-[#37352F] text-white font-medium' : 'text-gray-600 hover:text-[#37352F]'}`}>
-                {c === 'CA' ? t('pricing.planCA', { defaultValue: 'CA$ · Canada' }) : t('pricing.planDE', { defaultValue: '€ · Germany' })}
+                {c === 'CA' ? t('pricing.planCA', { defaultValue: 'CA$ · Canada' }) : t('pricing.planDE', { defaultValue: '€ · Other countries' })}
               </button>
             ))}
           </div>
@@ -54,7 +54,7 @@ export function HomePricing({ onStart, country, onCountry, interval, onInterval 
             <div className="hp-price"><b>{offer ? foundingPrice(country).amount : isYear ? yearly.amount : `${symbol}${amount}`}</b>{isYear ? t('pricing.year', { defaultValue: '/year' }) : month}{offer && <s>{foundingPrice(country).regular}</s>}</div>
             {isYear && <p className="hp-save">{t('pricing.yearlyEquiv', { price: yearly.perMonth, defaultValue: 'Just {{price}}/month' })} · {t('pricing.savePct', { pct: yearly.savePct, defaultValue: 'Save {{pct}}%' })}</p>}
             {offer && <FoundingNote offer={offer} className="hp-founding" />}
-            <p className="hp-desc">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}{country === 'DE' ? t('pricing.proVat', { defaultValue: ' Prices include VAT.' }) : ''}</p>
+            <p className="hp-desc">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}</p>
             <ul className="ticks">{PRO_PLAN.map((f, i) => <li key={f}>{t(`pricing.pro.${i}`, { defaultValue: f })}</li>)}</ul>
             <button type="button" className="btn b-ink" onClick={onStart}>{t('pricing.proCta', { defaultValue: 'Start free, upgrade anytime' })}</button>
           </div>

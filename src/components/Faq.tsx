@@ -42,7 +42,7 @@ export function Faq() {
       <p>{t('faq.a8', { defaultValue: 'Several safeguards work together: a cap on how many stamps a single customer can collect per day, automatic anomaly detection, and per-staff PINs so every stamp is attributable. Together they keep casual abuse in check without slowing down your counter.' })}</p>
 
       <LegalH2>{t('faq.q9', { defaultValue: 'What does it cost?' })}</LegalH2>
-      <p>{t('faq.a9', { defaultValue: 'Stampfix is free to start. The Pro plan is CA$29.99/month in Canada, or €19.99/month incl. USt. in Germany. You can upgrade or cancel any time from your dashboard.' })}</p>
+      <p>{t('faq.a9', { defaultValue: 'Stampfix is free to start. The Pro plan is CA$29.99/month in Canada, or €19.99/month in all other countries. You can upgrade or cancel any time from your dashboard.' })}</p>
 
       <LegalH2>{t('faq.q10', { defaultValue: 'Which wallets are supported?' })}</LegalH2>
       <p>{t('faq.a10', { defaultValue: "Both Apple Wallet (iPhone) and Google Wallet (Android). Cards update over the air, so a customer's stamp count stays current without any action on their part." })}</p>

@@ -27,7 +27,7 @@ export function SignupProCard() {
       </ul>
       <dl className="space-y-1">
         <div className="flex items-baseline justify-between gap-4"><dt>{t('dash.signup.proCanada', { defaultValue: 'Pro in Canada' })}</dt><dd>{price('CA')}</dd></div>
-        <div className="flex items-baseline justify-between gap-4"><dt>{t('dash.signup.proGermany', { defaultValue: 'Pro in Germany, incl. VAT' })}</dt><dd>{price('DE')}</dd></div>
+        <div className="flex items-baseline justify-between gap-4"><dt>{t('dash.signup.proGermany', { defaultValue: 'Pro in all other countries' })}</dt><dd>{price('DE')}</dd></div>
       </dl>
       {offer && <FoundingNote offer={offer} />}
       {YEARLY_ENABLED && !offer && <p>{t('dash.signup.proYearly', { pct: proYearly('CA').savePct, defaultValue: 'Or save {{pct}}% when you pay yearly. Cancel anytime.' })}</p>}

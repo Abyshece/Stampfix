@@ -7,6 +7,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FREE_PLAN, PRO_PLAN, foundingPrice, proMonthly, proYearly, YEARLY_ENABLED, type BillingInterval, type MerchantCountry } from '../../lib/pricing';
+import { guessCountry } from '../../lib/countries';
 import { useFoundingOffer } from '../../lib/foundingOffer';
 import { BillingToggle } from '../BillingToggle';
 import { FoundingNote } from '../FoundingNote';
@@ -52,7 +53,7 @@ export const BENEFITS = [
 const TILES = [{ background: '#637BEC', color: '#FBFBFD' }, { background: '#B7F535', color: '#373942' }, { background: '#373942', color: '#FBFBFD' }];
 
 export function PricingPage() {
-  const [country, setCountry] = useState<MerchantCountry>('CA');
+  const [country, setCountry] = useState<MerchantCountry>(() => (guessCountry() === 'CA' ? 'CA' : 'DE'));
   const [interval, setBillingInterval] = useState<BillingInterval>('month');
   const { amount, symbol } = proMonthly(country);
   const yearly = proYearly(country);
@@ -86,7 +87,7 @@ export function PricingPage() {
                 onClick={() => setCountry(c)}
                 className={`px-4 py-1.5 rounded-md transition ${country === c ? 'bg-[#37352F] text-white font-medium' : 'text-gray-600 hover:text-[#37352F]'}`}
               >
-                {c === 'CA' ? t('pricing.planCA', { defaultValue: 'CA$ · Canada' }) : t('pricing.planDE', { defaultValue: '€ · Germany' })}
+                {c === 'CA' ? t('pricing.planCA', { defaultValue: 'CA$ · Canada' }) : t('pricing.planDE', { defaultValue: '€ · Other countries' })}
               </button>
             ))}
           </div>
@@ -126,7 +127,7 @@ export function PricingPage() {
               </p>
             )}
             {offer && <FoundingNote offer={offer} className="text-sm mt-2" />}
-            <p className="text-gray-500 mt-2 text-sm">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}{country === 'DE' ? t('pricing.proVat', { defaultValue: ' Prices include VAT.' }) : ''}</p>
+            <p className="text-gray-500 mt-2 text-sm">{t('pricing.proDesc', { defaultValue: 'Everything in Free, plus the full toolkit.' })}</p>
             <ul className="mt-6 space-y-3 flex-1">
               {PRO_PLAN.map((f, i) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-[#37352F]">

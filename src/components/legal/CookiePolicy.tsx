@@ -3,7 +3,7 @@ import { reopenCookieBanner } from '../../lib/cookieConsent';
 
 export function CookiePolicy() {
   return (
-    <LegalPage title="Cookie Policy" lastUpdated="26 November 2026">
+    <LegalPage title="Cookie Policy" lastUpdated="1 January 2027">
       <p>
         This Cookie Policy explains how <strong>17999658 Canada Inc. (d/b/a Stampfix)</strong> uses
         cookies and similar technologies (such as <em>localStorage</em>) on{' '}
@@ -12,9 +12,9 @@ export function CookiePolicy() {
       </p>
       <p>
         In short: we use only the storage needed to make the site work, plus two optional things that
-        run only if you consent: error monitoring, and our own statistics on how visitors use our
-        website. <strong>We do not use advertising, marketing, or cross-site tracking cookies, we do
-        not use third-party analytics, and we do not sell your data.</strong>
+        run only if you consent: error monitoring, and statistics on how visitors use our
+        website. <strong>We do not use advertising, marketing, or cross-site tracking cookies, and we
+        do not sell your data.</strong>
       </p>
 
       <LegalH2>1. What are cookies?</LegalH2>
@@ -108,10 +108,18 @@ export function CookiePolicy() {
           and it is deleted after 13 months.
         </li>
       </ul>
+      <p>
+        With the same choice we also load <strong>DataFast</strong> (JustShipIt Pte. Ltd., Singapore) on
+        stampfix.app. It sets cookies whose names start with <code>datafast</code> to recognise a returning
+        visitor, and receives your IP address, browser and device type, country and the pages you view. It
+        processes this outside the EU, including in the United States; see its{' '}
+        <a href="https://datafa.st/dpa" target="_blank" rel="noopener" className="underline">data processing agreement</a>.
+        If you choose &ldquo;Essential only,&rdquo; DataFast is never loaded.
+      </p>
       <p className="text-sm text-gray-500">
         Legal basis: your consent (GDPR Art. 6(1)(a); storing and reading the two items on your device
         under &sect;25(1) TDDDG). You can withdraw it at any time in the cookie settings; we then stop
-        and remove the two items from your browser.
+        and remove the two items and the DataFast cookies from your browser.
       </p>
 
       <LegalH2>5. What we do NOT use</LegalH2>

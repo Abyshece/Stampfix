@@ -20,7 +20,7 @@ type RowKey = 'price' | 'freePlan' | 'wallet' | 'app' | 'hardware' | 'lost' | 'f
 
 /** Row labels and what Stampfix offers, the same on every page. */
 const ROWS: Record<RowKey, { label: string; us: string }> = {
-  price: { label: 'Price', us: 'Free up to 50 customers. Pro is €19.99 a month in Germany or CA$29.99 in Canada.' },
+  price: { label: 'Price', us: 'Free up to 50 customers. Pro is CA$29.99 a month in Canada or €19.99 in all other countries.' },
   freePlan: { label: 'Free plan', us: 'Yes, up to 50 customers, with no time limit' },
   wallet: { label: 'Apple Wallet and Google Wallet', us: 'Yes' },
   app: { label: 'App for your customers', us: 'Nothing to download. The card goes into their wallet from one QR code.' },

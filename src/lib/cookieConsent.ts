@@ -1,13 +1,14 @@
 // Cookie-consent state. Stored in localStorage. "essential" is always true
 // (strictly-necessary cookies are exempt from consent); "functional" gates
 // error-monitoring (Sentry), which only loads once the user opts in;
-// "analytics" gates our own website statistics (src/lib/siteInsights.ts).
+// "analytics" gates our own website statistics (src/lib/siteInsights.ts) and
+// DataFast (src/lib/datafast.ts).
 
 export type CookieConsent = { essential: true; functional: boolean; analytics: boolean; ts: number; v: number };
 
 const KEY = 'sf_cookie_consent_v1';
 /** Raised when the banner asks something new: everyone who chose before is asked again. */
-export const CONSENT_VERSION = 2;
+export const CONSENT_VERSION = 3;
 
 export function getCookieConsent(): CookieConsent | null {
   try {

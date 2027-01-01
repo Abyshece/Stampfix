@@ -13,7 +13,7 @@ import { LegalPage, LegalH2 } from './LegalPage';
  */
 export function Impressum() {
   return (
-    <LegalPage title="Impressum / Legal Notice" lastUpdated="24 June 2026">
+    <LegalPage title="Impressum / Legal Notice" lastUpdated="1 January 2027">
       <p>
         Angaben gemäß § 5 DDG (Digitale-Dienste-Gesetz). / Information pursuant to § 5 of the
         German Digital Services Act (DDG).
@@ -30,10 +30,15 @@ export function Impressum() {
 
       <LegalH2>Vertreten durch / Represented by</LegalH2>
       <p>
-        Abhishek Abhishek (Vertreter / Representative)<br />
-        Wilhelm-Dahl-Straße 21<br />
-        Würzburg, Deutschland / Germany<br />
+        Mohit Tomar (Direktor / Director)<br />
+        28-16223 23A Ave, Surrey, BC V3Z 6P4, Kanada / Canada<br />
         E-Mail: hello@stampfix.app
+      </p>
+
+      <p>
+        Das Unternehmen wird von Vancouver, Kanada, aus geführt und bietet Stampfix von dort aus weltweit an,
+        auch in Deutschland. / The company is run from Vancouver, Canada, and offers Stampfix worldwide from
+        there, including in Germany.
       </p>
 
       <LegalH2>Kontakt / Contact</LegalH2>
@@ -65,6 +70,12 @@ export function Impressum() {
         Wilhelm-Dahl-Straße 21<br />
         Würzburg, Deutschland / Germany<br />
         E-Mail: hello@stampfix.app
+      </p>
+      <p>
+        Abhishek Abhishek ist Ansprechpartner für Datenschutzfragen in der EU. Mit dieser Aufgabe ist
+        weder die Geschäftsführung noch der Abschluss von Verträgen für das Unternehmen verbunden. /
+        Abhishek Abhishek is the contact for data-protection matters in the EU. This role does not include
+        managing the company or concluding contracts on its behalf.
       </p>
       <p>
         Weitere Angaben finden Sie in unserer{' '}
