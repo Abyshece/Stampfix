@@ -39,6 +39,7 @@ const ADDRESS: Record<DemoLang, string> = {
   en: 'Stampfix (17999658 Canada Inc.), 28-16223 23A Ave, Surrey, BC V3Z 6P4, Canada',
   de: 'Stampfix (17999658 Canada Inc.), 28-16223 23A Ave, Surrey, BC V3Z 6P4, Kanada',
 };
+const INDIA_PAGE = 'https://stampfix.app/india-privacy';
 const WHY: Record<DemoLang, (business: string) => string> = {
   en: (b) => `You get this email because we made a demo page for ${b}.`,
   de: (b) => `Sie erhalten diese E-Mail, weil wir eine Demo-Seite für ${b} erstellt haben.`,
@@ -146,6 +147,8 @@ export interface DemoEmailInput {
   lang: DemoLang;
   /** The unsubscribe page for this email. */
   unsubUrl: string;
+  /** The shop is in India: the footer links to the India data page. */
+  india?: boolean;
 }
 
 export interface DemoEmail {
@@ -177,6 +180,7 @@ export function buildDemoEmail(p: DemoEmailInput): DemoEmail {
 
   const why = WHY[p.lang](p.business);
   const stop = STOP[p.lang];
+  const india = p.india ? 'Your data and your rights in India:' : '';
   const html = `<!doctype html><html lang="${p.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
     + `<title>${esc(subject)}</title></head>`
     + `<body style="margin:0;padding:0;background:#FFFFFF">`
@@ -184,11 +188,12 @@ export function buildDemoEmail(p: DemoEmailInput): DemoEmail {
     + body
     + `<div style="margin-top:32px;padding-top:16px;border-top:1px solid #E9E9E7;font-size:12px;line-height:1.5;color:#787774">`
     + `${esc(ADDRESS[p.lang])}<br>${esc(why)} ${esc(stop.lead)} <a href="${esc(p.unsubUrl)}" style="color:#787774;text-decoration:underline">${esc(stop.link)}</a>`
+    + (india ? `<br>${india} <a href="${INDIA_PAGE}" style="color:#787774;text-decoration:underline">stampfix.app/india-privacy</a>` : '')
     + `</div></div></body></html>`;
 
   const textBody = htmlToText(
     clean.replace(/\{demo_button\}/g, () => esc(`${label}: ${p.link}`)).replace(/\{demo_link\}/g, () => esc(p.link)).replace(/\{business\}/g, () => esc(p.business)),
   );
-  const text = `${textBody}\n\n--\n${ADDRESS[p.lang]}\n${why} ${stop.lead} ${stop.link}: ${p.unsubUrl}`;
+  const text = `${textBody}\n\n--\n${ADDRESS[p.lang]}\n${why} ${stop.lead} ${stop.link}: ${p.unsubUrl}${india ? `\n${india} ${INDIA_PAGE}` : ''}`;
   return { subject, html, text, missing };
 }

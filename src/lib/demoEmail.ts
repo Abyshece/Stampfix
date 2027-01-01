@@ -21,7 +21,7 @@ export interface DemoEmailSent {
 
 export interface DemoEmailInfo {
   demo: { id: string; code: string; business_name: string; lang: 'de' | 'en'; expired: boolean; views: number; last_viewed_at: string | null };
-  lead: { email: string | null; country: string | null; email_status: string; outreach_queued: boolean; suppressed: boolean } | null;
+  lead: { email: string | null; country: string | null; email_source?: string | null; email_status: string; outreach_queued: boolean; suppressed: boolean } | null;
   history: DemoEmailSent[];
   templates: Partial<Record<'de' | 'en', { subject: string; body_html: string }>>;
 }

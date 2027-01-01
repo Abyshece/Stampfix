@@ -96,6 +96,8 @@ export function LeadEditDialog({ lead, defaultFirstLine, readOnly, onClose, onSa
   const [firstLine, setFirstLine] = useState(lead.first_line ?? '');
   const [email, setEmail] = useState(lead.email ?? '');
   const [instagram, setInstagram] = useState(lead.instagram ?? '');
+  const savedSource = /^https?:/.test(lead.email_source ?? '') ? lead.email_source! : '';
+  const [source, setSource] = useState(savedSource);
   const [notes, setNotes] = useState(lead.notes ?? '');
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -103,9 +105,12 @@ export function LeadEditDialog({ lead, defaultFirstLine, readOnly, onClose, onSa
     .replace('{business}', lead.business_name).replace('{city}', lead.city || 'your area').replace('{category}', lead.category || 'local shops');
 
   const save = async () => {
+    const page = source.trim();
+    const newSource = lead.country === 'IN' && page !== '' && page !== savedSource;
+    if (newSource && !/^https?:\/\/\S+\.\S+$/i.test(page)) { toast.error('The page must be a web address starting with https://'); return; }
     setBusy(true);
     try {
-      await updateLead(lead.id, { first_line: firstLine, email, instagram, notes });
+      await updateLead(lead.id, { first_line: firstLine, email, instagram, notes, ...(newSource ? { email_source: page } : {}) });
       toast.success('Saved');
       onSaved();
       onClose();
@@ -150,6 +155,13 @@ export function LeadEditDialog({ lead, defaultFirstLine, readOnly, onClose, onSa
             <input id="ol-ig" value={instagram} onChange={(e) => setInstagram(e.target.value)} disabled={readOnly} className={inputCls} placeholder="@shopname" />
           </div>
         </div>
+        {lead.country === 'IN' && (
+          <div>
+            <label className={label} htmlFor="ol-source">Page that shows this email</label>
+            <input id="ol-source" type="url" maxLength={500} value={source} onChange={(e) => setSource(e.target.value)} disabled={readOnly} className={inputCls} placeholder="https://shop.in/contact" />
+            <p className="text-xs text-gray-500 mt-1">Needed in India: only email an address the shop itself published, on its website or its own social page. The email says where you found it.</p>
+          </div>
+        )}
         <div>
           <label className={label} htmlFor="ol-notes">Notes</label>
           <textarea id="ol-notes" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} disabled={readOnly} className={`${inputCls} resize-none`} />
@@ -184,7 +196,7 @@ export function PreviewDialog({ lead, kind, footer, readOnly, onClose }: { lead:
   useEffect(() => { previewEmail(lead.id, kind).then(setPv).catch((e) => setErr(errorText(e))); }, [lead.id, kind]);
   const hiddenPills = useHiddenDemoPills();
   // With {demo_pills} the email has an HTML part: show that, as the shop sees it.
-  const html = pv ? outreachEmail(pv.body, pv.subject, footer, null, hiddenPills).html : null;
+  const html = pv ? outreachEmail(pv.body, pv.subject, pv.footer ?? footer, null, hiddenPills).html : null;
   const test = async () => {
     setSending(true);
     try {

@@ -134,7 +134,8 @@ export function DataProcessingAgreement() {
       <ul>
         <li>process the data only for the Merchant and under this DPA, with the security measures in section 6;</li>
         <li>tell the Merchant about a Personal Data Breach within 24 hours of becoming aware of it, with the details the Merchant needs to inform its customers without delay and to send the Board its full report within 72 hours;</li>
-        <li>stop processing and delete a customer's data when the customer withdraws consent or the Merchant asks, and have its sub-processors do the same, except for records the DPDP Act requires to be kept;</li>
+        <li>stop processing and delete a customer's data when the customer withdraws consent or the Merchant asks, and have its sub-processors do the same, except for the copy in the next point;</li>
+        <li>keep a copy of deleted data, with its activity records, for one year after the deletion, as rule 8(3) of the Rules asks, locked away from the Merchant and from everyday use, and then erase it. The Merchant instructs Stampfix to do this;</li>
         <li>keep records of customers' consent and make them available to the Merchant on request;</li>
         <li>store and process the data outside India only as the DPDP Act and orders of the Government of India allow.</li>
       </ul>

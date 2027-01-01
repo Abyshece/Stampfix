@@ -15,6 +15,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { GoogleButton, OrDivider } from './GoogleButton';
 import { useGoogleEnabled } from '../lib/googleAuth';
+import { guessCountry } from '../lib/countries';
 
 /**
  * Self-service page where any customer can look up their loyalty cards.
@@ -501,7 +502,8 @@ function DeletionRow({ card, onRefresh }: { card: UserCard; onRefresh: () => voi
   const hoursRemaining = Math.max(0, 24 - hoursPending);
 
   const handleRequest = async () => {
-    if (!confirm(t('cust.mycard.confirmDelete', { defaultValue: 'Request deletion of this loyalty card?\n\nYour stamps and history will be permanently removed within 24 hours. You can cancel anytime during that window.' }))) return;
+    if (!confirm(t('cust.mycard.confirmDelete', { defaultValue: 'Request deletion of this loyalty card?\n\nYour stamps and history will be permanently removed within 24 hours. You can cancel anytime during that window.' })
+      + (guessCountry() === 'IN' ? '\n\nAs Indian law asks, a locked copy is kept for one year and then erased.' : ''))) return;
     setBusy(true);
     try {
       await requestCardDeletion(card.id);

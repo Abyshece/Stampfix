@@ -85,10 +85,11 @@ Deno.serve(async (req) => {
   if (infoErr) return refused(infoErr.message);
   const demo = (info as { demo: { code: string; business_name: string } }).demo;
   const link = `${APP}/${demo.code}`;
+  const india = b.country === 'IN';
 
   if (b.test === true) {
     if (!user.email) return json({ error: 'no_own_email' }, 400);
-    const email = buildDemoEmail({ subject, html, business: demo.business_name, link, lang, unsubUrl: `${APP}/stop-emails` });
+    const email = buildDemoEmail({ subject, html, business: demo.business_name, link, lang, unsubUrl: `${APP}/stop-emails`, india });
     if (email.missing.length) return json({ error: `unfilled:${email.missing.join(',')}` }, 400);
     const sent = await send({ to: user.email, subject: `[Test] ${email.subject}`, html: email.html, text: email.text, key: `demo-test-${crypto.randomUUID()}` });
     return sent.ok ? json({ ok: true, to: user.email }) : json({ error: 'send_failed', detail: sent.error }, 502);
@@ -98,7 +99,7 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-zA-Z-]{8,64}$/.test(key)) return json({ error: 'bad_request' }, 400);
   const to = String(b.to ?? '').trim().toLowerCase();
   const token = crypto.randomUUID();
-  const email = buildDemoEmail({ subject, html, business: demo.business_name, link, lang, unsubUrl: `${APP}/stop-emails?t=${token}` });
+  const email = buildDemoEmail({ subject, html, business: demo.business_name, link, lang, unsubUrl: `${APP}/stop-emails?t=${token}`, india });
   if (email.missing.length) return json({ error: `unfilled:${email.missing.join(',')}` }, 400);
 
   const { data: start, error: startErr } = await userClient.rpc('admin_demo_email_start', {

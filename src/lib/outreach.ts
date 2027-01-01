@@ -13,7 +13,7 @@ export type { CountryCity };
 export type EmailStatus = 'new' | 'queued' | 'sent' | 'followup_queued' | 'followed_up' | 'replied'
   | 'not_interested' | 'bounced' | 'complained' | 'unsubscribed' | 'skipped';
 export type IgStatus = 'new' | 'sent' | 'replied' | 'not_interested' | 'skipped';
-export type BlockReason = 'no_email' | 'opted_out' | 'has_account' | 'customer_domain' | 'consent_country' | 'french_required';
+export type BlockReason = 'no_email' | 'opted_out' | 'has_account' | 'customer_domain' | 'consent_country' | 'french_required' | 'source_needed';
 
 export interface Lead {
   id: string;
@@ -76,6 +76,13 @@ export interface OutreachSettings {
   followup_tpl: string;
   footer: string;
   ig_tpl: string;
+  // What shops in India get instead (missing before the outreach_india SQL is run).
+  in_subject_tpl?: string;
+  in_body_tpl?: string;
+  in_followup_subject_tpl?: string;
+  in_followup_tpl?: string;
+  in_footer?: string;
+  in_ig_tpl?: string;
   ig_account: string | null;
   ig_daily_limit: number;
   ai_auto_queue?: boolean;
@@ -120,6 +127,7 @@ export const BLOCK_LABEL: Record<BlockReason, string> = {
   customer_domain: 'Same company as an existing shop',
   consent_country: 'Email off: this country needs consent first',
   french_required: 'Email off: Quebec needs French',
+  source_needed: 'India: add the web page that shows this address',
 };
 
 /** Countries where email is off (cold email to businesses needs consent first), as the database decides. */
@@ -170,11 +178,11 @@ export const listPillClicks = () => rpc<Record<string, PillClick[]>>('admin_outr
 export const listLeads = (view: LeadView, search = '', limit = 300) =>
   rpc<Lead[]>('admin_outreach_leads', { p_view: view, p_search: search || null, p_limit: limit });
 export const previewEmail = (id: string, kind: 'first' | 'followup' = 'first') =>
-  rpc<{ to: string | null; from_name: string; subject: string; body: string; blocked: BlockReason | null }>('admin_outreach_preview', { p_id: id, p_kind: kind });
+  rpc<{ to: string | null; from_name: string; subject: string; body: string; footer?: string; blocked: BlockReason | null }>('admin_outreach_preview', { p_id: id, p_kind: kind });
 export const addLeads = (rows: NewLead[]) =>
   rpc<{ added: number; duplicates: number; invalid: number }>('admin_outreach_add_leads', { p_leads: rows });
 export const saveScans = (results: ScanResult[]) => rpc<{ found: number }>('admin_outreach_save_scans', { p_results: results });
-export const updateLead = (id: string, patch: Partial<Pick<Lead, 'first_line' | 'email' | 'instagram' | 'notes'>> & { email_status?: EmailStatus; ig_status?: IgStatus }) =>
+export const updateLead = (id: string, patch: Partial<Pick<Lead, 'first_line' | 'email' | 'email_source' | 'instagram' | 'notes'>> & { email_status?: EmailStatus; ig_status?: IgStatus }) =>
   rpc<Lead>('admin_outreach_update_lead', { p_id: id, p_patch: patch });
 export const deleteLead = (id: string) => rpc<void>('admin_outreach_delete_lead', { p_id: id });
 export const queueEmails = (ids: string[], kind: 'first' | 'followup' = 'first') =>
@@ -527,11 +535,12 @@ const HEADER_ALIASES: Record<string, keyof NewLead> = {
   phone: 'phone', telephone: 'phone',
   address: 'address',
   timezone: 'timezone', time_zone: 'timezone',
+  source: 'email_source', email_source: 'email_source',
 };
 
 /**
  * Turns a pasted list into shops. The first row must name the columns
- * (name, email, website, instagram, city, country, region, category, phone,
+ * (name, email, source, website, instagram, city, country, region, category, phone,
  * address, timezone); a row without a country gets defaultCountry, and one
  * without a time zone gets the usual one for its country and region.
  */
@@ -549,7 +558,7 @@ export function leadsFromCsv(text: string, defaultCountry: string): { leads: New
     const country = (o.country || defaultCountry || '').trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(country)) { problems.push(`Row ${i + 2}: country must be a 2-letter code like CA`); return; }
     const timezone = o.timezone || guessTimezone(country, o.region ?? null, country === 'US' ? -80 : 0);
-    leads.push({ ...o, country, timezone, email_source: o.email ? 'added from a list' : null } as NewLead);
+    leads.push({ ...o, country, timezone, email_source: !o.email ? null : /^https?:\/\/\S+$/i.test(o.email_source ?? '') ? o.email_source : 'added from a list' } as NewLead);
   });
   return { leads, problems };
 }
