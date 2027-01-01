@@ -19,7 +19,7 @@ import { buildDemoEmail, DEMO_EMAIL_TEMPLATES, isSafeHref } from '../../supabase
 const label = 'block text-xs font-medium text-gray-500 mb-1';
 const COUNTRIES: Array<[string, string]> = [
   ['DE', 'Germany'], ['AT', 'Austria'], ['CH', 'Switzerland'], ['IT', 'Italy'], ['DK', 'Denmark'], ['PL', 'Poland'],
-  ['CA', 'Canada'], ['US', 'United States'], ['GB', 'United Kingdom'], ['XX', 'Another country'],
+  ['CA', 'Canada'], ['US', 'United States'], ['GB', 'United Kingdom'], ['IN', 'India'], ['XX', 'Another country'],
 ];
 const STATUS: Record<string, string> = { sending: 'Sending', sent: 'Sent', failed: 'Not sent', bounced: 'Bounced', complained: 'Reported as spam' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -84,11 +84,13 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
   }, [info, start.html, tab]);
 
   const dirty = subject !== start.subject || (html !== '' && editor.current !== null && html !== editorToHtmlOf(start.html));
-  const needsConsent = !country || CONSENT_COUNTRIES.has(country);
+  // In India also, unless the address is the one we saw on a web page of the shop.
+  const published = info?.lead?.email?.toLowerCase() === to.trim().toLowerCase() && /^https?:/i.test(info?.lead?.email_source ?? '');
+  const needsConsent = !country || CONSENT_COUNTRIES.has(country) || (country === 'IN' && !published);
   const options = useMemo(() => (country && !COUNTRIES.some(([c]) => c === country) ? [...COUNTRIES, [country, country] as [string, string]] : COUNTRIES), [country]);
   const preview = useMemo(() => info ? buildDemoEmail({
-    subject, html, business: info.demo.business_name, link: demoUrl(info.demo.code), lang, unsubUrl: 'https://stampfix.app/stop-emails',
-  }) : null, [info, subject, html, lang]);
+    subject, html, business: info.demo.business_name, link: demoUrl(info.demo.code), lang, unsubUrl: 'https://stampfix.app/stop-emails', india: country === 'IN',
+  }) : null, [info, subject, html, lang, country]);
 
   const sync = () => { if (editor.current) setHtml(editorToHtml(editor.current)); };
   const run = (cmd: string, value?: string) => {
@@ -134,7 +136,7 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
     try {
       const r = await sendDemoEmail({
         demo_id: demoId, subject, html, lang,
-        ...(test ? { test: true } : { to: to.trim(), country: country || null, consent: needsConsent ? consent : false, key: crypto.randomUUID() }),
+        ...(test ? { test: true, country: country || null } : { to: to.trim(), country: country || null, consent: needsConsent ? consent : false, key: crypto.randomUUID() }),
       });
       if (test) toast.success(`Test sent to ${r.to}`);
       else {
@@ -222,7 +224,9 @@ export function DemoEmailDialog({ demoId, onClose, onSent }: { demoId: string; o
                 <span>
                   <span className="font-medium">This shop agreed to get this demo by email</span> (in person, on the phone or by message).
                   <span className="block text-xs text-amber-900/80 mt-0.5">
-                    {country
+                    {country === 'IN'
+                      ? 'We have no web page where this shop publishes the address, so in India it has to agree first. Your answer is saved with the email.'
+                      : country
                       ? 'In this country a business has to agree before it gets an advertising email. Your answer is saved with the email.'
                       : "Choose the shop's country, or confirm it agreed. Your answer is saved with the email."}
                   </span>

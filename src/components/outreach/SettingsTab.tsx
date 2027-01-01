@@ -2,12 +2,15 @@ import { useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '../ToastProvider';
 import { Switch } from '../addonsUi';
-import { inputCls, btnDark } from '../adminUi';
+import { inputCls, btnDark, filterPill } from '../adminUi';
 import { saveOutreachSettings, sendGapMinutes, type OutreachSettings } from '../../lib/outreach';
 import { errorText } from './common';
 import { EmailFormatBar } from './EmailFormatBar';
 import { outreachEmail } from '../../../supabase/functions/outreach-send/render';
 import { useHiddenDemoPills } from '../../lib/demoPills';
+
+/** The texts India has its own version of, as in_<name>. */
+type Tpl = 'subject_tpl' | 'body_tpl' | 'followup_subject_tpl' | 'followup_tpl' | 'footer' | 'ig_tpl';
 
 /** Limits, sending hours and the wording of emails and Instagram messages. */
 export function SettingsTab({ settings, readOnly, onSaved }: { settings: OutreachSettings; readOnly: boolean; onSaved: () => void }) {
@@ -15,6 +18,10 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
   const [f, setF] = useState<OutreachSettings>(settings);
   const hiddenPills = useHiddenDemoPills();
   const [busy, setBusy] = useState(false);
+  const [india, setIndia] = useState(false);
+  /** The setting a text field edits: India's own version while India is picked. */
+  const own = (k: Tpl) => (india ? `in_${k}` as const : k);
+  const text = (k: Tpl) => f[own(k)] ?? '';
   const set = <K extends keyof OutreachSettings>(k: K, v: OutreachSettings[K]) => setF((o) => ({ ...o, [k]: v }));
   const changed = JSON.stringify(f) !== JSON.stringify(settings);
   const save = async () => {
@@ -25,25 +32,27 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
       toast.success('Settings saved');
       onSaved();
     } catch (e) {
-      toast.error(/check|violat/i.test(String((e as Error)?.message)) ? 'Some values are out of range (daily limit 1 to 30, end hour after start hour).' : errorText(e));
+      const m = String((e as Error)?.message);
+      toast.error(/outreach_in_footer_ok/.test(m) ? 'The India footer must keep {email_source}, {stop_link} and the link to stampfix.app/india-privacy.' : /check|violat/i.test(String((e as Error)?.message)) ? 'Some values are out of range (daily limit 1 to 30, end hour after start hour).' : errorText(e));
     } finally {
       setBusy(false);
     }
   };
   const label = 'block text-xs font-medium text-gray-500 mb-1';
   const hours = Array.from({ length: 25 }, (_, h) => h);
-  const area = (k: 'body_tpl' | 'followup_tpl' | 'ig_tpl' | 'footer', rows: number) => (
-    <textarea id={`os-${k}`} rows={rows} value={f[k]} disabled={readOnly} onChange={(e) => set(k, e.target.value)} className={`${inputCls} resize-y font-mono text-xs leading-relaxed`} />
+  const area = (k: 'ig_tpl' | 'footer', rows: number) => (
+    <textarea id={`os-${k}`} rows={rows} value={text(k)} disabled={readOnly} onChange={(e) => set(own(k), e.target.value)} className={`${inputCls} resize-y font-mono text-xs leading-relaxed`} />
   );
   /** An email template with formatting buttons above it and, when it has formatting, how it looks below it. */
   const emailArea = (k: 'body_tpl' | 'followup_tpl', subject: string, rows: number) => {
     const sample = (t: string) => t.replace(/\{business\}/g, 'Maple Grounds Coffee').replace(/\{first_line\}/g, f.default_first_line.replace(/\{business\}/g, 'Maple Grounds Coffee').replace(/\{category\}/g, 'cafés').replace(/\{city\}/g, 'Surrey'))
       .replace(/\{city\}/g, 'Surrey').replace(/\{category\}/g, 'cafés').replace(/\{demo_link\}/g, 'https://stampfix.app/4821');
-    const html = outreachEmail(`${sample(f[k])}\n\n${f.footer}`, sample(subject), f.footer, null, hiddenPills).html;
+    const foot = sample(text('footer')).replace(/\{email_source\}/g, 'https://maplegrounds.example/contact').replace(/\{stop_link\}/g, 'https://stampfix.app/stop-emails');
+    const html = outreachEmail(`${sample(text(k))}\n\n${foot}`, sample(subject), foot, null, hiddenPills).html;
     return (
       <>
         {!readOnly && <EmailFormatBar targetId={`os-${k}`} />}
-        <textarea id={`os-${k}`} rows={rows} value={f[k]} disabled={readOnly} onChange={(e) => set(k, e.target.value)}
+        <textarea id={`os-${k}`} rows={rows} value={text(k)} disabled={readOnly} onChange={(e) => set(own(k), e.target.value)}
           className={`${inputCls} resize-y font-mono text-xs leading-relaxed ${readOnly ? '' : 'rounded-t-none'}`} />
         {html && (
           <details className="mt-2" open>
@@ -89,6 +98,17 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
         </div>
       </section>
 
+      {f.in_body_tpl != null && (
+        <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5 space-y-2">
+          <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Texts for</h3>
+          <div className="flex gap-1.5 flex-wrap" data-texts-for>
+            <button type="button" aria-pressed={!india} className={filterPill(!india)} onClick={() => setIndia(false)}>All other countries</button>
+            <button type="button" aria-pressed={india} className={filterPill(india)} onClick={() => setIndia(true)}>India</button>
+          </div>
+          {india && <p className="text-xs text-gray-500">Shops in India get the subjects, emails, footer and Instagram message below. They are only emailed at an address seen on a web page: use “Check websites” under Shops, or add the page when you edit a shop.</p>}
+        </section>
+      )}
+
       <section className="rounded-3xl border notion-border bg-white p-4 sm:p-5 space-y-4">
         <h3 className="text-lg font-serif-display font-semibold text-[#373942]">Email</h3>
         <p className="text-xs text-gray-500">Fields: <code>{'{business}'}</code> <code>{'{first_line}'}</code> <code>{'{city}'}</code> <code>{'{category}'}</code> <code>{'{demo_link}'}</code> <code>{'{demo_pills}'}</code>. <code>{'{demo_link}'}</code> is the shop's page from Demo pages; shops without one are skipped. <code>{'{demo_pills}'}</code> (on a line of its own) becomes colourful links to the sample page of each kind of shop (stampfix.app/demo/cafe and so on); that email also gets an HTML version, where a line like <code>[Set up my page](https://stampfix.app/?signup=1)</code> on its own becomes a button. The buttons above each email add bold, italic, underline, links, headings, lists and buttons; any of them also gives the email an HTML version. Otherwise plain text works best: short, one link, no images.</p>
@@ -106,17 +126,18 @@ export function SettingsTab({ settings, readOnly, onSaved }: { settings: Outreac
         </div>
         <div>
           <label className={label} htmlFor="os-subj">Subject</label>
-          <input id="os-subj" value={f.subject_tpl} maxLength={150} disabled={readOnly} onChange={(e) => set('subject_tpl', e.target.value)} className={inputCls} />
+          <input id="os-subj" value={text('subject_tpl')} maxLength={150} disabled={readOnly} onChange={(e) => set(own('subject_tpl'), e.target.value)} className={inputCls} />
         </div>
-        <div><label className={label} htmlFor="os-body_tpl">First email</label>{emailArea('body_tpl', f.subject_tpl, 14)}</div>
+        <div><label className={label} htmlFor="os-body_tpl">First email</label>{emailArea('body_tpl', text('subject_tpl'), 14)}</div>
         <div>
           <label className={label} htmlFor="os-fsubj">Follow-up subject</label>
-          <input id="os-fsubj" value={f.followup_subject_tpl} maxLength={150} disabled={readOnly} onChange={(e) => set('followup_subject_tpl', e.target.value)} className={inputCls} />
+          <input id="os-fsubj" value={text('followup_subject_tpl')} maxLength={150} disabled={readOnly} onChange={(e) => set(own('followup_subject_tpl'), e.target.value)} className={inputCls} />
         </div>
-        <div><label className={label} htmlFor="os-followup_tpl">Follow-up email</label>{emailArea('followup_tpl', f.followup_subject_tpl, 7)}</div>
+        <div><label className={label} htmlFor="os-followup_tpl">Follow-up email</label>{emailArea('followup_tpl', text('followup_subject_tpl'), 7)}</div>
         <div>
           <label className={label} htmlFor="os-footer">Footer under every email</label>
-          {area('footer', 3)}
+          {area('footer', india ? 6 : 3)}
+          {india && <p className="text-[11px] text-gray-500 mt-1"><code>{'{email_source}'}</code> is the page the address was found on, <code>{'{stop_link}'}</code> the shop’s own unsubscribe link. India’s data law is the reason for both and for the link to stampfix.app/india-privacy, so the footer can’t be saved without them.</p>}
           <p className="text-[11px] text-gray-500 mt-1">Required by anti-spam laws (Canada’s CASL, the US CAN-SPAM Act): your business name, a postal address you get mail at, and how to opt out.</p>
         </div>
       </section>

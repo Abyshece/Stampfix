@@ -49,9 +49,11 @@ export const CONSENT_VERSIONS = {
   // v3 (both) and DPA v2: adults only in India, India's data law (DPDP Act).
   cardholder_terms: 'CardholderTerms_v3_2027-01',
   privacy: 'Privacy_v3_2027-01',
-  dpa: 'DPA_v2_2027-01',
-  // The notice customers in India agree to (IndiaNotice.tsx), logged as 'privacy'.
-  india_notice: 'IndiaNotice_v1_2027-01',
+  // DPA v3: data of customers in India is kept one year after deletion.
+  dpa: 'DPA_v3_2027-01',
+  // The notice customers in India agree to (IndiaNotice.tsx), logged as 'privacy'. Keep the
+  // "IndiaNotice" start: the database knows customers in India by it. v2: kept one year.
+  india_notice: 'IndiaNotice_v2_2027-01',
   // v2: covers offers by email AND as wallet-card notifications (v1 named emails only).
   marketing: 'MarketingConsent_v2_2026-11',
 } as const;

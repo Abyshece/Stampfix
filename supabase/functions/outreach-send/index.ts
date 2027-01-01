@@ -105,7 +105,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // The footer, so the HTML version can set it apart.
+    // The footer, so the HTML version can set it apart. Shops in India have their own,
+    // which comes with the email (see the outreach_india migration).
     const { data: st } = await db.from('outreach_settings').select('footer').eq('id', 1).maybeSingle();
     const footer = (st as { footer?: string } | null)?.footer ?? null;
     // The demo pills switched off in Admin > Demo pages (none before the demo pills SQL is run).
@@ -118,22 +119,22 @@ Deno.serve(async (req) => {
         p_id: String(body.lead_id ?? ''), p_kind: body.kind === 'followup' ? 'followup' : 'first',
       });
       if (error || !pv) return json({ error: error?.message ?? 'not_found' }, 400);
-      const p = pv as { subject: string; body: string; from_name: string };
-      const sent = await sendViaResend({ to: TEST_TO, subject: `[Test] ${p.subject}`, text: p.body, fromName: p.from_name, footer, hiddenPills });
+      const p = pv as { subject: string; body: string; from_name: string; footer?: string };
+      const sent = await sendViaResend({ to: TEST_TO, subject: `[Test] ${p.subject}`, text: p.body, fromName: p.from_name, footer: p.footer ?? footer, hiddenPills });
       return sent.ok ? json({ ok: true, to: TEST_TO }) : json({ error: sent.error }, 502);
     }
 
     // mode 'tick': at most one email per call, so emails go out minutes apart.
     const { data: claim, error } = await db.rpc('outreach_claim_next');
     if (error) throw new Error(error.message);
-    const c = claim as { status: string; id?: string; to?: string; subject?: string; body?: string; from_name?: string; unsub_token?: string };
+    const c = claim as { status: string; id?: string; to?: string; subject?: string; body?: string; from_name?: string; unsub_token?: string; footer?: string };
     if (c.status !== 'send' || !c.id) return json({ status: c.status });
     // The email's click code for its demo pill links (none before the clicks SQL is run).
     const { data: cc } = await db.from('outreach_messages').select('click_code').eq('id', c.id).maybeSingle();
     const clickCode = (cc as { click_code?: string } | null)?.click_code ?? null;
 
     const sent = await sendViaResend({
-      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token, footer, clickCode, hiddenPills,
+      to: c.to!, subject: c.subject!, text: c.body!, fromName: c.from_name ?? 'Stampfix', messageId: c.id, unsubToken: c.unsub_token, footer: c.footer ?? footer, clickCode, hiddenPills,
     });
     if (sent.ok) {
       await db.rpc('outreach_mark_sent', { p_id: c.id, p_resend_id: sent.id });

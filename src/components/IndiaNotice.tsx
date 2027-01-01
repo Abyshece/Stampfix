@@ -23,6 +23,7 @@ const TEXT = {
     who: (shop: string) => `${shop} decides how your data is used. Stampfix, a company in Canada, runs the card for the shop and stores the data in Germany.`,
     withdraw: 'You can change your mind at any time:',
     withdrawLink: 'delete my card and data',
+    kept: 'After that, a locked copy is kept for one year, as Indian law asks, and then erased.',
     rights: 'See or correct your data, or complain:',
     rightsLink: 'your rights in India',
     board: 'You can also complain to the',
@@ -45,6 +46,7 @@ const TEXT = {
     who: (shop: string) => `आपके डेटा का इस्तेमाल कैसे होगा, यह ${shop} तय करता है। कनाडा की कंपनी Stampfix दुकान के लिए कार्ड चलाती है और डेटा जर्मनी में रखती है।`,
     withdraw: 'आप कभी भी अपना फ़ैसला बदल सकते हैं:',
     withdrawLink: 'मेरा कार्ड और डेटा हटाएँ',
+    kept: 'इसके बाद, भारतीय क़ानून के अनुसार एक लॉक की गई कॉपी एक साल तक रखी जाती है और फिर मिटा दी जाती है।',
     rights: 'अपना डेटा देखने, सुधारने या शिकायत करने के लिए:',
     rightsLink: 'भारत में आपके अधिकार',
     board: 'आप यहाँ भी शिकायत कर सकते हैं:',
@@ -82,7 +84,7 @@ export function IndiaNotice({ shop, lang }: { shop: string; lang: IndiaLang }) {
       </ul>
       <p>{x.who(shop)}</p>
       <p>
-        {x.withdraw} <a href="/my-card" target="_blank" rel="noreferrer" className={link}>{x.withdrawLink}</a>.{' '}
+        {x.withdraw} <a href="/my-card" target="_blank" rel="noreferrer" className={link}>{x.withdrawLink}</a>. {x.kept}{' '}
         {x.rights} <a href="/india-privacy" target="_blank" rel="noreferrer" className={link}>{x.rightsLink}</a>.{' '}
         {x.board} <a href={DPBI_URL} target="_blank" rel="noreferrer" className={link}>{x.boardLink}</a>.
       </p>
