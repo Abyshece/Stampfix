@@ -3,7 +3,7 @@ import { useEffect, useState, useRef} from 'react';
 import { Mail, Loader2, ArrowLeft, Smartphone, LogOut, Bookmark } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth, signOut, signUpOrInCustomer } from '../lib/auth';
-import { listCardsForCustomer, getCampaignsByIds, requestCardDeletion, cancelCardDeletion, createCard } from '../lib/db';
+import { listCardsForCustomer, getCampaignsByIds, requestCardDeletion, cancelCardDeletion, createCard, unsubscribeByToken } from '../lib/db';
 import type { UserCard, Campaign } from '../types';
 import { WalletCard } from './WalletCard';
 import { Turnstile } from './Turnstile';
@@ -405,6 +405,8 @@ export function MyCardPage({ onExit }: { onExit: () => void }) {
                   {/* Edit profile row — GDPR Art. 16 rectification */}
                   <EditProfileRow card={card} onRefresh={refresh} />
 
+                  {card.marketingOptIn && card.unsubscribeToken && <StopOffersRow token={card.unsubscribeToken} onRefresh={refresh} />}
+
                   {/* Deletion status + request button */}
                   <DeletionRow card={card} onRefresh={refresh} />
                 </div>
@@ -553,6 +555,30 @@ function DeletionRow({ card, onRefresh }: { card: UserCard; onRefresh: () => voi
         className="text-[11px] text-gray-500 hover:text-red-600 underline disabled:opacity-50 transition"
       >
         {busy ? t('cust.mycard.working', { defaultValue: 'Working...' }) : t('cust.mycard.requestDeletion', { defaultValue: 'Request data deletion' })}
+      </button>
+    </div>
+  );
+}
+
+/** Stopping offers must be as easy as ticking the box was (GDPR Art. 7(3), India's DPDP Act s. 6(4)). */
+function StopOffersRow({ token, onRefresh }: { token: string; onRefresh: () => void }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const stop = async () => {
+    setBusy(true);
+    try {
+      if (!(await unsubscribeByToken(token))) throw new Error('not found');
+      await onRefresh();
+    } catch {
+      alert(t('cust.mycard.errStopOffers', { defaultValue: 'That didn’t work. Please try again.' }));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex justify-end -mt-1">
+      <button onClick={stop} disabled={busy} data-stop-offers className="text-[11px] text-gray-500 hover:text-[#37352F] underline disabled:opacity-50 transition">
+        {busy ? t('cust.mycard.working', { defaultValue: 'Working...' }) : t('cust.mycard.stopOffers', { defaultValue: 'Stop offers from this shop' })}
       </button>
     </div>
   );

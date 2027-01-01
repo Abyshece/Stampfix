@@ -17,6 +17,7 @@ import { Countries } from './components/legal/Countries';
 import { DataProcessingAgreement } from './components/legal/DataProcessingAgreement';
 import { Impressum } from './components/legal/Impressum';
 import { Subprocessors } from './components/legal/Subprocessors';
+import { IndiaPrivacy } from './components/legal/IndiaPrivacy';
 import { CardholderPrivacy } from './components/legal/CardholderPrivacy';
 import { CookiePolicy } from './components/legal/CookiePolicy';
 import { AccessibilityStatement } from './components/legal/AccessibilityStatement';
@@ -121,6 +122,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/dpa': 'Data processing agreement | Stampfix',
   '/subprocessors': 'Sub-processors | Stampfix',
   '/cardholder-privacy': 'Cardholder privacy | Stampfix',
+  '/india-privacy': 'Your data in India | Stampfix',
   '/cookies': 'Cookie policy | Stampfix',
   '/accessibility': 'Accessibility | Stampfix',
 };
@@ -300,6 +302,7 @@ export default function App() {
   if (path === '/impressum') return <Impressum />;
   if (path === '/subprocessors') return <Subprocessors />;
   if (path === '/cardholder-privacy') return <CardholderPrivacy />;
+  if (path === '/india-privacy') return <IndiaPrivacy />;
   if (path === '/cookies') return <CookiePolicy />;
   if (path === '/accessibility') return <AccessibilityStatement />;
   if (path === '/unsubscribe') return NEW_SITE ? <PlainFrame><Unsubscribe /></PlainFrame> : <Unsubscribe />;

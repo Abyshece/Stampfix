@@ -95,6 +95,7 @@ export function CardholderPrivacy() {
         in a portable format, and withdraw consent at any time. Because the business is the Controller of its
         loyalty program, please contact that business first; Stampfix will assist it in responding. EU
         Cardholders also have the right to lodge a complaint with a data-protection supervisory authority.
+        If you are in India, see <a href="/india-privacy" className="underline">Your data in India</a>.
       </p>
 
       <LegalH2>9. Contact</LegalH2>

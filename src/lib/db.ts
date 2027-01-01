@@ -61,6 +61,8 @@ interface CardRow {
   customer_code: string | null;
   customer_consent_at: string | null;
   marketing_opt_in: boolean | null;
+  marketing_opt_out_at?: string | null;
+  unsubscribe_token?: string | null;
   deletion_requested_at: string | null;
 }
 
@@ -133,7 +135,8 @@ const toCard = (r: CardRow): UserCard => ({
   customIconSnapshot: r.custom_icon_snapshot,
   customerCode: r.customer_code,
   customerConsentAt: r.customer_consent_at,
-  marketingOptIn: r.marketing_opt_in ?? false,
+  marketingOptIn: (r.marketing_opt_in ?? false) && !r.marketing_opt_out_at,
+  unsubscribeToken: r.unsubscribe_token,
   deletionRequestedAt: r.deletion_requested_at,
 });
 

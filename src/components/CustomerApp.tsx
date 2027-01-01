@@ -13,6 +13,8 @@ import { Turnstile } from './Turnstile';
 import { verifyTurnstile } from '../services/turnstile';
 import { stampCardOn } from '../lib/pageFeatures';
 import { logConsent, CONSENT_VERSIONS } from '../lib/consent';
+import { guessCountry } from '../lib/countries';
+import { IndiaConsent } from './IndiaNotice';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { GoogleButton, OrDivider } from './GoogleButton';
@@ -59,6 +61,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [showPrivacyNotice, setShowPrivacyNotice] = useState(false);
+  const inIndia = guessCountry() === 'IN';
   const [showWelcome, setShowWelcome] = useState(false);
   // Joining is two steps: 1) Google or an email address, 2) name, phone and
   // consent. A guest back from Google is already signed in and only sees step 2.
@@ -209,6 +212,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
           // Consent audit trail (CASL/GDPR proof) + durable-medium welcome email.
           if (existing) {
             logConsent({ subjectType: 'cardholder', cardId: existing.id, document: 'cardholder_terms', version: CONSENT_VERSIONS.cardholder_terms, granted: consentGiven });
+            if (inIndia && consentGiven) logConsent({ subjectType: 'cardholder', cardId: existing.id, document: 'privacy', version: CONSENT_VERSIONS.india_notice });
             if (marketing) logConsent({ subjectType: 'cardholder', cardId: existing.id, document: 'marketing_consent', version: CONSENT_VERSIONS.marketing, granted: true });
             // The function mails the signed-in customer about this card; it takes nothing else from us.
             void supabase.functions.invoke('send-welcome-email', { body: { campaignId: campaign.id } });
@@ -528,7 +532,10 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
             </div>
             {errorBox}
 
-            {/* Consent — required by GDPR. Customer must explicitly tick this. */}
+            {/* Consent, required by GDPR (and by India's DPDP Act, which wants its own notice). Customer must explicitly tick this. */}
+            {inIndia ? (
+              <IndiaConsent shop={campaign.businessName} onAccepted={setTermsAccepted} offers={marketingOptIn} onOffers={setMarketingOptIn} />
+            ) : (
             <div className="space-y-2.5 pt-2 border-t notion-border">
               <label className="flex items-start gap-2.5 cursor-pointer group">
                 <input
@@ -565,6 +572,7 @@ export function CustomerApp({ campaignId, joinedLocationId, onExit }: CustomerAp
                 </span>
               </label>
             </div>
+            )}
 
             {!needsDetails && (
               <Turnstile

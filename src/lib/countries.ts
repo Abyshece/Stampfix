@@ -10,5 +10,5 @@ export const CLOSED_COUNTRIES: [string, string][] = [
 export function guessCountry(): string {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
   if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton)$/.test(zone)) return 'CA';
-  return ({ 'Europe/Berlin': 'DE', 'Europe/Vienna': 'AT', 'Europe/Zurich': 'CH' } as Record<string, string>)[zone] ?? '';
+  return ({ 'Europe/Berlin': 'DE', 'Europe/Vienna': 'AT', 'Europe/Zurich': 'CH', 'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN' } as Record<string, string>)[zone] ?? '';
 }

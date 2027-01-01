@@ -46,9 +46,12 @@ export const CONSENT_VERSIONS = {
   // v2.4: the free plan covers 50 Cardholders (was 5).
   // v2.6: Stripe's company Link sells the paid plans and handles the tax.
   terms: 'ToS_v2.6_2027-01',
-  cardholder_terms: 'CardholderTerms_v2_2027-01',
-  privacy: 'Privacy_v2_2027-01',
-  dpa: 'DPA_v1_2026-08',
+  // v3 (both) and DPA v2: adults only in India, India's data law (DPDP Act).
+  cardholder_terms: 'CardholderTerms_v3_2027-01',
+  privacy: 'Privacy_v3_2027-01',
+  dpa: 'DPA_v2_2027-01',
+  // The notice customers in India agree to (IndiaNotice.tsx), logged as 'privacy'.
+  india_notice: 'IndiaNotice_v1_2027-01',
   // v2: covers offers by email AND as wallet-card notifications (v1 named emails only).
   marketing: 'MarketingConsent_v2_2026-11',
 } as const;
