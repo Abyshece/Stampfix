@@ -163,7 +163,7 @@ export function AllNumbersPanel({ campaignId, cards, activities, locations, coun
                 <Box id="feedback" title={t('dash.all.feedback', { defaultValue: 'Feedback' })}>
                   <Rows rows={[
                     [t('dash.all.stars', { defaultValue: 'Stars' }), <span key="s" className="inline-flex items-center gap-1">{feedback.avg.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}<Star className="w-4 h-4 text-amber-500 fill-current" /></span>, [Star, '#F59E0B']],
-                    [t('dash.all.ratings', { defaultValue: 'Ratings' }), feedback.count, [MessageSquareHeart, '#2563EB']],
+                    [t('dash.all.ratings', { defaultValue: 'Ratings' }), feedback.stars.reduce((a, b) => a + b, 0), [MessageSquareHeart, '#2563EB']],
                   ]} />
                   {onOpenFeedback && <button type="button" onClick={onOpenFeedback} className="py-1 text-sm font-semibold text-[#4058C8] hover:underline">{t('dash.easy.readAll', { defaultValue: 'Read all' })}</button>}
                 </Box>

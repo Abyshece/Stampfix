@@ -890,7 +890,7 @@ function DemoEditor({ row, sample, onDone, onSampleLang }: {
               </div>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
-              {([['feedbackOn', 'Give feedback'], ['gameOn', 'Play a game'], ['stampOn', 'Collect a stamp']] as const).map(([k, l]) => (
+              {([['feedbackOn', 'Suggestion box'], ['gameOn', 'Play a game'], ['stampOn', 'Collect a stamp']] as const).map(([k, l]) => (
                 <div key={k} className="flex items-center gap-2.5">
                   <Switch on={d[k]} onChange={() => set(k, !d[k])} label={l} size="sm" />
                   <span className="text-sm text-[#373942]">{l}</span>

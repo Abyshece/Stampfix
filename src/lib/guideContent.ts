@@ -71,7 +71,7 @@ const EN: Guide = {
     ['Do customers need an app?', 'No. The card goes into Apple Wallet or Google Wallet on their phone.'],
     ['A customer has a new phone or lost the card', 'They go to stampfix.app/find-card and type their email. We send them the card again.'],
     ['Why didn’t the stamp work?', 'Each customer gets one stamp a day. If you want to give more, the scanner asks you for a reason.'],
-    ['Who can read the private feedback?', 'Only you. You don’t see who wrote it.'],
+    ['Who can read the suggestion box?', 'Only you. You don’t see who wrote it.'],
   ],
 };
 
@@ -123,7 +123,7 @@ const DE: Guide = {
     ['Brauchen Kunden eine App?', 'Nein. Die Karte kommt in Apple Wallet oder Google Wallet auf dem Handy.'],
     ['Ein Kunde hat ein neues Handy oder die Karte verloren', 'Auf stampfix.app/find-card die E-Mail eingeben. Wir schicken die Karte noch einmal.'],
     ['Warum hat der Stempel nicht geklappt?', 'Jeder Kunde bekommt einen Stempel am Tag. Wenn Sie mehr geben möchten, fragt der Scanner nach einem Grund.'],
-    ['Wer liest das private Feedback?', 'Nur Sie. Sie sehen nicht, wer es geschrieben hat.'],
+    ['Wer liest „Ideen & Feedback“?', 'Nur Sie. Sie sehen nicht, wer es geschrieben hat.'],
   ],
 };
 

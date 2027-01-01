@@ -295,7 +295,7 @@ export function BusinessPageView({ page, locationId, table, hasCard, preview, he
   const tiles: { key: keyof typeof TINT; icon: typeof Globe; label: string; sub?: string; href?: string; onClick?: () => void }[] = [];
   if (reviewHref) tiles.push({ key: 'review', icon: Star, label: t('cust.page.tileReviewShort', { defaultValue: 'Google review' }), href: reviewHref });
   if (page.wifi) tiles.push({ key: 'wifi', icon: Wifi, label: t('cust.page.tileWifi', { defaultValue: 'Wi-Fi' }), sub: page.wifi.ssid, onClick: () => setSheet('wifi') });
-  if (page.feedbackOn) tiles.push({ key: 'feedback', icon: MessageSquareHeart, label: t('cust.page.tileFeedback', { defaultValue: 'Give feedback' }), sub: t('cust.page.tileFeedbackSub', { defaultValue: 'Anonymous' }), onClick: () => setSheet('feedback') });
+  if (page.feedbackOn) tiles.push({ key: 'feedback', icon: MessageSquareHeart, label: t('cust.page.tileFeedback', { defaultValue: 'Suggestion box' }), sub: t('cust.page.tileFeedbackSub', { defaultValue: 'Anonymous' }), onClick: () => setSheet('feedback') });
   if (page.gameOn) tiles.push({ key: 'game', icon: Gamepad2, label: t('cust.page.tileGame', { defaultValue: 'Play a game' }), sub: t('cust.page.tileGameSub', { defaultValue: 'While you wait' }), onClick: () => setSheet('game') });
 
   const logoNode = page.avatarImage

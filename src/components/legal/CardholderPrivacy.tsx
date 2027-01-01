@@ -10,7 +10,7 @@ import { LegalPage, LegalH2 } from './LegalPage';
  */
 export function CardholderPrivacy() {
   return (
-    <LegalPage title="Cardholder Privacy Notice" lastUpdated="26 November 2026">
+    <LegalPage title="Cardholder Privacy Notice" lastUpdated="1 January 2027">
       <p>
         This notice explains, in plain terms, how your personal data is handled when you save a digital
         loyalty card issued through Stampfix and collect stamps at a participating business. It is written
@@ -42,10 +42,10 @@ export function CardholderPrivacy() {
       </ul>
 
       <p>
-        <strong>Feedback on a shop&rsquo;s page.</strong> If you use &ldquo;Give feedback&rdquo; on a
-        shop&rsquo;s page, the shop receives your star rating, your message (if you write one) and,
+        <strong>Suggestion box on a shop&rsquo;s page.</strong> If you use the &ldquo;Suggestion box&rdquo; on a
+        shop&rsquo;s page, the shop receives your message, your photo and your star rating (if you add them) and,
         if you scanned a table or branch code, that table or branch. We do not ask for your name and do
-        not link it to your card. A random device ID is used only to limit how often one phone can send
+        not link it to your card. Location data stored inside a photo is removed before it is sent. A random device ID is used only to limit how often one phone can send
         feedback. The shop can delete feedback at any time; it is deleted with the shop&rsquo;s account.
       </p>
 
